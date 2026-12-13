@@ -80,6 +80,7 @@ import {
   PaletteIcon,
   RotateCcwIcon,
   SettingsIcon,
+  RepeatIcon,
   MonitorIcon,
   PinIcon,
   PinOffIcon,
@@ -288,6 +289,7 @@ import { openLinkPullRequestDialog } from "./pullRequest/LinkPullRequestDialog";
 import { canShareWithGuestAtom } from "./chat/guestShareAvailability";
 import { openGuestShareDialog } from "./chat/guestShareDialogState";
 import { openUseInAnotherApp } from "./mcp/useInAnotherAppDialogStore";
+import { openSkillCandidates } from "./skillCandidates/skillCandidates.logic";
 import { ProjectContentSearchDialog } from "./search/ProjectContentSearchDialog";
 import { primaryServerKeybindingsAtom } from "../state/server";
 import { resolveShortcutCommand, threadJumpIndexFromCommand } from "../keybindings";
@@ -2016,6 +2018,17 @@ function OpenCommandPaletteDialog(props: {
             ? paletteRouteTarget.threadRef.environmentId
             : null),
       );
+    },
+  });
+
+  actionItems.push({
+    kind: "action",
+    value: "action:skill-candidates",
+    searchTerms: ["skill", "skills", "candidates", "miner", "mocha", "repeated"],
+    title: gt`Show skill candidates`,
+    icon: <RepeatIcon className={ITEM_ICON_CLASS} />,
+    run: async () => {
+      openSkillCandidates();
     },
   });
 
