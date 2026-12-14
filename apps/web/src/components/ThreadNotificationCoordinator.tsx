@@ -54,6 +54,8 @@ import {
 import { useUiStateStore } from "../uiStateStore";
 import { environmentProjects } from "../state/projects";
 import { primaryEnvironmentIdAtom } from "../state/primaryEnvironment";
+import { subscribeThreadMutes } from "../mocha/threadMute"; // mocha-layer: mute
+import * as mute from "../mocha/threadMuteGate"; // mocha-layer: mute
 
 interface NotificationState extends ThreadNotificationObservation {
   readonly raw: OrchestrationV2ThreadShell;
@@ -156,6 +158,7 @@ export function startThreadNotifications(
       const ref = parseThreadKey(key);
       const state = watched.get(ref.environmentId)?.previous.get(ref.threadId);
       return (
+        mute.threadMutedAll(ref) || // mocha-layer: mute
         hidden.has(key) ||
         (live !== null && !live.has(key)) ||
         (scopedProjectKeys !== null && (!state || !inProjectScope(ref.environmentId, state.thread)))
@@ -182,6 +185,7 @@ export function startThreadNotifications(
     kind: ThreadNotificationKind,
   ) => {
     const { thread, status } = state;
+    if (mute.threadMuteBlocks({ environmentId, threadId: thread.id }, kind)) return; // mocha-layer: mute
     if (
       !inProjectScope(environmentId, thread) ||
       registry
@@ -203,7 +207,11 @@ export function startThreadNotifications(
               : status === "request"
                 ? m(msg("Guest request"))
                 : m(msg("Input needed"));
-    if (hasNotificationSound(mode)) {
+    // mocha-layer: mute
+    if (
+      hasNotificationSound(mode) &&
+      mute.threadMuteAllowsSound({ environmentId, threadId: thread.id })
+    ) {
       void playNotificationSound(kind, () =>
         hasNotificationSound(getClientSettings().notificationMode),
       );
@@ -365,12 +373,22 @@ export function startThreadNotifications(
     entry.gate.retain(new Set(next.keys()));
     const now = Date.now();
     for (const [prior, state] of changed) {
-      entry.gate.observe(state.thread.id, prior, state, {
-        archived: state.thread.archivedAt !== null,
-        quiet:
-          state.raw.latestRunStopRequested === true || !inProjectScope(environmentId, state.thread),
-        snoozed: isSnoozedForNotification(state.thread, state.completedAt, now),
-      });
+      entry.gate.observe(
+        state.thread.id,
+        prior,
+        state,
+        // mocha-layer: mute
+        mute.withThreadMute(
+          { environmentId, threadId: state.thread.id },
+          {
+            archived: state.thread.archivedAt !== null,
+            quiet:
+              state.raw.latestRunStopRequested === true ||
+              !inProjectScope(environmentId, state.thread),
+            snoozed: isSnoozedForNotification(state.thread, state.completedAt, now),
+          },
+        ),
+      );
     }
   };
 
@@ -524,6 +542,7 @@ export function startThreadNotifications(
     registry.subscribe(environmentThreadShells.hiddenThreadKeysAtom, closeHiddenPending),
     registry.subscribe(environmentThreadShells.anyEnvironmentHidingAtom, closeHiddenPending),
     registry.subscribe(environmentThreadShells.threadRefsAtom, closeHiddenPending),
+    subscribeThreadMutes(closeHiddenPending), // mocha-layer: mute
   ];
   const unsubscribeRoute = router.subscribe("onResolved", closeOpenedThreadToasts);
   onSettings();

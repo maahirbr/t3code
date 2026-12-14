@@ -1,9 +1,9 @@
 import type { AnyRouter } from "@tanstack/react-router";
-import { EnvironmentId } from "@t3tools/contracts";
+import { EnvironmentId, ThreadId } from "@t3tools/contracts";
 import * as DateTime from "effect/DateTime";
 import * as Option from "effect/Option";
 import { Atom, AtomRegistry } from "effect/reactivity";
-import { expect, it, vi } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 
 import { fakeTimers, stubGlobal } from "../../test/render";
 import { RELEASED_COMPLETION_GRACE_MS } from "./ThreadNotificationCoordinator.logic";
@@ -18,6 +18,8 @@ const state = vi.hoisted(() => ({
   sound: vi.fn(),
   unlock: vi.fn(),
   badge: vi.fn(),
+  poppedOut: false,
+  popoutFocused: false,
   settingsListeners: new Set<() => void>(),
 }));
 vi.mock(import("./ui/toast"), async (original) => {
@@ -99,7 +101,14 @@ vi.mock(import("../threadNotifications"), async (original) => ({
   setNotificationBadge: state.badge,
 }));
 
+vi.mock(import("../threadPopoutStore"), async (original) => ({
+  ...(await original()),
+  isThreadPoppedOut: (() => state.poppedOut) as never,
+  isThreadPopoutFocused: (() => state.popoutFocused) as never,
+}));
+
 import { useUiStateStore } from "../uiStateStore";
+import { clearAllThreadMutes, readThreadMute, setThreadMute } from "../mocha/threadMute";
 import { startThreadNotifications } from "./ThreadNotificationCoordinator";
 
 let registry: AtomRegistry.AtomRegistry;
@@ -505,4 +514,300 @@ it("notifies like the sidebar when the filtered project has not loaded", async (
     }),
   );
   expect(TestNotification.sent.map(({ title }) => title)).toEqual(["Thread completed"]);
+});
+
+// mocha-layer: mute
+const muteRef = { environmentId: EnvironmentId.make("one"), threadId: ThreadId.make("thread") };
+interface MuteThreadInput {
+  readonly title?: string;
+  readonly runId?: string;
+  readonly completedAt?: string | null;
+  readonly approval?: string | null;
+  readonly backgroundWake?: boolean;
+}
+const live = (input: MuteThreadInput = {}) => {
+  const completedAt = input.completedAt ?? null;
+  return {
+    status: "live",
+    snapshot: Option.some({
+      threads: [
+        {
+          ...toV2ThreadShell({
+            ...thread,
+            title: input.title ?? thread.title,
+            hasPendingApprovals: Boolean(input.approval),
+            pendingRequestId: input.approval ?? thread.pendingRequestId,
+            latestTurn: {
+              turnId: input.runId ?? "run",
+              state: completedAt ? "completed" : "running",
+              completedAt,
+            },
+          }),
+          latestRunBackgroundWake: input.backgroundWake ?? false,
+          pendingBackgroundTasks: [],
+        },
+      ],
+    }),
+  };
+};
+const cached = (input: MuteThreadInput = {}) => ({ ...live(input), status: "cached" });
+const running = (runId: string, extra: MuteThreadInput = {}) => live({ runId, ...extra });
+const completed = (runId: string, second: number, extra: MuteThreadInput = {}) =>
+  live({
+    runId,
+    completedAt: `2026-09-13T07:00:${String(second).padStart(2, "0")}.000Z`,
+    ...extra,
+  });
+const muteTitles = () => TestNotification.sent.map(({ title }) => title);
+function muteSetup() {
+  const app = setup();
+  state.mode = "notifications-and-sound";
+  clearAllThreadMutes();
+  return {
+    ...app,
+    set: (value: unknown) => state.shells.set("one", value),
+    [Symbol.asyncDispose]: async () => {
+      state.poppedOut = false;
+      state.popoutFocused = false;
+      clearAllThreadMutes();
+      await app[Symbol.asyncDispose]();
+    },
+  };
+}
+
+describe("mocha-layer mute: levels", () => {
+  it("sound: keeps every notification and drops only the cue", async () => {
+    await using app = muteSetup();
+    app.start();
+    setThreadMute(muteRef, "sound");
+    app.set(running("run", { approval: "request-1" }));
+    app.set(completed("run", 5));
+    expect(muteTitles()).toEqual(["Approval needed", "Thread completed"]);
+    expect(state.badge).toHaveBeenLastCalledWith(1);
+    expect(state.sound).not.toHaveBeenCalled();
+    expect(readThreadMute(muteRef)).toBe("sound");
+  });
+
+  it("until-needs-me: drops completions, still alerts with sound when it needs you", async () => {
+    await using app = muteSetup();
+    app.start();
+    setThreadMute(muteRef, "until-needs-me");
+    app.set(completed("run", 5));
+    expect(muteTitles()).toEqual([]);
+    app.set(running("next", { approval: "request-1" }));
+    expect(muteTitles()).toEqual(["Approval needed"]);
+    expect(state.sound).toHaveBeenCalledWith("input", expect.any(Function));
+    expect(readThreadMute(muteRef)).toBe("until-needs-me");
+  });
+
+  it("until-needs-me: a completion skipped while muted is not replayed after unmute", async () => {
+    await using app = muteSetup();
+    app.start();
+    setThreadMute(muteRef, "until-needs-me");
+    app.set(completed("run", 5));
+    setThreadMute(muteRef, "sound");
+    app.set(completed("run", 5, { title: "Renamed" }));
+    expect(muteTitles()).toEqual([]);
+  });
+
+  it("until-done: muting a settled thread waits for the next run to settle", async () => {
+    await using app = muteSetup();
+    app.start();
+    app.set(completed("run", 5));
+    expect(muteTitles()).toEqual(["Thread completed"]);
+    setThreadMute(muteRef, "until-done");
+    app.set(completed("run", 5, { title: "Renamed" }));
+    expect(readThreadMute(muteRef)).toBe("until-done");
+
+    app.set(running("next", { approval: "request-1" }));
+    expect(muteTitles()).toEqual(["Thread completed", "Approval needed"]);
+    expect(readThreadMute(muteRef)).toBe("until-done");
+
+    app.set(completed("next", 20));
+    expect(muteTitles()).toEqual(["Thread completed", "Approval needed"]);
+    expect(readThreadMute(muteRef)).toBeNull();
+
+    app.set(running("after"));
+    app.set(completed("after", 30));
+    expect(muteTitles()).toEqual(["Thread completed", "Approval needed", "Thread completed"]);
+  });
+
+  it("all: drops completions and requests, and unmuting does not replay them", async () => {
+    await using app = muteSetup();
+    app.start();
+    setThreadMute(muteRef, "all");
+    app.set(running("run", { approval: "request-1" }));
+    app.set(completed("run", 5));
+    expect(muteTitles()).toEqual([]);
+    expect(state.sound).not.toHaveBeenCalled();
+    setThreadMute(muteRef, "sound");
+    app.set(completed("run", 5, { title: "Renamed" }));
+    expect(muteTitles()).toEqual([]);
+  });
+
+  it("all: closes the thread's open OS notification and clears its badge", async () => {
+    await using app = muteSetup();
+    app.start();
+    app.set(running("run", { approval: "request-1" }));
+    const [notification] = TestNotification.sent;
+    expect(state.badge).toHaveBeenLastCalledWith(1);
+    setThreadMute(muteRef, "until-done");
+    expect(notification!.close).not.toHaveBeenCalled();
+    setThreadMute(muteRef, "all");
+    expect(notification!.close).toHaveBeenCalled();
+    expect(state.badge).toHaveBeenLastCalledWith(0);
+  });
+
+  it("all: closes the thread's open in-app toasts", async () => {
+    await using app = muteSetup();
+    state.inApp = true;
+    focused = true;
+    state.toast.mockReturnValueOnce("toast-1");
+    app.start();
+    app.set(running("run", { approval: "request-1" }));
+    expect(state.toast).toHaveBeenCalledTimes(1);
+    setThreadMute(muteRef, "all");
+    expect(state.closeToast).toHaveBeenCalledWith("toast-1");
+  });
+});
+
+describe("mocha-layer mute: background wake grace", () => {
+  it("until-done: a progress wake followed by another wake keeps the mute", async () => {
+    await using app = muteSetup();
+    using _timers = fakeTimers();
+    app.start();
+    setThreadMute(muteRef, "until-done");
+    app.set(completed("wake", 5, { backgroundWake: true }));
+    vi.advanceTimersByTime(RELEASED_COMPLETION_GRACE_MS - 1);
+    app.set(running("wake-2", { backgroundWake: true }));
+    vi.advanceTimersByTime(RELEASED_COMPLETION_GRACE_MS);
+    expect(readThreadMute(muteRef)).toBe("until-done");
+    expect(muteTitles()).toEqual([]);
+
+    app.set(completed("wake-2", 15, { backgroundWake: true }));
+    expect(readThreadMute(muteRef)).toBe("until-done");
+    vi.advanceTimersByTime(RELEASED_COMPLETION_GRACE_MS);
+    expect(readThreadMute(muteRef)).toBeNull();
+    expect(muteTitles()).toEqual([]);
+    expect(state.sound).not.toHaveBeenCalled();
+  });
+
+  it.each(["until-needs-me", "all"] as const)(
+    "%s set during the grace suppresses the released completion",
+    async (level) => {
+      await using app = muteSetup();
+      using _timers = fakeTimers();
+      app.start();
+      app.set(completed("wake", 5, { backgroundWake: true }));
+      setThreadMute(muteRef, level);
+      vi.advanceTimersByTime(RELEASED_COMPLETION_GRACE_MS);
+      expect(muteTitles()).toEqual([]);
+      expect(state.sound).not.toHaveBeenCalled();
+      expect(readThreadMute(muteRef)).toBe(level);
+    },
+  );
+
+  it("sound set during the grace keeps the released completion silent", async () => {
+    await using app = muteSetup();
+    using _timers = fakeTimers();
+    app.start();
+    app.set(completed("wake", 5, { backgroundWake: true }));
+    setThreadMute(muteRef, "sound");
+    vi.advanceTimersByTime(RELEASED_COMPLETION_GRACE_MS);
+    expect(muteTitles()).toEqual(["Thread completed"]);
+    expect(state.sound).not.toHaveBeenCalled();
+  });
+});
+
+describe("mocha-layer mute: reconnect", () => {
+  it("until-done: a reconnect with the same settled run keeps the mute", async () => {
+    await using app = muteSetup();
+    app.start();
+    app.set(completed("run", 5));
+    setThreadMute(muteRef, "until-done");
+    app.set(cached({ runId: "run", completedAt: "2026-09-13T07:00:05.000Z" }));
+    app.set(completed("run", 5));
+    expect(readThreadMute(muteRef)).toBe("until-done");
+    expect(muteTitles()).toEqual(["Thread completed"]);
+  });
+
+  it("until-done: a run that settled while offline ends the mute without notifying", async () => {
+    await using app = muteSetup();
+    app.start();
+    setThreadMute(muteRef, "until-done");
+    app.set(cached({ runId: "run" }));
+    app.set({ ...completed("run", 9), status: "synchronizing" });
+    expect(readThreadMute(muteRef)).toBe("until-done");
+    app.set(completed("run", 9));
+    expect(readThreadMute(muteRef)).toBeNull();
+    expect(muteTitles()).toEqual([]);
+  });
+
+  it("until-done: a wake grace paused by a disconnect still ends the mute after reconnect", async () => {
+    await using app = muteSetup();
+    using _timers = fakeTimers();
+    app.start();
+    setThreadMute(muteRef, "until-done");
+    app.set(completed("wake", 5, { backgroundWake: true }));
+    app.set(cached({ runId: "wake", completedAt: "2026-09-13T07:00:05.000Z" }));
+    vi.advanceTimersByTime(RELEASED_COMPLETION_GRACE_MS);
+    expect(readThreadMute(muteRef)).toBe("until-done");
+    app.set(completed("wake", 5, { backgroundWake: true }));
+    vi.advanceTimersByTime(RELEASED_COMPLETION_GRACE_MS);
+    expect(readThreadMute(muteRef)).toBeNull();
+    expect(muteTitles()).toEqual([]);
+  });
+
+  it("all: a reconnect does not replay the request muted before it", async () => {
+    await using app = muteSetup();
+    app.start();
+    setThreadMute(muteRef, "all");
+    app.set(running("run", { approval: "request-1" }));
+    app.set(cached({ runId: "run", approval: "request-1" }));
+    setThreadMute(muteRef, "sound");
+    app.set(running("run", { approval: "request-1" }));
+    expect(muteTitles()).toEqual([]);
+  });
+});
+
+describe("mocha-layer mute: popped-out thread windows", () => {
+  it("sound: a focused pop-out stays silent", async () => {
+    await using app = muteSetup();
+    app.start();
+    state.poppedOut = true;
+    state.popoutFocused = true;
+    app.set(completed("run", 5));
+    expect(state.sound).toHaveBeenCalledTimes(1);
+    setThreadMute(muteRef, "sound");
+    app.set(running("next"));
+    app.set(completed("next", 10));
+    expect(state.sound).toHaveBeenCalledTimes(1);
+    expect(muteTitles()).toEqual([]);
+  });
+
+  it("until-done: the run settling in a focused pop-out ends the mute", async () => {
+    await using app = muteSetup();
+    app.start();
+    state.poppedOut = true;
+    state.popoutFocused = true;
+    setThreadMute(muteRef, "until-done");
+    app.set(completed("run", 5));
+    expect(readThreadMute(muteRef)).toBeNull();
+    expect(state.sound).not.toHaveBeenCalled();
+  });
+
+  it("all: a popped-out thread raises no toast in the main window", async () => {
+    await using app = muteSetup();
+    state.inApp = true;
+    focused = true;
+    app.start();
+    state.poppedOut = true;
+    setThreadMute(muteRef, "all");
+    app.set(running("run", { approval: "request-1" }));
+    expect(state.toast).not.toHaveBeenCalled();
+    setThreadMute(muteRef, "sound");
+    app.set(running("run", { approval: "request-2" }));
+    expect(state.toast).toHaveBeenCalledTimes(1);
+    expect(state.sound).not.toHaveBeenCalled();
+  });
 });

@@ -290,6 +290,7 @@ import { canShareWithGuestAtom } from "./chat/guestShareAvailability";
 import { openGuestShareDialog } from "./chat/guestShareDialogState";
 import { openUseInAnotherApp } from "./mcp/useInAnotherAppDialogStore";
 import { openSkillCandidates } from "./skillCandidates/skillCandidates.logic";
+import { useThreadMutePaletteItems } from "../mocha/threadMutePalette"; // mocha-layer: mute
 import { ProjectContentSearchDialog } from "./search/ProjectContentSearchDialog";
 import { primaryServerKeybindingsAtom } from "../state/server";
 import { resolveShortcutCommand, threadJumpIndexFromCommand } from "../keybindings";
@@ -2031,6 +2032,7 @@ function OpenCommandPaletteDialog(props: {
       openSkillCandidates();
     },
   });
+  actionItems.push(...useThreadMutePaletteItems(activeThreadRefForSubagents)); // mocha-layer: mute
 
   if (workflowsReachable) {
     actionItems.push({
