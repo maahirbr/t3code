@@ -396,3 +396,31 @@ html[data-mocha-look="sim"] [data-mocha-quota-header] {
     transition: none;
   }
 }
+
+/* mocha-layer: sim-lines
+   The sidebar plan sits at -z-10, so the sidebar plate must own the stacking context. */
+html[data-mocha-look="sim"] [data-app-sidebar] [data-slot="sidebar-inner"] {
+  position: relative;
+  isolation: isolate;
+}
+
+/* Header trace: a run-lane hairline whose bright segments step forward while the thread runs. */
+[data-mocha-sim-header-trace] {
+  background:
+    repeating-linear-gradient(90deg, var(--mocha-sim-hue) 0 24px, transparent 24px 48px),
+    color-mix(in srgb, var(--mocha-sim-hue) 40%, transparent);
+  animation: mocha-sim-trace 1.6s steps(6) infinite;
+}
+
+@keyframes mocha-sim-trace {
+  to {
+    background-position: 48px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-mocha-sim-header-trace] {
+    animation: none;
+    background: var(--mocha-sim-hue);
+  }
+}

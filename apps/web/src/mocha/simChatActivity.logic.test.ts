@@ -1,0 +1,45 @@
+import { describe, expect, it, vi } from "vite-plus/test";
+
+import {
+  SIM_SEND_FALLBACK_HUE,
+  emitMochaComposerSend,
+  isSimHeaderTraceVisible,
+  resolveSendPulseHue,
+  subscribeMochaComposerSend,
+} from "./simChatActivity.logic";
+
+describe("resolveSendPulseHue", () => {
+  it("maps each model family to its hue and falls back to solid white", () => {
+    expect(resolveSendPulseHue("claude-fable-5-2")).toBe("#fb58e2");
+    expect(resolveSendPulseHue("gemini-4-neon")).toBe("#30c3f8");
+    expect(resolveSendPulseHue("claude-sonnet-5-5")).toBe("#ffd200");
+    expect(resolveSendPulseHue("claude-opus-5-5")).toBe("#14e900");
+    expect(resolveSendPulseHue("gpt-5")).toBe(SIM_SEND_FALLBACK_HUE);
+    expect(resolveSendPulseHue(null)).toBe(SIM_SEND_FALLBACK_HUE);
+    expect(resolveSendPulseHue()).toBe(SIM_SEND_FALLBACK_HUE);
+  });
+});
+
+describe("composer send bus", () => {
+  it("delivers the resolved hue and stops after unsubscribe", () => {
+    const listener = vi.fn();
+    const unsubscribe = subscribeMochaComposerSend(listener);
+    emitMochaComposerSend("claude-opus-5-5");
+    expect(listener).toHaveBeenCalledWith("#14e900");
+    unsubscribe();
+    emitMochaComposerSend("claude-fable-5-2");
+    expect(listener).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("isSimHeaderTraceVisible", () => {
+  it("shows only in the sim look while the thread runs", () => {
+    expect(isSimHeaderTraceVisible("sim", "working")).toBe(true);
+    expect(isSimHeaderTraceVisible("sim", "preparing")).toBe(true);
+    expect(isSimHeaderTraceVisible("t3", "working")).toBe(false);
+    for (const status of ["waiting", "input", "approval", "ready", "failed"] as const) {
+      expect(isSimHeaderTraceVisible("sim", status)).toBe(false);
+    }
+    expect(isSimHeaderTraceVisible("sim", null)).toBe(false);
+  });
+});

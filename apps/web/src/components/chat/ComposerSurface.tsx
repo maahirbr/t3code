@@ -2,9 +2,12 @@ import type { ComponentProps } from "react";
 
 import { cn } from "~/lib/utils";
 
+import { SimComposerSendPulse } from "~/mocha/SimChatActivity"; // mocha-layer: sim-lines
+
 function Shell({
   contextRow = false,
   className,
+  children,
   ...props
 }: ComponentProps<"div"> & { contextRow?: boolean }) {
   return (
@@ -26,7 +29,10 @@ function Shell({
         className,
       )}
       {...props}
-    />
+    >
+      {children}
+      <SimComposerSendPulse /> {/* mocha-layer: sim-lines */}
+    </div>
   );
 }
 

@@ -368,6 +368,7 @@ import { useSideChat } from "./chat/useSideChat";
 import { sideThreadComposer, sideThreadKindOf } from "@t3tools/client-runtime/side-thread";
 import { useOpenSurfaceInMainView } from "../hooks/useOpenSurfaceInMainView";
 import { useRemoteOpenState } from "~/remoteOpen";
+import { SimChatHeaderTrace } from "~/mocha/SimChatActivity"; // mocha-layer: sim-lines
 import { shouldShowOpenInPicker } from "./chat/OpenInPicker.logic";
 import { useOpenFavoriteEditorShortcut } from "./chat/OpenInPickerShortcut";
 import {
@@ -4056,6 +4057,7 @@ export default function ChatView(props: ChatViewProps) {
                 : {})}
               {...(threadFindEnabled ? { onFindInThread: openThreadFindStable } : {})}
             />
+            <SimChatHeaderTrace thread={activeThreadShell} /> {/* mocha-layer: sim-lines */}
           </header>
         )}
 

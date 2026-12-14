@@ -124,6 +124,7 @@ import {
 import { useMultipleModelSend } from "./useMultipleModelSend";
 import type { SideChatMessage } from "./useSideChat";
 import { type ComposerDispatchMode } from "@t3tools/client-runtime/state/composer-dispatch";
+import { emitMochaComposerSend } from "~/mocha/simChatActivity.logic"; // mocha-layer: sim-lines
 import {
   getUploadedAttachments,
   refreshExpiredAttachmentUploads,
@@ -1656,6 +1657,7 @@ export function useComposerSend(input: ComposerSendInput) {
           )
         : null;
       if (backgroundThreadRef) beginBackgroundDraftSubmissionByRef(backgroundThreadRef);
+      emitMochaComposerSend(ctxSelectedModelSelection.model); // mocha-layer: sim-lines
       const startPromise = startThreadTurn({
         environmentId,
         input: {

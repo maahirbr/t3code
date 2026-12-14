@@ -69,7 +69,15 @@ function PlanLayer(props: {
  * The Sim floor plan: every room and corridor painted 1px larger in the line colour, then again in
  * the ground colour, so their union reads as one outline. Static: it redraws only on resize.
  */
-export function SimFloorPlan({ plan }: { readonly plan: SimFloorPlanSpec }) {
+export function SimFloorPlan({
+  plan,
+  ground = "var(--background)",
+  line = `color-mix(in srgb, #fff 5.5%, ${ground})`,
+}: {
+  readonly plan: SimFloorPlanSpec;
+  readonly ground?: string;
+  readonly line?: string;
+}) {
   const look = useMochaLook();
   const hostRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
@@ -103,7 +111,8 @@ export function SimFloorPlan({ plan }: { readonly plan: SimFloorPlanSpec }) {
       className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
     >
       {size ? (
-        <svg width={W} height={H} className="absolute inset-0 text-foreground/15">
+        // Block, so an unstyled host cannot grow by the inline baseline gap and loop the observer.
+        <svg width={W} height={H} display="block" className="absolute inset-0 text-foreground/15">
           {plan.dots ? (
             <>
               <defs>
@@ -120,13 +129,8 @@ export function SimFloorPlan({ plan }: { readonly plan: SimFloorPlanSpec }) {
               />
             </>
           ) : null}
-          <PlanLayer
-            rooms={rooms}
-            paths={paths}
-            grow={1}
-            paint="color-mix(in srgb, #fff 5.5%, var(--background))"
-          />
-          <PlanLayer rooms={rooms} paths={paths} grow={0} paint="var(--background)" />
+          <PlanLayer rooms={rooms} paths={paths} grow={1} paint={line} />
+          <PlanLayer rooms={rooms} paths={paths} grow={0} paint={ground} />
         </svg>
       ) : null}
     </div>
