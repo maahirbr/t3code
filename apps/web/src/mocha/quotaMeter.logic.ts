@@ -6,6 +6,8 @@ import {
   type LimitPresentations,
 } from "@t3tools/shared/usageLimits";
 
+import { forecastExhaustion, quotaWindowMs } from "./quotaForecast.logic";
+
 export const MOCHA_MODEL_COLORS = {
   neon: "#30c3f8",
   fable: "#fb58e2",
@@ -41,6 +43,7 @@ export interface QuotaDetailRow {
   readonly exhausted: boolean;
   readonly resetsAt: number | null;
   readonly resetLabel: string | null;
+  readonly exhaustsAt: number | null;
   readonly pinned: boolean;
 }
 
@@ -244,6 +247,7 @@ function buildDetailRows(
     const model = detailModel(driver, window);
     if (!model) return [];
     const resetsAt = earliestFutureReset(window, now);
+    const exhausted = isExhausted(window, now);
     return [
       {
         kind: window.kind,
@@ -252,9 +256,17 @@ function buildDetailRows(
         sublabel: KIND_SUBLABELS[window.kind] ?? null,
         color: MOCHA_MODEL_COLORS[model],
         usedPercent: clampPercent(window.usedPercent),
-        exhausted: isExhausted(window, now),
+        exhausted,
         resetsAt,
         resetLabel: formatQuotaReset(resetsAt, now),
+        exhaustsAt: exhausted
+          ? null
+          : forecastExhaustion({
+              usedPercent: window.usedPercent,
+              resetsAt,
+              windowMs: quotaWindowMs(window.kind),
+              now,
+            }),
       },
     ];
   });

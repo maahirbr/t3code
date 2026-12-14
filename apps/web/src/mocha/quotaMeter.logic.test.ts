@@ -173,6 +173,23 @@ describe("quotaMeter.logic", () => {
     expect(snapshot.noteKind).toBeNull();
   });
 
+  it("forecasts exhaustion only for rows that run out before their reset", () => {
+    const snapshot = deriveQuotaMeterSnapshot(
+      makePresentations([
+        antigravity([GEMINI_5H, GEMINI_WEEKLY]),
+        claude([SEVEN_DAY, fableScoped(80), opusScoped(100)]),
+      ]),
+      NOW,
+    );
+    expect(snapshot.details.map((row) => [row.model, row.exhaustsAt])).toEqual([
+      ["neon", null],
+      ["neon", null],
+      ["claude", null],
+      ["fable", Date.parse("2026-12-15T09:37:30.000Z")],
+      ["opus", null],
+    ]);
+  });
+
   it("never attributes Antigravity 3p windows to Neon", () => {
     const snapshot = deriveQuotaMeterSnapshot(
       makePresentations([antigravity([GEMINI_WEEKLY, { ...THIRD_PARTY_5H, usedPercent: 100 }])]),

@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { Popover, PopoverPopup, PopoverTrigger } from "../components/ui/popover";
 import { environmentPresentations } from "../state/presentation";
+import { formatForecastGap, formatForecastTime, pickEarliestForecast } from "./quotaForecast.logic";
 import {
   deriveQuotaMeterSnapshot,
   type QuotaModelKey,
@@ -31,6 +32,11 @@ function compactWindow(sublabel: string | null): string | null {
   if (sublabel === "weekly") return "7d";
   if (sublabel === "monthly") return "mo";
   return sublabel;
+}
+
+function quotaName(model: QuotaModelKey, sublabel: string | null): string {
+  const win = compactWindow(sublabel);
+  return win ? `${MODEL_NAMES[model]} ${win}` : MODEL_NAMES[model];
 }
 
 function QuotaLaneBar({
@@ -79,6 +85,19 @@ function QuotaNote({ kind }: { readonly kind: QuotaNoteKind }) {
   return <T>Neon out until reset</T>;
 }
 
+function ForecastSummary({
+  name,
+  time,
+  gap,
+}: {
+  readonly name: string;
+  readonly time: string;
+  readonly gap: string;
+}) {
+  const gt = useGT();
+  return <span>{gt`${{ name }} runs out ~${{ time }}, ${{ gap }} before reset`}</span>;
+}
+
 export function QuotaMeter() {
   const gt = useGT();
   const [now, setNow] = useState(() => Date.now());
@@ -89,6 +108,7 @@ export function QuotaMeter() {
   if (!snapshot.hasData) return null;
 
   const shownKeys = snapshot.lanes.map((lane) => lane.key);
+  const soonest = pickEarliestForecast(snapshot.details);
 
   return (
     <div data-mocha-quota="" className="shrink-0 border-t border-border/60 px-2.5 py-2">
@@ -197,13 +217,25 @@ export function QuotaMeter() {
                     <span className="whitespace-nowrap text-right font-mono text-2xs leading-3.75 tabular-nums text-muted-foreground">
                       {row.resetLabel ?? "-"}
                     </span>
+                    {row.exhaustsAt !== null ? (
+                      <span className="col-span-3 col-start-3 whitespace-nowrap text-right font-mono text-2xs leading-3.75 tabular-nums text-destructive">
+                        {`→ 100% ${formatForecastTime(row.exhaustsAt, now)}`}
+                      </span>
+                    ) : null}
                   </button>
                 );
               })}
             </div>
-            {snapshot.noteKind ? (
-              <div className="border-t border-border/60 pt-2 font-mono text-2xs leading-3.75 tracking-wide text-muted-foreground">
-                <QuotaNote kind={snapshot.noteKind} />
+            {snapshot.noteKind || soonest ? (
+              <div className="grid gap-1 border-t border-border/60 pt-2 font-mono text-2xs leading-3.75 tracking-wide text-muted-foreground">
+                {snapshot.noteKind ? <QuotaNote kind={snapshot.noteKind} /> : null}
+                {soonest ? (
+                  <ForecastSummary
+                    name={quotaName(soonest.model, soonest.sublabel)}
+                    time={formatForecastTime(soonest.exhaustsAt, now)}
+                    gap={formatForecastGap(soonest.resetsAt - soonest.exhaustsAt)}
+                  />
+                ) : null}
               </div>
             ) : null}
           </div>
