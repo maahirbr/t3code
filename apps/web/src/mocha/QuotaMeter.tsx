@@ -25,7 +25,13 @@ const MODEL_NAMES: Record<QuotaModelKey, string> = {
 const BAR_HEIGHT = "var(--mocha-bar-height, 4px)";
 const BAR_SHAPE = { height: BAR_HEIGHT, borderRadius: `calc(${BAR_HEIGHT} / 2)` } as const;
 const MONO_LABEL =
-  "font-mono text-2xs leading-3.75 tracking-wider uppercase tabular-nums text-muted-foreground";
+  "font-mono text-2xs leading-3.75 tracking-wide uppercase tabular-nums text-muted-foreground";
+
+function compactWindow(sublabel: string | null): string | null {
+  if (sublabel === "weekly") return "7d";
+  if (sublabel === "monthly") return "mo";
+  return sublabel;
+}
 
 function QuotaLaneBar({
   color,
@@ -102,22 +108,18 @@ export function QuotaMeter() {
             </span>
           ) : null}
           {snapshot.lanes.map((lane) => {
-            const name = lane.sublabel
-              ? `${MODEL_NAMES[lane.model]} ${lane.sublabel}`
-              : MODEL_NAMES[lane.model];
+            const win = compactWindow(lane.sublabel);
+            const name = win ? `${MODEL_NAMES[lane.model]} ${win}` : MODEL_NAMES[lane.model];
             return (
               <div key={lane.key} className="grid gap-1">
-                <div className={`flex items-center justify-between gap-2 ${MONO_LABEL}`}>
-                  <span>
-                    {lane.exhausted
-                      ? gt`${{ name }} out`
-                      : gt`${{ name }} ${{ percent: lane.usedPercent }}%`}
+                <div
+                  className={`grid grid-cols-[minmax(0,1fr)_2.5rem_6.25rem] items-baseline gap-x-1.5 whitespace-nowrap ${MONO_LABEL}`}
+                >
+                  <span className="truncate">{name}</span>
+                  <span className={lane.exhausted ? "text-right text-destructive" : "text-right"}>
+                    {lane.exhausted ? gt`out` : `${lane.usedPercent}%`}
                   </span>
-                  {lane.resetLabel ? (
-                    <span>
-                      {lane.exhausted ? lane.resetLabel : gt`resets ${{ reset: lane.resetLabel }}`}
-                    </span>
-                  ) : null}
+                  <span className="text-right">{lane.resetLabel ?? "-"}</span>
                 </div>
                 <QuotaLaneBar
                   color={lane.color}
@@ -152,13 +154,14 @@ export function QuotaMeter() {
             <div className="grid gap-0.5">
               {snapshot.details.map((row) => {
                 const name = MODEL_NAMES[row.model];
+                const win = compactWindow(row.sublabel);
                 return (
                   <button
                     key={row.key}
                     type="button"
                     aria-pressed={row.pinned}
                     onClick={() => togglePinnedQuotaKey(row.key, snapshot.details, shownKeys)}
-                    className="-mx-1 flex cursor-pointer items-center gap-2.5 rounded-sm px-1 py-1 text-left transition-colors duration-200 ease-out hover:bg-accent/50 focus-visible:outline-1 focus-visible:outline-ring"
+                    className="-mx-1 grid cursor-pointer grid-cols-[auto_6.5rem_minmax(0,1fr)_2.5rem_6.25rem] items-center gap-x-2 rounded-sm px-1 py-1 text-left transition-colors duration-200 ease-out hover:bg-accent/50 focus-visible:outline-1 focus-visible:outline-ring"
                   >
                     <span
                       aria-hidden
@@ -169,13 +172,13 @@ export function QuotaMeter() {
                           : { boxShadow: "inset 0 0 0 1px var(--border)" }
                       }
                     />
-                    <div className="w-28 shrink-0 whitespace-nowrap text-xs text-foreground">
+                    <span className="truncate whitespace-nowrap text-xs text-foreground">
                       <span>{name}</span>
-                      {row.sublabel ? (
-                        <span className="ml-1 text-2xs text-muted-foreground">{row.sublabel}</span>
+                      {win ? (
+                        <span className="ml-1 text-2xs text-muted-foreground">{win}</span>
                       ) : null}
-                    </div>
-                    <div className="min-w-0 flex-1">
+                    </span>
+                    <div className="min-w-0">
                       <QuotaLaneBar
                         color={row.color}
                         usedPercent={row.usedPercent}
@@ -185,17 +188,14 @@ export function QuotaMeter() {
                     <span
                       className={
                         row.exhausted
-                          ? "shrink-0 font-mono text-2xs leading-3.75 tabular-nums text-destructive"
-                          : "shrink-0 font-mono text-2xs leading-3.75 tabular-nums text-muted-foreground"
+                          ? "whitespace-nowrap text-right font-mono text-2xs leading-3.75 tabular-nums text-destructive"
+                          : "whitespace-nowrap text-right font-mono text-2xs leading-3.75 tabular-nums text-muted-foreground"
                       }
                     >
-                      {row.exhausted
-                        ? row.resetLabel
-                          ? gt`out · ${{ reset: row.resetLabel }}`
-                          : gt`out`
-                        : row.resetLabel
-                          ? `${row.usedPercent}% · ${row.resetLabel}`
-                          : `${row.usedPercent}%`}
+                      {row.exhausted ? gt`out` : `${row.usedPercent}%`}
+                    </span>
+                    <span className="whitespace-nowrap text-right font-mono text-2xs leading-3.75 tabular-nums text-muted-foreground">
+                      {row.resetLabel ?? "-"}
                     </span>
                   </button>
                 );

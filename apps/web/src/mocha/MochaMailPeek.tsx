@@ -87,8 +87,14 @@ export function MochaMailPeek(props: { readonly now: number }) {
               ) : (
                 <span className="truncate text-foreground">{item.subject}</span>
               )}
-              <span className={cn(MOCHA_MONO_LABEL, "truncate normal-case")}>
-                {`${item.from} · ${formatGlanceTime(item.time)}`}
+              <span
+                className={cn(
+                  MOCHA_MONO_LABEL,
+                  "flex items-baseline justify-between gap-2 normal-case",
+                )}
+              >
+                <span className="min-w-0 truncate">{item.from}</span>
+                <span className="shrink-0 tabular-nums">{formatGlanceTime(item.time)}</span>
               </span>
             </li>
           ))}
@@ -98,7 +104,7 @@ export function MochaMailPeek(props: { readonly now: number }) {
         <ul className="grid gap-1">
           {events.map((event) => (
             <li key={event.id} className="flex items-baseline gap-2 text-xs">
-              <span className="shrink-0 font-mono text-2xs tabular-nums text-muted-foreground">
+              <span className="w-11 shrink-0 font-mono text-2xs tabular-nums text-muted-foreground">
                 {formatGlanceTime(event.startsAt)}
               </span>
               <span className="min-w-0 flex-1 truncate text-foreground">{event.title}</span>

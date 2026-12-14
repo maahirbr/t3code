@@ -92,11 +92,17 @@ export function MacJobsPanel(props: { readonly now: number }) {
           ))}
         </ul>
       ) : null}
-      {status.staleHours !== null || (status.next && nextAt) ? (
-        <p className={MOCHA_MONO_LABEL}>
-          {status.staleHours !== null
-            ? gt`Report ${{ hours: status.staleHours }}h old`
-            : gt`Next · ${{ title: status.next?.title ?? "" }} · ${{ at: nextAt ?? "" }}`}
+      {status.staleHours !== null ? (
+        <p className={MOCHA_MONO_LABEL}>{gt`Report ${{ hours: status.staleHours }}h old`}</p>
+      ) : status.next && nextAt ? (
+        <p
+          className={cn(
+            MOCHA_MONO_LABEL,
+            "flex items-baseline justify-between gap-2 whitespace-nowrap",
+          )}
+        >
+          <span className="min-w-0 truncate">{gt`Next · ${{ title: status.next.title }}`}</span>
+          <span className="shrink-0 tabular-nums">{nextAt}</span>
         </p>
       ) : null}
     </section>

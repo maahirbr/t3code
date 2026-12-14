@@ -254,18 +254,16 @@ function SubagentRowBranch(props: SubagentRowProps & { id: string }) {
             aria-current={active ? "page" : undefined}
             onClick={() => openChild(child)}
             className={cn(
-              "flex w-full cursor-pointer items-center gap-2 rounded px-1.5 py-1 text-left text-xs outline-none hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+              "grid w-full cursor-pointer grid-cols-[auto_minmax(0,1fr)_2.75rem_3.5rem] items-center gap-x-2 rounded px-1.5 py-1 text-left text-xs outline-none hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
               active ? "bg-accent text-foreground" : "text-foreground/85",
             )}
           >
             <SubagentStatusSquare child={child} />
-            <span className="min-w-0 flex-1 truncate">{child.title}</span>
-            {child.modelTag === null ? null : (
-              <span className="shrink-0 font-mono text-3xs text-muted-foreground/75">
-                {child.modelTag}
-              </span>
-            )}
-            <span className="w-14 shrink-0 text-right font-mono text-3xs text-muted-foreground tabular-nums">
+            <span className="min-w-0 truncate">{child.title}</span>
+            <span className="truncate text-right font-mono text-3xs text-muted-foreground/75">
+              {child.modelTag ?? ""}
+            </span>
+            <span className="whitespace-nowrap text-right font-mono text-3xs text-muted-foreground tabular-nums">
               <SubagentStateLabel child={child} />
             </span>
           </button>

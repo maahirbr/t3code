@@ -1,6 +1,7 @@
 import { useAtomValue } from "@effect/atom-react";
 import { scopedProjectKey, scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { deriveThreadTitleSeed } from "@t3tools/client-runtime/operations";
+import { isScratchProject } from "@t3tools/client-runtime/state/projects";
 import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
@@ -12,7 +13,18 @@ import * as Schema from "effect/Schema";
 import { T, useGT } from "gt-react";
 import { useState, type Ref } from "react";
 
+import {
+  Select,
+  SelectGroup,
+  SelectGroupLabel,
+  SelectItem,
+  SelectPopup,
+  SelectSeparator,
+  SelectTrigger,
+  SelectValue,
+} from "../components/ui/select";
 import { useLocalStorage } from "../hooks/useLocalStorage";
+import { useScratchProject } from "../hooks/useScratchProject";
 import { cn, newMessageId, newThreadId } from "../lib/utils";
 import {
   providerInstanceEntriesFor,
@@ -30,15 +42,32 @@ import { deriveResetReadouts, quotaBadge } from "./mochaHome.logic";
 import { useMochaLook } from "./mochaLook";
 import { MOCHA_MONO_LABEL } from "./MochaSectionLabel";
 import { deriveQuotaMeterSnapshot } from "./quotaMeter.logic";
-import { resolveSimModelFamily } from "./simThreadStatus.logic";
+import {
+  resolveSimModelFamily,
+  SIM_MODEL_HUES,
+  type SimModelFamily,
+} from "./simThreadStatus.logic";
 
 export const LAUNCH_PROJECT_STORAGE_KEY = "mocha:home-launch-project:v1";
 const ProjectKeySchema = Schema.NullOr(Schema.String);
 
-const FIELD =
-  "h-7 min-w-0 cursor-pointer rounded-(--control-radius) bg-transparent px-1.5 font-mono text-xs text-foreground outline-none hover:bg-accent focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
-
 const modelKey = (instanceId: string, model: string) => `${instanceId}\u0000${model}`;
+
+function parentFolderLabel(workspaceRoot: string): string | null {
+  const parts = workspaceRoot.split(/[\\/]/).filter(Boolean);
+  return parts.length >= 2 ? (parts[parts.length - 2] ?? null) : null;
+}
+
+function ModelSquare({ family }: { readonly family: SimModelFamily }) {
+  if (family === "unknown") return null;
+  return (
+    <span
+      aria-hidden
+      className="size-2 shrink-0 rounded-xs"
+      style={{ backgroundColor: SIM_MODEL_HUES[family] }}
+    />
+  );
+}
 
 /** One line above the Home grid: project, model, prompt, Enter. Starts the thread and opens it. */
 export function MochaQuickLaunch(props: {
@@ -48,7 +77,8 @@ export function MochaQuickLaunch(props: {
   const gt = useGT();
   const navigate = useNavigate();
   const sim = useMochaLook() === "sim";
-  const projects = useProjects().filter((project) => !project.archivedAt);
+  const { scratchWorkspaceRootFor } = useScratchProject();
+  const activeProjects = useProjects().filter((project) => !project.archivedAt);
   const configs = useAtomValue(environmentServerConfigsAtom);
   const presentations = useAtomValue(environmentPresentations.presentationsWithProvidersAtom);
   const readouts = deriveResetReadouts(deriveQuotaMeterSnapshot(presentations, props.now).lanes);
@@ -63,10 +93,37 @@ export function MochaQuickLaunch(props: {
   const [error, setError] = useState<string | null>(null);
   const startTurn = useOrchestrationCommand(threadEnvironment.startTurn, { reportFailure: false });
 
-  const keyOf = (project: (typeof projects)[number]) =>
-    scopedProjectKey({ environmentId: project.environmentId, projectId: project.id });
-  const project =
-    projects.find((candidate) => keyOf(candidate) === storedProjectKey) ?? projects[0] ?? null;
+  const keyOf = (candidate: (typeof activeProjects)[number]) =>
+    scopedProjectKey({ environmentId: candidate.environmentId, projectId: candidate.id });
+  const isScratch = (candidate: (typeof activeProjects)[number]) =>
+    Boolean(candidate.isScratch) ||
+    isScratchProject(candidate, scratchWorkspaceRootFor(candidate.environmentId));
+
+  const repoProjects = activeProjects.filter((candidate) => !isScratch(candidate));
+  const scratchProject = activeProjects.find((candidate) => isScratch(candidate)) ?? null;
+  const titleCounts = new Map<string, number>();
+  for (const candidate of repoProjects) {
+    titleCounts.set(candidate.title, (titleCounts.get(candidate.title) ?? 0) + 1);
+  }
+  const repoEntries = repoProjects.map((candidate) => {
+    const duplicate = (titleCounts.get(candidate.title) ?? 0) > 1;
+    const parent = duplicate ? parentFolderLabel(candidate.workspaceRoot) : null;
+    return {
+      key: keyOf(candidate),
+      project: candidate,
+      label: parent ? `${candidate.title} (${parent})` : candidate.title,
+    };
+  });
+  const scratchEntry = scratchProject
+    ? { key: keyOf(scratchProject), project: scratchProject, label: gt`Chat (no repo)` }
+    : null;
+  const selectableEntries = scratchEntry ? [...repoEntries, scratchEntry] : repoEntries;
+  const selectedEntry =
+    selectableEntries.find((entry) => entry.key === storedProjectKey) ??
+    repoEntries[0] ??
+    scratchEntry ??
+    null;
+  const project = selectedEntry?.project ?? null;
   const canOperate = useEnvironmentScope(
     project?.environmentId ?? null,
     AuthOrchestrationOperateScope,
@@ -84,12 +141,13 @@ export function MochaQuickLaunch(props: {
       entry.models.map((model) => {
         const family = resolveSimModelFamily(model.slug, entry.instanceId);
         const badge = quotaBadge(family, readouts);
+        const shortName = model.shortName ?? model.name;
         return {
           key: modelKey(entry.instanceId, model.slug),
           selection: { instanceId: entry.instanceId, model: model.slug },
-          label: [entry.displayName, model.shortName ?? model.name, badge]
-            .filter(Boolean)
-            .join(" · "),
+          family,
+          shortLabel: shortName,
+          menuLabel: `${entry.displayName} · ${shortName}`,
           badge,
         };
       }),
@@ -170,37 +228,97 @@ export function MochaQuickLaunch(props: {
         void launch();
       }}
     >
-      <select
-        aria-label={gt`Project`}
-        value={project ? keyOf(project) : ""}
-        disabled={projects.length === 0}
-        onChange={(event) => {
-          setStoredProjectKey(event.currentTarget.value);
-          setPickedModel(null);
-        }}
-        className={cn(FIELD, "max-w-40")}
-      >
-        {projects.length === 0 ? <option value="">{gt`No projects`}</option> : null}
-        {projects.map((candidate) => (
-          <option key={keyOf(candidate)} value={keyOf(candidate)}>
-            {candidate.title}
-          </option>
-        ))}
-      </select>
-      <select
-        aria-label={gt`Model`}
-        value={selected?.key ?? ""}
-        disabled={options.length === 0}
-        onChange={(event) => setPickedModel(event.currentTarget.value)}
-        className={cn(FIELD, "max-w-56")}
-      >
-        {options.length === 0 ? <option value="">{gt`No models`}</option> : null}
-        {options.map((option) => (
-          <option key={option.key} value={option.key}>
-            {option.label}
-          </option>
-        ))}
-      </select>
+      <div className="max-w-44 shrink-0">
+        <Select
+          value={selectedEntry?.key ?? ""}
+          disabled={selectableEntries.length === 0}
+          onValueChange={(nextKey) => {
+            if (!nextKey) return;
+            setStoredProjectKey(nextKey);
+            setPickedModel(null);
+          }}
+        >
+          <SelectTrigger variant="ghost" size="compact" aria-label={gt`Project`}>
+            <SelectValue>
+              <span className="truncate font-mono text-xs">
+                {selectedEntry?.label ?? gt`No projects`}
+              </span>
+            </SelectValue>
+          </SelectTrigger>
+          <SelectPopup alignItemWithTrigger={false} matchTriggerWidth={false}>
+            {repoEntries.length > 0 ? (
+              <SelectGroup>
+                <SelectGroupLabel>
+                  <T>Projects</T>
+                </SelectGroupLabel>
+                {repoEntries.map((entry) => (
+                  <SelectItem key={entry.key} value={entry.key}>
+                    <span className="truncate font-mono text-xs">{entry.label}</span>
+                  </SelectItem>
+                ))}
+              </SelectGroup>
+            ) : null}
+            {scratchEntry !== null ? (
+              <>
+                {repoEntries.length > 0 ? <SelectSeparator /> : null}
+                <SelectGroup>
+                  <SelectGroupLabel>
+                    <T>Scratch</T>
+                  </SelectGroupLabel>
+                  <SelectItem value={scratchEntry.key}>
+                    <span className="truncate font-mono text-xs">{scratchEntry.label}</span>
+                  </SelectItem>
+                </SelectGroup>
+              </>
+            ) : null}
+          </SelectPopup>
+        </Select>
+      </div>
+      <div className="max-w-56 shrink-0">
+        <Select
+          value={selected?.key ?? ""}
+          disabled={options.length === 0}
+          onValueChange={(nextKey) => {
+            if (!nextKey) return;
+            setPickedModel(nextKey);
+          }}
+        >
+          <SelectTrigger variant="ghost" size="compact" aria-label={gt`Model`}>
+            <SelectValue>
+              {selected ? (
+                <span className="inline-flex min-w-0 items-center gap-1.5 font-mono text-xs">
+                  <ModelSquare family={selected.family} />
+                  <span className="truncate">{selected.shortLabel}</span>
+                </span>
+              ) : (
+                <span className="font-mono text-xs">{gt`No models`}</span>
+              )}
+            </SelectValue>
+          </SelectTrigger>
+          <SelectPopup alignItemWithTrigger={false} matchTriggerWidth={false}>
+            {options.map((option) => (
+              <SelectItem key={option.key} value={option.key}>
+                <span className="flex min-w-0 items-center justify-between gap-3 font-mono text-xs">
+                  <span className="inline-flex min-w-0 items-center gap-2">
+                    <ModelSquare family={option.family} />
+                    <span className="truncate">{option.menuLabel}</span>
+                  </span>
+                  {option.badge ? (
+                    <span
+                      className={cn(
+                        "shrink-0 tabular-nums text-2xs",
+                        option.badge === "OUT" ? "text-destructive" : "text-muted-foreground",
+                      )}
+                    >
+                      {option.badge}
+                    </span>
+                  ) : null}
+                </span>
+              </SelectItem>
+            ))}
+          </SelectPopup>
+        </Select>
+      </div>
       {selected?.badge ? (
         <span
           className={cn(MOCHA_MONO_LABEL, selected.badge === "OUT" && "text-destructive")}

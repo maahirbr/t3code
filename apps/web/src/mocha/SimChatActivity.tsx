@@ -1,74 +1,156 @@
 import {
   resolveThreadListStatus,
+  type ThreadListStatus,
   type ThreadListStatusInput,
 } from "@t3tools/client-runtime/state/thread-status";
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useRef } from "react";
 
+import { cn } from "~/lib/utils";
 import { readMochaLook, useMochaLook } from "./mochaLook";
-import { isSimHeaderTraceVisible, subscribeMochaComposerSend } from "./simChatActivity.logic";
+import {
+  isSimHeaderTraceVisible,
+  resolveSimHeaderTraceEvent,
+  subscribeMochaComposerSend,
+} from "./simChatActivity.logic";
 import { resolveSimModelFamily, resolveSimModelHue } from "./simThreadStatus.logic";
 
 const prefersReducedMotion = () =>
   typeof window === "undefined" || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** One 350ms sweep along the composer's top edge per send; idle, it is an empty clipped strip. */
+/** Tactile comet sweep + perimeter flash on send across both Mocha and T3 looks; zero idle work. */
 export function SimComposerSendPulse() {
   const look = useMochaLook();
   const barRef = useRef<HTMLSpanElement>(null);
+  const ringRef = useRef<HTMLSpanElement>(null);
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Sends arrive on a module event bus outside React.
   useEffect(() => {
-    if (look !== "sim") return;
-    let running: Animation | null = null;
+    let runningBar: Animation | null = null;
+    let runningRing: Animation | null = null;
     const unsubscribe = subscribeMochaComposerSend((hue) => {
       const bar = barRef.current;
-      if (!bar || readMochaLook() !== "sim" || prefersReducedMotion()) return;
-      running?.cancel();
-      bar.style.backgroundColor = hue;
-      running = bar.animate(
-        [{ transform: "translateX(-100%)" }, { transform: "translateX(100%)" }],
-        { duration: 350, easing: "cubic-bezier(.23,1,.32,1)" },
+      const ring = ringRef.current;
+      if (!bar || !ring || prefersReducedMotion()) return;
+      runningBar?.cancel();
+      runningRing?.cancel();
+      bar.style.background = `linear-gradient(90deg, transparent 0%, color-mix(in srgb, ${hue} 32%, transparent) 38%, ${hue} 86%, #ffffff 100%)`;
+      runningBar = bar.animate(
+        [
+          { transform: "translateX(-100%)", opacity: 1 },
+          { transform: "translateX(200%)", opacity: 0.9 },
+        ],
+        { duration: 420, easing: "cubic-bezier(.23,1,.32,1)" },
+      );
+      ring.style.boxShadow = `inset 0 0 0 1px ${hue}`;
+      runningRing = ring.animate(
+        [{ opacity: readMochaLook() === "sim" ? 0.5 : 0.3 }, { opacity: 0 }],
+        { duration: 280, easing: "cubic-bezier(.23,1,.32,1)" },
       );
     });
     return () => {
       unsubscribe();
-      running?.cancel();
+      runningBar?.cancel();
+      runningRing?.cancel();
     };
-  }, [look]);
+  }, []);
 
-  if (look !== "sim") return null;
   return (
     <span
       aria-hidden
       data-mocha-sim-send-pulse=""
-      className="pointer-events-none absolute inset-x-0 top-0 z-20 h-[2px] overflow-hidden"
+      className={cn(
+        "pointer-events-none absolute inset-0 z-20 overflow-hidden",
+        look === "sim" ? "rounded-sm" : "rounded-2xl",
+      )}
     >
-      <span ref={barRef} className="absolute inset-0 -translate-x-full" />
+      <span ref={barRef} className="absolute top-0 left-0 h-[2px] w-[58%] -translate-x-full" />
+      <span ref={ringRef} className="absolute inset-0 rounded-[inherit] opacity-0" />
     </span>
   );
 }
 
 type HeaderTraceThread = ThreadListStatusInput & {
+  readonly id?: string;
   readonly modelSelection: { readonly model: string; readonly instanceId: string };
 };
 
-/** A 2px hairline on the chat header's bottom edge while the open thread runs. */
+/**
+ * Quiet chat header trace in Mocha mode: one sweep on run start, a 1px resting hairline while
+ * running, and a brief fade on completion instead of a continuous animation.
+ */
 export function SimChatHeaderTrace({ thread }: { readonly thread: HeaderTraceThread | null }) {
   const look = useMochaLook();
   const status = thread ? resolveThreadListStatus(thread) : null;
-  if (!thread || !isSimHeaderTraceVisible(look, status)) return null;
-  const hue = resolveSimModelHue(
-    resolveSimModelFamily(
-      thread.modelSelection.model,
-      thread.runtime?.providerInstanceId ?? thread.modelSelection.instanceId,
-    ),
+  const threadId = thread?.id ?? thread?.modelSelection.instanceId ?? null;
+  const hue = thread
+    ? resolveSimModelHue(
+        resolveSimModelFamily(
+          thread.modelSelection.model,
+          thread.runtime?.providerInstanceId ?? thread.modelSelection.instanceId,
+        ),
+      )
+    : "#f2f2f2";
+  const prevRef = useRef<{ id: string | null; status: ThreadListStatus | null }>({
+    id: threadId,
+    status,
+  });
+  const sweepRef = useRef<HTMLSpanElement>(null);
+  const settleRef = useRef<HTMLSpanElement>(null);
+  const sweepAnimRef = useRef<Animation | null>(null);
+  const settleAnimRef = useRef<Animation | null>(null);
+
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- One-shot WAAPI sweep on status transitions outside React state.
+  useEffect(() => {
+    const prev = prevRef.current;
+    prevRef.current = { id: threadId, status };
+    if (look !== "sim" || !threadId || prev.id !== threadId || prefersReducedMotion()) return;
+    const event = resolveSimHeaderTraceEvent(prev.status, status);
+    if (event === "start") {
+      const sweep = sweepRef.current;
+      if (!sweep) return;
+      sweepAnimRef.current?.cancel();
+      sweep.style.background = `linear-gradient(90deg, transparent 0%, color-mix(in srgb, ${hue} 35%, transparent) 40%, ${hue} 90%, #ffffff 100%)`;
+      sweepAnimRef.current = sweep.animate(
+        [{ transform: "translateX(-100%)" }, { transform: "translateX(200%)" }],
+        { duration: 550, easing: "cubic-bezier(.23,1,.32,1)" },
+      );
+    } else if (event === "finish") {
+      const settle = settleRef.current;
+      if (!settle) return;
+      settleAnimRef.current?.cancel();
+      settle.style.backgroundColor = status === "failed" ? "#f2423c" : hue;
+      settleAnimRef.current = settle.animate(
+        [{ opacity: 0 }, { opacity: 0.6, offset: 0.22 }, { opacity: 0 }],
+        { duration: 650, easing: "ease-out" },
+      );
+    }
+  }, [hue, look, status, threadId]);
+
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Cancels in-flight WAAPI header trace animations on unmount.
+  useEffect(
+    () => () => {
+      sweepAnimRef.current?.cancel();
+      settleAnimRef.current?.cancel();
+    },
+    [],
   );
+
+  if (look !== "sim" || !thread) return null;
+  const visible = isSimHeaderTraceVisible(look, status);
   return (
     <span
       aria-hidden
       data-mocha-sim-header-trace=""
       className="pointer-events-none absolute inset-x-0 -bottom-px z-10 h-[2px] overflow-hidden"
-      style={{ "--mocha-sim-hue": hue } as CSSProperties}
-    />
+    >
+      {visible ? (
+        <span
+          className="absolute inset-x-0 bottom-0 h-px"
+          style={{ backgroundColor: `color-mix(in srgb, ${hue} 20%, transparent)` }}
+        />
+      ) : null}
+      <span ref={sweepRef} className="absolute bottom-0 left-0 h-[2px] w-[55%] -translate-x-full" />
+      <span ref={settleRef} className="absolute inset-x-0 bottom-0 h-[1.5px] opacity-0" />
+    </span>
   );
 }

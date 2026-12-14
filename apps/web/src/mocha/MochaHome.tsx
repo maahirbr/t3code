@@ -78,7 +78,7 @@ const HOME_PLAN: SimFloorPlanSpec = {
 const HUE_VAR = (hue: string) => ({ "--mocha-home-hue": hue }) as CSSProperties;
 
 const ACTION =
-  "cursor-pointer rounded-(--control-radius) px-2 py-1 outline-none transition-colors duration-200 ease-out hover:bg-accent hover:text-foreground focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring";
+  "shrink-0 whitespace-nowrap cursor-pointer rounded-(--control-radius) px-2 py-1 outline-none transition-colors duration-200 ease-out hover:bg-accent hover:text-foreground focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring";
 
 function KindLabel({ kind }: { readonly kind: NeedsYouKind }) {
   switch (kind) {

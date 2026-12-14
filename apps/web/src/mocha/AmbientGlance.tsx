@@ -29,7 +29,7 @@ const REFRESH_MS = 60_000;
 const MONO_LABEL =
   "font-mono text-2xs leading-3.75 tracking-wider uppercase tabular-nums text-muted-foreground";
 const TAG =
-  "shrink-0 rounded-xs px-1.5 py-px font-mono text-2xs leading-3.75 tracking-wider uppercase";
+  "w-10 shrink-0 rounded-xs px-1.5 py-px text-center font-mono text-2xs leading-3.75 tracking-wider uppercase";
 const ROW_LINK =
   "min-w-0 truncate rounded-sm transition-colors duration-200 ease-out hover:text-foreground focus-visible:outline-1 focus-visible:outline-ring";
 
@@ -246,9 +246,10 @@ export function AmbientGlance() {
                       <FeedLink url={mail.url} className="text-xs text-foreground">
                         {mail.subject}
                       </FeedLink>
-                      <span className={`truncate ${MONO_LABEL}`}>
-                        {mail.from} · {formatGlanceTime(mail.time)}
-                      </span>
+                      <div className={`flex items-baseline justify-between gap-2 ${MONO_LABEL}`}>
+                        <span className="min-w-0 truncate">{mail.from}</span>
+                        <span className="shrink-0 tabular-nums">{formatGlanceTime(mail.time)}</span>
+                      </div>
                     </div>
                   ))}
                 </Section>
@@ -257,7 +258,7 @@ export function AmbientGlance() {
                 <Section label={<T>[ Next ]</T>}>
                   {snapshot.events.map((event) => (
                     <div key={event.id} className="flex min-w-0 items-baseline gap-2">
-                      <span className="shrink-0 font-mono text-2xs leading-3.75 tabular-nums text-muted-foreground">
+                      <span className="w-11 shrink-0 font-mono text-2xs leading-3.75 tabular-nums text-muted-foreground">
                         {formatGlanceTime(event.startsAt)}
                       </span>
                       <span className="min-w-0 flex-1 truncate text-xs text-foreground">

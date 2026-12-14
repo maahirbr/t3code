@@ -397,32 +397,85 @@ html[data-mocha-look="sim"] [data-mocha-quota-header] {
   }
 }
 
-/* mocha-layer: sim-lines
-   The sidebar plan sits at -z-10, so the sidebar plate must own the stacking context. */
-html[data-mocha-look="sim"] [data-app-sidebar] [data-slot="sidebar-inner"] {
-  position: relative;
-  isolation: isolate;
+/* mocha-layer: sim-dropdowns
+   Unify selects, menus, comboboxes, popovers and inputs under flat Mocha OS hardware tokens. */
+html.dark[data-mocha-look="sim"]
+  :is(
+    [data-slot="select-popup"] .dropdown-glass,
+    [data-slot="menu-popup"],
+    [data-slot="combobox-popup"],
+    [data-slot="popover-popup"],
+    [data-slot="autocomplete-popup"],
+    [data-slot="command-dialog-popup"]
+  ) {
+  --popover: #181818;
+  --dropdown-glass-surface: #181818;
+  border-radius: 6px;
+  background-color: #181818;
+  border: 1px solid rgb(255 255 255 / 14%);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
-/* Header trace: a run-lane hairline whose bright segments step forward while the thread runs. */
-[data-mocha-sim-header-trace] {
-  background:
-    repeating-linear-gradient(90deg, var(--mocha-sim-hue) 0 24px, transparent 24px 48px),
-    color-mix(in srgb, var(--mocha-sim-hue) 40%, transparent);
-  animation: mocha-sim-trace 1.6s steps(6) infinite;
+html.dark[data-mocha-look="sim"]
+  :is([data-slot="select-scroll-up-arrow"], [data-slot="select-scroll-down-arrow"])::before {
+  --popover: #181818;
 }
 
-@keyframes mocha-sim-trace {
-  to {
-    background-position: 48px 0;
-  }
+html.dark[data-mocha-look="sim"]
+  :is(
+    [data-slot="select-item"],
+    [data-slot="menu-item"],
+    [data-slot="menu-checkbox-item"],
+    [data-slot="menu-radio-item"],
+    [data-slot="menu-sub-trigger"],
+    [data-slot="combobox-item"],
+    [data-slot="autocomplete-item"],
+    [data-slot="command-item"]
+  ) {
+  border-radius: 4px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  [data-mocha-sim-header-trace] {
-    animation: none;
-    background: var(--mocha-sim-hue);
-  }
+html.dark[data-mocha-look="sim"]
+  :is(
+    [data-slot="select-item"],
+    [data-slot="menu-item"],
+    [data-slot="menu-checkbox-item"],
+    [data-slot="menu-radio-item"],
+    [data-slot="menu-sub-trigger"],
+    [data-slot="combobox-item"],
+    [data-slot="autocomplete-item"],
+    [data-slot="command-item"]
+  )[data-highlighted] {
+  background-color: #262626;
+  color: #f2f2f2;
+}
+
+html[data-mocha-look="sim"]
+  :is(
+    [data-slot="select-group-label"],
+    [data-slot="menu-group-label"],
+    [data-slot="combobox-group-label"],
+    [data-slot="autocomplete-group-label"],
+    [data-slot="command-group-label"]
+  ) {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+html[data-mocha-look="sim"]
+  :is(
+    [data-slot="select-trigger"],
+    [data-slot="select-trigger"]::before,
+    [data-slot="input"],
+    [data-slot="textarea"]
+  ) {
+  border-radius: 4px;
+  box-shadow: none;
 }
 
 /* mocha-layer: sim-chips
@@ -541,4 +594,191 @@ html.dark[data-mocha-look="sim"]
   --mocha-chip-accent: #b8b8b8;
   border-style: dashed;
   opacity: 0.78;
+}
+
+/* mocha-layer: t3-bridge
+   Subtle Mocha semantic chip pills when T3 native look is active (dark and light). */
+html[data-mocha-look="t3"] [data-slot="context-chip"][data-chip-shape="inline"] {
+  --mocha-chip-accent: var(--context-chip-accent, currentColor);
+  padding: 1px 5px;
+  margin-inline: 1px;
+  gap: 0.3em;
+  border-radius: 5px;
+  font-weight: 550;
+  background-color: color-mix(in srgb, var(--mocha-chip-accent) 11%, transparent);
+  border: 1px solid color-mix(in srgb, var(--mocha-chip-accent) 26%, transparent);
+}
+
+html[data-mocha-look="t3"] [data-slot="context-chip"][data-chip-shape="inline"] > svg {
+  color: var(--mocha-chip-accent);
+}
+
+html[data-mocha-look="t3"]
+  :is(button, a, [data-popup-open])[data-slot="context-chip"][data-chip-shape="inline"]:hover {
+  background-color: color-mix(in srgb, var(--mocha-chip-accent) 18%, transparent);
+  border-color: color-mix(in srgb, var(--mocha-chip-accent) 44%, transparent);
+}
+
+html[data-mocha-look="t3"]
+  [data-slot="context-chip"][data-chip-shape="inline"]:is(
+    [data-mocha-attachment="image"],
+    [data-chip-kind="image"]
+  ) {
+  --mocha-chip-accent: #0284c7;
+}
+
+html.dark[data-mocha-look="t3"]
+  [data-slot="context-chip"][data-chip-shape="inline"]:is(
+    [data-mocha-attachment="image"],
+    [data-chip-kind="image"]
+  ) {
+  --mocha-chip-accent: #30c3f8;
+}
+
+html[data-mocha-look="t3"]
+  [data-slot="context-chip"][data-chip-shape="inline"]:is(
+    [data-mocha-attachment="file"],
+    [data-chip-kind="file"]
+  ) {
+  --mocha-chip-accent: #b45309;
+}
+
+html.dark[data-mocha-look="t3"]
+  [data-slot="context-chip"][data-chip-shape="inline"]:is(
+    [data-mocha-attachment="file"],
+    [data-chip-kind="file"]
+  ) {
+  --mocha-chip-accent: #ffd200;
+}
+
+html[data-mocha-look="t3"]
+  [data-slot="context-chip"][data-chip-shape="inline"]:is(
+    [data-mocha-attachment="video"],
+    [data-chip-kind="video"]
+  ) {
+  --mocha-chip-accent: #c2410c;
+}
+
+html.dark[data-mocha-look="t3"]
+  [data-slot="context-chip"][data-chip-shape="inline"]:is(
+    [data-mocha-attachment="video"],
+    [data-chip-kind="video"]
+  ) {
+  --mocha-chip-accent: #ff8a3d;
+}
+
+html[data-mocha-look="t3"]
+  [data-slot="context-chip"][data-chip-shape="inline"][data-chip-kind="mention"] {
+  --mocha-chip-accent: #0369a1;
+}
+
+html.dark[data-mocha-look="t3"]
+  [data-slot="context-chip"][data-chip-shape="inline"][data-chip-kind="mention"] {
+  --mocha-chip-accent: #5cd6ff;
+}
+
+html[data-mocha-look="t3"]
+  [data-slot="context-chip"][data-chip-shape="inline"]:is(
+    [data-chip-kind="model"],
+    [data-chip-kind="skill"],
+    [data-chip-kind="pr-merged"]
+  ) {
+  --mocha-chip-accent: #c026d3;
+}
+
+html.dark[data-mocha-look="t3"]
+  [data-slot="context-chip"][data-chip-shape="inline"]:is(
+    [data-chip-kind="model"],
+    [data-chip-kind="skill"],
+    [data-chip-kind="pr-merged"]
+  ) {
+  --mocha-chip-accent: #fb58e2;
+}
+
+html[data-mocha-look="t3"]
+  [data-slot="context-chip"][data-chip-shape="inline"]:is(
+    [data-chip-kind="thread"],
+    [data-chip-kind="terminal"],
+    [data-chip-kind="pull-request"],
+    [data-chip-kind="pr-open"]
+  ) {
+  --mocha-chip-accent: #15803d;
+}
+
+html.dark[data-mocha-look="t3"]
+  [data-slot="context-chip"][data-chip-shape="inline"]:is(
+    [data-chip-kind="thread"],
+    [data-chip-kind="terminal"],
+    [data-chip-kind="pull-request"],
+    [data-chip-kind="pr-open"]
+  ) {
+  --mocha-chip-accent: #14e900;
+}
+
+html[data-mocha-look="t3"]
+  [data-slot="context-chip"][data-chip-shape="inline"][data-chip-kind="environment"] {
+  --mocha-chip-accent: #4d7c0f;
+}
+
+html.dark[data-mocha-look="t3"]
+  [data-slot="context-chip"][data-chip-shape="inline"][data-chip-kind="environment"] {
+  --mocha-chip-accent: #a3e635;
+}
+
+html[data-mocha-look="t3"]
+  [data-slot="context-chip"][data-chip-shape="inline"]:is(
+    [data-chip-kind="citation"],
+    [data-chip-kind="element"],
+    [data-chip-kind="preview-annotation"],
+    [data-chip-kind="review-comment"]
+  ) {
+  --mocha-chip-accent: #b45309;
+}
+
+html.dark[data-mocha-look="t3"]
+  [data-slot="context-chip"][data-chip-shape="inline"]:is(
+    [data-chip-kind="citation"],
+    [data-chip-kind="element"],
+    [data-chip-kind="preview-annotation"],
+    [data-chip-kind="review-comment"]
+  ) {
+  --mocha-chip-accent: #ffd200;
+}
+
+html[data-mocha-look="t3"]
+  [data-slot="context-chip"][data-chip-shape="inline"][data-chip-kind="pr-draft"] {
+  --mocha-chip-accent: #71717a;
+}
+
+html.dark[data-mocha-look="t3"]
+  [data-slot="context-chip"][data-chip-shape="inline"][data-chip-kind="pr-draft"] {
+  --mocha-chip-accent: #b8b8b8;
+}
+
+html[data-mocha-look="t3"]
+  [data-slot="context-chip"][data-chip-shape="inline"]:is(
+    [data-chip-kind="pr-closed"],
+    [data-state="invalid"]
+  ) {
+  --mocha-chip-accent: #dc2626;
+}
+
+html.dark[data-mocha-look="t3"]
+  [data-slot="context-chip"][data-chip-shape="inline"]:is(
+    [data-chip-kind="pr-closed"],
+    [data-state="invalid"]
+  ) {
+  --mocha-chip-accent: #f2423c;
+}
+
+html[data-mocha-look="t3"]
+  [data-slot="context-chip"][data-chip-shape="inline"][data-state="unresolved"] {
+  --mocha-chip-accent: #71717a;
+  border-style: dashed;
+  opacity: 0.78;
+}
+
+html.dark[data-mocha-look="t3"]
+  [data-slot="context-chip"][data-chip-shape="inline"][data-state="unresolved"] {
+  --mocha-chip-accent: #b8b8b8;
 }

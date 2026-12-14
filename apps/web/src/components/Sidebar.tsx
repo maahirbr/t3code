@@ -970,7 +970,6 @@ function readRouteThreadKey(router: AnyRouter): string | null {
 }
 
 import { AmbientGlance } from "../mocha/AmbientGlance"; // mocha-layer: glance
-import { SimSidebarFloorPlan } from "../mocha/SimSidebarFloorPlan"; // mocha-layer: sim-lines
 
 export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReveal }) {
   const gt = useGT();
@@ -3512,7 +3511,6 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const newThreadInProjectShortcutLabel = shortcutLabelForCommand(keybindings, "chat.newLocal");
   return (
     <SidebarFolderDrop>
-      <SimSidebarFloorPlan /> {/* mocha-layer: sim-lines */}
       <SidebarChromeHeader isElectron={isElectron} />
       <SidebarContent
         ref={sidebarContentRef}
