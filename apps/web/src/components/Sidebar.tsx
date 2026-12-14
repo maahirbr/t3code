@@ -12,6 +12,7 @@ import {
 } from "./chat/threadContextDrag";
 import { discardComposerDraft } from "../lib/discardComposerDraft";
 import { requestCustomSnooze } from "./customSnoozeDialogStore";
+import { QuotaMeter } from "../mocha/QuotaMeter"; // mocha-layer: quota
 import * as mocha from "../mocha/threadMuteMenu"; // mocha-layer: mute
 import { useAtomValue } from "@effect/atom-react";
 import * as Option from "effect/Option";
@@ -4172,6 +4173,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           ) : null}
         </SidebarGroup>
       </SidebarContent>
+      {/* mocha-layer: quota */}
+      <QuotaMeter />
       <SidebarChromeFooter />
     </SidebarFolderDrop>
   );

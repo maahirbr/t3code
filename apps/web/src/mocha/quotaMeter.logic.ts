@@ -1,0 +1,250 @@
+import {
+  collectLimitAccounts,
+  collectLimitPools,
+  type LimitPool,
+  type LimitPoolWindow,
+  type LimitPresentations,
+} from "@t3tools/shared/usageLimits";
+
+export const MOCHA_MODEL_COLORS = {
+  neon: "#30c3f8",
+  fable: "#fb58e2",
+  opus: "#14e900",
+  sonnet: "#ffd200",
+  agy3p: "var(--muted-foreground)",
+  claudeSpend: "var(--muted-foreground)",
+} as const;
+
+export type QuotaModelKey = keyof typeof MOCHA_MODEL_COLORS;
+
+export type QuotaNoteKind = "fable_out_opus_available" | "fable_out" | "neon_out";
+
+export interface QuotaLane {
+  readonly id: "neon" | "fable";
+  readonly color: string;
+  readonly usedPercent: number;
+  readonly exhausted: boolean;
+  readonly resetsAt: number | null;
+  readonly resetLabel: string | null;
+  readonly windowLabel: string;
+}
+
+export interface QuotaDetailRow {
+  readonly key: string;
+  readonly model: QuotaModelKey;
+  readonly sublabel: string | null;
+  readonly color: string;
+  readonly usedPercent: number;
+  readonly exhausted: boolean;
+  readonly resetsAt: number | null;
+  readonly resetLabel: string | null;
+}
+
+export interface QuotaMeterSnapshot {
+  readonly lanes: readonly QuotaLane[];
+  readonly details: readonly QuotaDetailRow[];
+  readonly noteKind: QuotaNoteKind | null;
+  readonly hasData: boolean;
+}
+
+type QuotaDriver = "antigravity" | "claudeAgent";
+
+const MONTHS = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+] as const;
+
+const KIND_SUBLABELS: Partial<Record<LimitPoolWindow["kind"], string>> = {
+  session: "5h",
+  weekly: "weekly",
+  monthly: "monthly",
+};
+
+// Mirrors claudeUsageLimits.ts: five_hour and seven_day block every model, seven_day_* only its own.
+const CLAUDE_PRIMARY_IDS = new Set(["five_hour", "seven_day"]);
+const CLAUDE_SCOPED_PREFIX = "seven_day_";
+
+function pad2(value: number): string {
+  return value < 10 ? `0${value}` : String(value);
+}
+
+export function formatQuotaReset(resetsAt: number | null, now: number): string | null {
+  if (resetsAt === null || !Number.isFinite(resetsAt) || resetsAt <= now) return null;
+  const resetDate = new Date(resetsAt);
+  const nowDate = new Date(now);
+  const time = `${pad2(resetDate.getHours())}:${pad2(resetDate.getMinutes())}`;
+  const sameDay =
+    resetDate.getFullYear() === nowDate.getFullYear() &&
+    resetDate.getMonth() === nowDate.getMonth() &&
+    resetDate.getDate() === nowDate.getDate();
+  if (sameDay) return time;
+  return `${resetDate.getDate()} ${MONTHS[resetDate.getMonth()]} ${time}`;
+}
+
+function clampPercent(value: number): number {
+  if (!Number.isFinite(value)) return 0;
+  return Math.max(0, Math.min(100, Math.round(value)));
+}
+
+function parseReset(raw: string | undefined): number | null {
+  if (!raw) return null;
+  const parsed = Date.parse(raw);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+function earliestFutureReset(window: LimitPoolWindow, now: number): number | null {
+  let earliest: number | null = null;
+  for (const member of window.members) {
+    const at = parseReset(member.window.resetsAt);
+    if (at !== null && at > now && (earliest === null || at < earliest)) earliest = at;
+  }
+  return earliest;
+}
+
+// Same rule as exhaustedUsageWindow: a window whose reset clock has passed is usable again.
+function isExhausted(window: LimitPoolWindow, now: number): boolean {
+  if (clampPercent(window.usedPercent) < 100) return false;
+  return window.members.every((member) => {
+    const at = parseReset(member.window.resetsAt);
+    return at === null || at > now;
+  });
+}
+
+function isClaudeScoped(window: LimitPoolWindow): boolean {
+  return window.id.startsWith(CLAUDE_SCOPED_PREFIX);
+}
+
+function claudeScopedModel(window: LimitPoolWindow): "opus" | "sonnet" | "fable" | null {
+  const scope = window.id.slice(CLAUDE_SCOPED_PREFIX.length);
+  if (scope.includes("opus")) return "opus";
+  if (scope.includes("sonnet")) return "sonnet";
+  if (scope.includes("fable")) return "fable";
+  return null;
+}
+
+function isPrimaryCandidate(driver: QuotaDriver, window: LimitPoolWindow): boolean {
+  return driver === "antigravity"
+    ? window.id.startsWith("gemini-")
+    : CLAUDE_PRIMARY_IDS.has(window.id);
+}
+
+function pickPrimaryWindow(
+  driver: QuotaDriver,
+  windows: readonly LimitPoolWindow[],
+  now: number,
+): LimitPoolWindow | null {
+  const pool = windows.filter((window) => isPrimaryCandidate(driver, window));
+  return (
+    pool.find((window) => isExhausted(window, now)) ??
+    pool.find((window) => window.kind === "weekly") ??
+    pool.find((window) => window.kind === "session") ??
+    pool[0] ??
+    null
+  );
+}
+
+function detailModel(driver: QuotaDriver, window: LimitPoolWindow): QuotaModelKey | null {
+  if (driver === "antigravity") {
+    if (window.id.startsWith("gemini-")) return "neon";
+    if (window.id.startsWith("3p-")) return "agy3p";
+    return null;
+  }
+  if (CLAUDE_PRIMARY_IDS.has(window.id)) return "fable";
+  if (window.id === "monthly_spend") return "claudeSpend";
+  if (isClaudeScoped(window)) return claudeScopedModel(window);
+  return null;
+}
+
+function buildLane(
+  driver: QuotaDriver,
+  pool: LimitPool | undefined,
+  now: number,
+): QuotaLane | null {
+  if (!pool) return null;
+  const primary = pickPrimaryWindow(driver, pool.windows, now);
+  if (!primary) return null;
+  const exhausted = isExhausted(primary, now);
+  const resetsAt = earliestFutureReset(primary, now);
+  const id = driver === "antigravity" ? "neon" : "fable";
+  return {
+    id,
+    color: MOCHA_MODEL_COLORS[id],
+    usedPercent: clampPercent(primary.usedPercent),
+    exhausted,
+    resetsAt,
+    resetLabel: formatQuotaReset(resetsAt, now),
+    windowLabel: primary.label,
+  };
+}
+
+function buildDetailRows(
+  driver: QuotaDriver,
+  pool: LimitPool | undefined,
+  now: number,
+): readonly QuotaDetailRow[] {
+  if (!pool) return [];
+  return pool.windows.flatMap((window) => {
+    const model = detailModel(driver, window);
+    if (!model) return [];
+    const resetsAt = earliestFutureReset(window, now);
+    return [
+      {
+        key: `${driver}:${window.kind}:${window.id}`,
+        model,
+        sublabel: KIND_SUBLABELS[window.kind] ?? null,
+        color: MOCHA_MODEL_COLORS[model],
+        usedPercent: clampPercent(window.usedPercent),
+        exhausted: isExhausted(window, now),
+        resetsAt,
+        resetLabel: formatQuotaReset(resetsAt, now),
+      },
+    ];
+  });
+}
+
+function claudeNote(pool: LimitPool | undefined, now: number): QuotaNoteKind | null {
+  if (!pool) return null;
+  const exhausted = pool.windows.filter((window) => isExhausted(window, now));
+  if (exhausted.some((window) => CLAUDE_PRIMARY_IDS.has(window.id))) return "fable_out";
+  const scoped = exhausted.filter(isClaudeScoped).map(claudeScopedModel);
+  if (!scoped.includes("fable")) return null;
+  return scoped.includes("opus") ? "fable_out" : "fable_out_opus_available";
+}
+
+export function deriveQuotaMeterSnapshot(
+  presentations: LimitPresentations,
+  referenceNow: number,
+): QuotaMeterSnapshot {
+  const accounts = collectLimitAccounts(presentations);
+  // A fresh probe proves its clock has advanced, so stale mount time cannot mark a reset window out.
+  const now = accounts.reduce((latest, account) => {
+    const checkedAt = Date.parse(account.limits.checkedAt);
+    return Number.isFinite(checkedAt) ? Math.max(latest, checkedAt) : latest;
+  }, referenceNow);
+  const pools = collectLimitPools(accounts, now);
+  const antigravityPool = pools.find((pool) => pool.driver === "antigravity");
+  const claudePool = pools.find((pool) => pool.driver === "claudeAgent");
+
+  const neonLane = buildLane("antigravity", antigravityPool, now);
+  const fableLane = buildLane("claudeAgent", claudePool, now);
+  const lanes = [neonLane, fableLane].filter((lane): lane is QuotaLane => lane !== null);
+
+  const details = [
+    ...buildDetailRows("antigravity", antigravityPool, now),
+    ...buildDetailRows("claudeAgent", claudePool, now),
+  ];
+
+  const noteKind = claudeNote(claudePool, now) ?? (neonLane?.exhausted ? "neon_out" : null);
+
+  return { lanes, details, noteKind, hasData: lanes.length > 0 };
+}
