@@ -44,6 +44,7 @@ import { SidebarUpdateArchitectureWarning, SidebarUpdatePill } from "./SidebarUp
 import { PullRequestGlyph } from "~/components/pullRequest/pullRequestIcons";
 import { observeResize } from "~/lib/observeResize";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import { MochaBrandFace, MochaBrandMark } from "../../mocha/MochaBrandMark"; // mocha-layer: brand
 
 export const SidebarChromeHeader = memo(function SidebarChromeHeader({
   isElectron,
@@ -119,7 +120,8 @@ export function SidebarBrandWidthProbe({
       ref={observeWidth}
     >
       <div className="ml-[var(--workspace-titlebar-content-left)] flex gap-1">
-        <SidebarBrandMark onBackdrop={false} />
+        {/* mocha-layer: brand */}
+        <MochaBrandFace fallback={<SidebarBrandMark onBackdrop={false} />} />
         {isElectron ? <div className="w-[calc(2*var(--workspace-titlebar-control-size))]" /> : null}
       </div>
     </div>
@@ -170,7 +172,17 @@ function HistoryNavigationButton({
   );
 }
 
+// mocha-layer: brand
 function SidebarBrand({ onBackdrop }: { onBackdrop: boolean }) {
+  return (
+    <MochaBrandMark
+      onBackdrop={onBackdrop}
+      fallback={<SidebarBrandLink onBackdrop={onBackdrop} />}
+    />
+  );
+}
+
+function SidebarBrandLink({ onBackdrop }: { onBackdrop: boolean }) {
   const gt = useGT();
   return (
     <Link
