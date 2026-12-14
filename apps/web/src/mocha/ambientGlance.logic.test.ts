@@ -7,6 +7,7 @@ import {
   nextMeetingSoon,
   parseGithubFeed,
   parseWorkspaceFeed,
+  safeExternalUrl,
 } from "./ambientGlance.logic";
 
 const NOW = Date.parse("2026-12-14T10:00:00Z");
@@ -46,6 +47,87 @@ describe("feed parsing", () => {
 
   it("treats missing lists as empty", () => {
     expect(parseWorkspaceFeed('{"updatedAt":"x"}')).toEqual({ mail: [], events: [] });
+  });
+
+  it("keeps https URLs and strips non-https URLs without dropping rows", () => {
+    expect(safeExternalUrl(" https://example.com/a ")).toBe("https://example.com/a");
+    for (const unsafe of [
+      "javascript:alert(1)",
+      "file:///etc/passwd",
+      "data:text/html,hi",
+      "http://example.com",
+      "not a url",
+      undefined,
+    ]) {
+      expect(safeExternalUrl(unsafe)).toBeUndefined();
+    }
+
+    const github = parseGithubFeed(
+      JSON.stringify({
+        pushes: [
+          { ...push("ok", -2), url: "https://github.com/org/repo/commit/1" },
+          { ...push("bad", -1), url: "javascript:alert(1)" },
+        ],
+        ci: [
+          {
+            id: "c1",
+            repo: "x",
+            workflow: "ci",
+            status: "failed",
+            ts: iso(-1),
+            url: "file:///etc/passwd",
+          },
+        ],
+      }),
+    );
+    expect(github?.pushes.find((item) => item.id === "ok")?.url).toBe(
+      "https://github.com/org/repo/commit/1",
+    );
+    expect(github?.pushes.find((item) => item.id === "bad")?.url).toBeUndefined();
+    expect(github?.ci[0]?.url).toBeUndefined();
+
+    const workspace = parseWorkspaceFeed(
+      JSON.stringify({
+        mail: [
+          {
+            id: "m1",
+            subject: "Valid",
+            from: "Desk",
+            time: iso(-1),
+            url: "https://mail.google.com/mail/u/0/#inbox/1",
+          },
+          {
+            id: "m2",
+            subject: "Data",
+            from: "Desk",
+            time: iso(-2),
+            url: "data:text/html,hi",
+          },
+        ],
+        events: [
+          {
+            id: "e1",
+            title: "Sync",
+            startsAt: iso(10),
+            joinUrl: "http://meet.example.com/e1",
+          },
+          {
+            id: "e2",
+            title: "Standup",
+            startsAt: iso(20),
+            joinUrl: "https://meet.google.com/abc-defg-hij",
+          },
+        ],
+      }),
+    );
+    expect(workspace?.mail.find((item) => item.id === "m1")?.url).toBe(
+      "https://mail.google.com/mail/u/0/#inbox/1",
+    );
+    expect(workspace?.mail.find((item) => item.id === "m2")?.url).toBeUndefined();
+    expect(workspace?.events.find((item) => item.id === "e1")?.joinUrl).toBeUndefined();
+    expect(workspace?.events.find((item) => item.id === "e2")?.joinUrl).toBe(
+      "https://meet.google.com/abc-defg-hij",
+    );
   });
 });
 

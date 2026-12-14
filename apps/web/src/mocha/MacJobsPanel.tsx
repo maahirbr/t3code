@@ -1,7 +1,10 @@
 import { T, useGT } from "gt-react";
 import type { ReactNode } from "react";
 
-import { findMochaProject } from "../components/skillCandidates/skillCandidates.logic";
+import {
+  findMochaProject,
+  useMochaHubRoot,
+} from "../components/skillCandidates/skillCandidates.logic";
 import { cn } from "../lib/utils";
 import { useProjects } from "../state/entities";
 import { usePrimaryEnvironmentId } from "../state/environments";
@@ -17,7 +20,8 @@ import { MOCHA_MONO_LABEL, MochaSectionLabel } from "./MochaSectionLabel";
 export function MacJobsPanel(props: { readonly now: number }) {
   const gt = useGT();
   const projects = useProjects();
-  const mocha = findMochaProject(projects);
+  const pinnedHub = useMochaHubRoot();
+  const mocha = findMochaProject(projects, pinnedHub);
   const primaryEnvironmentId = usePrimaryEnvironmentId();
   const access = useFilesystemReadAccess(mocha?.environmentId ?? null);
   const healthRead = useEnvironmentQuery(

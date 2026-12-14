@@ -32,6 +32,7 @@ import {
   SKILL_CANDIDATES_PATH,
   skillCandidatesDialogOpenAtom,
   skillCreatorPrompt,
+  useMochaHubRoot,
   type SkillCandidate,
 } from "./skillCandidates.logic";
 
@@ -49,7 +50,8 @@ export function SkillCandidatesDialogHost() {
 
 function useMochaProject() {
   const projects = useProjects();
-  return findMochaProject(projects);
+  const pinnedHub = useMochaHubRoot();
+  return findMochaProject(projects, pinnedHub);
 }
 
 function SkillCandidatesDialog() {

@@ -1,14 +1,61 @@
 import { useNavigate } from "@tanstack/react-router";
 import { msg, useMessages } from "gt-react";
-import { HouseIcon, KeyboardIcon, NotebookPenIcon } from "lucide-react";
+import { HouseIcon, KeyboardIcon, NotebookPenIcon, PinIcon, PinOffIcon } from "lucide-react";
 
 import { ITEM_ICON_CLASS, type CommandPaletteActionItem } from "../components/CommandPalette.logic";
+import {
+  clearMochaHubRoot,
+  isMochaHubFolder,
+  sameWorkspaceRoot,
+  setMochaHubRoot,
+  useMochaHubRoot,
+} from "../components/skillCandidates/skillCandidates.logic";
+import { useProjects } from "../state/entities";
 import { openMochaKeybinds } from "./mochaKeybinds";
 
 /** Jump to Mocha Home, straight into its vault quick capture, or open Mocha keybinds. */
 export function useMochaHomePaletteItems(): Array<CommandPaletteActionItem> {
   const resolve = useMessages();
   const navigate = useNavigate();
+  const projects = useProjects();
+  const pinnedHub = useMochaHubRoot();
+
+  const hubActions: Array<CommandPaletteActionItem> = projects
+    .filter(
+      (project) =>
+        !project.archivedAt &&
+        !project.isScratch &&
+        isMochaHubFolder(project.workspaceRoot) &&
+        (pinnedHub === null || !sameWorkspaceRoot(project.workspaceRoot, pinnedHub)),
+    )
+    .map((project) => ({
+      kind: "action",
+      value: `action:mocha-pin-hub:${project.id}`,
+      searchTerms: ["mocha", "hub", "pin", "workspace", project.title, project.workspaceRoot],
+      title: resolve(msg("Pin Mocha hub")),
+      description: project.workspaceRoot,
+      descriptionBelow: true,
+      icon: <PinIcon className={ITEM_ICON_CLASS} />,
+      run: async () => {
+        setMochaHubRoot(project.workspaceRoot);
+      },
+    }));
+
+  if (pinnedHub !== null) {
+    hubActions.push({
+      kind: "action",
+      value: "action:mocha-unpin-hub",
+      searchTerms: ["mocha", "hub", "unpin", "clear", "workspace"],
+      title: resolve(msg("Unpin Mocha hub")),
+      description: pinnedHub,
+      descriptionBelow: true,
+      icon: <PinOffIcon className={ITEM_ICON_CLASS} />,
+      run: async () => {
+        clearMochaHubRoot();
+      },
+    });
+  }
+
   return [
     {
       kind: "action",
@@ -40,5 +87,6 @@ export function useMochaHomePaletteItems(): Array<CommandPaletteActionItem> {
         openMochaKeybinds();
       },
     },
+    ...hubActions,
   ];
 }

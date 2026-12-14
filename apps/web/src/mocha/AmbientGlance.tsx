@@ -8,7 +8,6 @@ import { useProjects } from "~/state/entities";
 import { useFilesystemReadAccess } from "~/state/filesystem";
 import { projectEnvironment } from "~/state/projects";
 import { Popover, PopoverPopup, PopoverTrigger } from "../components/ui/popover";
-import { findMochaProject } from "../components/skillCandidates/skillCandidates.logic";
 import {
   deriveGlanceSnapshot,
   formatGlanceTime,
@@ -17,9 +16,14 @@ import {
   modelHue,
   parseGithubFeed,
   parseWorkspaceFeed,
+  safeExternalUrl,
   useGlanceSeenAt,
   WORKSPACE_FEED_PATH,
 } from "./ambientGlance.logic";
+import {
+  findMochaProject,
+  useMochaHubRoot,
+} from "../components/skillCandidates/skillCandidates.logic";
 
 const IDLE_READ_ATOM = Atom.make(AsyncResult.initial<ProjectReadFileResult, never>(false));
 const REFRESH_MS = 60_000;
@@ -56,7 +60,8 @@ function arriveLabel(element: HTMLElement | null) {
 
 function useMochaProject() {
   const projects = useProjects();
-  return findMochaProject(projects);
+  const pinnedHub = useMochaHubRoot();
+  return findMochaProject(projects, pinnedHub);
 }
 
 function useFeedFile(
@@ -83,9 +88,10 @@ function FeedLink({
   readonly className: string;
   readonly children: ReactNode;
 }) {
-  if (!url) return <span className={className}>{children}</span>;
+  const safeUrl = safeExternalUrl(url);
+  if (!safeUrl) return <span className={className}>{children}</span>;
   return (
-    <a href={url} target="_blank" rel="noreferrer" className={`${ROW_LINK} ${className}`}>
+    <a href={safeUrl} target="_blank" rel="noreferrer" className={`${ROW_LINK} ${className}`}>
       {children}
     </a>
   );

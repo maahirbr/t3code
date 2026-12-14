@@ -83,19 +83,44 @@ function decodeList<A>(value: unknown, decode: (input: unknown) => Option.Option
   return value.flatMap((item) => Option.toArray(decode(item)));
 }
 
+/** Accepts only https: URLs so untrusted feed files cannot inject javascript:, file:, or data: links. */
+export function safeExternalUrl(raw: string | undefined): string | undefined {
+  if (!raw) return undefined;
+  try {
+    const parsed = new URL(raw.trim());
+    return parsed.protocol === "https:" ? parsed.href : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function withSafeUrlField<
+  T extends { readonly url?: string | undefined; readonly joinUrl?: string | undefined },
+>(item: T, field: "url" | "joinUrl"): T {
+  const safe = safeExternalUrl(item[field]);
+  if (safe === item[field]) return item;
+  const copy: Record<string, unknown> = { ...item };
+  if (safe === undefined) delete copy[field];
+  else copy[field] = safe;
+  return copy as T;
+}
+
 /** Null when the file is missing, empty or not a JSON object. */
 export function parseGithubFeed(contents: string | null): GithubFeed | null {
   const raw = parseObject(contents);
   if (!raw) return null;
-  return { pushes: decodeList(raw.pushes, decoders.push), ci: decodeList(raw.ci, decoders.ci) };
+  return {
+    pushes: decodeList(raw.pushes, decoders.push).map((item) => withSafeUrlField(item, "url")),
+    ci: decodeList(raw.ci, decoders.ci).map((item) => withSafeUrlField(item, "url")),
+  };
 }
 
 export function parseWorkspaceFeed(contents: string | null): WorkspaceFeed | null {
   const raw = parseObject(contents);
   if (!raw) return null;
   return {
-    mail: decodeList(raw.mail, decoders.mail),
-    events: decodeList(raw.events, decoders.event),
+    mail: decodeList(raw.mail, decoders.mail).map((item) => withSafeUrlField(item, "url")),
+    events: decodeList(raw.events, decoders.event).map((item) => withSafeUrlField(item, "joinUrl")),
   };
 }
 

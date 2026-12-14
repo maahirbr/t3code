@@ -1,6 +1,9 @@
 import { T, useGT } from "gt-react";
 
-import { findMochaProject } from "../components/skillCandidates/skillCandidates.logic";
+import {
+  findMochaProject,
+  useMochaHubRoot,
+} from "../components/skillCandidates/skillCandidates.logic";
 import { cn } from "../lib/utils";
 import { useProjects } from "../state/entities";
 import { useFilesystemReadAccess } from "../state/filesystem";
@@ -10,6 +13,7 @@ import {
   deriveGlanceSnapshot,
   formatGlanceTime,
   parseWorkspaceFeed,
+  safeExternalUrl,
   WORKSPACE_FEED_PATH,
 } from "./ambientGlance.logic";
 import { MOCHA_MONO_LABEL, MochaSectionLabel } from "./MochaSectionLabel";
@@ -22,7 +26,8 @@ const LINK =
 export function MochaMailPeek(props: { readonly now: number }) {
   const gt = useGT();
   const projects = useProjects();
-  const mocha = findMochaProject(projects);
+  const pinnedHub = useMochaHubRoot();
+  const mocha = findMochaProject(projects, pinnedHub);
   const access = useFilesystemReadAccess(mocha?.environmentId ?? null);
   const read = useEnvironmentQuery(
     mocha && access.canReadFiles
@@ -67,53 +72,59 @@ export function MochaMailPeek(props: { readonly now: number }) {
       </MochaSectionLabel>
       {mail.length > 0 ? (
         <ul className="grid gap-1.5">
-          {mail.map((item) => (
-            <li key={item.id} className="grid text-xs">
-              {item.url ? (
-                <a
-                  href={item.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className={cn(LINK, "text-foreground")}
-                >
-                  {item.subject}
-                </a>
-              ) : (
-                <span className="truncate text-foreground">{item.subject}</span>
-              )}
-              <span
-                className={cn(
-                  MOCHA_MONO_LABEL,
-                  "flex items-baseline justify-between gap-2 normal-case",
+          {mail.map((item) => {
+            const mailUrl = safeExternalUrl(item.url);
+            return (
+              <li key={item.id} className="grid text-xs">
+                {mailUrl ? (
+                  <a
+                    href={mailUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={cn(LINK, "text-foreground")}
+                  >
+                    {item.subject}
+                  </a>
+                ) : (
+                  <span className="truncate text-foreground">{item.subject}</span>
                 )}
-              >
-                <span className="min-w-0 truncate">{item.from}</span>
-                <span className="shrink-0 tabular-nums">{formatGlanceTime(item.time)}</span>
-              </span>
-            </li>
-          ))}
+                <span
+                  className={cn(
+                    MOCHA_MONO_LABEL,
+                    "flex items-baseline justify-between gap-2 normal-case",
+                  )}
+                >
+                  <span className="min-w-0 truncate">{item.from}</span>
+                  <span className="shrink-0 tabular-nums">{formatGlanceTime(item.time)}</span>
+                </span>
+              </li>
+            );
+          })}
         </ul>
       ) : null}
       {events.length > 0 ? (
         <ul className="grid gap-1">
-          {events.map((event) => (
-            <li key={event.id} className="flex items-baseline gap-2 text-xs">
-              <span className="w-11 shrink-0 font-mono text-2xs tabular-nums text-muted-foreground">
-                {formatGlanceTime(event.startsAt)}
-              </span>
-              <span className="min-w-0 flex-1 truncate text-foreground">{event.title}</span>
-              {event.joinUrl ? (
-                <a
-                  href={event.joinUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className={cn(MOCHA_MONO_LABEL, LINK, "shrink-0")}
-                >
-                  <T>Join</T>
-                </a>
-              ) : null}
-            </li>
-          ))}
+          {events.map((event) => {
+            const joinUrl = safeExternalUrl(event.joinUrl);
+            return (
+              <li key={event.id} className="flex items-baseline gap-2 text-xs">
+                <span className="w-11 shrink-0 font-mono text-2xs tabular-nums text-muted-foreground">
+                  {formatGlanceTime(event.startsAt)}
+                </span>
+                <span className="min-w-0 flex-1 truncate text-foreground">{event.title}</span>
+                {joinUrl ? (
+                  <a
+                    href={joinUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={cn(MOCHA_MONO_LABEL, LINK, "shrink-0")}
+                  >
+                    <T>Join</T>
+                  </a>
+                ) : null}
+              </li>
+            );
+          })}
         </ul>
       ) : null}
     </section>
