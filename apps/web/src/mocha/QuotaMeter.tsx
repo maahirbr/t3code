@@ -16,8 +16,13 @@ const MODEL_NAMES: Record<QuotaModelKey, string> = {
   opus: "Opus",
   sonnet: "Sonnet",
   agy3p: "AGY 3P",
+  claude: "Claude",
   claudeSpend: "Claude",
 };
+
+// Themes may override --mocha-bar-height to restyle every bar without touching this file.
+const BAR_HEIGHT = "var(--mocha-bar-height, 4px)";
+const BAR_SHAPE = { height: BAR_HEIGHT, borderRadius: `calc(${BAR_HEIGHT} / 2)` } as const;
 
 function QuotaLaneBar({
   color,
@@ -30,19 +35,21 @@ function QuotaLaneBar({
 }) {
   const width = exhausted ? 100 : Math.max(0, Math.min(100, usedPercent));
   return (
-    <div className="relative h-1 w-full">
+    <div className="relative w-full" style={{ height: BAR_HEIGHT }}>
       <div className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-border" />
       <span
-        className="absolute top-0 left-0 h-1 rounded-sm transition-[width] duration-200"
+        className="absolute top-0 left-0 transition-[width] duration-200"
         style={
           exhausted
             ? {
+                ...BAR_SHAPE,
                 width: `${width}%`,
                 backgroundColor: "transparent",
                 boxShadow: `inset 0 0 0 1px ${color}`,
                 transitionTimingFunction: "cubic-bezier(.23,1,.32,1)",
               }
             : {
+                ...BAR_SHAPE,
                 width: `${width}%`,
                 backgroundColor: color,
                 transitionTimingFunction: "cubic-bezier(.23,1,.32,1)",
@@ -72,7 +79,7 @@ export function QuotaMeter() {
   if (!snapshot.hasData) return null;
 
   return (
-    <div className="shrink-0 border-t border-border/60 px-2.5 py-2">
+    <div data-mocha-quota="" className="shrink-0 border-t border-border/60 px-2.5 py-2">
       <Popover onOpenChange={() => setNow(Date.now())}>
         <PopoverTrigger
           aria-label={gt`Model quota details`}
@@ -110,7 +117,10 @@ export function QuotaMeter() {
         </PopoverTrigger>
         <PopoverPopup side="top" align="start" width="md" padding="compact">
           <div className="grid gap-3">
-            <div className="font-mono text-2xs leading-3.75 tracking-wider uppercase tabular-nums text-muted-foreground">
+            <div
+              data-mocha-quota-header=""
+              className="font-mono text-2xs leading-3.75 tracking-wider uppercase tabular-nums text-muted-foreground"
+            >
               <T>[ Quota ]</T>
             </div>
             <div className="grid gap-2.5">

@@ -162,9 +162,12 @@ describe("quotaMeter.logic", () => {
     expect(snapshot.details.map((row) => [row.model, row.sublabel])).toEqual([
       ["neon", "5h"],
       ["neon", "weekly"],
-      ["fable", "5h"],
-      ["fable", "weekly"],
+      ["claude", "5h"],
+      ["claude", "weekly"],
     ]);
+    expect(snapshot.details.find((row) => row.model === "claude")?.color).toBe(
+      MOCHA_MODEL_COLORS.claude,
+    );
     expect(snapshot.noteKind).toBeNull();
   });
 
@@ -231,6 +234,95 @@ describe("quotaMeter.logic", () => {
       model: "fable",
       exhausted: true,
     });
+  });
+
+  it("marks the Fable lane out when only Fable's weekly bucket is exhausted", () => {
+    const snapshot = deriveQuotaMeterSnapshot(
+      makePresentations([
+        claude([
+          { ...FIVE_HOUR, usedPercent: 12 },
+          { ...SEVEN_DAY, usedPercent: 79 },
+          fableScoped(100),
+        ]),
+      ]),
+      NOW,
+    );
+    expect(snapshot.lanes[0]).toMatchObject({
+      id: "fable",
+      exhausted: true,
+      usedPercent: 100,
+      resetsAt: Date.parse("2026-12-17T11:30:00.000Z"),
+    });
+    expect(
+      snapshot.details.map((row) => [
+        `${row.model} ${row.sublabel}`,
+        row.usedPercent,
+        row.exhausted,
+      ]),
+    ).toEqual([
+      ["claude 5h", 12, false],
+      ["claude weekly", 79, false],
+      ["fable weekly", 100, true],
+    ]);
+    expect(snapshot.details.find((row) => row.model === "fable")?.color).toBe(
+      MOCHA_MODEL_COLORS.fable,
+    );
+    expect(snapshot.noteKind).toBe("fable_out_opus_available");
+  });
+
+  it.each([
+    ["the Fable bucket is fuller", 40, 85, 85],
+    ["the all-model weekly is fuller", 90, 50, 90],
+  ])("shows the fuller weekly on the Fable lane when %s", (_case, weekly, fable, expected) => {
+    const snapshot = deriveQuotaMeterSnapshot(
+      makePresentations([
+        claude([FIVE_HOUR, { ...SEVEN_DAY, usedPercent: weekly }, fableScoped(fable)]),
+      ]),
+      NOW,
+    );
+    expect(snapshot.lanes[0]).toMatchObject({
+      id: "fable",
+      usedPercent: expected,
+      exhausted: false,
+    });
+  });
+
+  it("falls back to the all-model windows without a Fable bucket", () => {
+    const weekly = deriveQuotaMeterSnapshot(
+      makePresentations([claude([FIVE_HOUR, SEVEN_DAY])]),
+      NOW,
+    );
+    expect(weekly.lanes[0]).toMatchObject({ id: "fable", usedPercent: 40 });
+    const session = deriveQuotaMeterSnapshot(makePresentations([claude([FIVE_HOUR])]), NOW);
+    expect(session.lanes[0]).toMatchObject({ id: "fable", usedPercent: 15 });
+  });
+
+  it("orders popover rows Neon, AGY 3P, Claude, Fable, Opus, Sonnet, monthly", () => {
+    const snapshot = deriveQuotaMeterSnapshot(
+      makePresentations([
+        antigravity([GEMINI_WEEKLY, THIRD_PARTY_5H, GEMINI_5H]),
+        claude([
+          MONTHLY_SPEND,
+          scopedWindow("seven_day_sonnet", "Sonnet", 5),
+          opusScoped(24),
+          fableScoped(30),
+          SEVEN_DAY,
+          FIVE_HOUR,
+        ]),
+      ]),
+      NOW,
+    );
+    expect(snapshot.details.map((row) => `${row.model} ${row.sublabel}`)).toEqual([
+      "neon 5h",
+      "neon weekly",
+      "agy3p 5h",
+      "claude 5h",
+      "claude weekly",
+      "fable weekly",
+      "opus weekly",
+      "sonnet weekly",
+      "claudeSpend monthly",
+    ]);
   });
 
   it("does not offer Opus when its own scoped window is exhausted too", () => {

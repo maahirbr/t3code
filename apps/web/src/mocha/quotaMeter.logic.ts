@@ -12,6 +12,7 @@ export const MOCHA_MODEL_COLORS = {
   opus: "#14e900",
   sonnet: "#ffd200",
   agy3p: "var(--muted-foreground)",
+  claude: "var(--muted-foreground)",
   claudeSpend: "var(--muted-foreground)",
 } as const;
 
@@ -74,6 +75,22 @@ const KIND_SUBLABELS: Partial<Record<LimitPoolWindow["kind"], string>> = {
 const CLAUDE_PRIMARY_IDS = new Set(["five_hour", "seven_day"]);
 const CLAUDE_SCOPED_PREFIX = "seven_day_";
 
+const DETAIL_MODEL_ORDER: readonly QuotaModelKey[] = [
+  "neon",
+  "agy3p",
+  "claude",
+  "fable",
+  "opus",
+  "sonnet",
+  "claudeSpend",
+];
+const DETAIL_KIND_ORDER: readonly LimitPoolWindow["kind"][] = ["session", "weekly", "monthly"];
+
+function orderRank<T>(order: readonly T[], value: T): number {
+  const index = order.indexOf(value);
+  return index === -1 ? order.length : index;
+}
+
 function pad2(value: number): string {
   return value < 10 ? `0${value}` : String(value);
 }
@@ -133,9 +150,29 @@ function claudeScopedModel(window: LimitPoolWindow): "opus" | "sonnet" | "fable"
 }
 
 function isPrimaryCandidate(driver: QuotaDriver, window: LimitPoolWindow): boolean {
-  return driver === "antigravity"
-    ? window.id.startsWith("gemini-")
-    : CLAUDE_PRIMARY_IDS.has(window.id);
+  return driver === "antigravity" && window.id.startsWith("gemini-");
+}
+
+function isFableScoped(window: LimitPoolWindow): boolean {
+  return isClaudeScoped(window) && claudeScopedModel(window) === "fable";
+}
+
+// The Fable lane is blocked by the all-model windows and by Fable's own weekly bucket.
+function pickFableWindow(windows: readonly LimitPoolWindow[], now: number): LimitPoolWindow | null {
+  const fableScoped = windows.find(isFableScoped);
+  const weekly = windows.find((window) => window.id === "seven_day");
+  const session = windows.find((window) => window.id === "five_hour");
+  const blocking = [fableScoped, weekly, session].filter(
+    (window): window is LimitPoolWindow => window !== undefined,
+  );
+  const exhausted = blocking.find((window) => isExhausted(window, now));
+  if (exhausted) return exhausted;
+  if (fableScoped && weekly) {
+    return clampPercent(weekly.usedPercent) > clampPercent(fableScoped.usedPercent)
+      ? weekly
+      : fableScoped;
+  }
+  return weekly ?? session ?? fableScoped ?? null;
 }
 
 function pickPrimaryWindow(
@@ -143,6 +180,7 @@ function pickPrimaryWindow(
   windows: readonly LimitPoolWindow[],
   now: number,
 ): LimitPoolWindow | null {
+  if (driver === "claudeAgent") return pickFableWindow(windows, now);
   const pool = windows.filter((window) => isPrimaryCandidate(driver, window));
   return (
     pool.find((window) => isExhausted(window, now)) ??
@@ -159,7 +197,7 @@ function detailModel(driver: QuotaDriver, window: LimitPoolWindow): QuotaModelKe
     if (window.id.startsWith("3p-")) return "agy3p";
     return null;
   }
-  if (CLAUDE_PRIMARY_IDS.has(window.id)) return "fable";
+  if (CLAUDE_PRIMARY_IDS.has(window.id)) return "claude";
   if (window.id === "monthly_spend") return "claudeSpend";
   if (isClaudeScoped(window)) return claudeScopedModel(window);
   return null;
@@ -193,12 +231,13 @@ function buildDetailRows(
   now: number,
 ): readonly QuotaDetailRow[] {
   if (!pool) return [];
-  return pool.windows.flatMap((window) => {
+  const rows = pool.windows.flatMap((window) => {
     const model = detailModel(driver, window);
     if (!model) return [];
     const resetsAt = earliestFutureReset(window, now);
     return [
       {
+        kind: window.kind,
         key: `${driver}:${window.kind}:${window.id}`,
         model,
         sublabel: KIND_SUBLABELS[window.kind] ?? null,
@@ -210,6 +249,13 @@ function buildDetailRows(
       },
     ];
   });
+  return rows
+    .toSorted(
+      (left, right) =>
+        orderRank(DETAIL_MODEL_ORDER, left.model) - orderRank(DETAIL_MODEL_ORDER, right.model) ||
+        orderRank(DETAIL_KIND_ORDER, left.kind) - orderRank(DETAIL_KIND_ORDER, right.kind),
+    )
+    .map(({ kind: _kind, ...row }) => row);
 }
 
 function claudeNote(pool: LimitPool | undefined, now: number): QuotaNoteKind | null {
