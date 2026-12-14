@@ -143,7 +143,7 @@ import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { MutedThreadGlyph } from "../../mocha/MutedThreadGlyph"; // mocha-layer: mute
 import { useMochaLook } from "../../mocha/mochaLook"; // mocha-layer: sim-look
 import { SimThreadStatus } from "../../mocha/SimThreadStatus"; // mocha-layer: sim-look
-import { SubagentThreadPopover } from "../../mocha/SubagentThreadPopover"; // mocha-layer: subagents
+import { useSubagentRowDropdown } from "../../mocha/SubagentThreadPopover"; // mocha-layer: subagents
 import {
   SidebarThreadHostPressureIcon,
   SidebarThreadHostPressureLine,
@@ -1435,13 +1435,11 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
   ) : null;
 
   const mutedGlyph = <MutedThreadGlyph threadRef={threadRef} />; // mocha-layer: mute
-  const subagentPopover = (
-    <SubagentThreadPopover
-      parentRef={threadRef}
-      runningCount={thread.runningSubagentCount ?? 0}
-      projectionLoaded={props.isRouteThread}
-    />
-  ); // mocha-layer: subagents
+  const subagents = useSubagentRowDropdown({
+    parentRef: threadRef,
+    runningCount: thread.runningSubagentCount ?? 0,
+    projectionLoaded: props.isRouteThread,
+  }); // mocha-layer: subagents
   const hostPressureIcon = (
     <SidebarThreadHostPressureIcon environmentId={thread.environmentId} threadId={thread.id} />
   );
@@ -1612,7 +1610,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
       case "terminals":
         return runningTerminalIds.length > 0 ? terminalStatusIcon : null;
       case "subagents":
-        return null; // mocha-layer: subagents (the popover chip shows the running count)
+        return null; // mocha-layer: subagents (the dropdown chip shows the running count)
       case "pullRequest":
         return prBadge;
       case "issues":
@@ -1889,7 +1887,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
             ) : null}
             {pinIndicator}
             {mutedGlyph /* mocha-layer: mute */}
-            {subagentPopover /* mocha-layer: subagents */}
+            {subagents.trigger /* mocha-layer: subagents */}
             {hostPressureIcon}
             {multiline || !shows("terminals") ? null : terminalStatusIcon}
             {multiline || !shows("issues") ? null : issueBadge}
@@ -2070,6 +2068,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
           </div>
           {multiline ? metaLine : null}
         </ThreadHoverCardTrigger>
+        {subagents.branch /* mocha-layer: subagents */}
       </li>
     );
   }
@@ -2144,7 +2143,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                   label for the wider row controls. */}
               {pinIndicator}
               {mutedGlyph /* mocha-layer: mute */}
-              {subagentPopover /* mocha-layer: subagents */}
+              {subagents.trigger /* mocha-layer: subagents */}
               {hostPressureIcon}
               {renderLine("top", topTokens.slice(leadingTopTokens))}
             </div>
@@ -2265,6 +2264,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
           {metaLine}
         </div>
       </ThreadHoverCardTrigger>
+      {subagents.branch /* mocha-layer: subagents */}
     </li>
   );
 });

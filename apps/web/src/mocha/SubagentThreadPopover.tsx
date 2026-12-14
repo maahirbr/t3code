@@ -9,14 +9,13 @@ import {
   type ThreadListStatus,
 } from "@t3tools/client-runtime/state/thread-status";
 import type { ScopedThreadRef } from "@t3tools/contracts";
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate, useParams } from "@tanstack/react-router";
 import * as DateTime from "effect/DateTime";
 import { Atom } from "effect/reactivity";
 import { useGT } from "gt-react";
-import { GitForkIcon } from "lucide-react";
-import { useState, type CSSProperties, type SyntheticEvent } from "react";
+import { ChevronRightIcon, GitForkIcon } from "lucide-react";
+import { useId, useState, type CSSProperties, type SyntheticEvent } from "react";
 
-import { Popover, PopoverPopup, PopoverTrigger } from "../components/ui/popover";
 import { useNowMinute } from "../hooks/useNowMinute";
 import { cn } from "../lib/utils";
 import { useDescendantSubagentShells, useQuietThreadProjection } from "../state/entities";
@@ -27,22 +26,24 @@ import { revealThreadPopout } from "../threadPopoutStore";
 import { SIM_FAILED_HUE } from "./simThreadStatus.logic";
 import {
   compactAgeLabel,
-  filterSubagents,
   mergeDescendantShells,
   omittedSubagentInputs,
+  sliceSubagents,
   subagentCountLabel,
   summarizeSubagents,
   type SubagentChildEntry,
-  type SubagentFilter,
+  type SubagentSummary,
 } from "./subagentPopover.logic";
 
-// Portaled popups still bubble React events to the row, which would open the parent thread.
+// The chip sits inside the row button and the branch inside the sortable row item: without
+// these, a click opens the parent thread and a press starts a row drag.
 const stop = (event: SyntheticEvent) => event.stopPropagation();
 const ROW_GUARDS = {
   onClick: stop,
   onDoubleClick: stop,
   onPointerDown: stop,
   onContextMenu: stop,
+  onKeyDown: stop,
 };
 
 const EMPTY_DELEGATED: ReadonlyArray<EnvironmentThreadShell> = [];
@@ -68,28 +69,55 @@ const delegatedChildShellsAtomFamily = Atom.family((key: string) => {
   }).pipe(Atom.withLabel(`mocha-delegated-child-shells:${key}`));
 });
 
-/** Click-to-inspect chip for a sidebar row's subagent threads; renders nothing without any. */
-export function SubagentThreadPopover(props: {
-  parentRef: ScopedThreadRef;
+interface SubagentRowProps {
+  readonly parentRef: ScopedThreadRef;
   /** The shell's running count; covers provider subagents that have no child thread to list. */
-  runningCount: number;
+  readonly runningCount: number;
   /**
    * The parent's projection is already subscribed (its thread is on screen), so reading it here
    * opens no stream. Its subagent records name idle children the shells leave out.
    */
-  projectionLoaded: boolean;
-}) {
+  readonly projectionLoaded: boolean;
+}
+
+/**
+ * A sidebar row's subagents: `trigger` is the count chip for the row's metadata line and
+ * `branch` the inline list the chip opens, rendered under the row button.
+ */
+export function useSubagentRowDropdown(props: SubagentRowProps) {
+  const [open, setOpen] = useState(false);
+  const branchId = useId();
+  return {
+    trigger: (
+      <SubagentRowTrigger
+        {...props}
+        open={open}
+        branchId={branchId}
+        onToggle={() => setOpen((value) => !value)}
+      />
+    ),
+    branch: open ? <SubagentRowBranch {...props} id={branchId} /> : null,
+  };
+}
+
+/** Child entries for a parent; null when it has no listable child thread. */
+function useSubagentSummary(
+  props: SubagentRowProps,
+  loadFamily: boolean,
+): {
+  summary: SubagentSummary | null;
+  loadingIdle: boolean;
+} {
   const { environmentId, threadId } = props.parentRef;
   const liveShells = useDescendantSubagentShells(props.parentRef);
   const delegatedShells = useAtomValue(delegatedChildShellsAtomFamily(threadKey(props.parentRef)));
   const projection = useQuietThreadProjection(props.projectionLoaded ? props.parentRef : null);
-  const [open, setOpen] = useState(false);
-  const [filter, setFilter] = useState<SubagentFilter>("all");
-  // Idle children are omitted from the shell; load the family only while the popover is open.
+  // Idle children are omitted from the shell; load the family only while the branch is open.
   const family = useEnvironmentQuery(
-    open ? orchestrationEnvironment.threadFamily({ environmentId, input: { threadId } }) : null,
+    loadFamily
+      ? orchestrationEnvironment.threadFamily({ environmentId, input: { threadId } })
+      : null,
   );
-  const navigate = useNavigate();
   const gt = useGT();
   const shells = mergeDescendantShells(threadId, liveShells, family.data?.threads ?? []);
   const omitted = omittedSubagentInputs(
@@ -116,7 +144,18 @@ export function SubagentThreadPopover(props: {
     })),
     ...omitted.map((input) => ({ ...input, title: input.title || gt`Subagent` })),
   ];
-  if (inputs.length === 0) {
+  return {
+    summary: inputs.length === 0 ? null : summarizeSubagents(inputs),
+    loadingIdle: loadFamily && family.isPending && family.data === null,
+  };
+}
+
+function SubagentRowTrigger(
+  props: SubagentRowProps & { open: boolean; branchId: string; onToggle: () => void },
+) {
+  const { summary } = useSubagentSummary(props, props.open);
+  const gt = useGT();
+  if (summary === null) {
     if (props.runningCount === 0) return null;
     const runningLabel = gt`${{ count: props.runningCount }} subagents running`;
     return (
@@ -130,20 +169,56 @@ export function SubagentThreadPopover(props: {
       </span>
     );
   }
-  const summary = summarizeSubagents(inputs);
-  const loadingIdle = open && family.isPending && family.data === null;
   const lead = summary.children[0];
   const live = summary.attentionCount + summary.runningCount;
-  const showFilter = live > 0 && live < summary.totalCount;
-  const visible = filterSubagents(summary.children, showFilter ? filter : "all");
   const label = gt`Subagents: ${{ running: summary.runningCount }} running, ${{ total: summary.totalCount }} total`;
-  const header =
-    summary.runningCount > 0
-      ? gt`Subagents · ${{ running: summary.runningCount }} running · ${{ total: summary.totalCount }} total`
-      : gt`Subagents · ${{ total: summary.totalCount }}`;
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      aria-expanded={props.open}
+      aria-controls={props.open ? props.branchId : undefined}
+      data-testid="mocha-subagent-chip"
+      {...ROW_GUARDS}
+      onClick={(event) => {
+        event.stopPropagation();
+        props.onToggle();
+      }}
+      className={cn(
+        "inline-flex h-4 shrink-0 cursor-pointer items-center gap-1 rounded-sm px-1 font-mono text-3xs tabular-nums outline-none transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+        live > 0 || props.open ? "text-foreground/80" : "text-muted-foreground/75",
+      )}
+    >
+      {lead !== undefined && lead.phase !== "settled" ? (
+        <span
+          aria-hidden
+          className={cn("size-1.5 shrink-0", lead.phase === "running" && "rounded-full")}
+          style={{ background: lead.status === "failed" ? SIM_FAILED_HUE : lead.hue }}
+        />
+      ) : null}
+      <GitForkIcon aria-hidden className="size-3 shrink-0" />
+      {subagentCountLabel(summary)}
+      <ChevronRightIcon
+        aria-hidden
+        className={cn(
+          "size-2.5 shrink-0 transition-transform duration-200 ease-out motion-reduce:transition-none",
+          props.open && "rotate-90",
+        )}
+      />
+    </button>
+  );
+}
+
+function SubagentRowBranch(props: SubagentRowProps & { id: string }) {
+  const { summary, loadingIdle } = useSubagentSummary(props, true);
+  const [showHidden, setShowHidden] = useState(false);
+  const activeThreadId = useParams({ strict: false }).threadId ?? null;
+  const navigate = useNavigate();
+  const gt = useGT();
+  if (summary === null) return null;
+  const slice = sliceSubagents(summary.children, showHidden);
 
   const openChild = (child: SubagentChildEntry) => {
-    setOpen(false);
     if (revealThreadPopout({ environmentId: child.environmentId, threadId: child.threadId }))
       return;
     void navigate({
@@ -151,93 +226,67 @@ export function SubagentThreadPopover(props: {
       params: { environmentId: child.environmentId, threadId: child.threadId },
     });
   };
+  const overflowLabel =
+    slice.overflow === "previous"
+      ? showHidden
+        ? gt({ context: "subagent list: hide finished subagents" })`Hide previous`
+        : gt({
+            context: "subagent list: finished subagents",
+          })`+ ${{ count: slice.hiddenCount }} previous`
+      : showHidden
+        ? gt({ context: "subagent list: collapse" })`Show less`
+        : gt({ context: "subagent list: more subagents" })`+ ${{ count: slice.hiddenCount }} more`;
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger
-        render={
+    <div
+      id={props.id}
+      {...ROW_GUARDS}
+      className="ml-3 flex flex-col gap-0.5 border-l border-border/80 py-1 pl-2.5"
+    >
+      {slice.visible.map((child) => {
+        const active =
+          child.environmentId === props.parentRef.environmentId &&
+          child.threadId === activeThreadId;
+        return (
           <button
+            key={child.threadId}
             type="button"
-            aria-label={label}
-            data-testid="mocha-subagent-chip"
-            {...ROW_GUARDS}
+            aria-current={active ? "page" : undefined}
+            onClick={() => openChild(child)}
             className={cn(
-              "inline-flex h-4 shrink-0 cursor-pointer items-center gap-1 rounded-sm px-1 font-mono text-3xs tabular-nums outline-none transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-              live > 0 ? "text-foreground/80" : "text-muted-foreground/75",
+              "flex w-full cursor-pointer items-center gap-2 rounded px-1.5 py-1 text-left text-xs outline-none hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+              active ? "bg-accent text-foreground" : "text-foreground/85",
             )}
-          />
-        }
-      >
-        {lead !== undefined && lead.phase !== "settled" ? (
-          <span
-            aria-hidden
-            className={cn("size-1.5 shrink-0", lead.phase === "running" && "rounded-full")}
-            style={{ background: lead.status === "failed" ? SIM_FAILED_HUE : lead.hue }}
-          />
-        ) : null}
-        <GitForkIcon aria-hidden className="size-3 shrink-0" />
-        {subagentCountLabel(summary)}
-      </PopoverTrigger>
-      <PopoverPopup side="right" align="start" width="md" padding="compact" {...ROW_GUARDS}>
-        <div className="flex items-center gap-2 pb-1.5">
-          <span className="min-w-0 flex-1 truncate font-mono text-3xs text-muted-foreground uppercase tabular-nums tracking-wide">
-            [ {header} ]
-          </span>
-          {showFilter ? (
-            <span className="flex shrink-0 gap-0.5">
-              {(
-                [
-                  ["live", gt({ context: "subagent filter: running or needs you" })`Live`],
-                  ["all", gt({ context: "subagent filter: every subagent" })`All`],
-                ] as const
-              ).map(([value, text]) => (
-                <button
-                  key={value}
-                  type="button"
-                  aria-pressed={filter === value}
-                  onClick={() => setFilter(value)}
-                  className={cn(
-                    "cursor-pointer rounded-sm px-1.5 font-mono text-3xs uppercase outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-                    filter === value
-                      ? "bg-accent text-foreground"
-                      : "text-muted-foreground hover:text-foreground",
-                  )}
-                >
-                  {text}
-                </button>
-              ))}
+          >
+            <SubagentStatusSquare child={child} />
+            <span className="min-w-0 flex-1 truncate">{child.title}</span>
+            {child.modelTag === null ? null : (
+              <span className="shrink-0 font-mono text-3xs text-muted-foreground/75">
+                {child.modelTag}
+              </span>
+            )}
+            <span className="w-14 shrink-0 text-right font-mono text-3xs text-muted-foreground tabular-nums">
+              <SubagentStateLabel child={child} />
             </span>
-          ) : null}
-        </div>
-        <ul className="-mx-1 max-h-72 overflow-y-auto">
-          {visible.map((child) => (
-            <li key={child.threadId}>
-              <button
-                type="button"
-                onClick={() => openChild(child)}
-                className="flex w-full cursor-pointer items-center gap-2 rounded-sm px-1 py-1 text-left text-xs outline-none hover:bg-accent focus-visible:bg-accent"
-              >
-                <SubagentStatusSquare child={child} />
-                <span className="min-w-0 flex-1 truncate">{child.title}</span>
-                {child.modelTag === null ? null : (
-                  <span className="shrink-0 font-mono text-3xs text-muted-foreground/75">
-                    {child.modelTag}
-                  </span>
-                )}
-                <span className="w-14 shrink-0 text-right font-mono text-3xs text-muted-foreground tabular-nums">
-                  <SubagentStateLabel child={child} />
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
-        {loadingIdle ? (
-          <p className="px-1 pt-1 font-mono text-3xs text-muted-foreground/75 uppercase tracking-wide">
-            {gt`Loading idle subagents…`}
-          </p>
-        ) : null}
-      </PopoverPopup>
-    </Popover>
+          </button>
+        );
+      })}
+      {slice.overflow === null ? null : (
+        <button
+          type="button"
+          aria-expanded={showHidden}
+          onClick={() => setShowHidden((value) => !value)}
+          className="w-fit cursor-pointer rounded px-1.5 py-0.5 text-left font-mono text-3xs text-muted-foreground tabular-nums outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+        >
+          {overflowLabel}
+        </button>
+      )}
+      {loadingIdle ? (
+        <p className="px-1.5 font-mono text-3xs text-muted-foreground/75">
+          {gt`Loading idle subagents…`}
+        </p>
+      ) : null}
+    </div>
   );
 }
 

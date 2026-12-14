@@ -45,7 +45,13 @@ export interface SubagentSummary {
   readonly attentionCount: number;
 }
 
-export type SubagentFilter = "live" | "all";
+/** What the inline branch shows; `hidden` children sit behind the overflow toggle. */
+export interface SubagentSlice {
+  readonly visible: ReadonlyArray<SubagentChildEntry>;
+  readonly hiddenCount: number;
+  /** `previous`: finished children behind live ones. `more`: past the all-finished cap. */
+  readonly overflow: "previous" | "more" | null;
+}
 
 const ATTENTION: ReadonlySet<ThreadListStatus> = new Set([
   "approval",
@@ -99,11 +105,26 @@ export function summarizeSubagents(inputs: ReadonlyArray<SubagentChildInput>): S
   };
 }
 
-export function filterSubagents(
+/** All-finished branches show this many before `+ N more`. */
+export const SETTLED_PREVIEW_LIMIT = 6;
+
+/**
+ * Live children (running or needing you) show at once and finished ones wait behind
+ * `+ N previous`; with nothing live, the newest few show. Expects `summarizeSubagents` order.
+ */
+export function sliceSubagents(
   children: ReadonlyArray<SubagentChildEntry>,
-  filter: SubagentFilter,
-): ReadonlyArray<SubagentChildEntry> {
-  return filter === "all" ? children : children.filter((child) => child.phase !== "settled");
+  showHidden: boolean,
+): SubagentSlice {
+  const liveCount = children.filter((child) => child.phase !== "settled").length;
+  const shown = liveCount > 0 ? liveCount : SETTLED_PREVIEW_LIMIT;
+  const hiddenCount = Math.max(0, children.length - shown);
+  if (hiddenCount === 0) return { visible: children, hiddenCount: 0, overflow: null };
+  return {
+    visible: showHidden ? children : children.slice(0, shown),
+    hiddenCount,
+    overflow: liveCount > 0 ? "previous" : "more",
+  };
 }
 
 /** `2/9` while some run, else the plain total. */

@@ -6,9 +6,10 @@ import { SIM_MODEL_HUES, SIM_NEUTRAL_HUE } from "./simThreadStatus.logic";
 import {
   compactAgeLabel,
   EMPTY_SUBAGENT_SUMMARY,
-  filterSubagents,
   mergeDescendantShells,
   omittedSubagentInputs,
+  SETTLED_PREVIEW_LIMIT,
+  sliceSubagents,
   subagentCountLabel,
   summarizeSubagents,
   type SubagentChildInput,
@@ -67,22 +68,51 @@ describe("summarizeSubagents", () => {
   });
 });
 
-describe("filterSubagents", () => {
-  const summary = summarizeSubagents([
-    child("done", "ready", "2026-12-14T10:00:00Z"),
-    child("run", "working", "2026-12-14T10:00:00Z"),
-    child("ask", "input", "2026-12-14T10:00:00Z"),
-  ]);
+describe("sliceSubagents", () => {
+  const ids = (entries: ReadonlyArray<{ threadId: string }>) =>
+    entries.map((entry) => entry.threadId);
 
-  it("live keeps running and needs-attention children", () => {
-    expect(filterSubagents(summary.children, "live").map((entry) => entry.threadId)).toEqual([
-      "ask",
-      "run",
+  it("shows live children first and hides finished ones behind previous", () => {
+    const { children } = summarizeSubagents([
+      child("done-a", "ready", "2026-12-14T10:00:00Z"),
+      child("run-a", "working", "2026-12-14T10:00:00Z"),
+      child("done-b", "ready", "2026-12-14T11:00:00Z"),
+      child("ask", "input", "2026-12-14T10:00:00Z"),
+      child("run-b", "preparing", "2026-12-14T10:00:00Z"),
     ]);
+    const collapsed = sliceSubagents(children, false);
+    expect(ids(collapsed.visible)).toEqual(["ask", "run-a", "run-b"]);
+    expect(collapsed).toMatchObject({ hiddenCount: 2, overflow: "previous" });
+    const expanded = sliceSubagents(children, true);
+    expect(ids(expanded.visible)).toEqual(["ask", "run-a", "run-b", "done-b", "done-a"]);
+    expect(expanded).toMatchObject({ hiddenCount: 2, overflow: "previous" });
   });
 
-  it("all keeps every child", () => {
-    expect(filterSubagents(summary.children, "all")).toHaveLength(3);
+  it("caps an all-finished branch at the newest six with a more count", () => {
+    const { children } = summarizeSubagents(
+      Array.from({ length: 9 }, (_, index) =>
+        child(`done-${index}`, "ready", `2026-12-14T1${index}:00:00Z`),
+      ),
+    );
+    const collapsed = sliceSubagents(children, false);
+    expect(collapsed.visible).toHaveLength(SETTLED_PREVIEW_LIMIT);
+    expect(collapsed.visible[0]?.threadId).toBe("done-8");
+    expect(collapsed).toMatchObject({ hiddenCount: 3, overflow: "more" });
+    expect(sliceSubagents(children, true).visible).toHaveLength(9);
+  });
+
+  it("has no overflow when everything fits", () => {
+    const allLive = summarizeSubagents([
+      child("a", "working", "2026-12-14T10:00:00Z"),
+      child("b", "working", "2026-12-14T10:00:00Z"),
+    ]).children;
+    expect(sliceSubagents(allLive, false)).toEqual({
+      visible: allLive,
+      hiddenCount: 0,
+      overflow: null,
+    });
+    const fewDone = summarizeSubagents([child("a", "ready", "2026-12-14T10:00:00Z")]).children;
+    expect(sliceSubagents(fewDone, false)).toMatchObject({ hiddenCount: 0, overflow: null });
   });
 });
 
