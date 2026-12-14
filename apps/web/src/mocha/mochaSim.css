@@ -211,9 +211,14 @@ html.dark[data-mocha-look="sim"] [data-right-panel-surface-content] {
 html.dark[data-mocha-look="sim"] [data-chat-canvas] {
   background-color: #151515;
   background-image:
-    linear-gradient(rgb(255 255 255 / 2.4%) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(255 255 255 / 2.4%) 1px, transparent 1px);
+    linear-gradient(rgb(255 255 255 / 3.2%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 3.2%) 1px, transparent 1px);
   background-size: 28px 28px;
+}
+
+/* Own stacking context, so the draft floor plan sits behind the hero headline and composer. */
+html[data-mocha-look="sim"] [data-chat-composer-overlay="true"] {
+  isolation: isolate;
 }
 
 html[data-mocha-look="sim"]

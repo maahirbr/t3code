@@ -4,11 +4,15 @@ import { observeResize } from "../lib/observeResize";
 
 import { useMochaLook } from "./mochaLook";
 
-/** Fractions of the box: rooms are [x, y, w, h], paths are polylines, dots is one [x, y, w, h] zone. */
+/**
+ * Fractions of the box: rooms are [x, y, w, h], paths are polylines, dots is one [x, y, w, h] zone,
+ * markers are [x, y, label] blueprint ticks.
+ */
 export interface SimFloorPlanSpec {
   readonly rooms: ReadonlyArray<readonly [number, number, number, number]>;
   readonly paths: ReadonlyArray<ReadonlyArray<readonly [number, number]>>;
   readonly dots?: readonly [number, number, number, number];
+  readonly markers?: ReadonlyArray<readonly [number, number, string]>;
 }
 
 // From wireframes/mocha-layer-v1.html: 32px corridors, room radius 16, bend inner radius 12.
@@ -72,7 +76,7 @@ function PlanLayer(props: {
 export function SimFloorPlan({
   plan,
   ground = "var(--background)",
-  line = `color-mix(in srgb, #fff 5.5%, ${ground})`,
+  line = `color-mix(in srgb, #fff 7.5%, ${ground})`,
 }: {
   readonly plan: SimFloorPlanSpec;
   readonly ground?: string;
@@ -131,6 +135,25 @@ export function SimFloorPlan({
           ) : null}
           <PlanLayer rooms={rooms} paths={paths} grow={1} paint={line} />
           <PlanLayer rooms={rooms} paths={paths} grow={0} paint={ground} />
+          {plan.markers?.map(([mx, my, label]) => {
+            const x = mx * W;
+            const y = my * H;
+            return (
+              <g key={label}>
+                <path d={`M${x - 3} ${y}h6M${x} ${y - 3}v6`} stroke={line} strokeWidth={1} />
+                <text
+                  x={x + 7}
+                  y={y + 3}
+                  fill="currentColor"
+                  fontFamily="var(--font-mono)"
+                  fontSize="9"
+                  letterSpacing="0.08em"
+                >
+                  {label}
+                </text>
+              </g>
+            );
+          })}
         </svg>
       ) : null}
     </div>

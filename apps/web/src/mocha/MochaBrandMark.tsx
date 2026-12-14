@@ -298,7 +298,7 @@ function BrandPicker() {
 }
 
 /**
- * Sim look: left-click opens /mocha; right-click or Alt+click opens the brand picker.
+ * Sim look: left-click opens / (new thread); right-click or Alt+click opens the brand picker.
  * T3 look: renders `fallback` untouched.
  */
 export function MochaBrandMark({
@@ -321,7 +321,7 @@ export function MochaBrandMark({
       setPickerOpen(true);
       return;
     }
-    void router.navigate({ href: "/mocha" });
+    void router.navigate({ to: "/" });
   };
   const onContextMenu = (event: MouseEvent) => {
     event.preventDefault();
@@ -333,7 +333,7 @@ export function MochaBrandMark({
       <button
         ref={anchorRef}
         type="button"
-        aria-label={gt`${{ label: brand.label }} home. Right-click to change the brand mark`}
+        aria-label={gt`${{ label: brand.label }} new thread. Right-click to change the brand mark`}
         data-testid="mocha-brand-mark"
         onClick={onClick}
         onContextMenu={onContextMenu}
