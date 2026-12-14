@@ -292,6 +292,7 @@ import { openUseInAnotherApp } from "./mcp/useInAnotherAppDialogStore";
 import { openSkillCandidates } from "./skillCandidates/skillCandidates.logic";
 import { useThreadMutePaletteItems } from "../mocha/threadMutePalette"; // mocha-layer: mute
 import { useMochaLookPaletteItems } from "../mocha/mochaLookPalette"; // mocha-layer: sim-look
+import { useMochaHomePaletteItems } from "../mocha/mochaHomePalette"; // mocha-layer: home
 import { ProjectContentSearchDialog } from "./search/ProjectContentSearchDialog";
 import { primaryServerKeybindingsAtom } from "../state/server";
 import { resolveShortcutCommand, threadJumpIndexFromCommand } from "../keybindings";
@@ -2035,6 +2036,7 @@ function OpenCommandPaletteDialog(props: {
   });
   actionItems.push(...useThreadMutePaletteItems(activeThreadRefForSubagents)); // mocha-layer: mute
   actionItems.push(...useMochaLookPaletteItems()); // mocha-layer: sim-look
+  actionItems.push(...useMochaHomePaletteItems()); // mocha-layer: home
 
   if (workflowsReachable) {
     actionItems.push({

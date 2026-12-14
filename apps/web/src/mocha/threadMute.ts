@@ -19,7 +19,7 @@ interface ThreadMuteEntry {
   readonly setAt: string;
 }
 
-type ThreadMutes = Readonly<Record<string, ThreadMuteEntry>>;
+export type ThreadMutes = Readonly<Record<string, ThreadMuteEntry>>;
 
 const EMPTY: ThreadMutes = {};
 const listeners = new Set<() => void>();
@@ -85,6 +85,11 @@ export function readThreadMute(ref: ScopedThreadRef): ThreadMuteLevel | null {
   return load()[scopedThreadKey(ref)]?.level ?? null;
 }
 
+/** Every mute by thread key; the same object until a mute changes. */
+export function readThreadMutes(): ThreadMutes {
+  return load();
+}
+
 export function readMutedThreadCount(): number {
   return Object.keys(load()).length;
 }
@@ -137,6 +142,10 @@ export function useThreadMute(ref: ScopedThreadRef | null): ThreadMuteLevel | nu
   return useSyncExternalStore(subscribeThreadMutes, () =>
     key === null ? null : (load()[key]?.level ?? null),
   );
+}
+
+export function useThreadMutes(): ThreadMutes {
+  return useSyncExternalStore(subscribeThreadMutes, readThreadMutes, readThreadMutes);
 }
 
 export function useMutedThreadCount(): number {

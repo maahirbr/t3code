@@ -1,0 +1,305 @@
+import { scopedThreadKey } from "@t3tools/client-runtime/environment";
+import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
+import {
+  resolveThreadListRowStatus,
+  type ThreadListStatus,
+} from "@t3tools/client-runtime/state/thread-status";
+import { isListedThreadLineage, type EnvironmentId, type ThreadId } from "@t3tools/contracts";
+
+import type { QuotaLane } from "./quotaMeter.logic";
+import {
+  resolveSimModelFamily,
+  resolveSimModelHue,
+  SIM_FAILED_HUE,
+  type SimModelFamily,
+} from "./simThreadStatus.logic";
+import type { ThreadMuteLevel } from "./threadMute";
+
+/** One listed thread, flattened so Home's rules never touch the full shell. */
+export interface MochaHomeThread {
+  readonly key: string;
+  readonly environmentId: EnvironmentId;
+  readonly threadId: ThreadId;
+  readonly title: string;
+  readonly projectName: string | null;
+  readonly branch: string | null;
+  readonly status: ThreadListStatus;
+  readonly muteLevel: ThreadMuteLevel | null;
+  readonly model: string;
+  readonly family: SimModelFamily;
+  /** When the thread started to wait on a person, or last changed. */
+  readonly waitingSince: string;
+  /** When the current run started; null when nothing runs. */
+  readonly runStartedAt: string | null;
+  readonly runCompletedAt: string | null;
+  readonly createdAt: string;
+}
+
+/** Null for archived threads and threads that surface on a parent (subagents, side chats). */
+export function toMochaHomeThread(
+  shell: EnvironmentThreadShell,
+  projectName: string | null,
+  muteLevel: ThreadMuteLevel | null,
+): MochaHomeThread | null {
+  if (shell.archivedAt !== null || !isListedThreadLineage(shell.lineage)) return null;
+  const run = shell.latestRun;
+  return {
+    key: scopedThreadKey({ environmentId: shell.environmentId, threadId: shell.id }),
+    environmentId: shell.environmentId,
+    threadId: shell.id,
+    title: shell.title,
+    projectName,
+    branch: shell.branch,
+    status: resolveThreadListRowStatus(shell),
+    muteLevel,
+    model: shell.modelSelection.model,
+    family: resolveSimModelFamily(
+      shell.modelSelection.model,
+      shell.modelSelection.instanceId,
+      shell.runtime?.providerInstanceId,
+    ),
+    waitingSince: shell.pendingUserInputAt ?? shell.runtime?.updatedAt ?? shell.updatedAt,
+    runStartedAt: shell.runtime?.activityStartedAt ?? run?.startedAt ?? run?.requestedAt ?? null,
+    runCompletedAt: run?.completedAt ?? null,
+    createdAt: shell.createdAt,
+  };
+}
+
+export type NeedsYouKind = "approval" | "input" | "request" | "failed" | "limited";
+
+const NEEDS_YOU_KINDS: ReadonlySet<ThreadListStatus> = new Set<NeedsYouKind>([
+  "approval",
+  "input",
+  "request",
+  "failed",
+  "limited",
+]);
+
+const RUNNING: ReadonlySet<ThreadListStatus> = new Set(["working", "preparing", "waiting"]);
+
+function isNeedsYou(thread: MochaHomeThread): boolean {
+  // A full mute silences a thread even when it asks; lighter mutes still let it through.
+  return NEEDS_YOU_KINDS.has(thread.status) && thread.muteLevel !== "all";
+}
+
+function isRunning(thread: MochaHomeThread): boolean {
+  return RUNNING.has(thread.status);
+}
+
+const FAMILY_NAMES: Record<SimModelFamily, string | null> = {
+  fable: "Fable",
+  neon: "Neon",
+  sonnet: "Sonnet",
+  opus: "Opus",
+  unknown: null,
+};
+
+export function modelLabel(thread: Pick<MochaHomeThread, "family" | "model">): string {
+  return FAMILY_NAMES[thread.family] ?? thread.model;
+}
+
+function parseTime(iso: string | null): number | null {
+  if (iso === null) return null;
+  const value = Date.parse(iso);
+  return Number.isFinite(value) ? value : null;
+}
+
+function minutesSince(iso: string | null, now: number): number {
+  const at = parseTime(iso);
+  return at === null ? 0 : Math.max(0, Math.floor((now - at) / 60_000));
+}
+
+export interface NeedsYouItem {
+  readonly thread: MochaHomeThread;
+  readonly kind: NeedsYouKind;
+  readonly waitingMinutes: number;
+  /** The tag's hue: red for a failure, otherwise the model's. */
+  readonly hue: string;
+}
+
+/** Oldest first: the longest wait is the next thing to clear. */
+export function deriveNeedsYou(
+  threads: ReadonlyArray<MochaHomeThread>,
+  now: number,
+): ReadonlyArray<NeedsYouItem> {
+  return threads
+    .filter(isNeedsYou)
+    .map((thread) => {
+      const kind = thread.status as NeedsYouKind;
+      return {
+        thread,
+        kind,
+        waitingMinutes: minutesSince(thread.waitingSince, now),
+        hue:
+          kind === "failed" || kind === "limited"
+            ? SIM_FAILED_HUE
+            : resolveSimModelHue(thread.family),
+      };
+    })
+    .toSorted(
+      (a, b) =>
+        (parseTime(a.thread.waitingSince) ?? 0) - (parseTime(b.thread.waitingSince) ?? 0) ||
+        a.thread.key.localeCompare(b.thread.key),
+    );
+}
+
+export function countNeedsYou(threads: ReadonlyArray<MochaHomeThread>): number {
+  let count = 0;
+  for (const thread of threads) if (isNeedsYou(thread)) count += 1;
+  return count;
+}
+
+export interface RunningItem {
+  readonly thread: MochaHomeThread;
+  readonly elapsedMinutes: number;
+  readonly hue: string;
+  /** Percent of the lane: a stable start per thread and a length that grows with run time. */
+  readonly laneOffset: number;
+  readonly laneWidth: number;
+}
+
+function hashKey(key: string): number {
+  let hash = 2166136261;
+  for (let index = 0; index < key.length; index += 1) {
+    hash = Math.imul(hash ^ key.charCodeAt(index), 16777619);
+  }
+  return hash >>> 0;
+}
+
+/** Width grows from 14% to 64% over about two hours, so long runs read as long. */
+export function runningLane(key: string, elapsedMinutes: number) {
+  const laneWidth = Math.round(14 + 50 * Math.min(1, Math.log1p(elapsedMinutes) / Math.log1p(120)));
+  const laneOffset = Math.min(hashKey(key) % 37, 100 - laneWidth);
+  return { laneOffset, laneWidth };
+}
+
+/** Longest running first, so the oldest work sits at the top of the lanes. */
+export function deriveRunning(
+  threads: ReadonlyArray<MochaHomeThread>,
+  now: number,
+): ReadonlyArray<RunningItem> {
+  return threads
+    .filter(isRunning)
+    .map((thread) => {
+      const elapsedMinutes = minutesSince(thread.runStartedAt ?? thread.waitingSince, now);
+      return {
+        thread,
+        elapsedMinutes,
+        hue: resolveSimModelHue(thread.family),
+        ...runningLane(thread.key, elapsedMinutes),
+      };
+    })
+    .toSorted(
+      (a, b) => b.elapsedMinutes - a.elapsedMinutes || a.thread.key.localeCompare(b.thread.key),
+    );
+}
+
+export type MomentumForm = "done" | "running" | "need";
+
+export interface MomentumSquare {
+  readonly key: string;
+  readonly form: MomentumForm;
+  readonly hue: string;
+}
+
+export interface Momentum {
+  readonly squares: ReadonlyArray<MomentumSquare>;
+  readonly closed: number;
+  readonly open: number;
+}
+
+function isSameLocalDay(at: number | null, now: number): boolean {
+  if (at === null) return false;
+  const a = new Date(at);
+  const b = new Date(now);
+  return (
+    a.getFullYear() === b.getFullYear() &&
+    a.getMonth() === b.getMonth() &&
+    a.getDate() === b.getDate()
+  );
+}
+
+/** Today's work: closed runs as outlines first, then open threads, solid or striped. */
+export function deriveMomentum(threads: ReadonlyArray<MochaHomeThread>, now: number): Momentum {
+  const closed: MomentumSquare[] = [];
+  const open: MomentumSquare[] = [];
+  for (const thread of threads) {
+    if (thread.muteLevel === "all") continue;
+    const hue = resolveSimModelHue(thread.family);
+    if (isRunning(thread)) {
+      open.push({ key: thread.key, form: "running", hue });
+      continue;
+    }
+    const touchedToday =
+      isSameLocalDay(parseTime(thread.runCompletedAt), now) ||
+      isSameLocalDay(parseTime(thread.createdAt), now);
+    if (!touchedToday) continue;
+    if (isNeedsYou(thread)) {
+      open.push({
+        key: thread.key,
+        form: "need",
+        hue: thread.status === "failed" || thread.status === "limited" ? SIM_FAILED_HUE : hue,
+      });
+    } else if (isSameLocalDay(parseTime(thread.runCompletedAt), now)) {
+      closed.push({ key: thread.key, form: "done", hue });
+    }
+  }
+  return { squares: [...closed, ...open], closed: closed.length, open: open.length };
+}
+
+function pad2(value: number): string {
+  return value < 10 ? `0${value}` : String(value);
+}
+
+export function formatClock(now: number): string {
+  const date = new Date(now);
+  return `${pad2(date.getHours())}:${pad2(date.getMinutes())}`;
+}
+
+export function formatWaiting(minutes: number): string {
+  if (minutes < 60) return `${minutes}m`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 48) return `${hours}h ${pad2(minutes % 60)}m`;
+  return `${Math.floor(hours / 24)}d`;
+}
+
+export interface ResetReadout {
+  readonly name: "Neon" | "Fable";
+  readonly hue: string;
+  readonly exhausted: boolean;
+  readonly usedPercent: number;
+  readonly resetLabel: string | null;
+}
+
+/** Neon and the Claude lane (Fable's allowance) from the quota meter's automatic lanes. */
+export function deriveResetReadouts(lanes: ReadonlyArray<QuotaLane>): ReadonlyArray<ResetReadout> {
+  const readouts: ResetReadout[] = [];
+  const neon = lanes.find((lane) => lane.model === "neon");
+  const fable = lanes.find((lane) => lane.model === "fable" || lane.model === "claude");
+  if (neon) readouts.push({ name: "Neon", hue: resolveSimModelHue("neon"), ...pick(neon) });
+  if (fable) readouts.push({ name: "Fable", hue: resolveSimModelHue("fable"), ...pick(fable) });
+  return readouts;
+}
+
+function pick(lane: QuotaLane) {
+  return {
+    exhausted: lane.exhausted,
+    usedPercent: lane.usedPercent,
+    resetLabel: lane.resetLabel,
+  };
+}
+
+/** Wraps instead of stopping at the ends, so j and k never strand the selection. */
+export function moveSelection(index: number, delta: 1 | -1, length: number): number {
+  if (length === 0) return 0;
+  return (((index + delta) % length) + length) % length;
+}
+
+/** Keys typed into a field belong to the field. */
+export function isTypingTarget(target: EventTarget | null): boolean {
+  if (typeof Element === "undefined" || !(target instanceof Element)) return false;
+  return (
+    target.closest("input, textarea, select, [contenteditable]:not([contenteditable='false'])") !==
+    null
+  );
+}

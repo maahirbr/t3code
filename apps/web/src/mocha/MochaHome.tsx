@@ -1,0 +1,467 @@
+import "./mochaHome.css";
+
+import { useAtomValue } from "@effect/atom-react";
+import { useNavigate } from "@tanstack/react-router";
+import { T, useGT } from "gt-react";
+import {
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
+
+import { isCommandPaletteOpen } from "../commandPaletteBus";
+import { openSkillCandidates } from "../components/skillCandidates/skillCandidates.logic";
+import { SidebarInset } from "../components/ui/sidebar";
+import { WorkspacePageHeader } from "../components/WorkspacePageHeader";
+import { isElectron } from "../env";
+import { useNowMinute } from "../hooks/useNowMinute";
+import { cn } from "../lib/utils";
+import { workspaceAreaProps } from "../lib/workspaceFocus";
+import { environmentPresentations } from "../state/presentation";
+import { MacJobsPanel } from "./MacJobsPanel";
+import {
+  deriveMomentum,
+  deriveNeedsYou,
+  deriveResetReadouts,
+  deriveRunning,
+  formatClock,
+  formatWaiting,
+  isTypingTarget,
+  modelLabel,
+  moveSelection,
+  type NeedsYouItem,
+  type NeedsYouKind,
+  type RunningItem,
+} from "./mochaHome.logic";
+import { setMochaLook, useMochaLook } from "./mochaLook";
+import { MOCHA_MONO_LABEL, MochaSectionLabel } from "./MochaSectionLabel";
+import { deriveQuotaMeterSnapshot } from "./quotaMeter.logic";
+import { SimFloorPlan, type SimFloorPlanSpec } from "./SimFloorPlan";
+import { clearThreadMute, setThreadMute } from "./threadMute";
+import { useMochaHomeThreads, useOpenMochaThread } from "./useMochaHomeThreads";
+import { VaultInboxPanel } from "./VaultInboxPanel";
+
+// Section 01 of wireframes/mocha-layer-v1.html.
+const HOME_PLAN: SimFloorPlanSpec = {
+  rooms: [
+    [0.31, 0.02, 0.64, 0.47],
+    [0.37, 0.57, 0.48, 0.39],
+  ],
+  paths: [
+    [
+      [0.6, 0.4],
+      [0.6, 0.62],
+    ],
+    [
+      [0.9, 0.44],
+      [0.9, 0.7],
+      [1.05, 0.7],
+    ],
+    [
+      [0.74, 0.1],
+      [0.74, -0.1],
+    ],
+    [
+      [0.5, 0.9],
+      [0.5, 1.1],
+    ],
+  ],
+  dots: [0.9, 0.8, 0.1, 0.2],
+};
+
+const HUE_VAR = (hue: string) => ({ "--mocha-home-hue": hue }) as CSSProperties;
+
+const ACTION =
+  "cursor-pointer rounded-(--control-radius) px-2 py-1 outline-none transition-colors duration-200 ease-out hover:bg-accent hover:text-foreground focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring";
+
+function KindLabel({ kind }: { readonly kind: NeedsYouKind }) {
+  switch (kind) {
+    case "approval":
+      return <T>Approval</T>;
+    case "input":
+      return <T>Question</T>;
+    case "request":
+      return <T>Guest</T>;
+    case "limited":
+      return <T>Limit</T>;
+    case "failed":
+      return <T>Failed</T>;
+  }
+}
+
+function KindTag({ kind, hue }: { readonly kind: NeedsYouKind; readonly hue: string }) {
+  const sim = useMochaLook() === "sim";
+  return (
+    <span
+      className={cn(
+        "inline-flex shrink-0 items-center whitespace-nowrap",
+        sim
+          ? "rounded-xs px-1.5 py-0.5 font-mono text-2xs leading-3.75 tracking-wider uppercase"
+          : "rounded-full px-2 py-0.5 text-xs",
+      )}
+      style={
+        sim
+          ? { backgroundColor: hue, color: "#0a0a0a" }
+          : { backgroundColor: `color-mix(in srgb, ${hue} 16%, transparent)`, color: hue }
+      }
+    >
+      <KindLabel kind={kind} />
+    </span>
+  );
+}
+
+/** Sim card footer: a back tab that steps down on an S-shoulder, a front tab with one round corner. */
+function CardFooter(props: {
+  readonly left: ReactNode;
+  readonly right: ReactNode;
+  readonly hue: string;
+}) {
+  const sim = useMochaLook() === "sim";
+  if (!sim) {
+    return (
+      <div className="mt-2.5 flex gap-4 pb-3 text-xs text-muted-foreground">
+        <span className="flex items-center gap-1.5">
+          <i aria-hidden className="size-1.5 rounded-full" style={{ backgroundColor: props.hue }} />
+          {props.left}
+        </span>
+        <span className="min-w-0 truncate">{props.right}</span>
+      </div>
+    );
+  }
+  return (
+    <div className={cn("relative -mx-3.5 mt-2.5 h-7.5", MOCHA_MONO_LABEL)}>
+      <svg aria-hidden className="absolute inset-y-0 left-0 h-full w-[202px] overflow-visible">
+        <path d="M0 0.5H176C188 0.5 190 9.5 202 9.5" fill="none" stroke="var(--border)" />
+        <path d="M0 8.5H164A8 8 0 0 1 172 16.5V30" fill="none" stroke="var(--border)" />
+      </svg>
+      <span
+        aria-hidden
+        className="absolute top-[9px] right-0 bottom-0 left-[202px] rounded-tr-lg border-t border-r border-border"
+      />
+      <span className="absolute top-3.25 left-3.5 flex items-center gap-1.5 whitespace-nowrap">
+        <i aria-hidden className="size-1.5 rounded-xs" style={{ backgroundColor: props.hue }} />
+        {props.left}
+      </span>
+      <span className="absolute top-3.25 right-3.5 left-[214px] truncate">{props.right}</span>
+    </div>
+  );
+}
+
+function NeedsYouCard(props: {
+  readonly item: NeedsYouItem;
+  readonly selected: boolean;
+  readonly onSelect: () => void;
+  readonly onOpen: () => void;
+  readonly onToggleMute: () => void;
+}) {
+  const gt = useGT();
+  const { thread, kind, hue, waitingMinutes } = props.item;
+  const muted = thread.muteLevel !== null;
+  const route = [thread.branch, modelLabel(thread)].filter(Boolean).join(" · ");
+  return (
+    <article
+      aria-current={props.selected ? "true" : undefined}
+      data-mocha-home-card=""
+      onPointerDown={props.onSelect}
+      className={cn(
+        "rounded-(--radius) bg-card px-3.5 pt-3 outline-1 -outline-offset-1 transition-[outline-color] duration-200",
+        props.selected ? "outline-(--ring)" : "outline-transparent",
+      )}
+    >
+      <div className="flex items-center gap-3">
+        <KindTag kind={kind} hue={hue} />
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm text-foreground">{thread.title}</p>
+          {thread.projectName ? (
+            <p className={cn(MOCHA_MONO_LABEL, "mt-0.5 truncate")}>{thread.projectName}</p>
+          ) : null}
+        </div>
+        <button
+          type="button"
+          onClick={props.onToggleMute}
+          aria-pressed={muted}
+          aria-label={muted ? gt`Unmute` : gt`Mute until it needs me`}
+          className={cn(MOCHA_MONO_LABEL, ACTION)}
+        >
+          {muted ? <T>Muted</T> : <T>Mute</T>}
+        </button>
+        <button
+          type="button"
+          onClick={props.onOpen}
+          className={cn(
+            MOCHA_MONO_LABEL,
+            ACTION,
+            "bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground hover:opacity-90",
+          )}
+        >
+          <T>Open</T>
+        </button>
+      </div>
+      <CardFooter
+        hue={hue}
+        left={gt`Waiting ${{ time: formatWaiting(waitingMinutes) }}`}
+        right={`→ ${route}`}
+      />
+    </article>
+  );
+}
+
+function RunningLanes(props: {
+  readonly items: ReadonlyArray<RunningItem>;
+  readonly onOpen: (item: RunningItem) => void;
+}) {
+  const sim = useMochaLook() === "sim";
+  return (
+    <ul className="grid grid-cols-[minmax(0,11rem)_minmax(0,1fr)_3.5rem] items-center gap-x-4 gap-y-2.5">
+      {props.items.map((item) => (
+        <li key={item.thread.key} className="contents">
+          <button
+            type="button"
+            onClick={() => props.onOpen(item)}
+            className="min-w-0 cursor-pointer truncate rounded-sm text-left text-sm text-muted-foreground outline-none transition-colors duration-200 hover:text-foreground focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring"
+          >
+            {item.thread.title}
+          </button>
+          <button
+            type="button"
+            tabIndex={-1}
+            aria-hidden
+            onClick={() => props.onOpen(item)}
+            className="relative h-(--mocha-bar-height,4px) cursor-pointer"
+          >
+            <span className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-border" />
+            <span
+              data-mocha-sim-running-bar=""
+              data-mocha-home-stripes={sim ? "" : undefined}
+              className="absolute inset-y-0 rounded-full"
+              style={{
+                ...HUE_VAR(item.hue),
+                left: `${item.laneOffset}%`,
+                width: `${item.laneWidth}%`,
+                backgroundColor: sim ? undefined : item.hue,
+              }}
+            />
+          </button>
+          <span className="text-right font-mono text-2xs tabular-nums text-muted-foreground">
+            {formatWaiting(item.elapsedMinutes)}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function ResetReadouts({ now }: { readonly now: number }) {
+  const gt = useGT();
+  const presentations = useAtomValue(environmentPresentations.presentationsWithProvidersAtom);
+  const readouts = deriveResetReadouts(deriveQuotaMeterSnapshot(presentations, now).lanes);
+  return (
+    <>
+      {readouts.map((readout) => (
+        <span
+          key={readout.name}
+          className={cn("flex items-center gap-1.5", readout.exhausted && "text-destructive")}
+        >
+          <i aria-hidden className="size-1.5 rounded-xs" style={{ backgroundColor: readout.hue }} />
+          {readout.exhausted
+            ? gt`${{ name: readout.name }} out · ${{ reset: readout.resetLabel ?? "" }}`
+            : readout.resetLabel
+              ? gt`${{ name: readout.name }} ${{ percent: readout.usedPercent }}% · ${{ reset: readout.resetLabel }}`
+              : gt`${{ name: readout.name }} ${{ percent: readout.usedPercent }}%`}
+        </span>
+      ))}
+    </>
+  );
+}
+
+/** `/mocha`: what needs you first, then what runs, then today's count, with the vault beside it. */
+export function MochaHome({ capture }: { readonly capture: boolean }) {
+  const gt = useGT();
+  const navigate = useNavigate();
+  const look = useMochaLook();
+  const sim = look === "sim";
+  const nowMinute = useNowMinute();
+  const now = Date.parse(`${nowMinute}:00Z`);
+  const threads = useMochaHomeThreads();
+  const needsYou = deriveNeedsYou(threads, now);
+  const running = deriveRunning(threads, now);
+  const momentum = deriveMomentum(threads, now);
+  const openThread = useOpenMochaThread();
+  const captureRef = useRef<HTMLInputElement>(null);
+  const [rawSelected, setSelected] = useState(0);
+  const selected = Math.min(rawSelected, Math.max(0, needsYou.length - 1));
+
+  const openItem = (item: { thread: NeedsYouItem["thread"] }) =>
+    openThread({ environmentId: item.thread.environmentId, threadId: item.thread.threadId });
+  const toggleMute = (item: NeedsYouItem) => {
+    const ref = { environmentId: item.thread.environmentId, threadId: item.thread.threadId };
+    if (item.thread.muteLevel === null) setThreadMute(ref, "until-needs-me");
+    else clearThreadMute(ref);
+  };
+
+  const onTriageKey = useEffectEvent((event: KeyboardEvent) => {
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
+    if (isTypingTarget(event.target) || isCommandPaletteOpen()) return;
+    if (event.key === "/") {
+      event.preventDefault();
+      captureRef.current?.focus();
+      return;
+    }
+    const count = needsYou.length;
+    if (count === 0) return;
+    const item = needsYou[selected];
+    if (event.key === "j" || event.key === "ArrowDown") {
+      event.preventDefault();
+      setSelected(moveSelection(selected, 1, count));
+    } else if (event.key === "k" || event.key === "ArrowUp") {
+      event.preventDefault();
+      setSelected(moveSelection(selected, -1, count));
+    } else if (event.key === "Enter" && item) {
+      // A focused button handles its own Enter.
+      if (event.target instanceof HTMLElement && event.target.closest("button, a")) return;
+      event.preventDefault();
+      openItem(item);
+    } else if (event.key === "m" && item) {
+      toggleMute(item);
+    }
+  });
+
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Triage keys are a window listener, live only while Home is mounted.
+  useEffect(() => {
+    window.addEventListener("keydown", onTriageKey);
+    return () => window.removeEventListener("keydown", onTriageKey);
+  }, []);
+
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- `?capture` is a one-shot request to focus the capture field; the param is dropped once it lands.
+  useEffect(() => {
+    if (!capture) return;
+    captureRef.current?.focus();
+    void navigate({ to: "/mocha", search: {}, replace: true });
+  }, [capture, navigate]);
+
+  return (
+    <SidebarInset
+      {...workspaceAreaProps("mocha-home", 1)}
+      className="h-dvh min-h-0 overflow-hidden overscroll-y-none"
+    >
+      <div className="flex min-h-0 flex-1 flex-col bg-background">
+        <WorkspacePageHeader electron={isElectron} className="bg-background">
+          <h1 className={sim ? cn(MOCHA_MONO_LABEL, "text-foreground") : "text-sm font-medium"}>
+            {sim ? gt`[ Mocha // Home ]` : <T>Mocha Home</T>}
+          </h1>
+          <div
+            className={cn(
+              MOCHA_MONO_LABEL,
+              "hidden min-w-0 items-center gap-4 overflow-hidden whitespace-nowrap md:flex",
+            )}
+          >
+            <span className="text-foreground">{formatClock(now)}</span>
+            <ResetReadouts now={now} />
+          </div>
+          <div className="min-w-0 flex-1" />
+          <div
+            data-workspace-titlebar-controls
+            className={cn(MOCHA_MONO_LABEL, "flex items-center gap-1 [-webkit-app-region:no-drag]")}
+          >
+            <button type="button" className={ACTION} onClick={() => captureRef.current?.focus()}>
+              <T>+ Inbox</T>
+            </button>
+            <button type="button" className={ACTION} onClick={openSkillCandidates}>
+              <T>Skills</T>
+            </button>
+            <button
+              type="button"
+              className={ACTION}
+              aria-label={sim ? gt`Switch to T3 native look` : gt`Switch to HEX × Sim look`}
+              onClick={() => setMochaLook(sim ? "t3" : "sim")}
+            >
+              <span className={sim ? "text-foreground" : undefined}>
+                <T>Sim</T>
+              </span>
+              {" / "}
+              <span className={sim ? undefined : "text-foreground"}>
+                <T>T3</T>
+              </span>
+            </button>
+          </div>
+        </WorkspacePageHeader>
+
+        <div className="scrollbar-gutter-both min-h-0 flex-1 overflow-y-auto">
+          <div className="relative isolate min-h-full">
+            <SimFloorPlan plan={HOME_PLAN} />
+            <div className="mx-auto grid max-w-6xl grid-cols-1 gap-6 px-5 pt-6 pb-12 sm:px-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+              <div className="grid min-w-0 content-start gap-8">
+                <section aria-labelledby="mocha-needs-you" className="grid gap-2">
+                  {needsYou.length === 0 ? (
+                    <MochaSectionLabel id="mocha-needs-you">
+                      {gt`All clear · ${{ count: running.length }} running`}
+                    </MochaSectionLabel>
+                  ) : (
+                    <>
+                      <MochaSectionLabel id="mocha-needs-you" className="mb-1">
+                        {gt`Needs you · ${{ count: needsYou.length }}`}
+                      </MochaSectionLabel>
+                      {needsYou.map((item, index) => (
+                        <NeedsYouCard
+                          key={item.thread.key}
+                          item={item}
+                          selected={index === selected}
+                          onSelect={() => setSelected(index)}
+                          onOpen={() => openItem(item)}
+                          onToggleMute={() => toggleMute(item)}
+                        />
+                      ))}
+                    </>
+                  )}
+                </section>
+
+                <section aria-labelledby="mocha-running" className="grid gap-3">
+                  <MochaSectionLabel id="mocha-running">
+                    {running.length === 0
+                      ? gt`Nothing running`
+                      : gt`Running · ${{ count: running.length }}`}
+                  </MochaSectionLabel>
+                  {running.length > 0 ? <RunningLanes items={running} onOpen={openItem} /> : null}
+                </section>
+
+                <section aria-labelledby="mocha-momentum" className="grid gap-2.5">
+                  <MochaSectionLabel id="mocha-momentum">
+                    <T>Momentum · today</T>
+                  </MochaSectionLabel>
+                  <div className="flex flex-wrap items-center gap-0.75">
+                    {momentum.squares.map((square) => (
+                      <i
+                        key={square.key}
+                        aria-hidden
+                        data-mocha-home-stripes={square.form === "running" ? "" : undefined}
+                        className="size-2.5 rounded-xs"
+                        style={
+                          square.form === "done"
+                            ? { boxShadow: `inset 0 0 0 1px ${square.hue}` }
+                            : square.form === "need"
+                              ? { backgroundColor: square.hue }
+                              : HUE_VAR(square.hue)
+                        }
+                      />
+                    ))}
+                    <span className={cn(MOCHA_MONO_LABEL, momentum.squares.length > 0 && "ml-2.5")}>
+                      {gt`${{ closed: momentum.closed }} closed · ${{ open: momentum.open }} open`}
+                    </span>
+                  </div>
+                </section>
+              </div>
+
+              <aside className="grid min-w-0 content-start gap-8">
+                <VaultInboxPanel inputRef={captureRef} now={now} />
+                <MacJobsPanel now={now} />
+              </aside>
+            </div>
+          </div>
+        </div>
+      </div>
+    </SidebarInset>
+  );
+}

@@ -13,6 +13,7 @@ import {
 import { discardComposerDraft } from "../lib/discardComposerDraft";
 import { requestCustomSnooze } from "./customSnoozeDialogStore";
 import { QuotaMeter } from "../mocha/QuotaMeter"; // mocha-layer: quota
+import { MochaHomeSidebarLink } from "../mocha/MochaHomeSidebarLink"; // mocha-layer: home
 import * as mocha from "../mocha/threadMuteMenu"; // mocha-layer: mute
 import { useAtomValue } from "@effect/atom-react";
 import * as Option from "effect/Option";
@@ -3514,6 +3515,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         className="min-h-full"
         fixedHeader={
           <SidebarGroup className="z-[1]">
+            <MochaHomeSidebarLink /> {/* mocha-layer: home */}
             <SidebarThreadHeader
               hasProjects={projectGroups.length > 0}
               projectScope={
