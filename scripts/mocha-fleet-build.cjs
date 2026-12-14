@@ -65,6 +65,54 @@ try {
     revision,
     html,
   );
+  // Fleet's bridge.cjs looks for `local as export` anywhere in collapsible-*.js, so an inner
+  // `import{local as cssVar}` before the bottom `export{...}` can hijack `detail` or `terminal`.
+  const mainPath = path.join(stage, "assets", revisedMain);
+  const mainCode = fs.readFileSync(mainPath, "utf8");
+  const tailStart = mainCode.lastIndexOf(';Promise.all([import("/board-');
+  if (tailStart < 0) throw Error(`Missing Fleet bootstrapper in ${revisedMain}`);
+  let tail = mainCode.slice(tailStart);
+  const chunkMatch = tail.match(/import\("\.\/(collapsible-[\w-]+\.js)"\)/);
+  if (chunkMatch) {
+    const depsCode = fs.readFileSync(path.join(stage, "assets", chunkMatch[1]), "utf8");
+    const exportAt = depsCode.lastIndexOf("export{");
+    if (exportAt < 0) throw Error(`Missing export block in ${chunkMatch[1]}`);
+    const exportBlock = depsCode.slice(exportAt);
+    const escapeRx = (value) => value.replaceAll("$", "\\$");
+    const findExport = (local) => {
+      const esc = escapeRx(local);
+      return (
+        exportBlock.match(new RegExp(`[,{]${esc}\\s+as\\s+([\\w$]+)[,}]`))?.[1] ??
+        (new RegExp(`[,{]${esc}[,}]`).test(exportBlock) ? local : null)
+      );
+    };
+    const detailLocal = depsCode.match(
+      /([\w$]+)\.quietThreadAtom\([\w$]+\)\)\?\.projection\.subagents/,
+    )?.[1];
+    if (detailLocal) {
+      const detailExport = findExport(detailLocal);
+      if (!detailExport) throw Error(`Missing Fleet detail export for ${detailLocal}`);
+      tail = tail.replace(/detail:\s*deps\.[\w$]+/, `detail: deps.${detailExport}`);
+    }
+    const termMarker = depsCode.indexOf("environment-data:terminal:observe");
+    const terminalFactory =
+      termMarker < 0
+        ? null
+        : [...depsCode.slice(0, termMarker).matchAll(/function ([\w$]+)\([\w$]+\)\{/g)].at(-1)?.[1];
+    const localTerminal =
+      terminalFactory &&
+      depsCode.match(new RegExp(`[, ]([\\w$]+)=${escapeRx(terminalFactory)}\\([\\w$]+\\),`))?.[1];
+    const terminalExport = localTerminal ? findExport(localTerminal) : null;
+    if (terminalExport && /terminal:\s*deps\.[\w$]+/.test(tail)) {
+      tail = tail.replace(/terminal:\s*deps\.[\w$]+/, `terminal: deps.${terminalExport}`);
+    }
+    for (const [, alias] of tail.matchAll(/\bdeps\.([\w$]+)/g)) {
+      if (!new RegExp(`[,{](?:[\\w$]+\\s+as\\s+)?${escapeRx(alias)}[,}]`).test(exportBlock)) {
+        throw Error(`Fleet binding deps.${alias} is missing from ${chunkMatch[1]} export block`);
+      }
+    }
+    fs.writeFileSync(mainPath, mainCode.slice(0, tailStart) + tail);
+  }
   // Same module list and import check as Fleet's build.cjs.
   const modules = ["graph", "canvas", "panels", "resources", "usage", "screens", "shell"];
   for (const id of ["fleet", ...modules]) {
