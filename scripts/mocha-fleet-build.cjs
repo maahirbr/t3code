@@ -1,0 +1,120 @@
+#!/usr/bin/env node
+// Builds one custom frontend with Fleet on top of this fork's web client.
+// Fleet's own build.cjs only reads the signed app's bundled client, so this
+// mirrors its steps over `vp build` output and reuses Fleet's bridge.cjs as-is.
+// Fleet's source folder is only read: its updater refuses local changes.
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const { execFileSync } = require("node:child_process");
+
+const flags = {};
+for (let i = 2; i < process.argv.length; i++) {
+  const [key, inline] = process.argv[i].split("=", 2);
+  if (!["--source", "--out", "--fleet"].includes(key)) {
+    console.error(
+      "Usage: node scripts/mocha-fleet-build.cjs [--source DIR] [--out DIR] [--fleet DIR]",
+    );
+    process.exit(2);
+  }
+  flags[key.slice(2)] = inline ?? process.argv[++i];
+}
+const home = (p) => path.resolve(p.replace(/^~(?=\/|$)/, os.homedir()));
+const source = home(
+  flags.source ?? process.env.MOCHA_FLEET_SOURCE ?? path.join(__dirname, "../apps/web/dist"),
+);
+const target = home(flags.out ?? process.env.MOCHA_FLEET_OUT ?? "~/.t3/frontends/mocha-fleet");
+const fleet = home(flags.fleet ?? process.env.FLEET_SRC ?? "~/.t3/frontend-src/fleet");
+const marker = ".mocha-fleet-build";
+
+if (target === home("~/.t3/frontends/t3-fleet"))
+  throw Error("Refusing to write Fleet's own folder");
+if (target.startsWith(fleet + path.sep) || target === fleet)
+  throw Error("Refusing to write inside Fleet's source");
+const html = fs.readFileSync(path.join(source, "index.html"), "utf8");
+if (!html.includes("</head>") || !html.includes('id="root"'))
+  throw Error("Unexpected client layout in " + source);
+if (fs.existsSync(target) && !fs.existsSync(path.join(target, marker))) {
+  throw Error("Refusing to replace an unknown folder at " + target);
+}
+
+// Source maps are about 250 MB of the web build and the desktop app does not need them.
+function copyAssets(from, to) {
+  for (const name of fs.readdirSync(from)) {
+    const src = path.join(from, name);
+    const dst = path.join(to, name);
+    if (fs.statSync(src).isDirectory()) {
+      fs.mkdirSync(dst);
+      copyAssets(src, dst);
+    } else if (src !== path.join(source, "index.html") && !name.endsWith(".map")) {
+      fs.copyFileSync(src, dst);
+    }
+  }
+}
+
+const root = path.dirname(target);
+fs.mkdirSync(root, { recursive: true, mode: 0o700 });
+const stage = fs.mkdtempSync(path.join(root, ".mocha-fleet-"));
+const previous = stage + "-previous";
+try {
+  copyAssets(source, stage);
+  const revision = Date.now().toString(36);
+  const { entry, revisedEntry, revisedMain } = require(path.join(fleet, "bridge.cjs"))(
+    stage,
+    revision,
+    html,
+  );
+  // Same module list and import check as Fleet's build.cjs.
+  const modules = ["graph", "canvas", "panels", "resources", "usage", "screens", "shell"];
+  for (const id of ["fleet", ...modules]) {
+    const code = fs.readFileSync(path.join(fleet, id + ".js"), "utf8");
+    for (const [, dep] of code.matchAll(/from "\.\/([\w-]+)\.js"/g))
+      if (!modules.includes(dep))
+        throw Error(id + ".js imports ./" + dep + ".js, which this build omits");
+  }
+  const local = new RegExp('"\\./(' + modules.join("|") + ')\\.js"', "g");
+  for (const [file, name] of [
+    ["fleet.js", "board-" + revision + ".js"],
+    ["fleet.css", "board-" + revision + ".css"],
+    ...modules.map((id) => [id + ".js", id + "-" + revision + ".js"]),
+  ]) {
+    const content = fs.readFileSync(path.join(fleet, file), "utf8");
+    fs.writeFileSync(path.join(stage, name), content.replace(local, '"./$1-' + revision + '.js"'));
+  }
+  let commit = "unknown";
+  try {
+    commit = execFileSync("git", ["-C", source, "rev-parse", "--short", "HEAD"], {
+      encoding: "utf8",
+    }).trim();
+  } catch {}
+  fs.writeFileSync(path.join(stage, marker), `${commit} ${revision}\n`);
+  fs.writeFileSync(
+    path.join(stage, "index.html"),
+    html
+      .replaceAll(entry, revisedEntry)
+      .replace("</head>", `    <link rel="stylesheet" href="/board-${revision}.css">\n  </head>`),
+  );
+  for (const name of [
+    "assets/" + revisedEntry,
+    "assets/" + revisedMain,
+    "board-" + revision + ".js",
+    ...modules.map((id) => id + "-" + revision + ".js"),
+  ]) {
+    execFileSync(process.execPath, ["--input-type=module", "--check"], {
+      input: fs.readFileSync(path.join(stage, name)),
+      stdio: ["pipe", "ignore", "inherit"],
+    });
+  }
+  // Publish only the finished build. T3 watches the selected directory for changes.
+  if (fs.existsSync(target)) fs.renameSync(target, previous);
+  try {
+    fs.renameSync(stage, target);
+  } catch (error) {
+    if (fs.existsSync(previous)) fs.renameSync(previous, target);
+    throw error;
+  }
+  if (fs.existsSync(previous)) fs.rmSync(previous, { recursive: true });
+  console.log(`Mocha fork (${commit}) with Fleet\n${target}`);
+} finally {
+  if (fs.existsSync(stage)) fs.rmSync(stage, { recursive: true });
+}
