@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Fork-only (Mocha layer): writes ~/Code/mocha/state/mac-health.json for Mocha Home's Mac panel.
-// Reads free disk on / and the exit status of every com.mocha.* launchd job. Zero dependencies.
+// Reads free disk on / and the exit status of every com.mocha.* launchd job, plus fail-soft
+// Tailscale, battery and memory probes that are left out when absent. Zero dependencies.
 // Usage: node scripts/mocha-mac-health.mjs [--dry-run] [--out <path>]
 import * as NodeChildProcess from "node:child_process";
 import * as NodeFS from "node:fs";
@@ -20,6 +21,7 @@ if (!out) {
 }
 
 const GB = 1024 * 1024 * 1024;
+const PROBE_TIMEOUT_MS = 3000;
 const round1 = (value) => Math.round(value * 10) / 10;
 
 /** `df -k /`: the last line's columns 2 and 4 are total and available 1K blocks. */
@@ -56,10 +58,73 @@ function readJobs() {
   return jobs.toSorted((a, b) => a.label.localeCompare(b.label));
 }
 
+/** Stdout of a probe, or null when the tool is missing, fails or times out. */
+function probe(command, commandArgs) {
+  return new Promise((resolve) => {
+    NodeChildProcess.execFile(
+      command,
+      commandArgs,
+      { encoding: "utf8", timeout: PROBE_TIMEOUT_MS, maxBuffer: 8 * 1024 * 1024 },
+      (error, stdout) => resolve(error ? null : stdout),
+    );
+  });
+}
+
+/** `tailscale status --json`: backend state, short version, online peers and health notes. */
+function parseTailscale(text) {
+  if (text === null) return null;
+  try {
+    const status = JSON.parse(text);
+    if (typeof status.BackendState !== "string") return null;
+    const peers = Object.values(status.Peer ?? {});
+    const health = Array.isArray(status.Health)
+      ? status.Health.filter((entry) => typeof entry === "string")
+      : [];
+    return {
+      state: status.BackendState,
+      ...(typeof status.Version === "string"
+        ? { version: status.Version.replace(/-t.*$/, "") }
+        : {}),
+      onlinePeers: peers.filter((peer) => peer?.Online === true).length,
+      totalPeers: peers.length,
+      health,
+      updateAvailable: health.some((entry) => /update|upgrade/i.test(entry)),
+    };
+  } catch {
+    return null;
+  }
+}
+
+/** `pmset -g batt`: `…\t87%; charging; …`. Desktops without a battery print no percentage. */
+function parseBattery(text) {
+  const match = text?.match(/(\d+)%;\s*([^;]+);/);
+  if (!match) return null;
+  const state = match[2].trim().toLowerCase();
+  return {
+    percent: Number(match[1]),
+    charging: state === "charging" || state === "charged" || state === "finishing charge",
+  };
+}
+
+/** `memory_pressure -Q`: `System-wide memory free percentage: 40%`. */
+function parseMemoryFree(text) {
+  const match = text?.match(/free percentage:\s*(\d+)%/i);
+  return match ? Number(match[1]) : null;
+}
+
+const [tailscale, battery, memoryFreePercent] = await Promise.all([
+  probe("tailscale", ["status", "--json"]).then(parseTailscale),
+  probe("pmset", ["-g", "batt"]).then(parseBattery),
+  probe("memory_pressure", ["-Q"]).then(parseMemoryFree),
+]);
+
 const report = {
   updatedAt: new Date().toISOString(),
   ...readDisk(),
   jobs: readJobs(),
+  ...(tailscale ? { tailscale } : {}),
+  ...(battery ? { battery } : {}),
+  ...(memoryFreePercent !== null ? { memoryFreePercent } : {}),
 };
 const json = `${JSON.stringify(report, null, 2)}\n`;
 

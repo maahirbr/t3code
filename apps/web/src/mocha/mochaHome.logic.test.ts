@@ -11,11 +11,14 @@ import {
   countNeedsYou,
   deriveMomentum,
   deriveNeedsYou,
+  deriveReadyToReview,
   deriveResetReadouts,
   deriveRunning,
   formatWaiting,
+  isStaleScratchTitle,
   moveSelection,
   quotaBadge,
+  rankProjectsByActivity,
   resolveNeedsYouAction,
   runningLane,
   type MochaHomeThread,
@@ -44,12 +47,15 @@ function thread(id: string, overrides: Partial<MochaHomeThread> = {}): MochaHome
     runStartedAt: null,
     runCompletedAt: null,
     createdAt: minutesAgo(60 * 48),
+    settledAt: null,
+    snoozedUntil: null,
+    readyForReview: false,
     ...overrides,
   };
 }
 
 describe("deriveNeedsYou", () => {
-  it("lists the five waiting kinds oldest first and skips the rest", () => {
+  it("lists the five waiting kinds, asks before failures, each newest first", () => {
     const items = deriveNeedsYou(
       [
         thread("a", { status: "approval", waitingSince: minutesAgo(3) }),
@@ -63,12 +69,34 @@ describe("deriveNeedsYou", () => {
       NOW,
     );
     expect(items.map((item) => [item.thread.threadId, item.kind, item.waitingMinutes])).toEqual([
-      ["d", "failed", 30],
-      ["b", "input", 14],
-      ["a", "approval", 3],
-      ["g", "limited", 2],
       ["f", "request", 1],
+      ["a", "approval", 3],
+      ["b", "input", 14],
+      ["g", "limited", 2],
+      ["d", "failed", 30],
     ]);
+  });
+
+  it("sorts by wait alone for newest and oldest", () => {
+    const threads = [
+      thread("a", { status: "approval", waitingSince: minutesAgo(3) }),
+      thread("d", { status: "failed", waitingSince: minutesAgo(1) }),
+      thread("b", { status: "input", waitingSince: minutesAgo(14) }),
+    ];
+    const ids = (sort: "newest" | "oldest") =>
+      deriveNeedsYou(threads, NOW, sort).map((item) => item.thread.threadId);
+    expect(ids("newest")).toEqual(["d", "a", "b"]);
+    expect(ids("oldest")).toEqual(["b", "a", "d"]);
+  });
+
+  it("leaves out settled and snoozed threads until the snooze ends", () => {
+    const threads = [
+      thread("settled", { status: "approval", settledAt: minutesAgo(2) }),
+      thread("snoozed", { status: "input", snoozedUntil: new Date(NOW + 60_000).toISOString() }),
+      thread("woke", { status: "failed", snoozedUntil: minutesAgo(1) }),
+    ];
+    expect(deriveNeedsYou(threads, NOW).map((item) => item.thread.threadId)).toEqual(["woke"]);
+    expect(countNeedsYou(threads, NOW)).toBe(1);
   });
 
   it("drops only fully muted threads", () => {
@@ -82,7 +110,7 @@ describe("deriveNeedsYou", () => {
   });
 
   it("paints failures red and the rest in the model's hue", () => {
-    const [failed, input] = deriveNeedsYou(
+    const [input, failed] = deriveNeedsYou(
       [
         thread("a", { status: "failed", waitingSince: minutesAgo(5) }),
         thread("b", { status: "input", family: "neon" }),
@@ -91,6 +119,36 @@ describe("deriveNeedsYou", () => {
     );
     expect(failed?.hue).toBe(SIM_FAILED_HUE);
     expect(input?.hue).toBe(SIM_MODEL_HUES.neon);
+  });
+});
+
+describe("deriveReadyToReview", () => {
+  it("lists unread finished threads newest first, without parked or muted ones", () => {
+    const items = deriveReadyToReview(
+      [
+        thread("old", { readyForReview: true, runCompletedAt: minutesAgo(50) }),
+        thread("new", { readyForReview: true, runCompletedAt: minutesAgo(5), family: "neon" }),
+        thread("read", { runCompletedAt: minutesAgo(2) }),
+        thread("settled", {
+          readyForReview: true,
+          runCompletedAt: minutesAgo(1),
+          settledAt: minutesAgo(1),
+        }),
+        thread("snoozed", {
+          readyForReview: true,
+          runCompletedAt: minutesAgo(1),
+          snoozedUntil: new Date(NOW + 60_000).toISOString(),
+        }),
+        thread("muted", { readyForReview: true, runCompletedAt: minutesAgo(1), muteLevel: "all" }),
+        thread("asks", { readyForReview: true, status: "input", runCompletedAt: minutesAgo(1) }),
+      ],
+      NOW,
+    );
+    expect(items.map((item) => [item.thread.threadId, item.finishedMinutes])).toEqual([
+      ["new", 5],
+      ["old", 50],
+    ]);
+    expect(items[0]?.hue).toBe(SIM_MODEL_HUES.neon);
   });
 });
 
@@ -303,5 +361,27 @@ describe("resolveNeedsYouAction", () => {
     expect(preview.length).toBeLessThanOrEqual(120);
     expect(preview.endsWith("word…")).toBe(true);
     expect(approvalPreview("\n  \n  ls   -la ")).toBe("ls -la");
+  });
+});
+
+describe("quick launch projects", () => {
+  it("spots dated scratch folders only", () => {
+    expect(isStaleScratchTitle("scratch-2026-12-01-940e7b")).toBe(true);
+    expect(isStaleScratchTitle("Scratch-2025-01-09-x")).toBe(true);
+    expect(isStaleScratchTitle("scratchpad")).toBe(false);
+    expect(isStaleScratchTitle("t3code")).toBe(false);
+  });
+
+  it("ranks by latest thread activity, then the project's own dates", () => {
+    const project = (key: string, updatedAt: string) => ({ key, updatedAt, createdAt: updatedAt });
+    const ranked = rankProjectsByActivity(
+      [
+        project("quiet", minutesAgo(5)),
+        project("busy", minutesAgo(600)),
+        project("old", minutesAgo(900)),
+      ],
+      new Map([["busy", NOW - 60_000]]),
+    );
+    expect(ranked.map((entry) => entry.key)).toEqual(["busy", "quiet", "old"]);
   });
 });

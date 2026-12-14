@@ -1,7 +1,9 @@
 import "./mochaHome.css";
 
 import { useAtomValue } from "@effect/atom-react";
+import { isAtomCommandInterrupted } from "@t3tools/client-runtime/state/runtime";
 import { useNavigate } from "@tanstack/react-router";
+import * as Schema from "effect/Schema";
 import { T, useGT } from "gt-react";
 import {
   useEffect,
@@ -15,16 +17,21 @@ import {
 import { isCommandPaletteOpen } from "../commandPaletteBus";
 import { openSkillCandidates } from "../components/skillCandidates/skillCandidates.logic";
 import { SidebarInset } from "../components/ui/sidebar";
+import { toastManager } from "../components/ui/toast";
 import { WorkspacePageHeader } from "../components/WorkspacePageHeader";
 import { isElectron } from "../env";
+import { useLocalStorage } from "../hooks/useLocalStorage";
 import { useNowMinute } from "../hooks/useNowMinute";
+import { useThreadActions } from "../hooks/useThreadActions";
 import { cn } from "../lib/utils";
 import { workspaceAreaProps } from "../lib/workspaceFocus";
 import { environmentPresentations } from "../state/presentation";
 import { MacJobsPanel } from "./MacJobsPanel";
+import { MochaAppDeck } from "./MochaAppDeck";
 import {
   deriveMomentum,
   deriveNeedsYou,
+  deriveReadyToReview,
   deriveResetReadouts,
   deriveRunning,
   formatClock,
@@ -32,8 +39,12 @@ import {
   isTypingTarget,
   modelLabel,
   moveSelection,
+  NEEDS_YOU_SORT_STORAGE_KEY,
+  NEEDS_YOU_SORTS,
   type NeedsYouItem,
   type NeedsYouKind,
+  type NeedsYouSort,
+  type ReadyToReviewItem,
   type RunningItem,
 } from "./mochaHome.logic";
 import { setMochaLook, useMochaLook } from "./mochaLook";
@@ -76,6 +87,9 @@ const HOME_PLAN: SimFloorPlanSpec = {
 };
 
 const HUE_VAR = (hue: string) => ({ "--mocha-home-hue": hue }) as CSSProperties;
+
+const NeedsYouSortSchema = Schema.Literals(["urgent", "newest", "oldest"]);
+const READY_TO_REVIEW_CAP = 5;
 
 const ACTION =
   "shrink-0 whitespace-nowrap cursor-pointer rounded-(--control-radius) px-2 py-1 outline-none transition-colors duration-200 ease-out hover:bg-accent hover:text-foreground focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring";
@@ -158,6 +172,7 @@ function NeedsYouCard(props: {
   readonly selected: boolean;
   readonly onSelect: () => void;
   readonly onOpen: () => void;
+  readonly onSettle: () => void;
   readonly onToggleMute: () => void;
 }) {
   const gt = useGT();
@@ -171,8 +186,8 @@ function NeedsYouCard(props: {
       data-mocha-home-card=""
       onPointerDown={props.onSelect}
       className={cn(
-        "rounded-(--radius) bg-card px-3.5 pt-3 outline-1 -outline-offset-1 transition-[outline-color] duration-200",
-        props.selected ? "outline-(--ring)" : "outline-transparent",
+        "rounded-(--radius) border bg-card px-3.5 pt-3 transition-[border-color] duration-200",
+        props.selected ? "border-foreground/30" : "border-transparent",
       )}
     >
       <div className="flex items-center gap-3">
@@ -184,6 +199,15 @@ function NeedsYouCard(props: {
           ) : null}
         </div>
         {actions.headerButton}
+        <button
+          type="button"
+          onClick={props.onSettle}
+          aria-keyshortcuts="s"
+          aria-label={gt`Settle`}
+          className={cn(MOCHA_MONO_LABEL, ACTION)}
+        >
+          <T>Settle</T>
+        </button>
         <button
           type="button"
           onClick={props.onToggleMute}
@@ -260,6 +284,110 @@ function RunningLanes(props: {
   );
 }
 
+function SortLabel({ sort }: { readonly sort: NeedsYouSort }) {
+  switch (sort) {
+    case "urgent":
+      return <T>Urgent</T>;
+    case "newest":
+      return <T>Newest</T>;
+    case "oldest":
+      return <T>Oldest</T>;
+  }
+}
+
+function NeedsYouSortControl(props: {
+  readonly sort: NeedsYouSort;
+  readonly onSort: (sort: NeedsYouSort) => void;
+}) {
+  const gt = useGT();
+  return (
+    <div
+      role="radiogroup"
+      aria-label={gt`Sort Needs you`}
+      className={cn(MOCHA_MONO_LABEL, "flex items-center gap-1.5")}
+    >
+      {NEEDS_YOU_SORTS.map((sort, index) => (
+        <span key={sort} className="flex items-center gap-1.5">
+          {index > 0 ? <span aria-hidden>·</span> : null}
+          <button
+            type="button"
+            role="radio"
+            aria-checked={props.sort === sort}
+            onClick={() => props.onSort(sort)}
+            className={cn(
+              "cursor-pointer rounded-sm uppercase outline-none transition-colors duration-200 hover:text-foreground focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring",
+              props.sort === sort && "text-foreground",
+            )}
+          >
+            <SortLabel sort={sort} />
+          </button>
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function ReadyToReviewRows(props: {
+  readonly items: ReadonlyArray<ReadyToReviewItem>;
+  readonly onOpen: (item: ReadyToReviewItem) => void;
+  readonly onSettle: (item: ReadyToReviewItem) => void;
+}) {
+  const gt = useGT();
+  const [expanded, setExpanded] = useState(false);
+  const shown = expanded ? props.items : props.items.slice(0, READY_TO_REVIEW_CAP);
+  const hidden = props.items.length - shown.length;
+  return (
+    <>
+      <ul className="grid grid-cols-[0.5rem_minmax(0,1fr)_auto_3rem_auto_auto] items-center gap-x-3 gap-y-1">
+        {shown.map((item) => (
+          <li key={item.thread.key} className="contents">
+            <i aria-hidden className="size-2 rounded-xs" style={{ backgroundColor: item.hue }} />
+            <button
+              type="button"
+              onClick={() => props.onOpen(item)}
+              className="min-w-0 cursor-pointer truncate rounded-sm text-left text-sm text-foreground outline-none transition-colors duration-200 hover:text-foreground/80 focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring"
+            >
+              {item.thread.title}
+            </button>
+            <span className={cn(MOCHA_MONO_LABEL, "max-w-32 truncate")}>
+              {item.thread.projectName ?? ""}
+            </span>
+            <span className={cn(MOCHA_MONO_LABEL, "text-right")}>
+              {formatWaiting(item.finishedMinutes)}
+            </span>
+            <button
+              type="button"
+              onClick={() => props.onSettle(item)}
+              aria-label={gt`Settle ${{ title: item.thread.title }}`}
+              className={cn(MOCHA_MONO_LABEL, ACTION)}
+            >
+              <T>Settle</T>
+            </button>
+            <button
+              type="button"
+              onClick={() => props.onOpen(item)}
+              aria-label={gt`Open ${{ title: item.thread.title }}`}
+              className={cn(MOCHA_MONO_LABEL, ACTION)}
+            >
+              <T>Open</T>
+            </button>
+          </li>
+        ))}
+      </ul>
+      {hidden > 0 || expanded ? (
+        <button
+          type="button"
+          aria-expanded={expanded}
+          onClick={() => setExpanded(!expanded)}
+          className={cn(MOCHA_MONO_LABEL, ACTION, "justify-self-start")}
+        >
+          {expanded ? <T>Show less</T> : gt`+ ${{ count: hidden }} more`}
+        </button>
+      ) : null}
+    </>
+  );
+}
+
 function ResetReadouts({ now }: { readonly now: number }) {
   const gt = useGT();
   const presentations = useAtomValue(environmentPresentations.presentationsWithProvidersAtom);
@@ -292,7 +420,10 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
   const nowMinute = useNowMinute();
   const now = Date.parse(`${nowMinute}:00Z`);
   const threads = useMochaHomeThreads();
-  const needsYou = deriveNeedsYou(threads, now);
+  const [sort, setSort] = useLocalStorage(NEEDS_YOU_SORT_STORAGE_KEY, "urgent", NeedsYouSortSchema);
+  const needsYou = deriveNeedsYou(threads, now, sort);
+  const readyToReview = deriveReadyToReview(threads, now);
+  const { settleThread } = useThreadActions();
   const running = deriveRunning(threads, now);
   const momentum = deriveMomentum(threads, now);
   const openThread = useOpenMochaThread();
@@ -303,6 +434,21 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
 
   const openItem = (item: { thread: NeedsYouItem["thread"] }) =>
     openThread({ environmentId: item.thread.environmentId, threadId: item.thread.threadId });
+  const settleItem = (item: { thread: NeedsYouItem["thread"] }) => {
+    void (async () => {
+      const result = await settleThread({
+        environmentId: item.thread.environmentId,
+        threadId: item.thread.threadId,
+      });
+      if (result._tag === "Failure" && !isAtomCommandInterrupted(result)) {
+        toastManager.add({
+          type: "error",
+          title: gt`Failed to settle thread`,
+          description: item.thread.title,
+        });
+      }
+    })();
+  };
   const toggleMute = (item: NeedsYouItem) => {
     const ref = { environmentId: item.thread.environmentId, threadId: item.thread.threadId };
     if (item.thread.muteLevel === null) setThreadMute(ref, "until-needs-me");
@@ -338,6 +484,9 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
       openItem(item);
     } else if (event.key === "m" && item) {
       toggleMute(item);
+    } else if (event.key === "s" && item) {
+      event.preventDefault();
+      settleItem(item);
     }
   });
 
@@ -416,9 +565,12 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
                     </MochaSectionLabel>
                   ) : (
                     <>
-                      <MochaSectionLabel id="mocha-needs-you" className="mb-1">
-                        {gt`Needs you · ${{ count: needsYou.length }}`}
-                      </MochaSectionLabel>
+                      <div className="mb-1 flex items-center justify-between gap-3">
+                        <MochaSectionLabel id="mocha-needs-you">
+                          {gt`Needs you · ${{ count: needsYou.length }}`}
+                        </MochaSectionLabel>
+                        <NeedsYouSortControl sort={sort} onSort={setSort} />
+                      </div>
                       {needsYou.map((item, index) => (
                         <NeedsYouCard
                           key={item.thread.key}
@@ -426,6 +578,7 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
                           selected={index === selected}
                           onSelect={() => setSelected(index)}
                           onOpen={() => openItem(item)}
+                          onSettle={() => settleItem(item)}
                           onToggleMute={() => toggleMute(item)}
                         />
                       ))}
@@ -441,6 +594,19 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
                   </MochaSectionLabel>
                   {running.length > 0 ? <RunningLanes items={running} onOpen={openItem} /> : null}
                 </section>
+
+                {readyToReview.length > 0 ? (
+                  <section aria-labelledby="mocha-ready" className="grid gap-2">
+                    <MochaSectionLabel id="mocha-ready">
+                      {gt`Ready to review · ${{ count: readyToReview.length }}`}
+                    </MochaSectionLabel>
+                    <ReadyToReviewRows
+                      items={readyToReview}
+                      onOpen={openItem}
+                      onSettle={settleItem}
+                    />
+                  </section>
+                ) : null}
 
                 <section aria-labelledby="mocha-momentum" className="grid gap-2.5">
                   <MochaSectionLabel id="mocha-momentum">
@@ -470,6 +636,7 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
               </div>
 
               <aside className="grid min-w-0 content-start gap-8">
+                <MochaAppDeck />
                 <VaultInboxPanel inputRef={captureRef} now={now} />
                 <MochaMailPeek now={now} />
                 <MacJobsPanel now={now} />

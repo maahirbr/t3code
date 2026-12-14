@@ -30,7 +30,7 @@ import {
   providerInstanceEntriesFor,
   resolveProjectDefaultProviderModelSelection,
 } from "../providerInstances";
-import { useProjects } from "../state/entities";
+import { useProjects, useQuietThreadShells } from "../state/entities";
 import { environmentPresentations } from "../state/presentation";
 import { environmentServerConfigsAtom } from "../state/server";
 import { useEnvironmentScope } from "../state/session";
@@ -38,7 +38,12 @@ import { threadEnvironment } from "../state/threads";
 import { useOrchestrationCommand } from "../state/use-orchestration-command";
 import { buildThreadRouteParams } from "../threadRoutes";
 import { DEFAULT_INTERACTION_MODE } from "../types";
-import { deriveResetReadouts, quotaBadge } from "./mochaHome.logic";
+import {
+  deriveResetReadouts,
+  isStaleScratchTitle,
+  quotaBadge,
+  rankProjectsByActivity,
+} from "./mochaHome.logic";
 import { useMochaLook } from "./mochaLook";
 import { MOCHA_MONO_LABEL } from "./MochaSectionLabel";
 import { deriveQuotaMeterSnapshot } from "./quotaMeter.logic";
@@ -79,6 +84,7 @@ export function MochaQuickLaunch(props: {
   const sim = useMochaLook() === "sim";
   const { scratchWorkspaceRootFor } = useScratchProject();
   const activeProjects = useProjects().filter((project) => !project.archivedAt);
+  const threadShells = useQuietThreadShells();
   const configs = useAtomValue(environmentServerConfigsAtom);
   const presentations = useAtomValue(environmentPresentations.presentationsWithProvidersAtom);
   const readouts = deriveResetReadouts(deriveQuotaMeterSnapshot(presentations, props.now).lanes);
@@ -99,8 +105,30 @@ export function MochaQuickLaunch(props: {
     Boolean(candidate.isScratch) ||
     isScratchProject(candidate, scratchWorkspaceRootFor(candidate.environmentId));
 
-  const repoProjects = activeProjects.filter((candidate) => !isScratch(candidate));
-  const scratchProject = activeProjects.find((candidate) => isScratch(candidate)) ?? null;
+  const lastActivityByKey = new Map<string, number>();
+  for (const shell of threadShells) {
+    const at = Date.parse(shell.updatedAt);
+    if (!Number.isFinite(at)) continue;
+    const key = scopedProjectKey({
+      environmentId: shell.environmentId,
+      projectId: shell.projectId,
+    });
+    if (at > (lastActivityByKey.get(key) ?? 0)) lastActivityByKey.set(key, at);
+  }
+  // Dated scratch folders left behind by old scratch threads are neither repos nor the scratch.
+  const launchable = activeProjects.filter((candidate) => !isStaleScratchTitle(candidate.title));
+  const repoProjects = rankProjectsByActivity(
+    launchable
+      .filter((candidate) => !isScratch(candidate))
+      .map((candidate) => ({
+        key: keyOf(candidate),
+        updatedAt: candidate.updatedAt,
+        createdAt: candidate.createdAt,
+        project: candidate,
+      })),
+    lastActivityByKey,
+  ).map((entry) => entry.project);
+  const scratchProject = launchable.find((candidate) => isScratch(candidate)) ?? null;
   const titleCounts = new Map<string, number>();
   for (const candidate of repoProjects) {
     titleCounts.set(candidate.title, (titleCounts.get(candidate.title) ?? 0) + 1);
@@ -219,7 +247,7 @@ export function MochaQuickLaunch(props: {
     <form
       aria-label={gt`Start a thread`}
       className={cn(
-        "flex flex-wrap items-center gap-x-2 gap-y-1 rounded border border-border px-3 py-2",
+        "flex min-w-0 items-center gap-2 rounded border border-border px-3 py-2",
         !sim && "bg-card",
       )}
       style={sim ? { backgroundColor: "#1b1b1b" } : undefined}
@@ -228,7 +256,7 @@ export function MochaQuickLaunch(props: {
         void launch();
       }}
     >
-      <div className="max-w-44 shrink-0">
+      <div className="flex min-w-0 max-w-44 shrink overflow-hidden">
         <Select
           value={selectedEntry?.key ?? ""}
           disabled={selectableEntries.length === 0}
@@ -238,9 +266,14 @@ export function MochaQuickLaunch(props: {
             setPickedModel(null);
           }}
         >
-          <SelectTrigger variant="ghost" size="compact" aria-label={gt`Project`}>
+          <SelectTrigger
+            variant="ghost"
+            size="compact"
+            aria-label={gt`Project`}
+            className="w-full min-w-0"
+          >
             <SelectValue>
-              <span className="truncate font-mono text-xs">
+              <span className="block truncate font-mono text-xs">
                 {selectedEntry?.label ?? gt`No projects`}
               </span>
             </SelectValue>
@@ -274,7 +307,8 @@ export function MochaQuickLaunch(props: {
           </SelectPopup>
         </Select>
       </div>
-      <div className="max-w-56 shrink-0">
+      <span aria-hidden className="h-4 w-px shrink-0 bg-border" />
+      <div className="flex min-w-0 max-w-56 shrink overflow-hidden">
         <Select
           value={selected?.key ?? ""}
           disabled={options.length === 0}
@@ -283,10 +317,15 @@ export function MochaQuickLaunch(props: {
             setPickedModel(nextKey);
           }}
         >
-          <SelectTrigger variant="ghost" size="compact" aria-label={gt`Model`}>
+          <SelectTrigger
+            variant="ghost"
+            size="compact"
+            aria-label={gt`Model`}
+            className="w-full min-w-0"
+          >
             <SelectValue>
               {selected ? (
-                <span className="inline-flex min-w-0 items-center gap-1.5 font-mono text-xs">
+                <span className="flex min-w-0 items-center gap-1.5 font-mono text-xs">
                   <ModelSquare family={selected.family} />
                   <span className="truncate">{selected.shortLabel}</span>
                 </span>
@@ -321,12 +360,17 @@ export function MochaQuickLaunch(props: {
       </div>
       {selected?.badge ? (
         <span
-          className={cn(MOCHA_MONO_LABEL, selected.badge === "OUT" && "text-destructive")}
+          className={cn(
+            MOCHA_MONO_LABEL,
+            "shrink-0",
+            selected.badge === "OUT" && "text-destructive",
+          )}
           aria-label={gt`Quota used`}
         >
           {selected.badge}
         </span>
       ) : null}
+      <span aria-hidden className="h-4 w-px shrink-0 bg-border" />
       <input
         ref={props.inputRef}
         value={prompt}
@@ -340,10 +384,10 @@ export function MochaQuickLaunch(props: {
         }}
         placeholder={gt`Start a thread…`}
         aria-label={gt`Prompt`}
-        className="h-7 min-w-40 flex-1 bg-transparent px-1.5 font-mono text-xs text-foreground outline-none placeholder:text-placeholder"
+        className="h-7 min-w-24 flex-1 bg-transparent px-1.5 font-mono text-xs text-foreground outline-none placeholder:text-placeholder"
       />
       {error !== null ? (
-        <span role="alert" className="max-w-48 truncate text-xs text-destructive">
+        <span role="alert" className="min-w-0 max-w-48 shrink truncate text-xs text-destructive">
           {error}
         </span>
       ) : null}
@@ -352,7 +396,7 @@ export function MochaQuickLaunch(props: {
         disabled={disabled || launching || prompt.trim() === ""}
         className={cn(
           MOCHA_MONO_LABEL,
-          "h-7 cursor-pointer rounded-(--control-radius) bg-primary px-2.5 text-primary-foreground outline-none transition-opacity duration-200 hover:opacity-90 focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
+          "h-7 shrink-0 cursor-pointer rounded-(--control-radius) bg-primary px-2.5 text-primary-foreground outline-none transition-opacity duration-200 hover:opacity-90 focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
         )}
       >
         {launching ? <T>Launching</T> : <T>Launch</T>}

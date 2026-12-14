@@ -5,6 +5,7 @@ import type {
   ThreadPendingApproval,
 } from "@t3tools/client-runtime/state/thread-requests";
 import {
+  hasUnseenCompletion,
   resolveThreadListRowStatus,
   type ThreadListStatus,
 } from "@t3tools/client-runtime/state/thread-status";
@@ -39,6 +40,10 @@ export interface MochaHomeThread {
   readonly runStartedAt: string | null;
   readonly runCompletedAt: string | null;
   readonly createdAt: string;
+  readonly settledAt: string | null;
+  readonly snoozedUntil: string | null;
+  /** A finished run the user has not opened since: T3's `Done` row status. */
+  readonly readyForReview: boolean;
 }
 
 /** Null for archived threads and threads that surface on a parent (subagents, side chats). */
@@ -70,6 +75,9 @@ export function toMochaHomeThread(
     runStartedAt: shell.runtime?.activityStartedAt ?? run?.startedAt ?? run?.requestedAt ?? null,
     runCompletedAt: run?.completedAt ?? null,
     createdAt: shell.createdAt,
+    settledAt: shell.settledAt,
+    snoozedUntil: shell.snoozedUntil,
+    readyForReview: shell.settledAt === null && hasUnseenCompletion(shell),
   };
 }
 
@@ -85,9 +93,16 @@ const NEEDS_YOU_KINDS: ReadonlySet<ThreadListStatus> = new Set<NeedsYouKind>([
 
 const RUNNING: ReadonlySet<ThreadListStatus> = new Set(["working", "preparing", "waiting"]);
 
-function isNeedsYou(thread: MochaHomeThread): boolean {
+/** Settled threads and threads snoozed into the future are parked: Home leaves them alone. */
+function isParked(thread: MochaHomeThread, now: number): boolean {
+  if (thread.settledAt !== null) return true;
+  const wakesAt = parseTime(thread.snoozedUntil);
+  return wakesAt !== null && wakesAt > now;
+}
+
+function isNeedsYou(thread: MochaHomeThread, now: number): boolean {
   // A full mute silences a thread even when it asks; lighter mutes still let it through.
-  return NEEDS_YOU_KINDS.has(thread.status) && thread.muteLevel !== "all";
+  return NEEDS_YOU_KINDS.has(thread.status) && thread.muteLevel !== "all" && !isParked(thread, now);
 }
 
 function isRunning(thread: MochaHomeThread): boolean {
@@ -125,13 +140,24 @@ export interface NeedsYouItem {
   readonly hue: string;
 }
 
-/** Oldest first: the longest wait is the next thing to clear. */
+export type NeedsYouSort = "urgent" | "newest" | "oldest";
+export const NEEDS_YOU_SORTS: ReadonlyArray<NeedsYouSort> = ["urgent", "newest", "oldest"];
+export const NEEDS_YOU_SORT_STORAGE_KEY = "mocha:home-sort:v1";
+
+const isAsk = (kind: NeedsYouKind) => kind === "approval" || kind === "input" || kind === "request";
+
+/**
+ * `urgent`: approvals, questions and guest requests before failures and limits, each newest
+ * first. `newest` and `oldest` order by `waitingSince` alone.
+ */
 export function deriveNeedsYou(
   threads: ReadonlyArray<MochaHomeThread>,
   now: number,
+  sort: NeedsYouSort = "urgent",
 ): ReadonlyArray<NeedsYouItem> {
+  const since = (item: NeedsYouItem) => parseTime(item.thread.waitingSince) ?? 0;
   return threads
-    .filter(isNeedsYou)
+    .filter((thread) => isNeedsYou(thread, now))
     .map((thread) => {
       const kind = thread.status as NeedsYouKind;
       return {
@@ -144,17 +170,51 @@ export function deriveNeedsYou(
             : resolveSimModelHue(thread.family),
       };
     })
-    .toSorted(
-      (a, b) =>
-        (parseTime(a.thread.waitingSince) ?? 0) - (parseTime(b.thread.waitingSince) ?? 0) ||
-        a.thread.key.localeCompare(b.thread.key),
-    );
+    .toSorted((a, b) => {
+      const order =
+        sort === "oldest"
+          ? since(a) - since(b)
+          : (sort === "urgent" ? Number(isAsk(b.kind)) - Number(isAsk(a.kind)) : 0) ||
+            since(b) - since(a);
+      return order || a.thread.key.localeCompare(b.thread.key);
+    });
 }
 
-export function countNeedsYou(threads: ReadonlyArray<MochaHomeThread>): number {
+export function countNeedsYou(threads: ReadonlyArray<MochaHomeThread>, now = Date.now()): number {
   let count = 0;
-  for (const thread of threads) if (isNeedsYou(thread)) count += 1;
+  for (const thread of threads) if (isNeedsYou(thread, now)) count += 1;
   return count;
+}
+
+export interface ReadyToReviewItem {
+  readonly thread: MochaHomeThread;
+  readonly finishedMinutes: number;
+  readonly hue: string;
+}
+
+/** Unread `Done` threads that are not settled, snoozed or fully muted, newest finish first. */
+export function deriveReadyToReview(
+  threads: ReadonlyArray<MochaHomeThread>,
+  now: number,
+): ReadonlyArray<ReadyToReviewItem> {
+  return threads
+    .filter(
+      (thread) =>
+        thread.readyForReview &&
+        thread.status === "ready" &&
+        thread.muteLevel !== "all" &&
+        !isParked(thread, now),
+    )
+    .map((thread) => ({
+      thread,
+      finishedMinutes: minutesSince(thread.runCompletedAt, now),
+      hue: resolveSimModelHue(thread.family),
+    }))
+    .toSorted(
+      (a, b) =>
+        (parseTime(b.thread.runCompletedAt) ?? 0) - (parseTime(a.thread.runCompletedAt) ?? 0) ||
+        a.thread.key.localeCompare(b.thread.key),
+    );
 }
 
 export interface RunningItem {
@@ -242,7 +302,7 @@ export function deriveMomentum(threads: ReadonlyArray<MochaHomeThread>, now: num
       isSameLocalDay(parseTime(thread.runCompletedAt), now) ||
       isSameLocalDay(parseTime(thread.createdAt), now);
     if (!touchedToday) continue;
-    if (isNeedsYou(thread)) {
+    if (isNeedsYou(thread, now)) {
       open.push({
         key: thread.key,
         form: "need",
@@ -387,6 +447,25 @@ export function resolveNeedsYouAction(
     };
   }
   return { type: "open" };
+}
+
+const STALE_SCRATCH_TITLE = /^scratch-\d{4}-\d{2}-\d{2}-/i;
+
+/** Dated `scratch-YYYY-MM-DD-*` folders are leftover scratch space, never a repo to pick. */
+export function isStaleScratchTitle(title: string): boolean {
+  return STALE_SCRATCH_TITLE.test(title);
+}
+
+/** Most recent thread activity first, falling back to the project's own timestamps. */
+export function rankProjectsByActivity<
+  P extends { readonly key: string; readonly updatedAt: string; readonly createdAt: string },
+>(projects: ReadonlyArray<P>, lastActivityByKey: ReadonlyMap<string, number>): ReadonlyArray<P> {
+  const activity = (project: P) =>
+    lastActivityByKey.get(project.key) ??
+    parseTime(project.updatedAt) ??
+    parseTime(project.createdAt) ??
+    0;
+  return projects.toSorted((a, b) => activity(b) - activity(a) || a.key.localeCompare(b.key));
 }
 
 /** Wraps instead of stopping at the ends, so j and k never strand the selection. */

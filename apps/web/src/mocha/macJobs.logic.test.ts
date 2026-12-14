@@ -46,6 +46,10 @@ describe("deriveMacJobsStatus", () => {
       diskFreeGb: 42,
       diskLow: false,
       jobsOk: 3,
+      jobsTotal: 3,
+      tailscale: null,
+      battery: null,
+      memoryFreePercent: null,
       faults: [],
       staleHours: null,
       next: { title: "Morning briefing", at: "2026-12-15T02:00:00.000Z" },
@@ -69,6 +73,52 @@ describe("deriveMacJobsStatus", () => {
       { kind: "disk", freeGb: 10 },
       { kind: "exit", label: "vault-backup", exitCode: 78 },
       { kind: "task", label: "Skill miner" },
+    ]);
+  });
+
+  it("keeps old reports valid and reads the newer probes when present", () => {
+    const status = deriveMacJobsStatus(
+      health({
+        tailscale: {
+          state: "Running",
+          version: "1.106.3",
+          onlinePeers: 1,
+          totalPeers: 2,
+          health: [],
+          updateAvailable: false,
+        },
+        battery: { percent: 15, charging: false },
+        memoryFreePercent: 44,
+      }),
+      [],
+      NOW,
+    );
+    expect(status).toMatchObject({
+      tone: "nominal",
+      tailscale: { state: "Running", running: true, onlinePeers: 1, totalPeers: 2 },
+      battery: { percent: 15, charging: false },
+      memoryFreePercent: 44,
+    });
+  });
+
+  it("flags disk under 20 GB and every Tailscale problem", () => {
+    const status = deriveMacJobsStatus(
+      health({
+        diskFreeGb: 19.4,
+        jobs: [],
+        tailscale: {
+          state: "Stopped",
+          health: ["Tailscale is not connected", "An update is available"],
+        },
+      }),
+      [],
+      NOW,
+    );
+    expect(status.faults).toEqual([
+      { kind: "disk", freeGb: 19 },
+      { kind: "tailscale-down", state: "Stopped" },
+      { kind: "tailscale-health", message: "Tailscale is not connected" },
+      { kind: "tailscale-update" },
     ]);
   });
 
