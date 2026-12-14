@@ -336,7 +336,7 @@ html[data-mocha-look="sim"] [data-mocha-quota-header] {
     color-mix(in srgb, var(--mocha-sim-hue) 35%, transparent) 2px 4px
   );
   background-size: 5.657px 5.657px;
-  animation: mocha-sim-stripe 1.4s linear infinite;
+  animation: mocha-sim-stripe 1.4s steps(4) infinite;
 }
 
 [data-mocha-sim-status="muted"] [data-mocha-sim-dot] {
