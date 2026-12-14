@@ -43,10 +43,12 @@ describe("resolveSimStatusForm", () => {
     expect(resolveSimStatusForm({ ...quiet, status })).toBe("working");
   });
 
-  it("an unread completion is done; a read idle row keeps T3's mark", () => {
+  it("settled rows read as a done outline, read or unread, idle or waiting", () => {
     expect(resolveSimStatusForm({ ...quiet, isUnread: true })).toBe("done");
-    expect(resolveSimStatusForm(quiet)).toBeNull();
-    expect(resolveSimStatusForm({ ...quiet, status: "offline" })).toBeNull();
+    expect(resolveSimStatusForm(quiet)).toBe("done");
+    expect(resolveSimStatusForm({ ...quiet, status: "waiting" })).toBe("done");
+    expect(resolveSimStatusForm({ ...quiet, status: "offline" })).toBe("done");
+    expect(resolveSimStatusHue("done", "ready", "#30c3f8")).toBe("#30c3f8");
   });
 
   it("mutes grey out work and completions but not a thread that needs you", () => {
@@ -58,7 +60,8 @@ describe("resolveSimStatusForm", () => {
       "need",
     );
     expect(resolveSimStatusForm({ ...quiet, status: "input", muteLevel: "all" })).toBe("muted");
-    expect(resolveSimStatusForm({ ...quiet, muteLevel: "all" })).toBeNull();
+    expect(resolveSimStatusForm({ ...quiet, muteLevel: "all" })).toBe("muted");
+    expect(resolveSimStatusForm({ ...quiet, muteLevel: "until-needs-me" })).toBe("muted");
   });
 });
 

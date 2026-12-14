@@ -140,15 +140,37 @@ html.dark[data-mocha-look="sim"] [data-slot="tooltip-popup"] {
   box-shadow: none;
 }
 
+/* Composer: a flat #1b1b1b plate whose 12% line sharpens to 26% on focus, never a soft ring. */
 html.dark[data-mocha-look="sim"] [data-slot="composer-shell"] {
   --chat-composer-glass-surface: #1b1b1b;
   --chat-composer-highlight: transparent;
-  --chat-composer-outline: rgb(255 255 255 / 9%);
+  --chat-composer-outline: rgb(255 255 255 / 12%);
+  --chat-composer-contrast-outline: rgb(255 255 255 / 12%);
 }
 
-html.dark[data-mocha-look="sim"] [data-slot="composer-shell"]::before,
-html.dark[data-mocha-look="sim"] [data-slot="composer-host"] {
-  border-radius: 6px;
+html.dark[data-mocha-look="sim"] [data-slot="composer-shell"]:focus-within {
+  --chat-composer-outline: rgb(255 255 255 / 26%);
+  --chat-composer-contrast-outline: rgb(255 255 255 / 26%);
+}
+
+html.dark[data-mocha-look="sim"]
+  :is(
+    [data-slot="composer-shell"]::before,
+    [data-slot="composer-host"],
+    [data-slot="composer-host"]::before,
+    [data-slot="composer-host"]::after,
+    [data-chat-composer-main-surface="true"],
+    [data-chat-composer-main-surface="true"]::after
+  ) {
+  border-radius: 4px;
+  box-shadow: none;
+}
+
+html.dark[data-mocha-look="sim"] [data-chat-composer-form="true"] button[type="submit"] {
+  border-radius: 4px;
+  background-color: #f2f2f2;
+  color: #0a0a0a;
+  box-shadow: none;
 }
 
 html[data-mocha-look="sim"] :is(.surface-glass, .alert-glass) {
@@ -172,9 +194,112 @@ html[data-mocha-look="sim"] :is(h1, h2, h3, [data-slot="dialog-title"], [data-sl
   letter-spacing: -0.02em;
 }
 
+/* Chrome: one flat 9% hairline between topbar, sidebar, canvas and right panel. */
+html.dark[data-mocha-look="sim"] [data-chat-header] {
+  border-bottom: 1px solid rgb(255 255 255 / 9%);
+}
+
+html.dark[data-mocha-look="sim"] [data-right-panel-tabbar] {
+  border-bottom: 1px solid rgb(255 255 255 / 9%);
+}
+
+html.dark[data-mocha-look="sim"] [data-right-panel-surface-content] {
+  border-inline-start: 1px solid rgb(255 255 255 / 9%);
+}
+
+/* A faint 28px machined grid under the chat; message and code surfaces stay opaque above it. */
+html.dark[data-mocha-look="sim"] [data-chat-canvas] {
+  background-color: #151515;
+  background-image:
+    linear-gradient(rgb(255 255 255 / 2.4%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 2.4%) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+html[data-mocha-look="sim"]
+  [data-chat-header]
+  :is([data-slot="workspace-breadcrumb-text"], .tabular-nums) {
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-mocha-look="sim"] [data-chat-header] .tabular-nums {
+  font-family: var(--font-mono);
+  letter-spacing: 0.06em;
+}
+
+/* Right panel: flat #1b1b1b cards at 4px, mono caps headings and tabular counts. */
+html.dark[data-mocha-look="sim"] :is([data-thread-details-panel], [data-thread-details-panel] > *) {
+  border-radius: 4px;
+  background-color: #1b1b1b;
+  box-shadow: none;
+}
+
+html.dark[data-mocha-look="sim"] [data-thread-details-panel] section {
+  border-color: rgb(255 255 255 / 9%);
+}
+
+html[data-mocha-look="sim"] [data-thread-details-panel] section h3 {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 15px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+html[data-mocha-look="sim"]
+  :is([data-thread-details-panel], [data-right-panel-surface-content])
+  .tabular-nums {
+  font-family: var(--font-mono);
+  letter-spacing: 0.06em;
+}
+
+/* Code blocks and tool groups: 4px corners, #1b1b1b ground, a 1px hairline. */
+html.dark[data-mocha-look="sim"] :is(.chat-markdown, .composer-tiptap) .chat-markdown-codeblock,
+html.dark[data-mocha-look="sim"] .chat-markdown pre {
+  border-radius: 4px;
+  background-color: #1b1b1b;
+  box-shadow: none;
+}
+
+html.dark[data-mocha-look="sim"] :is(.chat-markdown, .composer-tiptap) .chat-markdown-codeblock {
+  border: 1px solid rgb(255 255 255 / 9%);
+}
+
+html.dark[data-mocha-look="sim"]
+  :is(.chat-markdown, .composer-tiptap)
+  .chat-markdown-codeblock
+  pre {
+  background-color: transparent;
+}
+
+html[data-mocha-look="sim"] :is(.chat-markdown, .composer-tiptap) .chat-markdown-codeblock-header {
+  font-family: var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+
+html.dark[data-mocha-look="sim"] [data-tool-group-scroll] {
+  border-radius: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Mocha pieces share the compartment-label voice. */
+html.dark[data-mocha-look="sim"] :is([data-mocha-quota], [data-mocha-home], [data-mocha-glance]) {
+  border-color: rgb(255 255 255 / 9%);
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-mocha-look="sim"] [data-mocha-quota-header] {
+  font-family: var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
 /* Row mark: hue = model, form = state (Taste rule 3). */
 [data-mocha-sim-status] {
-  --mocha-sim-hue: rgb(242 242 242 / 45%);
+  --mocha-sim-hue: rgb(242 242 242 / 35%);
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
@@ -194,8 +319,19 @@ html[data-mocha-look="sim"] :is(h1, h2, h3, [data-slot="dialog-title"], [data-sl
     box-shadow 200ms var(--mocha-ease);
 }
 
-:is([data-mocha-sim-status="need"], [data-mocha-sim-status="working"]) [data-mocha-sim-dot] {
+[data-mocha-sim-status="need"] [data-mocha-sim-dot] {
   background: var(--mocha-sim-hue);
+}
+
+/* Running reads as streaming stripes; only working squares and running bars carry motion. */
+:is([data-mocha-sim-status="working"] [data-mocha-sim-dot], [data-mocha-sim-running-bar]) {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--mocha-sim-hue) 0 2px,
+    color-mix(in srgb, var(--mocha-sim-hue) 35%, transparent) 2px 4px
+  );
+  background-size: 5.657px 5.657px;
+  animation: mocha-sim-stripe 1.4s linear infinite;
 }
 
 [data-mocha-sim-status="muted"] [data-mocha-sim-dot] {
@@ -240,7 +376,17 @@ html[data-mocha-look="sim"] :is(h1, h2, h3, [data-slot="dialog-title"], [data-sl
   }
 }
 
+@keyframes mocha-sim-stripe {
+  to {
+    background-position: 5.657px 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  :is([data-mocha-sim-status="working"] [data-mocha-sim-dot], [data-mocha-sim-running-bar]) {
+    animation: none;
+  }
+
   [data-mocha-sim-ticker] i {
     animation: none;
     opacity: 1;

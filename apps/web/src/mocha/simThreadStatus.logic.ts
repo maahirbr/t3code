@@ -10,7 +10,7 @@ export const SIM_MODEL_HUES = {
   opus: "#14e900",
 } as const;
 
-export const SIM_NEUTRAL_HUE = "rgba(242,242,242,.45)";
+export const SIM_NEUTRAL_HUE = "rgba(242,242,242,.35)";
 export const SIM_FAILED_HUE = "#f2423c";
 
 export type SimModelFamily = keyof typeof SIM_MODEL_HUES | "unknown";
@@ -58,17 +58,15 @@ const NEEDS_YOU: ReadonlySet<ThreadListStatus> = new Set([
   "failed",
 ]);
 
-/** Null keeps T3's own indicator: connection states and quiet read rows are not run states. */
-export function resolveSimStatusForm(input: SimStatusInput): SimStatusForm | null {
-  const base: SimStatusForm | null =
+/** Every row gets a form: anything not needing you or running reads as a settled outline. */
+export function resolveSimStatusForm(input: SimStatusInput): SimStatusForm {
+  const base: SimStatusForm =
     NEEDS_YOU.has(input.status) || input.isWoke
       ? "need"
       : input.status === "preparing" || input.status === "working"
         ? "working"
-        : input.status === "waiting" || (input.status === "ready" && input.isUnread)
-          ? "done"
-          : null;
-  if (base === null || input.muteLevel === null) return base;
+        : "done";
+  if (input.muteLevel === null) return base;
   // Only a full mute greys out a thread that needs you; lighter mutes still surface it.
   if (base === "need" && input.muteLevel !== "all") return base;
   return "muted";

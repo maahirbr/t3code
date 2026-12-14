@@ -1033,21 +1033,21 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
     : formatModelSlugName(thread.modelSelection.model);
   // mocha-layer: sim-look
   const mochaLook = useMochaLook();
-  const statusIcon = (icon: keyof typeof TOP_STATUS_ICONS, className: string) => {
-    const stock = <TopStatusIcon icon={icon} className={className} />;
-    return mochaLook === "sim" ? (
+  // Sim rows lead with the mark, so the trailing status keeps only the connection icon.
+  const simMark =
+    mochaLook === "sim" ? (
       <SimThreadStatus
         threadRef={threadRef}
         status={status}
         isUnread={isUnread}
         isWoke={isWoke}
         modelIds={[thread.modelSelection.model, modelInstanceId, providerEntry?.driverKind]}
-        fallback={stock}
       />
-    ) : (
-      stock
+    ) : null;
+  const statusIcon = (icon: keyof typeof TOP_STATUS_ICONS, className: string) =>
+    simMark !== null && icon !== "connection" ? null : (
+      <TopStatusIcon icon={icon} className={className} />
     );
-  };
 
   const projectIconFallbacks = props.projectIconFallbacks ?? [];
   const detailsTooltip = (
@@ -1858,6 +1858,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
         >
           {/* `contents` keeps one-line rows a single flex row. */}
           <div className={multiline ? "flex h-6 min-w-0 items-center gap-2.5" : "contents"}>
+            {simMark /* mocha-layer: sim-look */}
             {inFolder ? null : (
               <span
                 className={cn(
@@ -2136,6 +2137,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                 LINE_BADGE_ROOM_CLASS_NAME,
               )}
             >
+              {simMark /* mocha-layer: sim-look */}
               {draftIndicator}
               {renderLine("top", topTokens.slice(0, leadingTopTokens))}
               {/* Left of the status slot, the pin would slide when hover swaps the

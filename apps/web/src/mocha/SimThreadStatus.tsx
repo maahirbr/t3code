@@ -1,6 +1,6 @@
 import type { ThreadListStatus } from "@t3tools/client-runtime/state/thread-status";
 import type { ScopedThreadRef } from "@t3tools/contracts";
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties } from "react";
 
 import {
   resolveSimModelFamily,
@@ -17,8 +17,6 @@ export function SimThreadStatus(props: {
   isUnread: boolean;
   isWoke: boolean;
   modelIds: ReadonlyArray<string | null | undefined>;
-  /** Shown when the state has no Sim form (connection states, quiet rows). */
-  fallback: ReactNode;
 }) {
   const muteLevel = useThreadMute(props.threadRef);
   const form = resolveSimStatusForm({
@@ -27,7 +25,6 @@ export function SimThreadStatus(props: {
     isWoke: props.isWoke,
     muteLevel,
   });
-  if (form === null) return props.fallback;
   const hue = resolveSimStatusHue(
     form,
     props.status,
