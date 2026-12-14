@@ -20,14 +20,16 @@ export type QuotaModelKey = keyof typeof MOCHA_MODEL_COLORS;
 
 export type QuotaNoteKind = "fable_out_opus_available" | "fable_out" | "neon_out";
 
+/** `key` names the detail row this lane shows. Auto lanes leave `sublabel` null to stay terse. */
 export interface QuotaLane {
-  readonly id: "neon" | "fable";
+  readonly key: string;
+  readonly model: QuotaModelKey;
+  readonly sublabel: string | null;
   readonly color: string;
   readonly usedPercent: number;
   readonly exhausted: boolean;
   readonly resetsAt: number | null;
   readonly resetLabel: string | null;
-  readonly windowLabel: string;
 }
 
 export interface QuotaDetailRow {
@@ -39,6 +41,7 @@ export interface QuotaDetailRow {
   readonly exhausted: boolean;
   readonly resetsAt: number | null;
   readonly resetLabel: string | null;
+  readonly pinned: boolean;
 }
 
 export interface QuotaMeterSnapshot {
@@ -46,6 +49,7 @@ export interface QuotaMeterSnapshot {
   readonly details: readonly QuotaDetailRow[];
   readonly noteKind: QuotaNoteKind | null;
   readonly hasData: boolean;
+  readonly isCustomized: boolean;
 }
 
 type QuotaDriver = "antigravity" | "claudeAgent";
@@ -203,6 +207,10 @@ function detailModel(driver: QuotaDriver, window: LimitPoolWindow): QuotaModelKe
   return null;
 }
 
+function detailKey(driver: QuotaDriver, window: LimitPoolWindow): string {
+  return `${driver}:${window.kind}:${window.id}`;
+}
+
 function buildLane(
   driver: QuotaDriver,
   pool: LimitPool | undefined,
@@ -213,15 +221,16 @@ function buildLane(
   if (!primary) return null;
   const exhausted = isExhausted(primary, now);
   const resetsAt = earliestFutureReset(primary, now);
-  const id = driver === "antigravity" ? "neon" : "fable";
+  const model = driver === "antigravity" ? "neon" : "fable";
   return {
-    id,
-    color: MOCHA_MODEL_COLORS[id],
+    key: detailKey(driver, primary),
+    model,
+    sublabel: null,
+    color: MOCHA_MODEL_COLORS[model],
     usedPercent: clampPercent(primary.usedPercent),
     exhausted,
     resetsAt,
     resetLabel: formatQuotaReset(resetsAt, now),
-    windowLabel: primary.label,
   };
 }
 
@@ -229,7 +238,7 @@ function buildDetailRows(
   driver: QuotaDriver,
   pool: LimitPool | undefined,
   now: number,
-): readonly QuotaDetailRow[] {
+): readonly Omit<QuotaDetailRow, "pinned">[] {
   if (!pool) return [];
   const rows = pool.windows.flatMap((window) => {
     const model = detailModel(driver, window);
@@ -238,7 +247,7 @@ function buildDetailRows(
     return [
       {
         kind: window.kind,
-        key: `${driver}:${window.kind}:${window.id}`,
+        key: detailKey(driver, window),
         model,
         sublabel: KIND_SUBLABELS[window.kind] ?? null,
         color: MOCHA_MODEL_COLORS[model],
@@ -270,6 +279,7 @@ function claudeNote(pool: LimitPool | undefined, now: number): QuotaNoteKind | n
 export function deriveQuotaMeterSnapshot(
   presentations: LimitPresentations,
   referenceNow: number,
+  pinnedKeys: readonly string[] | null = null,
 ): QuotaMeterSnapshot {
   const accounts = collectLimitAccounts(presentations);
   // A fresh probe proves its clock has advanced, so stale mount time cannot mark a reset window out.
@@ -283,14 +293,27 @@ export function deriveQuotaMeterSnapshot(
 
   const neonLane = buildLane("antigravity", antigravityPool, now);
   const fableLane = buildLane("claudeAgent", claudePool, now);
-  const lanes = [neonLane, fableLane].filter((lane): lane is QuotaLane => lane !== null);
+  const autoLanes = [neonLane, fableLane].filter((lane): lane is QuotaLane => lane !== null);
 
-  const details = [
+  const rows = [
     ...buildDetailRows("antigravity", antigravityPool, now),
     ...buildDetailRows("claudeAgent", claudePool, now),
   ];
+  const shownKeys = new Set(pinnedKeys ?? autoLanes.map((lane) => lane.key));
+  const details = rows.map((row) => ({ ...row, pinned: shownKeys.has(row.key) }));
+  const lanes =
+    pinnedKeys === null
+      ? autoLanes
+      : details.filter((row) => row.pinned).map(({ pinned: _pinned, ...row }): QuotaLane => row);
 
   const noteKind = claudeNote(claudePool, now) ?? (neonLane?.exhausted ? "neon_out" : null);
 
-  return { lanes, details, noteKind, hasData: lanes.length > 0 };
+  // Pinning nothing must still leave a way back in, so details alone count as data.
+  return {
+    lanes,
+    details,
+    noteKind,
+    hasData: autoLanes.length > 0 || (pinnedKeys !== null && details.length > 0),
+    isCustomized: pinnedKeys !== null,
+  };
 }

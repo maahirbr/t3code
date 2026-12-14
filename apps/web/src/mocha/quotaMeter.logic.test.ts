@@ -146,13 +146,15 @@ describe("quotaMeter.logic", () => {
     );
     expect(snapshot.lanes).toEqual([
       expect.objectContaining({
-        id: "neon",
+        model: "neon",
+        sublabel: null,
         color: MOCHA_MODEL_COLORS.neon,
         usedPercent: 62,
         exhausted: false,
       }),
       expect.objectContaining({
-        id: "fable",
+        model: "fable",
+        sublabel: null,
         color: MOCHA_MODEL_COLORS.fable,
         usedPercent: 40,
         exhausted: false,
@@ -177,7 +179,7 @@ describe("quotaMeter.logic", () => {
       NOW,
     );
     expect(snapshot.lanes).toEqual([
-      expect.objectContaining({ id: "neon", usedPercent: 62, exhausted: false }),
+      expect.objectContaining({ model: "neon", usedPercent: 62, exhausted: false }),
     ]);
     const thirdParty = snapshot.details.find((row) => row.key.endsWith(":3p-5h"));
     expect(thirdParty).toMatchObject({
@@ -203,7 +205,7 @@ describe("quotaMeter.logic", () => {
       makePresentations([antigravity([{ ...GEMINI_5H, usedPercent: 100 }, GEMINI_WEEKLY])]),
       NOW,
     );
-    expect(snapshot.lanes[0]).toMatchObject({ id: "neon", exhausted: true, usedPercent: 100 });
+    expect(snapshot.lanes[0]).toMatchObject({ model: "neon", exhausted: true, usedPercent: 100 });
     expect(snapshot.noteKind).toBe("neon_out");
   });
 
@@ -215,7 +217,7 @@ describe("quotaMeter.logic", () => {
       makePresentations([claude([session, weekly, opusScoped(24)])]),
       NOW,
     );
-    expect(snapshot.lanes[0]).toMatchObject({ id: "fable", exhausted: true });
+    expect(snapshot.lanes[0]).toMatchObject({ model: "fable", exhausted: true });
     expect(snapshot.details.find((row) => row.model === "opus")).toMatchObject({
       color: MOCHA_MODEL_COLORS.opus,
       sublabel: "weekly",
@@ -248,7 +250,7 @@ describe("quotaMeter.logic", () => {
       NOW,
     );
     expect(snapshot.lanes[0]).toMatchObject({
-      id: "fable",
+      model: "fable",
       exhausted: true,
       usedPercent: 100,
       resetsAt: Date.parse("2026-12-17T11:30:00.000Z"),
@@ -281,7 +283,7 @@ describe("quotaMeter.logic", () => {
       NOW,
     );
     expect(snapshot.lanes[0]).toMatchObject({
-      id: "fable",
+      model: "fable",
       usedPercent: expected,
       exhausted: false,
     });
@@ -292,9 +294,9 @@ describe("quotaMeter.logic", () => {
       makePresentations([claude([FIVE_HOUR, SEVEN_DAY])]),
       NOW,
     );
-    expect(weekly.lanes[0]).toMatchObject({ id: "fable", usedPercent: 40 });
+    expect(weekly.lanes[0]).toMatchObject({ model: "fable", usedPercent: 40 });
     const session = deriveQuotaMeterSnapshot(makePresentations([claude([FIVE_HOUR])]), NOW);
-    expect(session.lanes[0]).toMatchObject({ id: "fable", usedPercent: 15 });
+    expect(session.lanes[0]).toMatchObject({ model: "fable", usedPercent: 15 });
   });
 
   it("orders popover rows Neon, AGY 3P, Claude, Fable, Opus, Sonnet, monthly", () => {
@@ -338,7 +340,7 @@ describe("quotaMeter.logic", () => {
       makePresentations([claude([MONTHLY_SPEND, FIVE_HOUR, SEVEN_DAY])]),
       NOW,
     );
-    expect(snapshot.lanes[0]).toMatchObject({ id: "fable", usedPercent: 40, exhausted: false });
+    expect(snapshot.lanes[0]).toMatchObject({ model: "fable", usedPercent: 40, exhausted: false });
     expect(snapshot.details.find((row) => row.key.endsWith(":monthly_spend"))).toMatchObject({
       model: "claudeSpend",
       sublabel: "monthly",
@@ -370,6 +372,67 @@ describe("quotaMeter.logic", () => {
       Date.parse("2026-12-14T09:00:00.000Z"),
     );
     expect(snapshot.lanes[0]?.exhausted).toBe(false);
+  });
+
+  describe("pinned rows", () => {
+    const fullPresentations = makePresentations([
+      antigravity([GEMINI_5H, GEMINI_WEEKLY]),
+      claude([FIVE_HOUR, SEVEN_DAY, fableScoped(30)]),
+    ]);
+    const NEON_5H = "antigravity:session:gemini-5h";
+    const NEON_WEEKLY = "antigravity:weekly:gemini-weekly";
+    const CLAUDE_WEEKLY = "claudeAgent:weekly:seven_day";
+    const FABLE_WEEKLY = "claudeAgent:weekly:seven_day_fable";
+
+    it("auto mode keys the smart lanes to their detail rows and marks those rows pinned", () => {
+      const snapshot = deriveQuotaMeterSnapshot(fullPresentations, NOW);
+      expect(snapshot.isCustomized).toBe(false);
+      expect(snapshot.lanes.map((lane) => [lane.key, lane.model, lane.sublabel])).toEqual([
+        [NEON_WEEKLY, "neon", null],
+        [CLAUDE_WEEKLY, "fable", null],
+      ]);
+      expect(snapshot.details.filter((row) => row.pinned).map((row) => row.key)).toEqual([
+        NEON_WEEKLY,
+        CLAUDE_WEEKLY,
+      ]);
+    });
+
+    it("shows pinned rows in popover order with sublabels", () => {
+      const snapshot = deriveQuotaMeterSnapshot(fullPresentations, NOW, [
+        FABLE_WEEKLY,
+        NEON_5H,
+        NEON_WEEKLY,
+      ]);
+      expect(snapshot.isCustomized).toBe(true);
+      expect(snapshot.lanes.map((lane) => [lane.model, lane.sublabel, lane.usedPercent])).toEqual([
+        ["neon", "5h", 20],
+        ["neon", "weekly", 62],
+        ["fable", "weekly", 30],
+      ]);
+      expect(snapshot.details.filter((row) => row.pinned).map((row) => row.key)).toEqual([
+        NEON_5H,
+        NEON_WEEKLY,
+        FABLE_WEEKLY,
+      ]);
+    });
+
+    it("keeps hasData with no lanes when every row is unpinned", () => {
+      const snapshot = deriveQuotaMeterSnapshot(fullPresentations, NOW, []);
+      expect(snapshot.hasData).toBe(true);
+      expect(snapshot.lanes).toEqual([]);
+      expect(snapshot.details.length).toBeGreaterThan(0);
+      expect(snapshot.details.some((row) => row.pinned)).toBe(false);
+    });
+
+    it("ignores stale pinned keys that no longer match a limit", () => {
+      const snapshot = deriveQuotaMeterSnapshot(fullPresentations, NOW, [
+        "claudeAgent:weekly:seven_day_opus",
+        NEON_5H,
+      ]);
+      expect(snapshot.lanes.map((lane) => lane.key)).toEqual([NEON_5H]);
+      const allStale = deriveQuotaMeterSnapshot(fullPresentations, NOW, ["gone:weekly:x"]);
+      expect(allStale).toMatchObject({ hasData: true, lanes: [], isCustomized: true });
+    });
   });
 
   it("formats past or missing reset timestamps as null", () => {

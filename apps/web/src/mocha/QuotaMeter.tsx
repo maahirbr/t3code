@@ -9,6 +9,7 @@ import {
   type QuotaModelKey,
   type QuotaNoteKind,
 } from "./quotaMeter.logic";
+import { resetPinnedQuotaKeys, togglePinnedQuotaKey, usePinnedQuotaKeys } from "./quotaMeterPrefs";
 
 const MODEL_NAMES: Record<QuotaModelKey, string> = {
   neon: "Neon",
@@ -23,6 +24,8 @@ const MODEL_NAMES: Record<QuotaModelKey, string> = {
 // Themes may override --mocha-bar-height to restyle every bar without touching this file.
 const BAR_HEIGHT = "var(--mocha-bar-height, 4px)";
 const BAR_SHAPE = { height: BAR_HEIGHT, borderRadius: `calc(${BAR_HEIGHT} / 2)` } as const;
+const MONO_LABEL =
+  "font-mono text-2xs leading-3.75 tracking-wider uppercase tabular-nums text-muted-foreground";
 
 function QuotaLaneBar({
   color,
@@ -74,9 +77,12 @@ export function QuotaMeter() {
   const gt = useGT();
   const [now, setNow] = useState(() => Date.now());
   const presentations = useAtomValue(environmentPresentations.presentationsWithProvidersAtom);
-  const snapshot = deriveQuotaMeterSnapshot(presentations, now);
+  const pinnedKeys = usePinnedQuotaKeys();
+  const snapshot = deriveQuotaMeterSnapshot(presentations, now, pinnedKeys);
 
   if (!snapshot.hasData) return null;
+
+  const shownKeys = snapshot.lanes.map((lane) => lane.key);
 
   return (
     <div data-mocha-quota="" className="shrink-0 border-t border-border/60 px-2.5 py-2">
@@ -90,11 +96,18 @@ export function QuotaMeter() {
             />
           }
         >
+          {snapshot.lanes.length === 0 ? (
+            <span className={MONO_LABEL}>
+              <T>[ Quota ]</T>
+            </span>
+          ) : null}
           {snapshot.lanes.map((lane) => {
-            const name = MODEL_NAMES[lane.id];
+            const name = lane.sublabel
+              ? `${MODEL_NAMES[lane.model]} ${lane.sublabel}`
+              : MODEL_NAMES[lane.model];
             return (
-              <div key={lane.id} className="grid gap-1">
-                <div className="flex items-center justify-between gap-2 font-mono text-2xs leading-3.75 tracking-wider uppercase tabular-nums text-muted-foreground">
+              <div key={lane.key} className="grid gap-1">
+                <div className={`flex items-center justify-between gap-2 ${MONO_LABEL}`}>
                   <span>
                     {lane.exhausted
                       ? gt`${{ name }} out`
@@ -119,15 +132,43 @@ export function QuotaMeter() {
           <div className="grid gap-3">
             <div
               data-mocha-quota-header=""
-              className="font-mono text-2xs leading-3.75 tracking-wider uppercase tabular-nums text-muted-foreground"
+              className={`flex items-center justify-between gap-2 ${MONO_LABEL}`}
             >
               <T>[ Quota ]</T>
+              {snapshot.isCustomized ? (
+                <button
+                  type="button"
+                  onClick={resetPinnedQuotaKeys}
+                  className="cursor-pointer rounded-sm px-1 uppercase transition-colors duration-200 ease-out hover:text-foreground focus-visible:outline-1 focus-visible:outline-ring"
+                >
+                  <T>Reset</T>
+                </button>
+              ) : (
+                <span className="normal-case opacity-70">
+                  <T>click row to pin</T>
+                </span>
+              )}
             </div>
-            <div className="grid gap-2.5">
+            <div className="grid gap-0.5">
               {snapshot.details.map((row) => {
                 const name = MODEL_NAMES[row.model];
                 return (
-                  <div key={row.key} className="flex items-center gap-3">
+                  <button
+                    key={row.key}
+                    type="button"
+                    aria-pressed={row.pinned}
+                    onClick={() => togglePinnedQuotaKey(row.key, snapshot.details, shownKeys)}
+                    className="-mx-1 flex cursor-pointer items-center gap-2.5 rounded-sm px-1 py-1 text-left transition-colors duration-200 ease-out hover:bg-accent/50 focus-visible:outline-1 focus-visible:outline-ring"
+                  >
+                    <span
+                      aria-hidden
+                      className="size-1.5 shrink-0"
+                      style={
+                        row.pinned
+                          ? { backgroundColor: row.color }
+                          : { boxShadow: "inset 0 0 0 1px var(--border)" }
+                      }
+                    />
                     <div className="w-28 shrink-0 whitespace-nowrap text-xs text-foreground">
                       <span>{name}</span>
                       {row.sublabel ? (
@@ -156,7 +197,7 @@ export function QuotaMeter() {
                           ? `${row.usedPercent}% · ${row.resetLabel}`
                           : `${row.usedPercent}%`}
                     </span>
-                  </div>
+                  </button>
                 );
               })}
             </div>
