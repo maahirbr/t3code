@@ -23,6 +23,14 @@ export const DEFAULT_APP_TILES: ReadonlyArray<AppTile> = [
   { id: "comet", label: "Comet", target: "/Applications/Comet.app", kind: "app" },
   { id: "brave", label: "Brave", target: "/Applications/Brave Browser.app", kind: "app" },
   { id: "nailr", label: "Nailr", target: "https://nailr.dev", kind: "url" },
+  { id: "achudio", label: "Achudio", target: "/Applications/Achudio.app", kind: "app" },
+  {
+    id: "terminal",
+    label: "Terminal",
+    target: "/System/Applications/Utilities/Terminal.app",
+    kind: "app",
+  },
+  { id: "music", label: "Apple Music", target: "/System/Applications/Music.app", kind: "app" },
 ];
 /* oxlint-enable t3code/no-untranslated-copy */
 
@@ -35,6 +43,8 @@ export const APP_ICON_KINDS = [
   "comet",
   "brave",
   "nailr",
+  "achudio",
+  "music",
   "cursor",
   "vscode",
   "chrome",
@@ -56,6 +66,7 @@ const ICON_ALIASES: ReadonlyArray<readonly [string, AppIconKind]> = [
   ["google chrome", "chrome"],
   ["brave browser", "brave"],
   ["bitwig studio", "bitwig"],
+  ["apple music", "music"],
 ];
 
 function iconKindOf(name: string): AppIconKind | null {

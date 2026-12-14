@@ -176,6 +176,18 @@ const MARKS: Record<Exclude<AppIconKind, "app" | "url">, ReactNode> = {
       <path d="M4.75 5.5v1M11.25 5.5v1M4.75 10.5c2 1.25 4.5 1.25 6.5 0" />
     </g>
   ),
+  achudio: (
+    <g {...STROKE}>
+      <path d="M3 6.5v3M5.5 4.5v7M8 2.5v11M10.5 5v6M13 7v2" />
+    </g>
+  ),
+  music: (
+    <g {...STROKE}>
+      <path d="M6 12V4.5l6.5-1.5v7.5" />
+      <circle cx="4.5" cy="12" r="1.5" />
+      <circle cx="11" cy="10.5" r="1.5" />
+    </g>
+  ),
 };
 
 export function MochaAppIcon(props: { readonly tile: AppTile }) {
