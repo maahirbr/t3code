@@ -3,6 +3,7 @@ import ReactDOM from "react-dom/client";
 
 import "@fontsource-variable/inter";
 import "./index.css";
+import "./mocha/mochaSim.css"; // mocha-layer: sim-look
 
 import { trackKeyboardLayout } from "./keyboardLayout";
 import { hasCloudPublicConfig, resolveCloudPublicConfig } from "./cloud/publicConfig";
@@ -11,6 +12,10 @@ import { startAppServices } from "./appInit";
 import { AppRoot } from "./AppRoot";
 import { whenLocaleReady } from "./i18n/runtime";
 import { chunkLoadState } from "./lib/chunkReloadGuard";
+import { initMochaLook } from "./mocha/mochaLook"; // mocha-layer: sim-look
+
+const stopMochaLook = initMochaLook(); // mocha-layer: sim-look
+import.meta.hot?.dispose(stopMochaLook); // mocha-layer: sim-look
 
 const stopTrackingKeyboardLayout = trackKeyboardLayout();
 import.meta.hot?.dispose(stopTrackingKeyboardLayout);

@@ -1,0 +1,252 @@
+/* mocha-layer: sim-look
+   HEX × Sim skin over T3's tokens. Every rule hangs off html[data-mocha-look="sim"], and colour
+   rules also need .dark, so "t3" (or a light appearance) leaves stock T3 untouched.
+   Values: ~/Code/design/taste/hex-sim and wireframes/mocha-layer-v1.html (body.sim).
+   No webfont requests: the stacks use locally installed faces, then bundled Inter, then system. */
+
+html[data-mocha-look="sim"] {
+  --font-sans:
+    "Inter Tight", "Inter Variable", "Helvetica Neue", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --radius: 6px;
+  --control-radius: 4px;
+  --glass-blur: 0px;
+  --glass-opacity: 100%;
+  --mocha-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --mocha-bar-height: 8px;
+  --mocha-line-strong: rgb(255 255 255 / 14%);
+}
+
+/* Ground #0c0c0c, canvas and sidebar #151515, raised #1b1b1b / #212121, hairline 9% white.
+   Text stays neutral; colour belongs to runs only. */
+html.dark[data-mocha-look="sim"] {
+  --background: #151515;
+  --app-chrome-background: #151515;
+  --toolbar-background: #151515;
+  --toolbar-foreground: #f2f2f2;
+  --toolbar-border: rgb(255 255 255 / 9%);
+  --toolbar-control: #1b1b1b;
+  --toolbar-control-foreground: #f2f2f2;
+  --toolbar-control-hover: #212121;
+  --surface-raised: #1b1b1b;
+  --foreground: #f2f2f2;
+  --card: #1b1b1b;
+  --card-foreground: #f2f2f2;
+  --popover: #1b1b1b;
+  --popover-foreground: #f2f2f2;
+  --primary: #f2f2f2;
+  --primary-foreground: #0a0a0a;
+  --secondary: #212121;
+  --secondary-foreground: #f2f2f2;
+  --muted: #1b1b1b;
+  --muted-foreground: rgb(242 242 242 / 50%);
+  --placeholder: rgb(242 242 242 / 28%);
+  --secondary-label: rgb(242 242 242 / 50%);
+  --icon-muted: rgb(242 242 242 / 50%);
+  --accent: #212121;
+  --accent-foreground: #f2f2f2;
+  --message-surface: #212121;
+  --message-foreground: #f2f2f2;
+  --message-action: #f2f2f2;
+  --message-action-foreground: #0a0a0a;
+  --message-action-hover: rgb(242 242 242 / 88%);
+  --error: #f2423c;
+  --error-foreground: #f2423c;
+  --tool-error-icon: #f2423c;
+  --error-surface: color-mix(in srgb, #f2423c 14%, transparent);
+  --destructive: #f2423c;
+  --destructive-foreground: #f2423c;
+  --border: rgb(255 255 255 / 9%);
+  --input: rgb(255 255 255 / 14%);
+  --ring: rgb(242 242 242 / 72%);
+  --sidebar: #151515;
+  --sidebar-foreground: #f2f2f2;
+  --sidebar-muted-foreground: rgb(242 242 242 / 50%);
+  --sidebar-control-surface: #1b1b1b;
+  --sidebar-row-hover: #1b1b1b;
+  --sidebar-row-active: #212121;
+  --sidebar-row-selected: #1b1b1b;
+  --sidebar-border: rgb(255 255 255 / 9%);
+  --sidebar-stage-fade: #151515;
+  --code-background: #1b1b1b;
+  --code-foreground: #f2f2f2;
+  --terminal-background: #151515;
+  --terminal-foreground: #f2f2f2;
+  background-color: #0c0c0c;
+}
+
+/* The sidebar declares its own palette, so it needs the same values at its own level. */
+html.dark[data-mocha-look="sim"] [data-app-sidebar] {
+  --background: #151515;
+  --foreground: #f2f2f2;
+  --card: #151515;
+  --card-foreground: #f2f2f2;
+  --accent: #212121;
+  --accent-foreground: #f2f2f2;
+  --muted: #1b1b1b;
+  --muted-foreground: rgb(242 242 242 / 50%);
+  --secondary-label: rgb(242 242 242 / 50%);
+  --border: rgb(255 255 255 / 9%);
+  --input: rgb(255 255 255 / 14%);
+  --sidebar: #151515;
+  --sidebar-foreground: #f2f2f2;
+  --sidebar-muted-foreground: rgb(242 242 242 / 50%);
+  --sidebar-control-surface: #1b1b1b;
+  --sidebar-row-hover: #1b1b1b;
+  --sidebar-row-active: #212121;
+  --sidebar-row-selected: #1b1b1b;
+  --sidebar-border: rgb(255 255 255 / 9%);
+  --sidebar-stage-fade: #151515;
+  border-color: rgb(255 255 255 / 9%);
+}
+
+/* Flat geometry: floating surfaces at 6px max, a crisp 14% line in place of drop shadows. */
+html.dark[data-mocha-look="sim"]
+  :is(
+    [data-slot="popover-popup"],
+    [data-slot="menu-popup"],
+    [data-slot="select-popup"],
+    [data-slot="combobox-popup"],
+    [data-slot="preview-card-popup"],
+    [data-slot="dialog-popup"],
+    [data-slot="alert-dialog-popup"],
+    [data-slot="command-dialog-popup"]
+  ),
+html.dark[data-mocha-look="sim"] .dropdown-glass {
+  border-radius: 6px;
+  border-color: var(--mocha-line-strong);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+html.dark[data-mocha-look="sim"]
+  :is(
+    [data-slot="popover-popup"],
+    [data-slot="menu-popup"],
+    [data-slot="select-popup"],
+    [data-slot="combobox-popup"],
+    [data-slot="preview-card-popup"],
+    [data-slot="dialog-popup"],
+    [data-slot="alert-dialog-popup"],
+    [data-slot="command-dialog-popup"]
+  )::before {
+  border-radius: 5px;
+  box-shadow: none;
+}
+
+html.dark[data-mocha-look="sim"] [data-slot="tooltip-popup"] {
+  border-radius: 4px;
+  box-shadow: none;
+}
+
+html.dark[data-mocha-look="sim"] [data-slot="composer-shell"] {
+  --chat-composer-glass-surface: #1b1b1b;
+  --chat-composer-highlight: transparent;
+  --chat-composer-outline: rgb(255 255 255 / 9%);
+}
+
+html.dark[data-mocha-look="sim"] [data-slot="composer-shell"]::before,
+html.dark[data-mocha-look="sim"] [data-slot="composer-host"] {
+  border-radius: 6px;
+}
+
+html[data-mocha-look="sim"] :is(.surface-glass, .alert-glass) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* Sidebar project headers read as compartment labels: mono 11/15 caps, tabular. */
+html[data-mocha-look="sim"] button[data-project-folder] > span.truncate,
+html[data-mocha-look="sim"] button[data-project-folder] span.tabular-nums {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 15px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-mocha-look="sim"] :is(h1, h2, h3, [data-slot="dialog-title"], [data-slot="sheet-title"]) {
+  letter-spacing: -0.02em;
+}
+
+/* Row mark: hue = model, form = state (Taste rule 3). */
+[data-mocha-sim-status] {
+  --mocha-sim-hue: rgb(242 242 242 / 45%);
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+  color: var(--mocha-sim-hue);
+}
+
+[data-mocha-sim-dot] {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 2px;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--mocha-sim-hue);
+  transition:
+    background-color 200ms var(--mocha-ease),
+    box-shadow 200ms var(--mocha-ease);
+}
+
+:is([data-mocha-sim-status="need"], [data-mocha-sim-status="working"]) [data-mocha-sim-dot] {
+  background: var(--mocha-sim-hue);
+}
+
+[data-mocha-sim-status="muted"] [data-mocha-sim-dot] {
+  box-shadow: inset 0 0 0 1px rgb(242 242 242 / 28%);
+}
+
+/* One square per 200ms, only on working rows; steps() keeps it to a few repaints a cycle. */
+[data-mocha-sim-ticker] {
+  display: inline-grid;
+  grid-auto-flow: column;
+  gap: 2px;
+}
+
+[data-mocha-sim-ticker] i {
+  width: 4px;
+  height: 4px;
+  background: currentColor;
+  opacity: 0.15;
+  animation: mocha-sim-tick 1.6s steps(1) infinite;
+}
+
+[data-mocha-sim-ticker] i:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+[data-mocha-sim-ticker] i:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+[data-mocha-sim-ticker] i:nth-child(4) {
+  animation-delay: 0.6s;
+}
+
+@keyframes mocha-sim-tick {
+  0%,
+  62% {
+    opacity: 1;
+  }
+  63%,
+  100% {
+    opacity: 0.15;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-mocha-sim-ticker] i {
+    animation: none;
+    opacity: 1;
+  }
+
+  [data-mocha-sim-dot] {
+    transition: none;
+  }
+}

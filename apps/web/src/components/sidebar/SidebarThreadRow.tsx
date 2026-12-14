@@ -142,6 +142,8 @@ import { Kbd } from "../ui/kbd";
 import { Menu, MenuItem, MenuItemDetail, MenuPopup, MenuSeparator, MenuTrigger } from "../ui/menu";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { MutedThreadGlyph } from "../../mocha/MutedThreadGlyph"; // mocha-layer: mute
+import { useMochaLook } from "../../mocha/mochaLook"; // mocha-layer: sim-look
+import { SimThreadStatus } from "../../mocha/SimThreadStatus"; // mocha-layer: sim-look
 import {
   SidebarThreadHostPressureIcon,
   SidebarThreadHostPressureLine,
@@ -1029,6 +1031,23 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
   const modelLabel = selectedModel
     ? getTriggerDisplayModelName(selectedModel, providerEntry?.driverKind)
     : formatModelSlugName(thread.modelSelection.model);
+  // mocha-layer: sim-look
+  const mochaLook = useMochaLook();
+  const statusIcon = (icon: keyof typeof TOP_STATUS_ICONS, className: string) => {
+    const stock = <TopStatusIcon icon={icon} className={className} />;
+    return mochaLook === "sim" ? (
+      <SimThreadStatus
+        threadRef={threadRef}
+        status={status}
+        isUnread={isUnread}
+        isWoke={isWoke}
+        modelIds={[thread.modelSelection.model, modelInstanceId, providerEntry?.driverKind]}
+        fallback={stock}
+      />
+    ) : (
+      stock
+    );
+  };
 
   const projectIconFallbacks = props.projectIconFallbacks ?? [];
   const detailsTooltip = (
@@ -1540,7 +1559,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
       />
     ) : (
       <span className={cn("inline-flex items-center gap-1 font-medium", topStatus.className)}>
-        <TopStatusIcon icon={topStatus.icon} className="size-4" />
+        {statusIcon(topStatus.icon, "size-4") /* mocha-layer: sim-look */}
         {/* Not a live region: a collapsed sidebar is inert, so
             BackgroundThreadAnnouncer and the open thread's
             timeline speak status changes instead. */}
@@ -1961,7 +1980,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                         topStatus.className,
                       )}
                     >
-                      <TopStatusIcon icon={topStatus.icon} className="size-3" />
+                      {statusIcon(topStatus.icon, "size-3") /* mocha-layer: sim-look */}
                       {outline ? null : topStatus.label}
                     </span>
                   ) : outline ? null : (
