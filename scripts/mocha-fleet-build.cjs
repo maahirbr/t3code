@@ -26,6 +26,7 @@ const source = home(
 const target = home(flags.out ?? process.env.MOCHA_FLEET_OUT ?? "~/.t3/frontends/mocha-fleet");
 const fleet = home(flags.fleet ?? process.env.FLEET_SRC ?? "~/.t3/frontend-src/fleet");
 const marker = ".mocha-fleet-build";
+const simTheme = path.join(__dirname, "../apps/web/src/mocha/mochaFleetSim.css");
 
 if (target === home("~/.t3/frontends/t3-fleet"))
   throw Error("Refusing to write Fleet's own folder");
@@ -81,6 +82,9 @@ try {
     const content = fs.readFileSync(path.join(fleet, file), "utf8");
     fs.writeFileSync(path.join(stage, name), content.replace(local, '"./$1-' + revision + '.js"'));
   }
+  // Loaded after Fleet's CSS so the Mocha Sim look wins on equal cascade terms.
+  const hasSim = fs.existsSync(simTheme);
+  if (hasSim) fs.copyFileSync(simTheme, path.join(stage, `mocha-fleet-sim-${revision}.css`));
   let commit = "unknown";
   try {
     commit = execFileSync("git", ["-C", source, "rev-parse", "--short", "HEAD"], {
@@ -92,7 +96,12 @@ try {
     path.join(stage, "index.html"),
     html
       .replaceAll(entry, revisedEntry)
-      .replace("</head>", `    <link rel="stylesheet" href="/board-${revision}.css">\n  </head>`),
+      .replace(
+        "</head>",
+        `    <link rel="stylesheet" href="/board-${revision}.css">\n` +
+          (hasSim ? `    <link rel="stylesheet" href="/mocha-fleet-sim-${revision}.css">\n` : "") +
+          "  </head>",
+      ),
   );
   for (const name of [
     "assets/" + revisedEntry,

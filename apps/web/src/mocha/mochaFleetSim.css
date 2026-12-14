@@ -1,0 +1,775 @@
+/* HEX x Sim look for Fleet. scripts/mocha-fleet-build.cjs loads it after
+   Fleet's own fleet.css. Every rule is gated on html[data-mocha-look="sim"],
+   so switching the Mocha look swaps Fleet live between Sim and stock.
+   Colour has one job each: green = running, yellow = needs input,
+   red = failed, cyan = unread news, magenta = remote link. Chrome stays grey. */
+
+html[data-mocha-look="sim"] #t3-fleet {
+  --bg: #0c0c0c;
+  --fg: #f2f2f2;
+  --muted: rgba(242, 242, 242, 0.5);
+  --faint: rgba(242, 242, 242, 0.28);
+  --line: rgba(255, 255, 255, 0.09);
+  --edge-line: rgba(255, 255, 255, 0.12);
+  --ground: #151515;
+  --panel: #1b1b1b;
+  --raise: #212121;
+  --hot: #14e900;
+  --sim-live: #14e900;
+  --sim-attention: #ffd200;
+  --sim-danger: #f2423c;
+  --sim-news: #30c3f8;
+  --sim-remote: #fb58e2;
+  --sim-ink: #0a0a0a;
+  --sim-sans: "Inter Tight", "Helvetica Neue", -apple-system, BlinkMacSystemFont, sans-serif;
+  --sim-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --sim-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  font-family: var(--sim-sans);
+  background: var(--bg);
+}
+html[data-mocha-look="sim"] #t3-fleet::before {
+  background: none;
+}
+
+/* Mono status type: counts, scopes, labels and metrics. */
+html[data-mocha-look="sim"]
+  #t3-fleet
+  :is(
+    .scope button,
+    [data-action="reset"],
+    kbd,
+    .summary,
+    .status,
+    time,
+    .foot small,
+    .context-size,
+    .bar small,
+    .chip small,
+    .ctx-head,
+    .ctx button small,
+    .report h3,
+    .report-modes button,
+    .range button,
+    .load-meter,
+    .shelf-toggle,
+    .pv-head,
+    .pv-msgs b,
+    .peek-bar small,
+    .requests span
+  ) {
+  font-family: var(--sim-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+html[data-mocha-look="sim"]
+  #t3-fleet
+  :is(
+    header strong,
+    .node strong,
+    .hub strong,
+    .bar strong,
+    .peek-bar strong,
+    .chip-preview > strong,
+    .empty strong,
+    .host-title strong,
+    .week-heading,
+    .usage-total strong
+  ) {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* Grid: flat hairlines, no glow. fleet.js sets background-size inline as it zooms. */
+html[data-mocha-look="sim"] #t3-fleet .grid {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+}
+
+/* Buttons and focus */
+html[data-mocha-look="sim"] #t3-fleet button {
+  border-radius: 4px;
+  transition:
+    background 0.2s var(--sim-ease),
+    color 0.2s var(--sim-ease),
+    border-color 0.2s var(--sim-ease);
+}
+html[data-mocha-look="sim"] #t3-fleet button:hover {
+  background: var(--raise);
+  color: var(--fg);
+}
+html[data-mocha-look="sim"] #t3-fleet button:focus-visible,
+html[data-mocha-look="sim"] #t3-fleet label:focus-within {
+  outline: 1px solid var(--fg);
+  outline-offset: 2px;
+}
+
+/* Header and floating toolbars */
+html[data-mocha-look="sim"] #t3-fleet header {
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+html[data-mocha-look="sim"] #t3-fleet header > button {
+  background: transparent;
+  border: 1px solid var(--edge-line);
+  color: var(--fg);
+}
+html[data-mocha-look="sim"] #t3-fleet :is(.scope, label, .tools, .summary, .shelf) {
+  background: var(--ground);
+  border: 1px solid var(--edge-line);
+  border-radius: 4px;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+html[data-mocha-look="sim"] #t3-fleet .scope button {
+  padding: 0 10px;
+}
+html[data-mocha-look="sim"] #t3-fleet .scope button[aria-pressed="true"] {
+  background: var(--raise);
+  color: var(--fg);
+  box-shadow: inset 0 0 0 1px var(--edge-line);
+}
+html[data-mocha-look="sim"] #t3-fleet i {
+  border-radius: 1px;
+  box-shadow: none;
+}
+html[data-mocha-look="sim"] #t3-fleet .scope i {
+  background: var(--sim-live);
+}
+html[data-mocha-look="sim"] #t3-fleet header select {
+  border-radius: 4px;
+  background: var(--ground);
+  border-color: var(--edge-line);
+  color: var(--fg);
+}
+html[data-mocha-look="sim"] #t3-fleet input::placeholder,
+html[data-mocha-look="sim"] #t3-fleet .ctx-filter::placeholder {
+  color: var(--muted);
+}
+html[data-mocha-look="sim"] #t3-fleet kbd {
+  border-color: var(--edge-line);
+  border-radius: 2px;
+  color: var(--muted);
+}
+html[data-mocha-look="sim"] #t3-fleet [data-action="reset"] {
+  color: var(--fg);
+}
+html[data-mocha-look="sim"] #t3-fleet .summary {
+  color: var(--fg);
+}
+html[data-mocha-look="sim"] #t3-fleet .summary svg {
+  color: var(--sim-live);
+}
+html[data-mocha-look="sim"] #t3-fleet .summary small {
+  border-left-color: var(--line);
+  font-size: 11px;
+}
+html[data-mocha-look="sim"] #t3-fleet .summary button {
+  color: var(--sim-ink);
+  background: var(--sim-attention);
+}
+html[data-mocha-look="sim"] #t3-fleet .summary button:is(:hover, [aria-expanded="true"]) {
+  color: var(--sim-ink);
+  background: color-mix(in srgb, var(--sim-attention) 82%, var(--fg));
+}
+html[data-mocha-look="sim"] #t3-fleet .shelf.collapsed {
+  background: var(--ground);
+}
+html[data-mocha-look="sim"] #t3-fleet .chip {
+  border-radius: 4px;
+  background: var(--panel);
+  color: var(--fg);
+}
+html[data-mocha-look="sim"] #t3-fleet .chip small {
+  color: var(--muted);
+  font-size: 10px;
+}
+html[data-mocha-look="sim"] #t3-fleet :is(.chip i, .peek-dot, .pv-head i) {
+  border-radius: 1px;
+  background: var(--faint);
+  box-shadow: none;
+}
+html[data-mocha-look="sim"]
+  #t3-fleet
+  :is(.chip, .peek-bar, .chip-preview):is([data-state="Running"], [data-state="Waiting"])
+  :is(i, .peek-dot) {
+  background: var(--sim-live);
+  box-shadow: none;
+}
+html[data-mocha-look="sim"]
+  #t3-fleet
+  :is(.chip, .peek-bar, .chip-preview):is(
+    [data-state="Input"],
+    [data-state="Approval"],
+    [data-state="Limited"]
+  )
+  :is(i, .peek-dot) {
+  background: var(--sim-attention);
+}
+html[data-mocha-look="sim"] #t3-fleet .chip[data-state="Failed"] i {
+  background: var(--sim-danger);
+}
+
+/* Host tones mark which machine a card belongs to: small marks only, never chrome. */
+html[data-mocha-look="sim"] #t3-fleet [data-color="0"] {
+  --tone: #30c3f8;
+}
+html[data-mocha-look="sim"] #t3-fleet [data-color="1"] {
+  --tone: #fb58e2;
+}
+html[data-mocha-look="sim"] #t3-fleet [data-color="2"] {
+  --tone: #a6a6a6;
+}
+html[data-mocha-look="sim"] #t3-fleet [data-color="3"] {
+  --tone: #f2f2f2;
+}
+
+/* Wires: a floor plan in neutral hairline, green when a run is live. */
+html[data-mocha-look="sim"] #t3-fleet .wires path {
+  stroke: #fff;
+  stroke-opacity: 0.14;
+  stroke-width: 1;
+  stroke-linecap: square;
+}
+html[data-mocha-look="sim"] #t3-fleet .wires path.lit {
+  stroke: var(--sim-live);
+  stroke-opacity: 0.6;
+}
+html[data-mocha-look="sim"] #t3-fleet .wires path.remote {
+  stroke: var(--sim-remote);
+  stroke-opacity: 0.8;
+}
+
+/* Hubs and thread cards */
+html[data-mocha-look="sim"] #t3-fleet :is(.hub, .node) {
+  border-radius: 4px;
+  box-shadow: none;
+}
+html[data-mocha-look="sim"] #t3-fleet .hub {
+  background: var(--panel);
+  border: 1px solid var(--edge-line);
+}
+html[data-mocha-look="sim"] #t3-fleet .hub .device {
+  border-radius: 4px;
+  background: var(--raise);
+}
+html[data-mocha-look="sim"] #t3-fleet .hub small {
+  color: var(--muted);
+}
+html[data-mocha-look="sim"] #t3-fleet i.offline {
+  background: var(--faint);
+}
+html[data-mocha-look="sim"] #t3-fleet .node {
+  --state: var(--faint);
+  --edge: var(--edge-line);
+  background: var(--panel);
+  border: 1px solid var(--edge);
+}
+html[data-mocha-look="sim"] #t3-fleet .node::before {
+  border-color: var(--panel);
+  border-radius: 1px;
+}
+html[data-mocha-look="sim"] #t3-fleet .node[data-state="Running"] {
+  --state: var(--sim-live);
+  --edge: color-mix(in srgb, var(--sim-live) 45%, transparent);
+}
+html[data-mocha-look="sim"]
+  #t3-fleet
+  .node:is(
+    [data-state="Approval"],
+    [data-state="Input"],
+    [data-state="Limited"],
+    [data-state="Waiting"]
+  ) {
+  --state: var(--sim-attention);
+  --edge: color-mix(in srgb, var(--sim-attention) 45%, transparent);
+}
+html[data-mocha-look="sim"] #t3-fleet .node[data-state="Failed"] {
+  --state: var(--sim-danger);
+  --edge: color-mix(in srgb, var(--sim-danger) 50%, transparent);
+}
+html[data-mocha-look="sim"] #t3-fleet .node[data-state="Done"] {
+  --state: var(--fg);
+}
+html[data-mocha-look="sim"] #t3-fleet .node:hover {
+  background: var(--raise);
+  border-color: rgba(255, 255, 255, 0.24);
+  box-shadow: none;
+}
+html[data-mocha-look="sim"] #t3-fleet .node:is([data-state="Running"], [data-state="Failed"]):hover,
+html[data-mocha-look="sim"]
+  #t3-fleet
+  .node:is(
+    [data-state="Approval"],
+    [data-state="Input"],
+    [data-state="Limited"],
+    [data-state="Waiting"]
+  ):hover {
+  border-color: var(--state);
+}
+/* The dot carries the state colour. The label stays grey, as Sim keeps colour off type. */
+html[data-mocha-look="sim"] #t3-fleet .status {
+  color: var(--muted);
+}
+html[data-mocha-look="sim"] #t3-fleet .status i {
+  background: var(--state);
+}
+html[data-mocha-look="sim"] #t3-fleet .node[data-state="Running"] i {
+  box-shadow: none;
+}
+html[data-mocha-look="sim"] #t3-fleet time,
+html[data-mocha-look="sim"] #t3-fleet .meta svg,
+html[data-mocha-look="sim"] #t3-fleet .node p,
+html[data-mocha-look="sim"] #t3-fleet .foot,
+html[data-mocha-look="sim"] #t3-fleet .foot small,
+html[data-mocha-look="sim"] #t3-fleet .controls,
+html[data-mocha-look="sim"] #t3-fleet .context-size {
+  color: var(--muted);
+}
+html[data-mocha-look="sim"] #t3-fleet .node:hover .meta svg {
+  color: var(--fg);
+}
+html[data-mocha-look="sim"] #t3-fleet .foot {
+  border-top-color: var(--line);
+}
+html[data-mocha-look="sim"] #t3-fleet .foot small {
+  font-size: 10px;
+  text-transform: uppercase;
+}
+html[data-mocha-look="sim"] #t3-fleet .overview .status {
+  font-size: 16px;
+}
+html[data-mocha-look="sim"] #t3-fleet .controls [aria-pressed="true"] {
+  background: var(--raise);
+  color: var(--fg);
+  box-shadow: inset 0 0 0 1px var(--edge-line);
+}
+/* Browser and device buttons light up only while a live view exists. */
+html[data-mocha-look="sim"]
+  #t3-fleet
+  .controls
+  button:is([data-action="browser"], [data-action="device"]) {
+  color: var(--sim-live);
+  background: transparent;
+}
+html[data-mocha-look="sim"]
+  #t3-fleet
+  .controls
+  button:is([data-action="browser"], [data-action="device"])::after {
+  border-radius: 1px;
+  background: var(--sim-live);
+  box-shadow: 0 0 0 1.5px var(--panel);
+}
+html[data-mocha-look="sim"]
+  #t3-fleet
+  .controls
+  button:is([data-action="browser"], [data-action="device"]):is(:hover, [aria-pressed="true"]) {
+  background: var(--raise);
+}
+html[data-mocha-look="sim"] #t3-fleet .controls button.noted {
+  color: var(--fg);
+}
+html[data-mocha-look="sim"] #t3-fleet .controls button.noted::after {
+  border-radius: 1px;
+  background: var(--fg);
+}
+html[data-mocha-look="sim"] #t3-fleet .resize::before {
+  border-color: var(--edge-line);
+  border-radius: 0;
+}
+
+/* Unread badge: one flat square that snaps in. No ring, wiggle or pulse. */
+html[data-mocha-look="sim"] #t3-fleet .node .notice {
+  border-radius: 4px;
+  color: var(--sim-ink);
+  background: var(--sim-news);
+  box-shadow: 0 0 0 2px var(--bg);
+}
+html[data-mocha-look="sim"] #t3-fleet .node .notice:hover {
+  color: var(--sim-ink);
+  background: color-mix(in srgb, var(--sim-news) 80%, var(--fg));
+}
+html[data-mocha-look="sim"] #t3-fleet .node .notice svg,
+html[data-mocha-look="sim"] #t3-fleet .node .notice::after {
+  animation: none;
+}
+html[data-mocha-look="sim"] #t3-fleet .node .notice::after {
+  display: none;
+}
+html[data-mocha-look="sim"] #t3-fleet .node[data-state="Failed"] .notice {
+  color: var(--sim-ink);
+  background: var(--sim-danger);
+}
+html[data-mocha-look="sim"] #t3-fleet .node.unread {
+  border-color: color-mix(in srgb, var(--sim-news) 55%, transparent);
+}
+html[data-mocha-look="sim"] #t3-fleet .node.unread[data-state="Failed"] {
+  border-color: color-mix(in srgb, var(--sim-danger) 60%, transparent);
+}
+
+/* Project frames and tiles */
+html[data-mocha-look="sim"] #t3-fleet :is(.frame, .tile) {
+  border: 1px solid var(--edge-line);
+  border-radius: 4px;
+  background: var(--panel);
+  box-shadow: none;
+}
+html[data-mocha-look="sim"] #t3-fleet .frame {
+  border-radius: 6px;
+  border-color: var(--line);
+  background: rgba(255, 255, 255, 0.015);
+}
+html[data-mocha-look="sim"] #t3-fleet .bar {
+  color: var(--fg);
+  border-bottom-color: var(--line);
+}
+html[data-mocha-look="sim"] #t3-fleet .bar > svg,
+html[data-mocha-look="sim"] #t3-fleet .frame .bar button {
+  color: var(--tone, var(--muted));
+}
+html[data-mocha-look="sim"] #t3-fleet .bar small {
+  color: var(--muted);
+  font-size: 10px;
+}
+html[data-mocha-look="sim"] #t3-fleet .tile.flash {
+  animation: mocha-sim-flash 0.6s var(--sim-ease);
+}
+@keyframes mocha-sim-flash {
+  30% {
+    border-color: var(--fg);
+  }
+}
+html[data-mocha-look="sim"] #t3-fleet .terminal .body,
+html[data-mocha-look="sim"] #t3-fleet .tile.shell,
+html[data-mocha-look="sim"] #t3-fleet :is(.shell .body, .shell-view),
+html[data-mocha-look="sim"] #t3-fleet .screen .body {
+  background: var(--bg);
+}
+html[data-mocha-look="sim"] #t3-fleet .terminal .body {
+  color: var(--fg);
+  font-family: var(--sim-mono);
+}
+html[data-mocha-look="sim"] #t3-fleet .tile.shell {
+  --tone: var(--fg);
+  border-color: var(--edge-line);
+  border-radius: 4px;
+}
+html[data-mocha-look="sim"] #t3-fleet .tile.shell .bar,
+html[data-mocha-look="sim"] #t3-fleet .screen-tools,
+html[data-mocha-look="sim"] #t3-fleet .preview form,
+html[data-mocha-look="sim"] #t3-fleet .preview .body small.via {
+  background: var(--ground);
+}
+html[data-mocha-look="sim"] #t3-fleet .tile.shell.light {
+  --tone: var(--sim-ink);
+  border-color: rgba(0, 0, 0, 0.14);
+  box-shadow: none;
+}
+html[data-mocha-look="sim"] #t3-fleet .tile.shell.light :is(.body, .shell-view) {
+  background: #efefec;
+}
+html[data-mocha-look="sim"] #t3-fleet .tile.shell.light .bar {
+  background: #e6e6e3;
+}
+html[data-mocha-look="sim"] #t3-fleet :is(.shell-state, .screen .body small:not(:empty)) {
+  border-radius: 4px;
+  background: var(--raise);
+  border: 1px solid var(--edge-line);
+  color: var(--fg);
+}
+html[data-mocha-look="sim"]
+  #t3-fleet
+  :is(.shell-state button, .preview form button, .screen-tools button) {
+  background: transparent;
+  border: 1px solid var(--edge-line);
+  color: var(--fg);
+}
+html[data-mocha-look="sim"] #t3-fleet .screen-tools select {
+  border-radius: 4px;
+  background: var(--raise);
+  color: var(--fg);
+}
+html[data-mocha-look="sim"] #t3-fleet .screen-view.live:focus-visible {
+  box-shadow: inset 0 0 0 1px var(--fg);
+}
+html[data-mocha-look="sim"] #t3-fleet .preview .body small.error {
+  color: var(--sim-danger);
+}
+html[data-mocha-look="sim"] #t3-fleet :is(.git p, .delta, .window) {
+  color: var(--muted);
+}
+html[data-mocha-look="sim"] #t3-fleet .delta :is(b, em) {
+  font-family: var(--sim-mono);
+  color: var(--sim-live);
+}
+html[data-mocha-look="sim"] #t3-fleet .delta em {
+  color: var(--sim-danger);
+}
+
+/* Notes: neutral paper, not a warm gradient. */
+html[data-mocha-look="sim"] #t3-fleet :is(.tile.note, .tile.pop.note) {
+  --tone: var(--fg);
+  background: var(--raise);
+}
+html[data-mocha-look="sim"] #t3-fleet .note textarea {
+  color: var(--fg);
+}
+html[data-mocha-look="sim"] #t3-fleet :is(.note-tools, .tasks > div) {
+  color: var(--muted);
+}
+html[data-mocha-look="sim"] #t3-fleet .note-tools {
+  background: var(--raise);
+}
+html[data-mocha-look="sim"] #t3-fleet .tasks input[type="checkbox"] {
+  accent-color: var(--fg);
+}
+html[data-mocha-look="sim"] #t3-fleet .pictures button {
+  background: var(--bg);
+}
+
+/* Floating panels: usage, machines, needs input, notices, quick view, menus */
+html[data-mocha-look="sim"]
+  #t3-fleet
+  :is(.usage, div.notice, .tile.pop, .ctx, .chip-preview, .peek-frame, .drag-ghost) {
+  border: 1px solid var(--edge-line);
+  border-radius: 6px;
+  background: var(--panel);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+html[data-mocha-look="sim"] #t3-fleet div.notice {
+  color: var(--fg);
+}
+html[data-mocha-look="sim"] #t3-fleet .tile.pop {
+  animation-timing-function: var(--sim-ease);
+}
+html[data-mocha-look="sim"] #t3-fleet :is(.pop-scrim, .peek-scrim) {
+  background: rgba(12, 12, 12, 0.8);
+  backdrop-filter: none;
+}
+html[data-mocha-look="sim"] #t3-fleet .usage .bar {
+  font-size: 14px;
+}
+html[data-mocha-look="sim"] #t3-fleet .report h3 {
+  color: var(--muted);
+  border-top-color: var(--line);
+}
+html[data-mocha-look="sim"] #t3-fleet .report h3::before {
+  content: "[ ";
+}
+html[data-mocha-look="sim"] #t3-fleet .report h3::after {
+  content: " ]";
+}
+html[data-mocha-look="sim"]
+  #t3-fleet
+  :is(
+    .report small,
+    .report p,
+    .report .coverage,
+    .host-title small,
+    .host-detail small,
+    .machine-report p,
+    .legend div,
+    .usage-row,
+    .week-row > span,
+    .requests small
+  ) {
+  color: var(--muted);
+}
+html[data-mocha-look="sim"] #t3-fleet .usage-row.provider {
+  color: var(--fg);
+}
+html[data-mocha-look="sim"] #t3-fleet :is(.report section, .report .week) {
+  border-radius: 4px;
+  background: var(--raise);
+  border: 1px solid var(--line);
+}
+html[data-mocha-look="sim"] #t3-fleet .report section h4 {
+  color: var(--fg);
+}
+html[data-mocha-look="sim"] #t3-fleet .report-modes button[aria-pressed="true"] {
+  border-color: var(--fg);
+}
+html[data-mocha-look="sim"] #t3-fleet .range {
+  border-radius: 4px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+html[data-mocha-look="sim"] #t3-fleet .range button {
+  color: var(--muted);
+}
+html[data-mocha-look="sim"] #t3-fleet .range button[aria-pressed="true"] {
+  background: var(--raise);
+  color: var(--fg);
+  box-shadow: none;
+}
+html[data-mocha-look="sim"] #t3-fleet .quota .bar [data-action="nativeUsage"] {
+  font-family: var(--sim-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border: 1px solid var(--edge-line);
+}
+html[data-mocha-look="sim"] #t3-fleet .requests span {
+  color: var(--sim-attention);
+}
+html[data-mocha-look="sim"] #t3-fleet .requests button:hover {
+  background: var(--raise);
+}
+html[data-mocha-look="sim"] #t3-fleet .host-detail button {
+  border-radius: 4px;
+  background: transparent;
+  border-color: var(--edge-line);
+}
+html[data-mocha-look="sim"] #t3-fleet .host-load {
+  border-top-color: var(--line);
+}
+
+/* Meters: flat pills. Green has room, yellow is busy, red is near the limit. */
+html[data-mocha-look="sim"] #t3-fleet .load-meter {
+  --level: var(--sim-live);
+  color: var(--muted);
+  font-size: 10px;
+}
+html[data-mocha-look="sim"] #t3-fleet .load-meter.busy,
+html[data-mocha-look="sim"] #t3-fleet .week-row.warn {
+  --level: var(--sim-attention);
+}
+html[data-mocha-look="sim"] #t3-fleet .load-meter.high,
+html[data-mocha-look="sim"] #t3-fleet .week-row.low {
+  --level: var(--sim-danger);
+}
+html[data-mocha-look="sim"] #t3-fleet .week-row {
+  --level: var(--sim-live);
+}
+html[data-mocha-look="sim"] #t3-fleet .load-meter b {
+  color: var(--fg);
+  font-family: var(--sim-mono);
+}
+html[data-mocha-look="sim"] #t3-fleet :is(.load-meter .track, .week-track, .distribution) {
+  background: var(--line);
+}
+html[data-mocha-look="sim"] #t3-fleet .week-row strong {
+  color: var(--fg);
+  font-family: var(--sim-mono);
+  font-size: 16px;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+html[data-mocha-look="sim"] #t3-fleet .usage-total strong {
+  font-family: var(--sim-mono);
+  font-weight: 500;
+  font-size: 22px;
+  letter-spacing: 0;
+}
+html[data-mocha-look="sim"] #t3-fleet .report meter::-webkit-meter-bar {
+  background: var(--line);
+}
+html[data-mocha-look="sim"] #t3-fleet .report meter::-webkit-meter-optimum-value {
+  background: var(--sim-live);
+}
+html[data-mocha-look="sim"] #t3-fleet .daily span {
+  background: var(--muted);
+  border-radius: 1px 1px 0 0;
+}
+html[data-mocha-look="sim"] #t3-fleet .daily div:hover span {
+  background: var(--fg);
+}
+
+/* Right-click menu */
+html[data-mocha-look="sim"] #t3-fleet .ctx {
+  border-radius: 4px;
+}
+html[data-mocha-look="sim"] #t3-fleet .ctx button {
+  color: var(--fg);
+}
+html[data-mocha-look="sim"] #t3-fleet .ctx button:hover {
+  background: none;
+  color: var(--fg);
+}
+html[data-mocha-look="sim"] #t3-fleet .ctx button:is(.hot, [aria-expanded="true"]) {
+  background: var(--raise);
+  color: var(--fg);
+}
+html[data-mocha-look="sim"] #t3-fleet :is(.ctx button > svg, .ctx button small, .ctx-head) {
+  color: var(--muted);
+}
+html[data-mocha-look="sim"] #t3-fleet .ctx button[aria-checked="true"]::after {
+  color: var(--fg);
+}
+html[data-mocha-look="sim"] #t3-fleet .ctx-filter {
+  background: var(--panel);
+  color: var(--fg);
+  border-bottom-color: var(--line);
+}
+html[data-mocha-look="sim"] #t3-fleet :is(.ctx hr, .ctx-head:not(:first-child)) {
+  border-top-color: var(--line);
+}
+
+/* Quick view and shelf preview */
+html[data-mocha-look="sim"] #t3-fleet .peek-frame {
+  background: var(--bg);
+}
+html[data-mocha-look="sim"] #t3-fleet .peek-bar {
+  border-bottom-color: var(--line);
+}
+html[data-mocha-look="sim"]
+  #t3-fleet
+  :is(.peek-bar small, .peek-bar button, .pv-head, .chip-preview > small, .pv-foot, .pv-msgs b) {
+  color: var(--muted);
+}
+html[data-mocha-look="sim"] #t3-fleet .pv-msgs p {
+  border-radius: 4px;
+  background: var(--raise);
+  color: var(--fg);
+}
+html[data-mocha-look="sim"] #t3-fleet .pv-msgs p.you {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--edge-line);
+}
+html[data-mocha-look="sim"] #t3-fleet .pv-msgs p.empty {
+  background: none;
+  box-shadow: none;
+}
+html[data-mocha-look="sim"] #t3-fleet .chip-preview:hover {
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+/* Empty state */
+html[data-mocha-look="sim"] #t3-fleet .empty {
+  color: var(--muted);
+}
+html[data-mocha-look="sim"] #t3-fleet .empty strong {
+  color: var(--fg);
+}
+html[data-mocha-look="sim"] #t3-fleet .empty button {
+  background: transparent;
+  border: 1px solid var(--edge-line);
+  color: var(--fg);
+  font-family: var(--sim-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Sidebar footer trigger, next to the QuotaMeter */
+html[data-mocha-look="sim"] .t3-fleet-item button {
+  border-radius: 4px;
+  font-family: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-mocha-look="sim"] #t3-fleet *,
+  html[data-mocha-look="sim"] #t3-fleet *::before,
+  html[data-mocha-look="sim"] #t3-fleet *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
