@@ -387,11 +387,11 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
             <button
               type="button"
               className={ACTION}
-              aria-label={sim ? gt`Switch to T3 native look` : gt`Switch to HEX × Sim look`}
+              aria-label={sim ? gt`Switch to T3 native look` : gt`Switch to Mocha look`}
               onClick={() => setMochaLook(sim ? "t3" : "sim")}
             >
               <span className={sim ? "text-foreground" : undefined}>
-                <T>Sim</T>
+                <T>Mocha</T>
               </span>
               {" / "}
               <span className={sim ? undefined : "text-foreground"}>

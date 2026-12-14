@@ -15,8 +15,8 @@ export function useMochaLookPaletteItems(): Array<CommandPaletteActionItem> {
       searchTerms: ["look", "sim", "hex", "mocha", "theme", "native", "ui"],
       title:
         look === "sim"
-          ? resolve(msg("Switch Mocha look to T3 native"))
-          : resolve(msg("Switch Mocha look to HEX × Sim")),
+          ? resolve(msg("Switch look to T3 native"))
+          : resolve(msg("Switch look to Mocha")),
       icon: <PaletteIcon className={ITEM_ICON_CLASS} />,
       run: async () => {
         toggleMochaLook();

@@ -30,8 +30,6 @@ const HUES = [
 const ACTIVE_HUE = SIM_MODEL_HUES.opus;
 // Marks the one pointing element (nose, dial pointer); Neon blue, never a state.
 const POINTER_HUE = SIM_MODEL_HUES.neon;
-const PAD_FILL = "#f2f2f2";
-const BEZEL_STROKE = "rgba(242,242,242,0.22)";
 const PRESETS = ["Mocha", "Desk", "Core", "Studio"] as const;
 
 // Toe squares arced over the pad: far-left, upper-left, upper-right, far-right.
@@ -90,7 +88,7 @@ function MarkFace({ variant, label }: { variant: MochaBrandVariant; label: strin
                   fill={HUES[index]}
                 />
               ))}
-              <rect x={4.5} y={9.5} width={7} height={5} rx={1.2} fill={PAD_FILL} />
+              <rect x={4.5} y={9.5} width={7} height={5} rx={1.2} fill="currentColor" />
             </>
           }
         />
@@ -143,7 +141,8 @@ function MarkFace({ variant, label }: { variant: MochaBrandVariant; label: strin
                 height={13.5}
                 rx={1.5}
                 fill="none"
-                stroke={BEZEL_STROKE}
+                stroke="currentColor"
+                strokeOpacity={0.22}
                 strokeWidth={1}
               />
               <path

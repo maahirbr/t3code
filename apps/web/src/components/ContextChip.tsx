@@ -64,6 +64,8 @@ function ContextChip({ className, kind, state, shape, render, ...props }: Contex
     className: cn(contextChipVariants({ kind, state, shape }), className),
     "data-slot": "context-chip",
     "data-state": state,
+    "data-chip-kind": kind ?? "neutral", // mocha-layer: sim-chips
+    "data-chip-shape": shape ?? "inline", // mocha-layer: sim-chips
   };
   return useRender({
     defaultTagName: "span",
