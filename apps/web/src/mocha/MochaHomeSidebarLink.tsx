@@ -4,32 +4,36 @@ import { HouseIcon } from "lucide-react";
 
 import { cn } from "../lib/utils";
 import { countNeedsYou } from "./mochaHome.logic";
+import { MochaKeybindsHost } from "./MochaKeybindsDialog";
 import { useMochaHomeThreads } from "./useMochaHomeThreads";
 
-/** Top sidebar row: Mocha Home, with the live count of threads waiting on you. */
+/** Top sidebar row: Mocha Home, with the live count of threads waiting on you. Also hosts Mocha's keybinds. */
 export function MochaHomeSidebarLink() {
   const gt = useGT();
   const count = countNeedsYou(useMochaHomeThreads());
   return (
-    <Link
-      to="/mocha"
-      data-mocha-home-link=""
-      aria-label={count > 0 ? gt`Mocha Home, ${{ count }} need you` : gt`Mocha Home`}
-      className="mb-1 flex h-8 items-center gap-2 rounded-md px-2 text-sm font-medium text-sidebar-muted-foreground outline-none hover:bg-sidebar-row-hover hover:text-sidebar-foreground focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring/70 data-[status=active]:bg-sidebar-row-active data-[status=active]:text-sidebar-foreground"
-    >
-      <HouseIcon aria-hidden className="size-4 shrink-0 text-(--sidebar-icon-color)" />
-      <span className="min-w-0 flex-1 truncate">
-        <T>Mocha Home</T>
-      </span>
-      <span
-        aria-hidden
-        className={cn(
-          "font-mono text-2xs tabular-nums",
-          count > 0 ? "text-sidebar-foreground" : "text-placeholder",
-        )}
+    <>
+      <MochaKeybindsHost />
+      <Link
+        to="/mocha"
+        data-mocha-home-link=""
+        aria-label={count > 0 ? gt`Mocha Home, ${{ count }} need you` : gt`Mocha Home`}
+        className="mb-1 flex h-8 items-center gap-2 rounded-md px-2 text-sm font-medium text-sidebar-muted-foreground outline-none hover:bg-sidebar-row-hover hover:text-sidebar-foreground focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring/70 data-[status=active]:bg-sidebar-row-active data-[status=active]:text-sidebar-foreground"
       >
-        {count}
-      </span>
-    </Link>
+        <HouseIcon aria-hidden className="size-4 shrink-0 text-(--sidebar-icon-color)" />
+        <span className="min-w-0 flex-1 truncate">
+          <T>Mocha Home</T>
+        </span>
+        <span
+          aria-hidden
+          className={cn(
+            "font-mono text-2xs tabular-nums",
+            count > 0 ? "text-sidebar-foreground" : "text-placeholder",
+          )}
+        >
+          {count}
+        </span>
+      </Link>
+    </>
   );
 }

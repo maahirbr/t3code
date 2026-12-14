@@ -1,0 +1,283 @@
+import { useNavigate } from "@tanstack/react-router";
+import { msg, T, useGT, useMessages } from "gt-react";
+import { useEffect, useEffectEvent, useState } from "react";
+
+import { isCommandPaletteOpen } from "../commandPaletteBus";
+import { Button } from "../components/ui/button";
+import {
+  Dialog,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogPanel,
+  DialogPopup,
+  DialogTitle,
+} from "../components/ui/dialog";
+import { Kbd } from "../components/ui/kbd";
+import { isMacPlatform } from "../lib/utils";
+import {
+  closeMochaKeybinds,
+  eventToKeySpec,
+  findKeybindConflict,
+  formatKeySpec,
+  isCustomKeybind,
+  isMochaKeybindsOpen,
+  keybindScope,
+  matchesKeySpec,
+  MOCHA_GLOBAL_KEYBINDS,
+  MOCHA_HOME_KEYBINDS,
+  openMochaKeybinds,
+  resetAllMochaKeybinds,
+  resetMochaKeybind,
+  setMochaKeybind,
+  useMochaKeybinds,
+  useMochaKeybindsOpen,
+  type MochaKeybindId,
+} from "./mochaKeybinds";
+import { toggleMochaLook } from "./mochaLook";
+import { MochaSectionLabel } from "./MochaSectionLabel";
+
+const ACTION_LABELS = {
+  openHome: msg("Open Mocha Home"),
+  quickCapture: msg("Quick capture to Obsidian Inbox"),
+  toggleLook: msg("Switch Mocha / T3 look"),
+  openKeybinds: msg("Open Mocha keybinds"),
+  launch: msg("Focus Quick Launch"),
+  capture: msg("Focus Obsidian Capture"),
+  next: msg("Next Needs You card"),
+  prev: msg("Previous Needs You card"),
+  open: msg("Open selected card"),
+  approve: msg("Approve selected card"),
+  reply: msg("Reply on selected card"),
+  settle: msg("Settle selected card"),
+  mute: msg("Mute or unmute selected card"),
+  help: msg("Show Mocha keybinds"),
+} as const satisfies Record<MochaKeybindId, string>;
+
+const GESTURES = [
+  [msg("New thread"), msg("Click Paw logo")],
+  [msg("Brand and wordmark picker"), msg("Right-click or Alt-click Paw")],
+  [msg("Thread mute menu"), msg("Right-click thread")],
+  [msg("Inline subagent branch"), msg("Click subagent count")],
+  [msg("Open in system browser"), msg("Right-click .html link")],
+] as const;
+
+const ROW = "grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-3 whitespace-nowrap";
+
+function platformIsMac(): boolean {
+  return typeof navigator !== "undefined" && isMacPlatform(navigator.platform);
+}
+
+function KeybindsContent() {
+  const gt = useGT();
+  const resolve = useMessages();
+  const navigate = useNavigate();
+  const bindings = useMochaKeybinds();
+  const isMac = platformIsMac();
+  const [recording, setRecording] = useState<MochaKeybindId | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const anyCustom = [...MOCHA_GLOBAL_KEYBINDS, ...MOCHA_HOME_KEYBINDS].some((id) =>
+    isCustomKeybind(bindings, id),
+  );
+
+  const onRecordKey = useEffectEvent((event: KeyboardEvent) => {
+    if (recording === null) return;
+    if (["Meta", "Control", "Alt", "Shift", "AltGraph"].includes(event.key)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (event.key === "Escape") {
+      setRecording(null);
+      setError(null);
+      return;
+    }
+    const scope = keybindScope(recording);
+    const spec = eventToKeySpec(event, scope, isMac);
+    if (spec === null) {
+      setError(
+        scope === "global"
+          ? gt`Global shortcuts need Cmd, Ctrl, or Alt`
+          : gt`That key is not usable`,
+      );
+      return;
+    }
+    const conflict = findKeybindConflict(bindings, recording, spec);
+    if (conflict !== null) {
+      setError(gt`Already used by ${{ action: resolve(ACTION_LABELS[conflict]) }}`);
+      return;
+    }
+    setMochaKeybind(recording, spec);
+    setRecording(null);
+    setError(null);
+  });
+
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Recording takes the next window keydown before the dialog or app shortcuts see it.
+  useEffect(() => {
+    if (recording === null) return;
+    window.addEventListener("keydown", onRecordKey, true);
+    return () => window.removeEventListener("keydown", onRecordKey, true);
+  }, [recording]);
+
+  const row = (id: MochaKeybindId) => {
+    const custom = isCustomKeybind(bindings, id);
+    const label = resolve(ACTION_LABELS[id]);
+    const active = recording === id;
+    return (
+      <li key={id} className={ROW}>
+        <span className="min-w-0 truncate text-sm">{label}</span>
+        <Button
+          variant="ghost"
+          size="xs"
+          aria-label={gt`Change shortcut for ${{ label }}`}
+          aria-pressed={active}
+          onClick={() => {
+            setError(null);
+            setRecording(active ? null : id);
+          }}
+        >
+          <Kbd variant="outline">
+            {active ? gt`Press keys...` : formatKeySpec(bindings[id], isMac)}
+          </Kbd>
+        </Button>
+        <Button
+          variant="ghost-muted"
+          size="xs"
+          disabled={!custom}
+          aria-label={gt`Reset ${{ label }}`}
+          onClick={() => resetMochaKeybind(id)}
+        >
+          <T>Reset</T>
+        </Button>
+      </li>
+    );
+  };
+
+  return (
+    <>
+      <DialogHeader>
+        <DialogTitle>
+          <T>Mocha keybinds</T>
+        </DialogTitle>
+        <DialogDescription>
+          <T>Click a key to record a new shortcut. Escape cancels.</T>
+        </DialogDescription>
+      </DialogHeader>
+      <DialogPanel>
+        <div className="flex flex-col gap-5">
+          {error === null ? null : (
+            <p role="alert" className="text-xs text-destructive">
+              {error}
+            </p>
+          )}
+          <section className="flex flex-col gap-1.5">
+            <MochaSectionLabel>
+              <T>Global</T>
+            </MochaSectionLabel>
+            <ul className="flex flex-col gap-0.5">{MOCHA_GLOBAL_KEYBINDS.map(row)}</ul>
+          </section>
+          <section className="flex flex-col gap-1.5">
+            <MochaSectionLabel>
+              <T>Mocha Home</T>
+            </MochaSectionLabel>
+            <ul className="flex flex-col gap-0.5">{MOCHA_HOME_KEYBINDS.map(row)}</ul>
+          </section>
+          <section className="flex flex-col gap-1.5">
+            <MochaSectionLabel>
+              <T>Gestures and T3</T>
+            </MochaSectionLabel>
+            <ul className="flex flex-col gap-1.5">
+              {GESTURES.map(([action, gesture]) => (
+                <li key={action} className={ROW}>
+                  <span className="min-w-0 truncate text-sm">{resolve(action)}</span>
+                  <span className="text-xs text-muted-foreground">{resolve(gesture)}</span>
+                  <span />
+                </li>
+              ))}
+              <li className={ROW}>
+                <span className="min-w-0 truncate text-sm">
+                  <T>Command palette</T>
+                </span>
+                <Kbd variant="outline">{isMac ? "⌘K" : "Ctrl+K"}</Kbd>
+                <span />
+              </li>
+            </ul>
+          </section>
+        </div>
+      </DialogPanel>
+      <DialogFooter>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => {
+            closeMochaKeybinds();
+            void navigate({ to: "/settings/keybindings" });
+          }}
+        >
+          <T>T3 keybindings</T>
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={!anyCustom}
+          onClick={() => {
+            setRecording(null);
+            setError(null);
+            resetAllMochaKeybinds();
+          }}
+        >
+          <T>Reset all</T>
+        </Button>
+      </DialogFooter>
+    </>
+  );
+}
+
+export function MochaKeybindsDialog() {
+  const open = useMochaKeybindsOpen();
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) closeMochaKeybinds();
+      }}
+    >
+      <DialogPopup className="sm:max-w-md">
+        <KeybindsContent />
+      </DialogPopup>
+    </Dialog>
+  );
+}
+
+/** The keybinds dialog plus Mocha's global chords, mounted once beside the sidebar's Home link. */
+export function MochaKeybindsHost() {
+  const navigate = useNavigate();
+  const bindings = useMochaKeybinds();
+
+  const onGlobalKey = useEffectEvent((event: KeyboardEvent) => {
+    if (event.defaultPrevented || event.repeat) return;
+    if (isMochaKeybindsOpen() || isCommandPaletteOpen()) return;
+    if (event.target instanceof Element && event.target.closest(".xterm")) return;
+    if (!event.metaKey && !event.ctrlKey && !event.altKey) return;
+    const isMac = platformIsMac();
+    if (matchesKeySpec(event, bindings.openHome, isMac)) {
+      event.preventDefault();
+      void navigate({ to: "/mocha" });
+    } else if (matchesKeySpec(event, bindings.quickCapture, isMac)) {
+      event.preventDefault();
+      void navigate({ to: "/mocha", search: { capture: true } });
+    } else if (matchesKeySpec(event, bindings.toggleLook, isMac)) {
+      event.preventDefault();
+      toggleMochaLook();
+    } else if (matchesKeySpec(event, bindings.openKeybinds, isMac)) {
+      event.preventDefault();
+      openMochaKeybinds();
+    }
+  });
+
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Mocha's global chords are a window listener for the app's lifetime.
+  useEffect(() => {
+    window.addEventListener("keydown", onGlobalKey);
+    return () => window.removeEventListener("keydown", onGlobalKey);
+  }, []);
+
+  return <MochaKeybindsDialog />;
+}

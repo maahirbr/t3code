@@ -1,10 +1,11 @@
 import { useNavigate } from "@tanstack/react-router";
 import { msg, useMessages } from "gt-react";
-import { HouseIcon, NotebookPenIcon } from "lucide-react";
+import { HouseIcon, KeyboardIcon, NotebookPenIcon } from "lucide-react";
 
 import { ITEM_ICON_CLASS, type CommandPaletteActionItem } from "../components/CommandPalette.logic";
+import { openMochaKeybinds } from "./mochaKeybinds";
 
-/** Jump to Mocha Home, or straight into its vault quick capture. */
+/** Jump to Mocha Home, straight into its vault quick capture, or open Mocha keybinds. */
 export function useMochaHomePaletteItems(): Array<CommandPaletteActionItem> {
   const resolve = useMessages();
   const navigate = useNavigate();
@@ -27,6 +28,16 @@ export function useMochaHomePaletteItems(): Array<CommandPaletteActionItem> {
       icon: <NotebookPenIcon className={ITEM_ICON_CLASS} />,
       run: async () => {
         await navigate({ to: "/mocha", search: { capture: true } });
+      },
+    },
+    {
+      kind: "action",
+      value: "action:mocha-keybinds",
+      searchTerms: ["mocha", "keybinds", "shortcuts", "keys", "hotkeys", "bindings"],
+      title: resolve(msg("Mocha keybinds")),
+      icon: <KeyboardIcon className={ITEM_ICON_CLASS} />,
+      run: async () => {
+        openMochaKeybinds();
       },
     },
   ];

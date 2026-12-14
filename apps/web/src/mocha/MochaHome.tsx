@@ -47,6 +47,12 @@ import {
   type ReadyToReviewItem,
   type RunningItem,
 } from "./mochaHome.logic";
+import {
+  isMochaKeybindsOpen,
+  matchesKeySpec,
+  openMochaKeybinds,
+  useMochaKeybinds,
+} from "./mochaKeybinds";
 import { setMochaLook, useMochaLook } from "./mochaLook";
 import { MochaMailPeek } from "./MochaMailPeek";
 import { useNeedsYouActions } from "./MochaNeedsYouActions";
@@ -84,6 +90,10 @@ const HOME_PLAN: SimFloorPlanSpec = {
     ],
   ],
   dots: [0.9, 0.8, 0.1, 0.2],
+  markers: [
+    [0.33, 0.05, "01"],
+    [0.39, 0.6, "02"],
+  ],
 };
 
 const HUE_VAR = (hue: string) => ({ "--mocha-home-hue": hue }) as CSSProperties;
@@ -417,6 +427,7 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
   const navigate = useNavigate();
   const look = useMochaLook();
   const sim = look === "sim";
+  const keybinds = useMochaKeybinds();
   const nowMinute = useNowMinute();
   const now = Date.parse(`${nowMinute}:00Z`);
   const threads = useMochaHomeThreads();
@@ -456,14 +467,20 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
   };
 
   const onTriageKey = useEffectEvent((event: KeyboardEvent) => {
-    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
+    if (event.defaultPrevented || isMochaKeybindsOpen()) return;
     if (isTypingTarget(event.target) || isCommandPaletteOpen()) return;
-    if (event.key === "/") {
+    const is = (spec: string) => matchesKeySpec(event, spec);
+    if (is(keybinds.help)) {
+      event.preventDefault();
+      openMochaKeybinds();
+      return;
+    }
+    if (is(keybinds.capture)) {
       event.preventDefault();
       captureRef.current?.focus();
       return;
     }
-    if (event.key === "n") {
+    if (is(keybinds.launch)) {
       event.preventDefault();
       launchRef.current?.focus();
       return;
@@ -471,20 +488,20 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
     const count = needsYou.length;
     if (count === 0) return;
     const item = needsYou[selected];
-    if (event.key === "j" || event.key === "ArrowDown") {
+    if (is(keybinds.next) || is("arrowdown")) {
       event.preventDefault();
       setSelected(moveSelection(selected, 1, count));
-    } else if (event.key === "k" || event.key === "ArrowUp") {
+    } else if (is(keybinds.prev) || is("arrowup")) {
       event.preventDefault();
       setSelected(moveSelection(selected, -1, count));
-    } else if (event.key === "Enter" && item) {
+    } else if (is(keybinds.open) && item) {
       // A focused button handles its own Enter.
       if (event.target instanceof HTMLElement && event.target.closest("button, a")) return;
       event.preventDefault();
       openItem(item);
-    } else if (event.key === "m" && item) {
+    } else if (is(keybinds.mute) && item) {
       toggleMute(item);
-    } else if (event.key === "s" && item) {
+    } else if (is(keybinds.settle) && item) {
       event.preventDefault();
       settleItem(item);
     }
@@ -532,6 +549,9 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
             </button>
             <button type="button" className={ACTION} onClick={openSkillCandidates}>
               <T>Skills</T>
+            </button>
+            <button type="button" className={ACTION} onClick={openMochaKeybinds}>
+              <T>Keys</T>
             </button>
             <button
               type="button"

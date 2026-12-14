@@ -16,6 +16,7 @@ import { useEnvironmentScope } from "../state/session";
 import { environmentThreadDetails, threadEnvironment } from "../state/threads";
 import { useOrchestrationCommand } from "../state/use-orchestration-command";
 import { isTypingTarget, resolveNeedsYouAction, type NeedsYouItem } from "./mochaHome.logic";
+import { isMochaKeybindsOpen, matchesKeySpec, useMochaKeybinds } from "./mochaKeybinds";
 import { useMochaLook } from "./mochaLook";
 import { MOCHA_MONO_LABEL } from "./MochaSectionLabel";
 
@@ -42,6 +43,7 @@ export function useNeedsYouActions(props: {
 }): { readonly headerButton: ReactNode; readonly body: ReactNode } {
   const gt = useGT();
   const sim = useMochaLook() === "sim";
+  const keybinds = useMochaKeybinds();
   const { thread, kind } = props.item;
   const ref = { environmentId: thread.environmentId, threadId: thread.threadId };
   const pending = useAtomValue(
@@ -118,19 +120,18 @@ export function useNeedsYouActions(props: {
   };
 
   const onKey = useEffectEvent((event: KeyboardEvent) => {
-    if (!props.selected || event.defaultPrevented) return;
-    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    if (!props.selected || event.defaultPrevented || isMochaKeybindsOpen()) return;
     if (isTypingTarget(event.target) || isCommandPaletteOpen()) return;
-    if (event.key === "a" && action.type === "approve") {
+    if (matchesKeySpec(event, keybinds.approve) && action.type === "approve") {
       event.preventDefault();
       void decide("accept");
-    } else if (event.key === "r" && canReply) {
+    } else if (matchesKeySpec(event, keybinds.reply) && canReply) {
       event.preventDefault();
       openReply();
     }
   });
 
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- `a` and `r` are window keys, live only while this card is mounted.
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Approve and reply are window keys, live only while this card is mounted.
   useEffect(() => {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
