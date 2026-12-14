@@ -1,12 +1,20 @@
 import { useSyncExternalStore } from "react";
 
-export const MOCHA_BRAND_VARIANTS = ["monogram", "corridor", "prism", "bracket"] as const;
+export const MOCHA_BRAND_VARIANTS = [
+  "paw",
+  "ears",
+  "bandbank",
+  "waveset",
+  "encoder",
+  "corridor",
+] as const;
 export type MochaBrandVariant = (typeof MOCHA_BRAND_VARIANTS)[number];
 export type MochaBrand = { readonly variant: MochaBrandVariant; readonly label: string };
 
 export const MOCHA_BRAND_STORAGE_KEY = "mocha:brand:v1";
 export const MOCHA_BRAND_LABEL_MAX = 16;
-export const DEFAULT_MOCHA_BRAND: MochaBrand = { variant: "monogram", label: "MOCHA" };
+// oxlint-disable-next-line t3code/no-untranslated-copy -- product name, a user-editable wordmark
+export const DEFAULT_MOCHA_BRAND: MochaBrand = { variant: "paw", label: "Mocha" };
 
 export function sanitizeMochaBrandLabel(raw: unknown): string {
   if (typeof raw !== "string") return DEFAULT_MOCHA_BRAND.label;
@@ -21,7 +29,9 @@ function parse(raw: string | null): MochaBrand {
     if (typeof value !== "object" || value === null) return DEFAULT_MOCHA_BRAND;
     const { variant, label } = value as Record<string, unknown>;
     return {
-      variant: MOCHA_BRAND_VARIANTS.find((known) => known === variant) ?? "monogram",
+      // Retired marks (monogram, prism, bracket) and unknown values fall back to the default.
+      variant:
+        MOCHA_BRAND_VARIANTS.find((known) => known === variant) ?? DEFAULT_MOCHA_BRAND.variant,
       label: sanitizeMochaBrandLabel(label),
     };
   } catch {
