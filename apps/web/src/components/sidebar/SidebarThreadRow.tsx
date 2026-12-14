@@ -44,7 +44,6 @@ import {
   AlarmClockIcon,
   AlarmClockOffIcon,
   ArrowRightLeftIcon,
-  BotIcon,
   CheckIcon,
   CircleAlertIcon,
   CircleCheckIcon,
@@ -76,7 +75,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
-import { msg, T, useGT, useMessages, Var, plural, part, n } from "gt-react";
+import { msg, T, useGT, useMessages, Var, plural, part } from "gt-react";
 
 import type { MessageResolver } from "../../i18n/messages";
 
@@ -144,6 +143,7 @@ import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { MutedThreadGlyph } from "../../mocha/MutedThreadGlyph"; // mocha-layer: mute
 import { useMochaLook } from "../../mocha/mochaLook"; // mocha-layer: sim-look
 import { SimThreadStatus } from "../../mocha/SimThreadStatus"; // mocha-layer: sim-look
+import { SubagentThreadPopover } from "../../mocha/SubagentThreadPopover"; // mocha-layer: subagents
 import {
   SidebarThreadHostPressureIcon,
   SidebarThreadHostPressureLine,
@@ -1435,6 +1435,9 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
   ) : null;
 
   const mutedGlyph = <MutedThreadGlyph threadRef={threadRef} />; // mocha-layer: mute
+  const subagentPopover = (
+    <SubagentThreadPopover parentRef={threadRef} runningCount={thread.runningSubagentCount ?? 0} />
+  ); // mocha-layer: subagents
   const hostPressureIcon = (
     <SidebarThreadHostPressureIcon environmentId={thread.environmentId} threadId={thread.id} />
   );
@@ -1505,31 +1508,6 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
     />
   );
   const activityTime = <RelativeTimeLabel timestamp={resolveThreadActivityTimestamp(thread)} />;
-  const runningSubagents = thread.runningSubagentCount ?? 0;
-  const subagentsLabel = gt`${plural(
-    { count: runningSubagents },
-    {
-      one: part`${n} subagent running`,
-      other: part`${n} subagents running`,
-    },
-  )}`;
-  const subagentsBadge =
-    runningSubagents > 0 ? (
-      <SharedTooltipTrigger
-        render={
-          <span
-            role="img"
-            aria-label={subagentsLabel}
-            className="inline-flex shrink-0 items-center gap-1 text-secondary-label text-xs"
-          />
-        }
-        side="top"
-        label={subagentsLabel}
-      >
-        <BotIcon aria-hidden className="size-3.5 shrink-0 text-icon-muted" />
-        {runningSubagents}
-      </SharedTooltipTrigger>
-    ) : null;
   // The status takes the time's place, wherever the layout puts the time.
   const statusNode = pendingSync ? (
     <PendingSyncLabel />
@@ -1630,7 +1608,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
       case "terminals":
         return runningTerminalIds.length > 0 ? terminalStatusIcon : null;
       case "subagents":
-        return subagentsBadge;
+        return null; // mocha-layer: subagents (the popover chip shows the running count)
       case "pullRequest":
         return prBadge;
       case "issues":
@@ -1906,6 +1884,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
             ) : null}
             {pinIndicator}
             {mutedGlyph /* mocha-layer: mute */}
+            {subagentPopover /* mocha-layer: subagents */}
             {hostPressureIcon}
             {multiline || !shows("terminals") ? null : terminalStatusIcon}
             {multiline || !shows("issues") ? null : issueBadge}
@@ -2159,6 +2138,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                   label for the wider row controls. */}
               {pinIndicator}
               {mutedGlyph /* mocha-layer: mute */}
+              {subagentPopover /* mocha-layer: subagents */}
               {hostPressureIcon}
               {renderLine("top", topTokens.slice(leadingTopTokens))}
             </div>
