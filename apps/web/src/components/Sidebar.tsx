@@ -969,6 +969,8 @@ function readRouteThreadKey(router: AnyRouter): string | null {
   return ref === null ? null : scopedThreadKey(ref);
 }
 
+import { AmbientGlance } from "../mocha/AmbientGlance"; // mocha-layer: glance
+
 export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReveal }) {
   const gt = useGT();
   const messages = useMessages();
@@ -4175,6 +4177,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           ) : null}
         </SidebarGroup>
       </SidebarContent>
+      {/* mocha-layer: glance */}
+      <AmbientGlance />
       {/* mocha-layer: quota */}
       <QuotaMeter />
       <SidebarChromeFooter />
