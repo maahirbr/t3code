@@ -2,6 +2,7 @@
 export const VAULT_WORKSPACE_ROOT = "/Users/maahirbr/Documents/Obsidian Vault";
 export const QUICK_LOG_PATH = "00 - Inbox/Quick Log.md";
 export const UNPROCESSED_HEADING = "## Unprocessed";
+export const ACTIVE_PRIORITIES_PATH = "Active Priorities.md";
 
 interface VaultProjectCandidate {
   readonly workspaceRoot: string;
@@ -104,13 +105,48 @@ export function plainInline(text: string): string {
     .replace(/`([^`]+)`/g, "$1");
 }
 
+function stripFrontmatter(contents: string): string {
+  if (!contents.startsWith("---")) return contents;
+  const close = contents.indexOf("\n---", 3);
+  if (close === -1) return contents;
+  return contents.slice(contents.indexOf("\n", close + 1) + 1);
+}
+
+export interface PrioritySection {
+  readonly heading: string | null;
+  readonly items: ReadonlyArray<string>;
+}
+
+/**
+ * Open top-level checkboxes under their headings, each cut to its bold title when it has one.
+ * Done items, nested bullets and prose drop out, so a section of only done work disappears.
+ */
+export function activePrioritiesPreview(contents: string): ReadonlyArray<PrioritySection> {
+  const sections: { heading: string | null; items: string[] }[] = [];
+  let current: { heading: string | null; items: string[] } = { heading: null, items: [] };
+  for (const raw of stripFrontmatter(contents).split(/\r?\n/)) {
+    const heading = /^#{2,6}\s+(.*)$/.exec(raw);
+    if (heading) {
+      if (current.items.length > 0) sections.push(current);
+      current = { heading: plainInline(heading[1]!).trim(), items: [] };
+      continue;
+    }
+    const item = /^[-*]\s+(?:\[([ xX])\]\s+)?(.*)$/.exec(raw);
+    if (!item || item[1] === "x" || item[1] === "X") continue;
+    const body = item[2]!.replace(/^\d{4}-\d{2}-\d{2}\s+[—–-]+\s+/, "");
+    const bold = /^(\*\*|__)(.+?)\1/.exec(body);
+    const title = plainInline(bold ? bold[2]! : body)
+      .replace(/[\s:—–-]+$/, "")
+      .trim();
+    if (title !== "") current.items.push(title);
+  }
+  if (current.items.length > 0) sections.push(current);
+  return sections;
+}
+
 /** A compact reading of a daily note: frontmatter, the `# date` title and blank lines go. */
 export function dailyNotePreview(contents: string): ReadonlyArray<DailyLine> {
-  let body = contents;
-  if (body.startsWith("---")) {
-    const close = body.indexOf("\n---", 3);
-    if (close !== -1) body = body.slice(body.indexOf("\n", close + 1) + 1);
-  }
+  const body = stripFrontmatter(contents);
   const out: DailyLine[] = [];
   for (const raw of body.split(/\r?\n/)) {
     const line = raw.trimEnd();

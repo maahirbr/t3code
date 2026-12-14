@@ -37,6 +37,9 @@ import {
   type RunningItem,
 } from "./mochaHome.logic";
 import { setMochaLook, useMochaLook } from "./mochaLook";
+import { MochaMailPeek } from "./MochaMailPeek";
+import { useNeedsYouActions } from "./MochaNeedsYouActions";
+import { MochaQuickLaunch } from "./MochaQuickLaunch";
 import { MOCHA_MONO_LABEL, MochaSectionLabel } from "./MochaSectionLabel";
 import { deriveQuotaMeterSnapshot } from "./quotaMeter.logic";
 import { SimFloorPlan, type SimFloorPlanSpec } from "./SimFloorPlan";
@@ -160,6 +163,7 @@ function NeedsYouCard(props: {
   const gt = useGT();
   const { thread, kind, hue, waitingMinutes } = props.item;
   const muted = thread.muteLevel !== null;
+  const actions = useNeedsYouActions({ item: props.item, selected: props.selected });
   const route = [thread.branch, modelLabel(thread)].filter(Boolean).join(" · ");
   return (
     <article
@@ -179,6 +183,7 @@ function NeedsYouCard(props: {
             <p className={cn(MOCHA_MONO_LABEL, "mt-0.5 truncate")}>{thread.projectName}</p>
           ) : null}
         </div>
+        {actions.headerButton}
         <button
           type="button"
           onClick={props.onToggleMute}
@@ -200,6 +205,7 @@ function NeedsYouCard(props: {
           <T>Open</T>
         </button>
       </div>
+      {actions.body}
       <CardFooter
         hue={hue}
         left={gt`Waiting ${{ time: formatWaiting(waitingMinutes) }}`}
@@ -291,6 +297,7 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
   const momentum = deriveMomentum(threads, now);
   const openThread = useOpenMochaThread();
   const captureRef = useRef<HTMLInputElement>(null);
+  const launchRef = useRef<HTMLInputElement>(null);
   const [rawSelected, setSelected] = useState(0);
   const selected = Math.min(rawSelected, Math.max(0, needsYou.length - 1));
 
@@ -308,6 +315,11 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
     if (event.key === "/") {
       event.preventDefault();
       captureRef.current?.focus();
+      return;
+    }
+    if (event.key === "n") {
+      event.preventDefault();
+      launchRef.current?.focus();
       return;
     }
     const count = needsYou.length;
@@ -393,6 +405,9 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
           <div className="relative isolate min-h-full">
             <SimFloorPlan plan={HOME_PLAN} />
             <div className="mx-auto grid max-w-6xl grid-cols-1 gap-6 px-5 pt-6 pb-12 sm:px-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+              <div className="min-w-0 xl:col-span-2">
+                <MochaQuickLaunch inputRef={launchRef} now={now} />
+              </div>
               <div className="grid min-w-0 content-start gap-8">
                 <section aria-labelledby="mocha-needs-you" className="grid gap-2">
                   {needsYou.length === 0 ? (
@@ -456,6 +471,7 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
 
               <aside className="grid min-w-0 content-start gap-8">
                 <VaultInboxPanel inputRef={captureRef} now={now} />
+                <MochaMailPeek now={now} />
                 <MacJobsPanel now={now} />
               </aside>
             </div>

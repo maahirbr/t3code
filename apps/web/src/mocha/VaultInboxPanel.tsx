@@ -13,6 +13,8 @@ import { useEnvironmentScope } from "../state/session";
 import { useAtomCommand } from "../state/use-atom-command";
 import { MOCHA_MONO_LABEL, MochaSectionLabel } from "./MochaSectionLabel";
 import {
+  ACTIVE_PRIORITIES_PATH,
+  activePrioritiesPreview,
   appendToQuickLog,
   dailyNotePath,
   dailyNotePreview,
@@ -22,7 +24,7 @@ import {
   quickLogEntry,
 } from "./vaultInbox.logic";
 
-type Tab = "today" | "inbox";
+type Tab = "priorities" | "today" | "inbox";
 
 /** Stable keys for lines that may repeat: the text plus its occurrence number. */
 function withKeys<V>(values: ReadonlyArray<V>, base: (value: V) => string) {
@@ -48,7 +50,7 @@ export function VaultInboxPanel(props: {
   const access = useFilesystemReadAccess(environmentId);
   const canWrite = useEnvironmentScope(environmentId, AuthFilesystemWriteScope);
   const canRead = project !== null && access.canReadFiles;
-  const [tab, setTab] = useState<Tab>("today");
+  const [tab, setTab] = useState<Tab>("priorities");
   const [draft, setDraft] = useState("");
   const [capture, setCapture] = useState<CaptureState>("idle");
   const writeFile = useAtomCommand(projectEnvironment.writeFile, { reportFailure: false });
@@ -64,6 +66,9 @@ export function VaultInboxPanel(props: {
       : null;
   const quickLog = useEnvironmentQuery(readAtom(QUICK_LOG_PATH));
   const today = useEnvironmentQuery(tab === "today" ? readAtom(todayPath) : null);
+  const priorities = useEnvironmentQuery(
+    tab === "priorities" ? readAtom(ACTIVE_PRIORITIES_PATH) : null,
+  );
 
   if (project === null) {
     return (
@@ -127,6 +132,10 @@ export function VaultInboxPanel(props: {
       : [];
   const noteLines =
     today.data && today.data.exists !== false ? dailyNotePreview(today.data.contents) : null;
+  const prioritySections =
+    priorities.data && priorities.data.exists !== false
+      ? activePrioritiesPreview(priorities.data.contents)
+      : null;
   const unreadable = !access.isPending && !access.canReadFiles;
 
   return (
@@ -136,7 +145,7 @@ export function VaultInboxPanel(props: {
           <T>Vault</T>
         </MochaSectionLabel>
         <div role="tablist" aria-label={gt`Vault peek`} className="flex gap-3">
-          {(["today", "inbox"] as const).map((value) => (
+          {(["priorities", "today", "inbox"] as const).map((value) => (
             <button
               key={value}
               type="button"
@@ -149,7 +158,13 @@ export function VaultInboxPanel(props: {
                 tab === value && "text-foreground",
               )}
             >
-              {value === "today" ? <T>Today</T> : <T>Inbox</T>}
+              {value === "priorities" ? (
+                <T>Priorities</T>
+              ) : value === "today" ? (
+                <T>Today</T>
+              ) : (
+                <T>Inbox</T>
+              )}
             </button>
           ))}
         </div>
@@ -195,6 +210,40 @@ export function VaultInboxPanel(props: {
           <p className="text-muted-foreground">
             {access.error ?? gt`This connection cannot read host files.`}
           </p>
+        ) : tab === "priorities" ? (
+          prioritySections === null || prioritySections.length === 0 ? (
+            <p className="text-muted-foreground">
+              {priorities.isPending ? (
+                <T>Loading…</T>
+              ) : prioritySections === null ? (
+                <T>No Active Priorities.md in the vault</T>
+              ) : (
+                <T>Nothing open</T>
+              )}
+            </p>
+          ) : (
+            <div className="grid gap-3">
+              {withKeys(prioritySections, (section) => section.heading ?? "").map(
+                ({ value: section, key }) => (
+                  <div key={key} className="grid gap-1">
+                    {section.heading ? <p className={MOCHA_MONO_LABEL}>{section.heading}</p> : null}
+                    <ul className="grid gap-1">
+                      {withKeys(section.items, (item) => item).map(
+                        ({ value: item, key: itemKey }) => (
+                          <li
+                            key={itemKey}
+                            className="relative line-clamp-2 pl-3 text-foreground before:absolute before:left-0 before:text-muted-foreground before:content-['·']"
+                          >
+                            {item}
+                          </li>
+                        ),
+                      )}
+                    </ul>
+                  </div>
+                ),
+              )}
+            </div>
+          )
         ) : tab === "inbox" ? (
           inboxItems.length === 0 ? (
             <p className="text-muted-foreground">

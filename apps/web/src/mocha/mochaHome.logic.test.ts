@@ -1,7 +1,13 @@
-import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
+import type {
+  PendingThreadRequests,
+  ThreadPendingApproval,
+  ThreadPendingUserInput,
+} from "@t3tools/client-runtime/state/thread-requests";
+import type { EnvironmentId, RuntimeRequestId, ThreadId } from "@t3tools/contracts";
 import { describe, expect, it } from "vite-plus/test";
 
 import {
+  approvalPreview,
   countNeedsYou,
   deriveMomentum,
   deriveNeedsYou,
@@ -9,6 +15,8 @@ import {
   deriveRunning,
   formatWaiting,
   moveSelection,
+  quotaBadge,
+  resolveNeedsYouAction,
   runningLane,
   type MochaHomeThread,
 } from "./mochaHome.logic";
@@ -30,6 +38,8 @@ function thread(id: string, overrides: Partial<MochaHomeThread> = {}): MochaHome
     muteLevel: null,
     model: "claude-fable-5-2",
     family: "fable",
+    runtimeMode: "approval-required",
+    interactionMode: "default",
     waitingSince: minutesAgo(1),
     runStartedAt: null,
     runCompletedAt: null,
@@ -188,5 +198,110 @@ describe("helpers", () => {
     expect(formatWaiting(14)).toBe("14m");
     expect(formatWaiting(65)).toBe("1h 05m");
     expect(formatWaiting(60 * 50)).toBe("2d");
+  });
+});
+
+describe("quotaBadge", () => {
+  const readouts = [
+    { name: "Neon", hue: "", exhausted: false, usedPercent: 42, resetLabel: null },
+    { name: "Fable", hue: "", exhausted: true, usedPercent: 100, resetLabel: "17:00" },
+  ] as const;
+
+  it("shows a percent or OUT for Neon and Fable only", () => {
+    expect(quotaBadge("neon", readouts)).toBe("42%");
+    expect(quotaBadge("fable", readouts)).toBe("OUT");
+    expect(quotaBadge("opus", readouts)).toBeNull();
+    expect(quotaBadge("neon", [])).toBeNull();
+  });
+});
+
+describe("resolveNeedsYouAction", () => {
+  const requestId = "req-1" as RuntimeRequestId;
+  const approval = (overrides: Partial<ThreadPendingApproval> = {}): ThreadPendingApproval => ({
+    requestId,
+    requestKind: "command",
+    createdAt: minutesAgo(1),
+    detail: "bun run test\n--watch",
+    responseCapability: "live",
+    ...overrides,
+  });
+  const input = (overrides: Partial<ThreadPendingUserInput> = {}): ThreadPendingUserInput => ({
+    requestId,
+    createdAt: minutesAgo(1),
+    questions: [
+      { id: "q1", header: "Branch", question: "Which branch?", options: [], multiSelect: false },
+    ],
+    responseCapability: "live",
+    dismissible: false,
+    ...overrides,
+  });
+  const pending = (value: Partial<PendingThreadRequests>): PendingThreadRequests => ({
+    approvals: [],
+    userInputs: [],
+    ...value,
+  });
+
+  it("approves one live approval in place with a one-line preview", () => {
+    expect(resolveNeedsYouAction("approval", pending({ approvals: [approval()] }))).toEqual({
+      type: "approve",
+      approval: approval(),
+      preview: "bun run test",
+    });
+  });
+
+  it("opens the thread for approvals the card cannot answer", () => {
+    const open = { type: "open" };
+    expect(resolveNeedsYouAction("approval", null)).toEqual(open);
+    expect(
+      resolveNeedsYouAction(
+        "approval",
+        pending({ approvals: [approval({ responseCapability: "not_resumable" })] }),
+      ),
+    ).toEqual(open);
+    expect(
+      resolveNeedsYouAction(
+        "approval",
+        pending({
+          approvals: [approval({ options: [{ decision: "accept", label: "Run once" }] })],
+        }),
+      ),
+    ).toEqual(open);
+    expect(
+      resolveNeedsYouAction("approval", pending({ approvals: [approval(), approval()] })),
+    ).toEqual(open);
+  });
+
+  it("answers one free-text question and opens anything richer", () => {
+    expect(resolveNeedsYouAction("input", pending({ userInputs: [input()] }))).toEqual({
+      type: "answer",
+      requestId,
+      questionId: "q1",
+      question: "Which branch?",
+    });
+    const base = input().questions[0]!;
+    for (const richer of [
+      input({ questions: [base, { ...base, id: "q2" }] }),
+      input({ questions: [{ ...base, allowCustomAnswer: false }] }),
+      input({ responseCapability: "not_resumable" }),
+      input({ responseMode: "message" }),
+    ]) {
+      expect(resolveNeedsYouAction("input", pending({ userInputs: [richer] }))).toEqual({
+        type: "open",
+      });
+    }
+  });
+
+  it("replies to failures and limits with a message, and opens guest requests", () => {
+    expect(resolveNeedsYouAction("failed", null)).toEqual({ type: "message" });
+    expect(resolveNeedsYouAction("limited", null)).toEqual({ type: "message" });
+    expect(resolveNeedsYouAction("request", pending({}))).toEqual({ type: "open" });
+  });
+
+  it("cuts long previews at a word", () => {
+    const long = `run ${"word ".repeat(40)}`;
+    const preview = approvalPreview(long);
+    expect(preview.length).toBeLessThanOrEqual(120);
+    expect(preview.endsWith("word…")).toBe(true);
+    expect(approvalPreview("\n  \n  ls   -la ")).toBe("ls -la");
   });
 });

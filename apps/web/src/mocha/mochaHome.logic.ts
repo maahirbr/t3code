@@ -1,5 +1,9 @@
 import { scopedThreadKey } from "@t3tools/client-runtime/environment";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
+import type {
+  PendingThreadRequests,
+  ThreadPendingApproval,
+} from "@t3tools/client-runtime/state/thread-requests";
 import {
   resolveThreadListRowStatus,
   type ThreadListStatus,
@@ -27,6 +31,8 @@ export interface MochaHomeThread {
   readonly muteLevel: ThreadMuteLevel | null;
   readonly model: string;
   readonly family: SimModelFamily;
+  readonly runtimeMode: EnvironmentThreadShell["runtimeMode"];
+  readonly interactionMode: EnvironmentThreadShell["interactionMode"];
   /** When the thread started to wait on a person, or last changed. */
   readonly waitingSince: string;
   /** When the current run started; null when nothing runs. */
@@ -58,6 +64,8 @@ export function toMochaHomeThread(
       shell.modelSelection.instanceId,
       shell.runtime?.providerInstanceId,
     ),
+    runtimeMode: shell.runtimeMode,
+    interactionMode: shell.interactionMode,
     waitingSince: shell.pendingUserInputAt ?? shell.runtime?.updatedAt ?? shell.updatedAt,
     runStartedAt: shell.runtime?.activityStartedAt ?? run?.startedAt ?? run?.requestedAt ?? null,
     runCompletedAt: run?.completedAt ?? null,
@@ -287,6 +295,98 @@ function pick(lane: QuotaLane) {
     usedPercent: lane.usedPercent,
     resetLabel: lane.resetLabel,
   };
+}
+
+/** `42%` or `OUT` for the Neon and Fable lanes; other models carry no badge. */
+export function quotaBadge(
+  family: SimModelFamily,
+  readouts: ReadonlyArray<ResetReadout>,
+): string | null {
+  const name = family === "neon" ? "Neon" : family === "fable" ? "Fable" : null;
+  const readout = readouts.find((candidate) => candidate.name === name);
+  if (!readout) return null;
+  return readout.exhausted ? "OUT" : `${readout.usedPercent}%`;
+}
+
+/** What a Needs You card can do in place; `open` when only the full thread view can answer. */
+export type NeedsYouAction =
+  | { readonly type: "approve"; readonly approval: ThreadPendingApproval; readonly preview: string }
+  | {
+      readonly type: "answer";
+      readonly requestId: ThreadPendingApproval["requestId"];
+      readonly questionId: string;
+      readonly question: string;
+    }
+  | { readonly type: "message" }
+  | { readonly type: "open" };
+
+const PREVIEW_MAX = 120;
+
+/** The first non-empty line, whitespace folded, cut at a word near the limit. */
+export function approvalPreview(text: string): string {
+  const line =
+    text
+      .split(/\r?\n/)
+      .map((part) => part.replace(/\s+/g, " ").trim())
+      .find((part) => part !== "") ?? "";
+  if (line.length <= PREVIEW_MAX) return line;
+  const cut = line.slice(0, PREVIEW_MAX - 1);
+  const space = cut.lastIndexOf(" ");
+  return `${space > PREVIEW_MAX * 0.6 ? cut.slice(0, space) : cut}…`;
+}
+
+function canApproveInPlace(approval: ThreadPendingApproval): boolean {
+  if (approval.responseCapability !== "live") return false;
+  // Provider-authored choices may not map to a plain approve and decline.
+  if (approval.options === undefined) return true;
+  const decisions = new Set(approval.options.map((option) => option.decision));
+  return decisions.has("accept") && decisions.has("decline");
+}
+
+/**
+ * One live approval, or one free-text question, can be answered on the card. Failures and
+ * limits take a follow-up message. Anything richer opens the thread instead of a partial form.
+ */
+export function resolveNeedsYouAction(
+  kind: NeedsYouKind,
+  pending: PendingThreadRequests | null,
+): NeedsYouAction {
+  if (kind === "failed" || kind === "limited") return { type: "message" };
+  if (pending === null) return { type: "open" };
+  if (kind === "approval") {
+    const approval = pending.approvals[0];
+    if (pending.approvals.length !== 1 || !approval || !canApproveInPlace(approval)) {
+      return { type: "open" };
+    }
+    return {
+      type: "approve",
+      approval,
+      preview: approvalPreview(approval.detail || approval.requestKind),
+    };
+  }
+  if (kind === "input") {
+    const input = pending.userInputs[0];
+    const question = input?.questions[0];
+    if (
+      pending.userInputs.length !== 1 ||
+      !input ||
+      input.responseCapability !== "live" ||
+      input.responseMode === "message" ||
+      input.questions.length !== 1 ||
+      !question ||
+      question.allowCustomAnswer === false ||
+      (question.multiSelect && question.minSelections !== undefined)
+    ) {
+      return { type: "open" };
+    }
+    return {
+      type: "answer",
+      requestId: input.requestId,
+      questionId: question.id,
+      question: question.question,
+    };
+  }
+  return { type: "open" };
 }
 
 /** Wraps instead of stopping at the ends, so j and k never strand the selection. */

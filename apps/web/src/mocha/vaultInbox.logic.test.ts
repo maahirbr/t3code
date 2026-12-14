@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 
 import {
+  activePrioritiesPreview,
   appendToQuickLog,
   dailyNotePath,
   dailyNotePreview,
@@ -108,5 +109,34 @@ describe("dailyNotePreview", () => {
       { kind: "bullet", text: "nested code", depth: 1 },
       { kind: "text", text: "Plain line." },
     ]);
+  });
+});
+
+describe("activePrioritiesPreview", () => {
+  it("keeps open items under their headings, cut to the bold title", () => {
+    const note = [
+      "---",
+      "status: active",
+      "---",
+      "# Active Priorities",
+      "",
+      "Single source of truth.",
+      "",
+      "### 🔴 URGENT (do today)",
+      "",
+      "- [ ] 2026-12-03 — **Revoke three API keys** (ElevenLabs). Steps in [[Keys to Revoke]].",
+      "- [ ] **Metronome:** LIVE, logging collapsed",
+      "  - nested detail",
+      "### Open Tasks",
+      "- [x] 2026-10-23 — **Install macOS** done",
+      "- [ ] Plain open item with [[Machine Maintenance|notes]]",
+      "### Completed Tasks",
+      "- [x] **Shipped**",
+    ].join("\n");
+    expect(activePrioritiesPreview(note)).toEqual([
+      { heading: "🔴 URGENT (do today)", items: ["Revoke three API keys", "Metronome"] },
+      { heading: "Open Tasks", items: ["Plain open item with notes"] },
+    ]);
+    expect(activePrioritiesPreview("")).toEqual([]);
   });
 });
