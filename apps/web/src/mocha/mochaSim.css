@@ -492,14 +492,22 @@ html.dark[data-mocha-look="sim"] [data-slot="context-chip"][data-chip-shape="inl
   line-height: 1.35;
   letter-spacing: -0.01em;
   color: color-mix(in srgb, var(--mocha-chip-accent) 72%, #f2f2f2);
-  background-color: color-mix(in srgb, var(--mocha-chip-accent) 12%, #181818);
+  background-color: color-mix(in srgb, var(--mocha-chip-accent) 8%, #181818);
   background-image: repeating-linear-gradient(
     -45deg,
-    color-mix(in srgb, var(--mocha-chip-accent) 8%, transparent) 0 1px,
+    color-mix(in srgb, var(--mocha-chip-accent) 5%, transparent) 0 1px,
     transparent 1px 6px
   );
-  border: 1px solid color-mix(in srgb, var(--mocha-chip-accent) 34%, transparent);
-  border-left: 2px solid color-mix(in srgb, var(--mocha-chip-accent) 85%, transparent);
+  border: 1px solid color-mix(in srgb, var(--mocha-chip-accent) 18%, transparent);
+  border-left: 2px solid color-mix(in srgb, var(--mocha-chip-accent) 52%, transparent);
+}
+
+html.dark[data-mocha-look="sim"]
+  .chat-markdown-file-link[data-slot="context-chip"][data-chip-shape="inline"] {
+  background-color: color-mix(in srgb, var(--mocha-chip-accent) 6%, #181818);
+  background-image: none;
+  border-color: color-mix(in srgb, var(--mocha-chip-accent) 12%, transparent);
+  border-left-width: 1px;
 }
 
 html.dark[data-mocha-look="sim"] [data-slot="context-chip"][data-chip-shape="inline"] > svg {
@@ -508,9 +516,9 @@ html.dark[data-mocha-look="sim"] [data-slot="context-chip"][data-chip-shape="inl
 
 html.dark[data-mocha-look="sim"]
   :is(button, a, [data-popup-open])[data-slot="context-chip"][data-chip-shape="inline"]:hover {
-  background-color: color-mix(in srgb, var(--mocha-chip-accent) 18%, #1d1d1d);
-  border-color: color-mix(in srgb, var(--mocha-chip-accent) 56%, transparent);
-  border-left-color: var(--mocha-chip-accent);
+  background-color: color-mix(in srgb, var(--mocha-chip-accent) 14%, #1d1d1d);
+  border-color: color-mix(in srgb, var(--mocha-chip-accent) 34%, transparent);
+  border-left-color: color-mix(in srgb, var(--mocha-chip-accent) 85%, transparent);
 }
 
 html.dark[data-mocha-look="sim"]
@@ -605,8 +613,13 @@ html[data-mocha-look="t3"] [data-slot="context-chip"][data-chip-shape="inline"] 
   gap: 0.3em;
   border-radius: 5px;
   font-weight: 550;
-  background-color: color-mix(in srgb, var(--mocha-chip-accent) 11%, transparent);
-  border: 1px solid color-mix(in srgb, var(--mocha-chip-accent) 26%, transparent);
+  background-color: color-mix(in srgb, var(--mocha-chip-accent) 7%, transparent);
+  border: 1px solid color-mix(in srgb, var(--mocha-chip-accent) 12%, transparent);
+}
+
+html[data-mocha-look="t3"]
+  .chat-markdown-file-link[data-slot="context-chip"][data-chip-shape="inline"] {
+  border-color: transparent;
 }
 
 html[data-mocha-look="t3"] [data-slot="context-chip"][data-chip-shape="inline"] > svg {
@@ -615,8 +628,8 @@ html[data-mocha-look="t3"] [data-slot="context-chip"][data-chip-shape="inline"] 
 
 html[data-mocha-look="t3"]
   :is(button, a, [data-popup-open])[data-slot="context-chip"][data-chip-shape="inline"]:hover {
-  background-color: color-mix(in srgb, var(--mocha-chip-accent) 18%, transparent);
-  border-color: color-mix(in srgb, var(--mocha-chip-accent) 44%, transparent);
+  background-color: color-mix(in srgb, var(--mocha-chip-accent) 13%, transparent);
+  border-color: color-mix(in srgb, var(--mocha-chip-accent) 26%, transparent);
 }
 
 html[data-mocha-look="t3"]
