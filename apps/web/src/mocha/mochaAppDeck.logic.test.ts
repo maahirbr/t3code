@@ -6,6 +6,7 @@ import {
   DEFAULT_APP_TILES,
   parseNewAppTile,
   removeAppTile,
+  resolveAppIconKind,
   resolveAppTiles,
 } from "./mochaAppDeck.logic";
 
@@ -55,5 +56,26 @@ describe("parseNewAppTile", () => {
 
   it("removes a tile by id", () => {
     expect(removeAppTile(DEFAULT_APP_TILES, "nailr").map((tile) => tile.id)).not.toContain("nailr");
+  });
+});
+
+describe("resolveAppIconKind", () => {
+  it("gives every default tile its own mark, in a 4x2 deck", () => {
+    expect(DEFAULT_APP_TILES).toHaveLength(8);
+    expect(DEFAULT_APP_TILES.map(resolveAppIconKind)).toEqual(
+      DEFAULT_APP_TILES.map((tile) => tile.id),
+    );
+  });
+
+  it("matches by bundle name or host, case-insensitive, then falls back by kind", () => {
+    const tile = (id: string, target: string, kind: "app" | "url") =>
+      resolveAppIconKind({ id, label: id, target, kind });
+    expect(tile("x", "/Applications/Visual Studio Code.app", "app")).toBe("vscode");
+    expect(tile("x", "/Applications/Google Chrome.app", "app")).toBe("chrome");
+    expect(tile("x", "/Applications/SPOTIFY.app", "app")).toBe("spotify");
+    expect(tile("x", "https://www.linear.app/team", "url")).toBe("linear");
+    expect(tile("Figma-2", "/Applications/Figma Beta.app", "app")).toBe("app");
+    expect(tile("x", "/Applications/Logic Pro.app", "app")).toBe("app");
+    expect(tile("x", "https://example.com", "url")).toBe("url");
   });
 });

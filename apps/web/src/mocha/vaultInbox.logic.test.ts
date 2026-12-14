@@ -29,8 +29,8 @@ const LOG = [
 ].join("\n");
 
 describe("findVaultProject", () => {
-  it("prefers the exact root, then any folder named Obsidian Vault", () => {
-    const exact = { id: 1, workspaceRoot: "/Users/maahirbr/Documents/Obsidian Vault/" };
+  it("prefers a vault under Documents, then any folder named Obsidian Vault", () => {
+    const exact = { id: 1, workspaceRoot: "/Users/demo/Documents/Obsidian Vault/" };
     const other = { id: 2, workspaceRoot: "/Volumes/Backup/obsidian vault" };
     expect(findVaultProject([other, exact])).toBe(exact);
     expect(findVaultProject([{ id: 3, workspaceRoot: "/code/x" }, other])).toBe(other);

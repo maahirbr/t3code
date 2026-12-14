@@ -18,6 +18,7 @@ import {
   resolveAppTiles,
   type AppTile,
 } from "./mochaAppDeck.logic";
+import { MochaAppIcon } from "./MochaAppIcon";
 import { useMochaLook } from "./mochaLook";
 import { MOCHA_MONO_LABEL, MochaSectionLabel } from "./MochaSectionLabel";
 
@@ -129,8 +130,8 @@ export function MochaAppDeck() {
                 )}
                 style={sim ? { backgroundColor: "#1b1b1b" } : undefined}
               >
-                <span aria-hidden className="shrink-0 text-muted-foreground">
-                  {tile.kind === "url" ? "↗" : "▸"}
+                <span className="text-muted-foreground">
+                  <MochaAppIcon tile={tile} />
                 </span>
                 <span className="min-w-0 truncate">{tile.label}</span>
               </button>

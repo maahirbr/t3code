@@ -5,6 +5,7 @@
 // head commit message; pushes without one stay neutral.
 import * as NodeChildProcess from "node:child_process";
 import * as NodeFS from "node:fs";
+import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
 
 const args = process.argv.slice(2);
@@ -15,7 +16,9 @@ const option = (name, fallback) => {
 };
 
 const DRY_RUN = flag("--dry-run");
-const OUT = NodePath.resolve(option("--out", "/Users/maahirbr/Code/mocha/state/github-feed.json"));
+const OUT = NodePath.resolve(
+  option("--out", NodePath.join(NodeOS.homedir(), "Code/mocha/state/github-feed.json")),
+);
 const HOURS = Number(option("--hours", "24"));
 const MAX_PUSHES = 10;
 const MAX_RUNS_PER_REPO = 2;

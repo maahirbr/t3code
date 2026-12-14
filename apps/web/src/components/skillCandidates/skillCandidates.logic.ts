@@ -5,9 +5,22 @@ import { Atom } from "effect/reactivity";
 import { appAtomRegistry } from "~/rpc/atomRegistry";
 
 // Fork-only: the Mocha hub's weekly skill miner writes this file (tools/skill-miner.py).
-export const MOCHA_PROJECT_ID = "31153e4a-1d25-4811-8ce4-c745e6f78092";
-export const MOCHA_WORKSPACE_ROOT = "/Users/maahirbr/Code/mocha";
+export const MOCHA_WORKSPACE_HINT = "~/Code/mocha";
 export const SKILL_CANDIDATES_PATH = "state/skill-candidates.json";
+
+const folderKey = (path: string) => path.replace(/[\\/]+$/, "").toLowerCase();
+
+/** Any project whose folder is named "mocha", preferring one at `…/Code/mocha`. */
+export function findMochaProject<T extends { readonly workspaceRoot: string }>(
+  projects: ReadonlyArray<T>,
+): T | null {
+  const named = projects.filter((project) => /[\\/]mocha$/.test(folderKey(project.workspaceRoot)));
+  return (
+    named.find((project) => folderKey(project.workspaceRoot).endsWith("/code/mocha")) ??
+    named[0] ??
+    null
+  );
+}
 
 const SkillCandidate = Schema.Struct({
   name: Schema.String,

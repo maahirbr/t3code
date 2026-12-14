@@ -26,8 +26,8 @@ import {
 import { toastManager } from "../ui/toast";
 import {
   closeSkillCandidates,
-  MOCHA_PROJECT_ID,
-  MOCHA_WORKSPACE_ROOT,
+  findMochaProject,
+  MOCHA_WORKSPACE_HINT,
   parseSkillCandidates,
   SKILL_CANDIDATES_PATH,
   skillCandidatesDialogOpenAtom,
@@ -49,11 +49,7 @@ export function SkillCandidatesDialogHost() {
 
 function useMochaProject() {
   const projects = useProjects();
-  return (
-    projects.find((project) => project.id === MOCHA_PROJECT_ID) ??
-    projects.find((project) => project.workspaceRoot === MOCHA_WORKSPACE_ROOT) ??
-    null
-  );
+  return findMochaProject(projects);
 }
 
 function SkillCandidatesDialog() {
@@ -121,7 +117,7 @@ function SkillCandidatesDialog() {
           {project === null ? (
             <p className="text-sm text-muted-foreground">
               <T>
-                Add <Var>{MOCHA_WORKSPACE_ROOT}</Var> as a project to see skill candidates.
+                Add <Var>{MOCHA_WORKSPACE_HINT}</Var> as a project to see skill candidates.
               </T>
             </p>
           ) : !access.isPending && !access.canReadFiles ? (

@@ -1,9 +1,6 @@
 import { T, useGT } from "gt-react";
 
-import {
-  MOCHA_PROJECT_ID,
-  MOCHA_WORKSPACE_ROOT,
-} from "../components/skillCandidates/skillCandidates.logic";
+import { findMochaProject } from "../components/skillCandidates/skillCandidates.logic";
 import { cn } from "../lib/utils";
 import { useProjects } from "../state/entities";
 import { useFilesystemReadAccess } from "../state/filesystem";
@@ -25,10 +22,7 @@ const LINK =
 export function MochaMailPeek(props: { readonly now: number }) {
   const gt = useGT();
   const projects = useProjects();
-  const mocha =
-    projects.find((project) => project.id === MOCHA_PROJECT_ID) ??
-    projects.find((project) => project.workspaceRoot === MOCHA_WORKSPACE_ROOT) ??
-    null;
+  const mocha = findMochaProject(projects);
   const access = useFilesystemReadAccess(mocha?.environmentId ?? null);
   const read = useEnvironmentQuery(
     mocha && access.canReadFiles

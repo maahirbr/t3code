@@ -1,5 +1,4 @@
-// Fork-only: Maahir's Obsidian vault, read and appended through the projects file RPCs.
-export const VAULT_WORKSPACE_ROOT = "/Users/maahirbr/Documents/Obsidian Vault";
+// Fork-only: the user's Obsidian vault, read and appended through the projects file RPCs.
 export const QUICK_LOG_PATH = "00 - Inbox/Quick Log.md";
 export const UNPROCESSED_HEADING = "## Unprocessed";
 export const ACTIVE_PRIORITIES_PATH = "Active Priorities.md";
@@ -10,17 +9,14 @@ interface VaultProjectCandidate {
 
 const trimSlash = (path: string) => path.replace(/[\\/]+$/, "");
 
-/** Exact root first, then any project whose folder is named "Obsidian Vault". */
+/** Any project whose folder is named "Obsidian Vault", preferring one under Documents. */
 export function findVaultProject<P extends VaultProjectCandidate>(
   projects: ReadonlyArray<P>,
 ): P | null {
-  const exact = VAULT_WORKSPACE_ROOT.toLowerCase();
+  const root = (project: P) => trimSlash(project.workspaceRoot).toLowerCase();
+  const named = projects.filter((project) => /[\\/]obsidian vault$/.test(root(project)));
   return (
-    projects.find((project) => trimSlash(project.workspaceRoot).toLowerCase() === exact) ??
-    projects.find((project) =>
-      trimSlash(project.workspaceRoot).toLowerCase().endsWith("/obsidian vault"),
-    ) ??
-    null
+    named.find((project) => root(project).endsWith("/documents/obsidian vault")) ?? named[0] ?? null
   );
 }
 

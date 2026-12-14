@@ -20,9 +20,68 @@ export const DEFAULT_APP_TILES: ReadonlyArray<AppTile> = [
   { id: "obsidian", label: "Obsidian", target: "/Applications/Obsidian.app", kind: "app" },
   { id: "figma", label: "Figma", target: "/Applications/Figma.app", kind: "app" },
   { id: "tailscale", label: "Tailscale", target: "/Applications/Tailscale.app", kind: "app" },
+  { id: "comet", label: "Comet", target: "/Applications/Comet.app", kind: "app" },
+  { id: "brave", label: "Brave", target: "/Applications/Brave Browser.app", kind: "app" },
   { id: "nailr", label: "Nailr", target: "https://nailr.dev", kind: "url" },
 ];
 /* oxlint-enable t3code/no-untranslated-copy */
+
+export const APP_ICON_KINDS = [
+  "bitwig",
+  "scansion",
+  "obsidian",
+  "figma",
+  "tailscale",
+  "comet",
+  "brave",
+  "nailr",
+  "cursor",
+  "vscode",
+  "chrome",
+  "arc",
+  "safari",
+  "discord",
+  "spotify",
+  "slack",
+  "linear",
+  "notion",
+  "terminal",
+  "finder",
+] as const;
+export type AppIconKind = (typeof APP_ICON_KINDS)[number] | "app" | "url";
+
+const ICON_ALIASES: ReadonlyArray<readonly [string, AppIconKind]> = [
+  ["visual studio code", "vscode"],
+  ["code", "vscode"],
+  ["google chrome", "chrome"],
+  ["brave browser", "brave"],
+  ["bitwig studio", "bitwig"],
+];
+
+function iconKindOf(name: string): AppIconKind | null {
+  const key = name.trim().toLowerCase();
+  const alias = ICON_ALIASES.find(([match]) => match === key);
+  if (alias) return alias[1];
+  return APP_ICON_KINDS.find((kind) => kind === key) ?? null;
+}
+
+function targetName(tile: AppTile): string {
+  if (tile.kind === "app") {
+    return (tile.target.split("/").pop() ?? "").replace(/\.app$/i, "");
+  }
+  try {
+    const host = new URL(tile.target).hostname.toLowerCase().replace(/^www\./, "");
+    const parts = host.split(".");
+    return parts.length > 1 ? parts[parts.length - 2]! : host;
+  } catch {
+    return "";
+  }
+}
+
+/** Matches the tile id, then the bundle name or URL host, then falls back by kind. */
+export function resolveAppIconKind(tile: AppTile): AppIconKind {
+  return iconKindOf(tile.id) ?? iconKindOf(targetName(tile)) ?? tile.kind;
+}
 
 export function resolveAppTiles(stored: ReadonlyArray<AppTile> | null): ReadonlyArray<AppTile> {
   return stored ?? DEFAULT_APP_TILES;

@@ -8,10 +8,7 @@ import { useProjects } from "~/state/entities";
 import { useFilesystemReadAccess } from "~/state/filesystem";
 import { projectEnvironment } from "~/state/projects";
 import { Popover, PopoverPopup, PopoverTrigger } from "../components/ui/popover";
-import {
-  MOCHA_PROJECT_ID,
-  MOCHA_WORKSPACE_ROOT,
-} from "../components/skillCandidates/skillCandidates.logic";
+import { findMochaProject } from "../components/skillCandidates/skillCandidates.logic";
 import {
   deriveGlanceSnapshot,
   formatGlanceTime,
@@ -59,11 +56,7 @@ function arriveLabel(element: HTMLElement | null) {
 
 function useMochaProject() {
   const projects = useProjects();
-  return (
-    projects.find((project) => project.id === MOCHA_PROJECT_ID) ??
-    projects.find((project) => project.workspaceRoot === MOCHA_WORKSPACE_ROOT) ??
-    null
-  );
+  return findMochaProject(projects);
 }
 
 function useFeedFile(
