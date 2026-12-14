@@ -10,7 +10,7 @@ import { AuthOrchestrationOperateScope, DEFAULT_SERVER_SETTINGS } from "@t3tools
 import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
 import { useNavigate } from "@tanstack/react-router";
 import * as Schema from "effect/Schema";
-import { T, useGT } from "gt-react";
+import { T, useGT, Var } from "gt-react";
 import { useState, type Ref } from "react";
 
 import {
@@ -39,6 +39,13 @@ import { useOrchestrationCommand } from "../state/use-orchestration-command";
 import { buildThreadRouteParams } from "../threadRoutes";
 import { DEFAULT_INTERACTION_MODE } from "../types";
 import {
+  isChatProjectTitle,
+  isOpenChatThread,
+  recordChatRouteDecision,
+  routeChatPrompt,
+  type ChatRoute,
+} from "./chatAutoRoute.logic";
+import {
   deriveResetReadouts,
   isStaleScratchTitle,
   quotaBadge,
@@ -61,6 +68,10 @@ const modelKey = (instanceId: string, model: string) => `${instanceId}\u0000${mo
 function parentFolderLabel(workspaceRoot: string): string | null {
   const parts = workspaceRoot.split(/[\\/]/).filter(Boolean);
   return parts.length >= 2 ? (parts[parts.length - 2] ?? null) : null;
+}
+
+function shortTitle(title: string): string {
+  return title.length > 28 ? `${title.slice(0, 27)}…` : title;
 }
 
 function ModelSquare({ family }: { readonly family: SimModelFamily }) {
@@ -97,6 +108,7 @@ export function MochaQuickLaunch(props: {
   const [prompt, setPrompt] = useState("");
   const [launching, setLaunching] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [forceNew, setForceNew] = useState(false);
   const startTurn = useOrchestrationCommand(threadEnvironment.startTurn, { reportFailure: false });
 
   const keyOf = (candidate: (typeof activeProjects)[number]) =>
@@ -117,9 +129,12 @@ export function MochaQuickLaunch(props: {
   }
   // Dated scratch folders left behind by old scratch threads are neither repos nor the scratch.
   const launchable = activeProjects.filter((candidate) => !isStaleScratchTitle(candidate.title));
+  const chatProjects = launchable.filter(
+    (candidate) => !isScratch(candidate) && isChatProjectTitle(candidate.title),
+  );
   const repoProjects = rankProjectsByActivity(
     launchable
-      .filter((candidate) => !isScratch(candidate))
+      .filter((candidate) => !isScratch(candidate) && !isChatProjectTitle(candidate.title))
       .map((candidate) => ({
         key: keyOf(candidate),
         updatedAt: candidate.updatedAt,
@@ -133,7 +148,10 @@ export function MochaQuickLaunch(props: {
   for (const candidate of repoProjects) {
     titleCounts.set(candidate.title, (titleCounts.get(candidate.title) ?? 0) + 1);
   }
-  const repoEntries = repoProjects.map((candidate) => {
+  for (const candidate of chatProjects) {
+    titleCounts.set(candidate.title, (titleCounts.get(candidate.title) ?? 0) + 1);
+  }
+  const toEntry = (candidate: (typeof activeProjects)[number]) => {
     const duplicate = (titleCounts.get(candidate.title) ?? 0) > 1;
     const parent = duplicate ? parentFolderLabel(candidate.workspaceRoot) : null;
     return {
@@ -141,17 +159,44 @@ export function MochaQuickLaunch(props: {
       project: candidate,
       label: parent ? `${candidate.title} (${parent})` : candidate.title,
     };
-  });
+  };
+  const pinnedEntries = chatProjects.map(toEntry);
+  const repoEntries = repoProjects.map(toEntry);
   const scratchEntry = scratchProject
     ? { key: keyOf(scratchProject), project: scratchProject, label: gt`Chat (no repo)` }
     : null;
-  const selectableEntries = scratchEntry ? [...repoEntries, scratchEntry] : repoEntries;
+  const selectableEntries = [
+    ...pinnedEntries,
+    ...repoEntries,
+    ...(scratchEntry ? [scratchEntry] : []),
+  ];
   const selectedEntry =
     selectableEntries.find((entry) => entry.key === storedProjectKey) ??
-    repoEntries[0] ??
-    scratchEntry ??
+    selectableEntries[0] ??
     null;
   const project = selectedEntry?.project ?? null;
+  const isChatSelected =
+    project !== null && (isChatProjectTitle(project.title) || isScratch(project));
+  const chatThreads = isChatSelected
+    ? threadShells
+        .filter(
+          (shell) =>
+            shell.environmentId === project.environmentId &&
+            shell.projectId === project.id &&
+            isOpenChatThread(shell),
+        )
+        .map((shell) => ({
+          threadId: shell.id,
+          title: shell.title,
+          updatedAt: shell.updatedAt,
+          runtimeMode: shell.runtimeMode,
+          interactionMode: shell.interactionMode,
+        }))
+    : [];
+  const route: ChatRoute<(typeof chatThreads)[number]> =
+    isChatSelected && prompt.trim().length >= 3
+      ? routeChatPrompt(prompt, chatThreads)
+      : { mode: "new" };
   const canOperate = useEnvironmentScope(
     project?.environmentId ?? null,
     AuthOrchestrationOperateScope,
@@ -201,8 +246,43 @@ export function MochaQuickLaunch(props: {
     if (project === null || selected === null || projectSettings === null) return;
     setLaunching(true);
     setError(null);
-    const threadId = newThreadId();
     const createdAt = new Date().toISOString();
+    const routed = route.mode === "continue" && !forceNew ? route.thread : null;
+    if (routed !== null) {
+      const result = await startTurn({
+        environmentId: project.environmentId,
+        input: {
+          threadId: routed.threadId,
+          message: { messageId: newMessageId(), role: "user", text, attachments: [] },
+          modelSelection: selected.selection,
+          runtimeMode: routed.runtimeMode,
+          interactionMode: routed.interactionMode,
+          createdAt,
+        },
+      });
+      setLaunching(false);
+      if (result._tag === "Failure") {
+        if (!isAtomCommandInterrupted(result)) {
+          const failure = squashAtomCommandFailure(result);
+          setError(failure instanceof Error ? failure.message : gt`Message not sent.`);
+        }
+        return;
+      }
+      recordChatRouteDecision({
+        prompt: text,
+        matchedThreadId: routed.threadId,
+        matchedTitle: routed.title,
+        outcome: "routed",
+      });
+      setPrompt("");
+      setForceNew(false);
+      await navigate({
+        to: "/$environmentId/$threadId",
+        params: buildThreadRouteParams(scopeThreadRef(project.environmentId, routed.threadId)),
+      });
+      return;
+    }
+    const threadId = newThreadId();
     const title = deriveThreadTitleSeed({ text, attachments: [] });
     const result = await startTurn({
       environmentId: project.environmentId,
@@ -236,7 +316,17 @@ export function MochaQuickLaunch(props: {
       }
       return;
     }
+    if (isChatSelected) {
+      const declined = route.mode === "continue" ? route.thread : null;
+      recordChatRouteDecision({
+        prompt: text,
+        matchedThreadId: declined?.threadId ?? null,
+        matchedTitle: declined?.title ?? null,
+        outcome: declined !== null ? "overridden-to-new" : "new",
+      });
+    }
     setPrompt("");
+    setForceNew(false);
     await navigate({
       to: "/$environmentId/$threadId",
       params: buildThreadRouteParams(scopeThreadRef(project.environmentId, threadId)),
@@ -247,7 +337,7 @@ export function MochaQuickLaunch(props: {
     <form
       aria-label={gt`Start a thread`}
       className={cn(
-        "flex min-w-0 items-center gap-2 rounded border border-border px-3 py-2",
+        "flex min-w-0 flex-col gap-1 rounded border border-border px-3 py-2",
         !sim && "bg-card",
       )}
       style={sim ? { backgroundColor: "#1b1b1b" } : undefined}
@@ -256,151 +346,201 @@ export function MochaQuickLaunch(props: {
         void launch();
       }}
     >
-      <div className="flex min-w-0 max-w-44 shrink overflow-hidden">
-        <Select
-          value={selectedEntry?.key ?? ""}
-          disabled={selectableEntries.length === 0}
-          onValueChange={(nextKey) => {
-            if (!nextKey) return;
-            setStoredProjectKey(nextKey);
-            setPickedModel(null);
-          }}
-        >
-          <SelectTrigger
-            variant="ghost"
-            size="compact"
-            aria-label={gt`Project`}
-            className="w-full min-w-0"
+      <div className="flex min-w-0 items-center gap-2">
+        <div className="flex min-w-0 max-w-44 shrink overflow-hidden">
+          <Select
+            value={selectedEntry?.key ?? ""}
+            disabled={selectableEntries.length === 0}
+            onValueChange={(nextKey) => {
+              if (!nextKey) return;
+              setStoredProjectKey(nextKey);
+              setPickedModel(null);
+              setForceNew(false);
+            }}
           >
-            <SelectValue>
-              <span className="block truncate font-mono text-xs">
-                {selectedEntry?.label ?? gt`No projects`}
-              </span>
-            </SelectValue>
-          </SelectTrigger>
-          <SelectPopup alignItemWithTrigger={false} matchTriggerWidth={false}>
-            {repoEntries.length > 0 ? (
-              <SelectGroup>
-                <SelectGroupLabel>
-                  <T>Projects</T>
-                </SelectGroupLabel>
-                {repoEntries.map((entry) => (
-                  <SelectItem key={entry.key} value={entry.key}>
-                    <span className="truncate font-mono text-xs">{entry.label}</span>
-                  </SelectItem>
-                ))}
-              </SelectGroup>
-            ) : null}
-            {scratchEntry !== null ? (
-              <>
-                {repoEntries.length > 0 ? <SelectSeparator /> : null}
+            <SelectTrigger
+              variant="ghost"
+              size="compact"
+              aria-label={gt`Project`}
+              className="w-full min-w-0"
+            >
+              <SelectValue>
+                <span className="block truncate font-mono text-xs">
+                  {selectedEntry?.label ?? gt`No projects`}
+                </span>
+              </SelectValue>
+            </SelectTrigger>
+            <SelectPopup alignItemWithTrigger={false} matchTriggerWidth={false}>
+              {pinnedEntries.length > 0 ? (
                 <SelectGroup>
                   <SelectGroupLabel>
-                    <T>Scratch</T>
+                    <T>Pinned</T>
                   </SelectGroupLabel>
-                  <SelectItem value={scratchEntry.key}>
-                    <span className="truncate font-mono text-xs">{scratchEntry.label}</span>
-                  </SelectItem>
+                  {pinnedEntries.map((entry) => (
+                    <SelectItem key={entry.key} value={entry.key}>
+                      <span className="truncate font-mono text-xs">{entry.label}</span>
+                    </SelectItem>
+                  ))}
                 </SelectGroup>
-              </>
-            ) : null}
-          </SelectPopup>
-        </Select>
-      </div>
-      <span aria-hidden className="h-4 w-px shrink-0 bg-border" />
-      <div className="flex min-w-0 max-w-56 shrink overflow-hidden">
-        <Select
-          value={selected?.key ?? ""}
-          disabled={options.length === 0}
-          onValueChange={(nextKey) => {
-            if (!nextKey) return;
-            setPickedModel(nextKey);
-          }}
-        >
-          <SelectTrigger
-            variant="ghost"
-            size="compact"
-            aria-label={gt`Model`}
-            className="w-full min-w-0"
+              ) : null}
+              {pinnedEntries.length > 0 && repoEntries.length > 0 ? <SelectSeparator /> : null}
+              {repoEntries.length > 0 ? (
+                <SelectGroup>
+                  <SelectGroupLabel>
+                    <T>Projects</T>
+                  </SelectGroupLabel>
+                  {repoEntries.map((entry) => (
+                    <SelectItem key={entry.key} value={entry.key}>
+                      <span className="truncate font-mono text-xs">{entry.label}</span>
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              ) : null}
+              {scratchEntry !== null ? (
+                <>
+                  {pinnedEntries.length + repoEntries.length > 0 ? <SelectSeparator /> : null}
+                  <SelectGroup>
+                    <SelectGroupLabel>
+                      <T>Scratch</T>
+                    </SelectGroupLabel>
+                    <SelectItem value={scratchEntry.key}>
+                      <span className="truncate font-mono text-xs">{scratchEntry.label}</span>
+                    </SelectItem>
+                  </SelectGroup>
+                </>
+              ) : null}
+            </SelectPopup>
+          </Select>
+        </div>
+        <span aria-hidden className="h-4 w-px shrink-0 bg-border" />
+        <div className="flex min-w-0 max-w-56 shrink overflow-hidden">
+          <Select
+            value={selected?.key ?? ""}
+            disabled={options.length === 0}
+            onValueChange={(nextKey) => {
+              if (!nextKey) return;
+              setPickedModel(nextKey);
+            }}
           >
-            <SelectValue>
-              {selected ? (
-                <span className="flex min-w-0 items-center gap-1.5 font-mono text-xs">
-                  <ModelSquare family={selected.family} />
-                  <span className="truncate">{selected.shortLabel}</span>
-                </span>
-              ) : (
-                <span className="font-mono text-xs">{gt`No models`}</span>
-              )}
-            </SelectValue>
-          </SelectTrigger>
-          <SelectPopup alignItemWithTrigger={false} matchTriggerWidth={false}>
-            {options.map((option) => (
-              <SelectItem key={option.key} value={option.key}>
-                <span className="flex min-w-0 items-center justify-between gap-3 font-mono text-xs">
-                  <span className="inline-flex min-w-0 items-center gap-2">
-                    <ModelSquare family={option.family} />
-                    <span className="truncate">{option.menuLabel}</span>
+            <SelectTrigger
+              variant="ghost"
+              size="compact"
+              aria-label={gt`Model`}
+              className="w-full min-w-0"
+            >
+              <SelectValue>
+                {selected ? (
+                  <span className="flex min-w-0 items-center gap-1.5 font-mono text-xs">
+                    <ModelSquare family={selected.family} />
+                    <span className="truncate">{selected.shortLabel}</span>
                   </span>
-                  {option.badge ? (
-                    <span
-                      className={cn(
-                        "shrink-0 tabular-nums text-2xs",
-                        option.badge === "OUT" ? "text-destructive" : "text-muted-foreground",
-                      )}
-                    >
-                      {option.badge}
+                ) : (
+                  <span className="font-mono text-xs">{gt`No models`}</span>
+                )}
+              </SelectValue>
+            </SelectTrigger>
+            <SelectPopup alignItemWithTrigger={false} matchTriggerWidth={false}>
+              {options.map((option) => (
+                <SelectItem key={option.key} value={option.key}>
+                  <span className="flex min-w-0 items-center justify-between gap-3 font-mono text-xs">
+                    <span className="inline-flex min-w-0 items-center gap-2">
+                      <ModelSquare family={option.family} />
+                      <span className="truncate">{option.menuLabel}</span>
                     </span>
-                  ) : null}
-                </span>
-              </SelectItem>
-            ))}
-          </SelectPopup>
-        </Select>
-      </div>
-      {selected?.badge ? (
-        <span
+                    {option.badge ? (
+                      <span
+                        className={cn(
+                          "shrink-0 tabular-nums text-2xs",
+                          option.badge === "OUT" ? "text-destructive" : "text-muted-foreground",
+                        )}
+                      >
+                        {option.badge}
+                      </span>
+                    ) : null}
+                  </span>
+                </SelectItem>
+              ))}
+            </SelectPopup>
+          </Select>
+        </div>
+        {selected?.badge ? (
+          <span
+            className={cn(
+              MOCHA_MONO_LABEL,
+              "shrink-0",
+              selected.badge === "OUT" && "text-destructive",
+            )}
+            aria-label={gt`Quota used`}
+          >
+            {selected.badge}
+          </span>
+        ) : null}
+        <span aria-hidden className="h-4 w-px shrink-0 bg-border" />
+        <input
+          ref={props.inputRef}
+          value={prompt}
+          disabled={launching}
+          onChange={(event) => {
+            setPrompt(event.currentTarget.value);
+            setError(null);
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") event.currentTarget.blur();
+          }}
+          placeholder={gt`Start a thread…`}
+          aria-label={gt`Prompt`}
+          className="h-7 min-w-24 flex-1 bg-transparent px-1.5 font-mono text-xs text-foreground outline-none placeholder:text-placeholder"
+        />
+        {error !== null ? (
+          <span role="alert" className="min-w-0 max-w-48 shrink truncate text-xs text-destructive">
+            {error}
+          </span>
+        ) : null}
+        <button
+          type="submit"
+          disabled={disabled || launching || prompt.trim() === ""}
           className={cn(
             MOCHA_MONO_LABEL,
-            "shrink-0",
-            selected.badge === "OUT" && "text-destructive",
+            "h-7 shrink-0 cursor-pointer rounded-(--control-radius) bg-primary px-2.5 text-primary-foreground outline-none transition-opacity duration-200 hover:opacity-90 focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
           )}
-          aria-label={gt`Quota used`}
         >
-          {selected.badge}
-        </span>
+          {launching ? <T>Launching</T> : <T>Launch</T>}
+        </button>
+      </div>
+      {route.mode === "continue" ? (
+        <div className="flex min-w-0 items-center gap-2 whitespace-nowrap px-1">
+          {forceNew ? (
+            <span className={cn(MOCHA_MONO_LABEL, "shrink-0")}>
+              <T>New chat thread</T>
+            </span>
+          ) : (
+            <>
+              <span className={cn(MOCHA_MONO_LABEL, "shrink-0")}>
+                <T>Auto →</T>
+              </span>
+              <span className="min-w-0 truncate font-mono text-2xs text-foreground">
+                {route.thread.title}
+              </span>
+            </>
+          )}
+          <button
+            type="button"
+            onClick={() => setForceNew(!forceNew)}
+            className={cn(
+              MOCHA_MONO_LABEL,
+              "ml-auto shrink-0 cursor-pointer outline-none transition-colors duration-200 hover:text-foreground focus-visible:text-foreground",
+            )}
+          >
+            {forceNew ? (
+              <T>
+                Route to <Var>{shortTitle(route.thread.title)}</Var>
+              </T>
+            ) : (
+              <T>New thread</T>
+            )}
+          </button>
+        </div>
       ) : null}
-      <span aria-hidden className="h-4 w-px shrink-0 bg-border" />
-      <input
-        ref={props.inputRef}
-        value={prompt}
-        disabled={launching}
-        onChange={(event) => {
-          setPrompt(event.currentTarget.value);
-          setError(null);
-        }}
-        onKeyDown={(event) => {
-          if (event.key === "Escape") event.currentTarget.blur();
-        }}
-        placeholder={gt`Start a thread…`}
-        aria-label={gt`Prompt`}
-        className="h-7 min-w-24 flex-1 bg-transparent px-1.5 font-mono text-xs text-foreground outline-none placeholder:text-placeholder"
-      />
-      {error !== null ? (
-        <span role="alert" className="min-w-0 max-w-48 shrink truncate text-xs text-destructive">
-          {error}
-        </span>
-      ) : null}
-      <button
-        type="submit"
-        disabled={disabled || launching || prompt.trim() === ""}
-        className={cn(
-          MOCHA_MONO_LABEL,
-          "h-7 shrink-0 cursor-pointer rounded-(--control-radius) bg-primary px-2.5 text-primary-foreground outline-none transition-opacity duration-200 hover:opacity-90 focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
-        )}
-      >
-        {launching ? <T>Launching</T> : <T>Launch</T>}
-      </button>
     </form>
   );
 }
