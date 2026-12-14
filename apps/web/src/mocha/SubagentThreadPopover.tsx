@@ -1,4 +1,9 @@
-import { scopeThreadShell } from "@t3tools/client-runtime/state/models";
+import { useAtomValue } from "@effect/atom-react";
+import { arrayElementsEqual, threadKey } from "@t3tools/client-runtime/state/entities";
+import {
+  scopeThreadShell,
+  type EnvironmentThreadShell,
+} from "@t3tools/client-runtime/state/models";
 import {
   resolveThreadListStatus,
   type ThreadListStatus,
@@ -6,6 +11,7 @@ import {
 import type { ScopedThreadRef } from "@t3tools/contracts";
 import { useNavigate } from "@tanstack/react-router";
 import * as DateTime from "effect/DateTime";
+import { Atom } from "effect/reactivity";
 import { useGT } from "gt-react";
 import { GitForkIcon } from "lucide-react";
 import { useState, type CSSProperties, type SyntheticEvent } from "react";
@@ -13,11 +19,17 @@ import { useState, type CSSProperties, type SyntheticEvent } from "react";
 import { Popover, PopoverPopup, PopoverTrigger } from "../components/ui/popover";
 import { useNowMinute } from "../hooks/useNowMinute";
 import { cn } from "../lib/utils";
-import { useDescendantSubagentShells } from "../state/entities";
+import { useDescendantSubagentShells, useQuietThreadProjection } from "../state/entities";
+import { orchestrationEnvironment } from "../state/orchestration";
+import { useEnvironmentQuery } from "../state/query";
+import { environmentThreadShells } from "../state/threads";
+import { revealThreadPopout } from "../threadPopoutStore";
 import { SIM_FAILED_HUE } from "./simThreadStatus.logic";
 import {
   compactAgeLabel,
   filterSubagents,
+  mergeDescendantShells,
+  omittedSubagentInputs,
   subagentCountLabel,
   summarizeSubagents,
   type SubagentChildEntry,
@@ -33,18 +45,78 @@ const ROW_GUARDS = {
   onContextMenu: stop,
 };
 
+const EMPTY_DELEGATED: ReadonlyArray<EnvironmentThreadShell> = [];
+
+// Tasks linked environments run for a parent, by the parent's thread key. One scan serves every row.
+const delegatedChildrenByParentAtom = Atom.make((get) => {
+  const byParent = new Map<string, EnvironmentThreadShell[]>();
+  for (const shell of get(environmentThreadShells.quietThreadShellsAtom)) {
+    if (!shell.delegatedFrom) continue;
+    const key = threadKey(shell.delegatedFrom);
+    byParent.set(key, [...(byParent.get(key) ?? []), shell]);
+  }
+  return byParent;
+}).pipe(Atom.withLabel("mocha-delegated-children-by-parent"));
+
+const delegatedChildShellsAtomFamily = Atom.family((key: string) => {
+  let previous = EMPTY_DELEGATED;
+  return Atom.make((get) => {
+    const next = get(delegatedChildrenByParentAtom).get(key) ?? EMPTY_DELEGATED;
+    if (arrayElementsEqual(previous, next)) return previous;
+    previous = next;
+    return next;
+  }).pipe(Atom.withLabel(`mocha-delegated-child-shells:${key}`));
+});
+
 /** Click-to-inspect chip for a sidebar row's subagent threads; renders nothing without any. */
 export function SubagentThreadPopover(props: {
   parentRef: ScopedThreadRef;
   /** The shell's running count; covers provider subagents that have no child thread to list. */
   runningCount: number;
+  /**
+   * The parent's projection is already subscribed (its thread is on screen), so reading it here
+   * opens no stream. Its subagent records name idle children the shells leave out.
+   */
+  projectionLoaded: boolean;
 }) {
-  const shells = useDescendantSubagentShells(props.parentRef);
+  const { environmentId, threadId } = props.parentRef;
+  const liveShells = useDescendantSubagentShells(props.parentRef);
+  const delegatedShells = useAtomValue(delegatedChildShellsAtomFamily(threadKey(props.parentRef)));
+  const projection = useQuietThreadProjection(props.projectionLoaded ? props.parentRef : null);
   const [open, setOpen] = useState(false);
   const [filter, setFilter] = useState<SubagentFilter>("all");
+  // Idle children are omitted from the shell; load the family only while the popover is open.
+  const family = useEnvironmentQuery(
+    open ? orchestrationEnvironment.threadFamily({ environmentId, input: { threadId } }) : null,
+  );
   const navigate = useNavigate();
   const gt = useGT();
-  if (shells.length === 0) {
+  const shells = mergeDescendantShells(threadId, liveShells, family.data?.threads ?? []);
+  const omitted = omittedSubagentInputs(
+    environmentId,
+    projection?.projection.subagents ?? [],
+    new Set(shells.map((shell) => shell.id)),
+  );
+  const inputs = [
+    ...shells.map((shell) => ({
+      environmentId,
+      threadId: shell.id,
+      title: shell.title,
+      status: resolveThreadListStatus(scopeThreadShell(environmentId, shell)),
+      updatedAt: DateTime.formatIso(shell.updatedAt),
+      modelIds: [shell.modelSelection.model, shell.modelSelection.instanceId],
+    })),
+    ...delegatedShells.map((shell) => ({
+      environmentId: shell.environmentId,
+      threadId: shell.id,
+      title: shell.title,
+      status: resolveThreadListStatus(shell),
+      updatedAt: shell.updatedAt,
+      modelIds: [shell.modelSelection.model, shell.modelSelection.instanceId],
+    })),
+    ...omitted.map((input) => ({ ...input, title: input.title || gt`Subagent` })),
+  ];
+  if (inputs.length === 0) {
     if (props.runningCount === 0) return null;
     const runningLabel = gt`${{ count: props.runningCount }} subagents running`;
     return (
@@ -58,16 +130,8 @@ export function SubagentThreadPopover(props: {
       </span>
     );
   }
-  const summary = summarizeSubagents(
-    shells.map((shell) => ({
-      environmentId: props.parentRef.environmentId,
-      threadId: shell.id,
-      title: shell.title,
-      status: resolveThreadListStatus(scopeThreadShell(props.parentRef.environmentId, shell)),
-      updatedAt: DateTime.formatIso(shell.updatedAt),
-      modelIds: [shell.modelSelection.model, shell.modelSelection.instanceId],
-    })),
-  );
+  const summary = summarizeSubagents(inputs);
+  const loadingIdle = open && family.isPending && family.data === null;
   const lead = summary.children[0];
   const live = summary.attentionCount + summary.runningCount;
   const showFilter = live > 0 && live < summary.totalCount;
@@ -80,6 +144,8 @@ export function SubagentThreadPopover(props: {
 
   const openChild = (child: SubagentChildEntry) => {
     setOpen(false);
+    if (revealThreadPopout({ environmentId: child.environmentId, threadId: child.threadId }))
+      return;
     void navigate({
       to: "/$environmentId/$threadId",
       params: { environmentId: child.environmentId, threadId: child.threadId },
@@ -165,6 +231,11 @@ export function SubagentThreadPopover(props: {
             </li>
           ))}
         </ul>
+        {loadingIdle ? (
+          <p className="px-1 pt-1 font-mono text-3xs text-muted-foreground/75 uppercase tracking-wide">
+            {gt`Loading idle subagents…`}
+          </p>
+        ) : null}
       </PopoverPopup>
     </Popover>
   );

@@ -1,4 +1,5 @@
 import { EnvironmentId, ThreadId } from "@t3tools/contracts";
+import * as DateTime from "effect/DateTime";
 import { describe, expect, it } from "vite-plus/test";
 
 import { SIM_MODEL_HUES, SIM_NEUTRAL_HUE } from "./simThreadStatus.logic";
@@ -6,6 +7,8 @@ import {
   compactAgeLabel,
   EMPTY_SUBAGENT_SUMMARY,
   filterSubagents,
+  mergeDescendantShells,
+  omittedSubagentInputs,
   subagentCountLabel,
   summarizeSubagents,
   type SubagentChildInput,
@@ -100,5 +103,96 @@ describe("labels", () => {
     [50 * 3_600_000, "2d"],
   ])("%i ms ago reads %s", (ago, label) => {
     expect(compactAgeLabel(1_000_000_000 - ago, 1_000_000_000)).toBe(label);
+  });
+});
+
+const shell = (
+  id: string,
+  parent: string | null,
+  relationshipToParent: "fork" | "subagent" | null = "subagent",
+  source = "live",
+) => ({
+  id: ThreadId.make(id),
+  source,
+  lineage: {
+    parentThreadId: parent === null ? null : ThreadId.make(parent),
+    relationshipToParent,
+  },
+});
+
+describe("mergeDescendantShells", () => {
+  const parent = ThreadId.make("parent");
+
+  it("returns the live shells untouched without a family", () => {
+    const live = [shell("a", "parent")];
+    expect(mergeDescendantShells(parent, live, [])).toBe(live);
+  });
+
+  it("adds idle family children and nested ones, keeping live data on duplicates", () => {
+    const merged = mergeDescendantShells(
+      parent,
+      [shell("a", "parent")],
+      [
+        shell("root", null, null, "family"),
+        shell("parent", "root", "subagent", "family"),
+        shell("a", "parent", "subagent", "family"),
+        shell("b", "parent", "subagent", "family"),
+        shell("b-child", "b", "subagent", "family"),
+        shell("sibling", "root", "subagent", "family"),
+        shell("fork", "parent", "fork", "family"),
+        shell("fork-child", "fork", "subagent", "family"),
+      ],
+    );
+    expect(merged.map((entry) => [entry.id, entry.source])).toEqual([
+      ["a", "live"],
+      ["b", "family"],
+      ["b-child", "family"],
+    ]);
+  });
+});
+
+describe("omittedSubagentInputs", () => {
+  const environmentId = EnvironmentId.make("env");
+  const agent = (
+    childThreadId: string | null,
+    overrides: Partial<Parameters<typeof omittedSubagentInputs>[1][number]> = {},
+  ): Parameters<typeof omittedSubagentInputs>[1][number] => ({
+    childThreadId: childThreadId === null ? null : ThreadId.make(childThreadId),
+    title: null,
+    prompt: "Review the diff\nwith care",
+    status: "completed",
+    updatedAt: DateTime.makeUnsafe("2026-12-14T10:00:00Z"),
+    model: "claude-opus-5-5",
+    ...overrides,
+  });
+
+  it("lists children the shells omit, newest record per child, as cached fallback rows", () => {
+    const inputs = omittedSubagentInputs(
+      environmentId,
+      [
+        agent("idle", { title: "First pass", status: "running" }),
+        agent("idle", { title: "Follow-up", status: "completed" }),
+        agent("listed"),
+        agent(null, { status: "running" }),
+        agent("failed", { status: "failed" }),
+      ],
+      new Set([ThreadId.make("listed")]),
+    );
+    expect(inputs.map((input) => [input.threadId, input.title, input.status])).toEqual([
+      ["idle", "Follow-up", "ready"],
+      ["failed", "Review the diff", "failed"],
+    ]);
+    expect(summarizeSubagents(inputs).totalCount).toBe(2);
+    expect(subagentCountLabel(summarizeSubagents(inputs))).toBe("2");
+  });
+
+  it("skips tasks delegated to a linked environment", () => {
+    const remoteChild = {
+      environmentId: EnvironmentId.make("other"),
+      threadId: ThreadId.make("remote"),
+    } as unknown as NonNullable<Parameters<typeof omittedSubagentInputs>[1][number]["remoteChild"]>;
+    expect(
+      omittedSubagentInputs(environmentId, [agent("remote", { remoteChild })], new Set()),
+    ).toEqual([]);
   });
 });

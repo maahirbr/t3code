@@ -1436,7 +1436,11 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
 
   const mutedGlyph = <MutedThreadGlyph threadRef={threadRef} />; // mocha-layer: mute
   const subagentPopover = (
-    <SubagentThreadPopover parentRef={threadRef} runningCount={thread.runningSubagentCount ?? 0} />
+    <SubagentThreadPopover
+      parentRef={threadRef}
+      runningCount={thread.runningSubagentCount ?? 0}
+      projectionLoaded={props.isRouteThread}
+    />
   ); // mocha-layer: subagents
   const hostPressureIcon = (
     <SidebarThreadHostPressureIcon environmentId={thread.environmentId} threadId={thread.id} />

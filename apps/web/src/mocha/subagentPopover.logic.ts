@@ -1,5 +1,11 @@
 import type { ThreadListStatus } from "@t3tools/client-runtime/state/thread-status";
-import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
+import type {
+  EnvironmentId,
+  OrchestrationV2AppThreadLineage,
+  OrchestrationV2Subagent,
+  ThreadId,
+} from "@t3tools/contracts";
+import * as DateTime from "effect/DateTime";
 
 import {
   resolveSimModelFamily,
@@ -115,4 +121,91 @@ export function compactAgeLabel(updatedAtMs: number, nowMs: number): string {
   const hours = Math.floor(minutes / 60);
   if (hours < 24) return `${hours}h`;
   return `${Math.floor(hours / 24)}d`;
+}
+
+interface LineageShell {
+  readonly id: ThreadId;
+  readonly lineage: Pick<
+    OrchestrationV2AppThreadLineage,
+    "parentThreadId" | "relationshipToParent"
+  >;
+}
+
+/**
+ * Live descendant shells plus a fetched thread family, deduplicated with live data winning, kept
+ * to threads whose subagent chain reaches the parent. The family also holds the root, forks and
+ * siblings, which this drops.
+ */
+export function mergeDescendantShells<S extends LineageShell>(
+  parentThreadId: ThreadId,
+  live: ReadonlyArray<S>,
+  family: ReadonlyArray<S>,
+): ReadonlyArray<S> {
+  if (family.length === 0) return live;
+  const byId = new Map<ThreadId, S>();
+  for (const shell of [...live, ...family]) if (!byId.has(shell.id)) byId.set(shell.id, shell);
+  const isDescendant = (shell: S) => {
+    const seen = new Set<ThreadId>();
+    let current: S | undefined = shell;
+    while (current !== undefined && !seen.has(current.id)) {
+      seen.add(current.id);
+      const { parentThreadId: next, relationshipToParent } = current.lineage;
+      if (relationshipToParent !== "subagent" || next === null) return false;
+      if (next === parentThreadId) return true;
+      current = byId.get(next);
+    }
+    return false;
+  };
+  return [...byId.values()].filter((shell) => shell.id !== parentThreadId && isDescendant(shell));
+}
+
+type ProjectionSubagent = Pick<
+  OrchestrationV2Subagent,
+  | "childThreadId"
+  | "remoteChild"
+  | "title"
+  | "prompt"
+  | "status"
+  | "updatedAt"
+  | "model"
+  | "executedModel"
+>;
+
+const PROJECTION_STATUS: Record<OrchestrationV2Subagent["status"], ThreadListStatus> = {
+  idle: "ready",
+  pending: "preparing",
+  running: "working",
+  waiting: "waiting",
+  completed: "ready",
+  failed: "failed",
+  cancelled: "ready",
+  interrupted: "ready",
+};
+
+/**
+ * Child threads a loaded parent projection names but no shell lists (snapshots omit idle
+ * subagents). The title is empty when the record has none; the view supplies a fallback.
+ */
+export function omittedSubagentInputs(
+  environmentId: EnvironmentId,
+  subagents: ReadonlyArray<ProjectionSubagent>,
+  listedThreadIds: ReadonlySet<ThreadId>,
+): ReadonlyArray<SubagentChildInput> {
+  const byChild = new Map<ThreadId, SubagentChildInput>();
+  // Follow-ups reuse a child thread; the newest record describes it.
+  for (const agent of subagents) {
+    const threadId = agent.childThreadId;
+    if (threadId === null || agent.remoteChild !== undefined || listedThreadIds.has(threadId)) {
+      continue;
+    }
+    byChild.set(threadId, {
+      environmentId,
+      threadId,
+      title: agent.title?.trim() || agent.prompt.split("\n", 1)[0]!.trim(),
+      status: PROJECTION_STATUS[agent.status],
+      updatedAt: DateTime.formatIso(agent.updatedAt),
+      modelIds: [agent.executedModel, agent.model],
+    });
+  }
+  return [...byChild.values()];
 }
