@@ -1,27 +1,40 @@
 <p align="center">
-  <a href="https://t3.codes">
-    <img src="./assets/prod/t3-black-web-icon-192x192.png" width="80" height="80" alt="T3 Code logo" />
+  <a href="https://mocha.kagaz.page">
+    <img src="./.github/mocha/mocha-lockup.svg" width="240" alt="Mocha paw mark and wordmark" />
   </a>
 </p>
 
-<h1 align="center">T3 Code</h1>
+<h1 align="center">Mocha</h1>
 
-<p align="center">The open-source control plane for coding agents.</p>
-
-<p align="center">
-  <a href="https://t3.codes/download"><strong>Download</strong></a> ·
-  <a href="https://apps.apple.com/us/app/t3-code-remote-claude-more/id6787819824">iOS</a> ·
-  <a href="https://play.google.com/store/apps/details?id=com.t3tools.t3code">Android</a> ·
-  <a href="https://app.t3.codes">Web</a> ·
-  <a href="./docs/README.md">Docs</a> ·
-  <a href="https://discord.gg/jn4EGJjrvv">Discord</a>
-</p>
+<p align="center">A custom frontend for running a lot of coding agent threads at once.</p>
 
 <p align="center">
-  <a href="https://t3.codes">
-    <img src="./.github/readme/hero.webp" width="100%" alt="T3 Code on desktop with a finished Claude thread, next to the phone app asking to approve a command from Codex" />
-  </a>
+  <a href="https://mocha.kagaz.page"><strong>Site</strong></a> ·
+  <a href="https://github.com/maahirbr/t3code/releases/latest">Download</a> ·
+  <a href="./MOCHA.md">Features and setup</a>
 </p>
+
+> **Unofficial.** Mocha is an unofficial custom frontend and fork based on the MIT-licensed [T3 Code](https://github.com/pingdotgg/t3code) source code. It is not affiliated with, endorsed by, or maintained by T3 Tools, Inc. See [TRADEMARK.md](./TRADEMARK.md).
+
+<p align="center">
+  <img src="./.github/mocha/mocha-home.webp" width="100%" alt="Mocha Home with two running threads, the Launch deck, today's momentum and quota bars in the sidebar" />
+</p>
+
+Mocha adds a home desk for your agent threads: what needs you, what is running, what is ready to review. It also adds Quick Launch, per-thread mute, quota bars, inline subagents, an app deck and a dark HEX x Sim look. [MOCHA.md](./MOCHA.md) has the full list.
+
+## Quick install
+
+Mocha runs inside the T3 Code desktop app as a custom frontend. Download `mocha-frontend.tar.gz` from the [latest release](https://github.com/maahirbr/t3code/releases/latest), then:
+
+```bash
+mkdir -p ~/.t3/frontends/mocha && tar -xzf mocha-frontend.tar.gz -C ~/.t3/frontends/mocha
+```
+
+Open T3 Code, go to **Settings > Custom Frontend**, pick `~/.t3/frontends/mocha`, then press `Cmd+R`. To build from source, see [MOCHA.md](./MOCHA.md#build-from-source).
+
+## Built on T3 Code
+
+Mocha is built on [T3 Code](https://github.com/pingdotgg/t3code) by T3 Tools, Inc., the open-source control plane for coding agents, released under the [MIT License](./LICENSE). The rest of this file is the upstream T3 Code README, kept for reference. Its install links point to the official T3 Code app, not to Mocha.
 
 T3 Code runs the coding agents on your machine and gives them one fast interface. Start a thread at your desk, then approve the next step from your phone.
 
