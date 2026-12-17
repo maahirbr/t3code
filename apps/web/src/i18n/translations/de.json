@@ -23729,5 +23729,7 @@
   "4aa738d45c696590": "Noch keine abgeschlossene Runde mit Dateiänderungen",
   "3588af691d024ca6": "Keine Dateiänderungen in dieser Runde",
   "f71ceb4ea6637473": "Abschnitte vom Agenten",
-  "ce767f7d5332dc6d": "Der Patch wurde an seiner Größengrenze abgeschnitten, daher ist diese Prüfung unvollständig."
+  "ce767f7d5332dc6d": "Der Patch wurde an seiner Größengrenze abgeschnitten, daher ist diese Prüfung unvollständig.",
+  "0c0cb1733ea9e9ed": [["count"], " für die nächste Nachricht vorgemerkt. Thread öffnen"],
+  "8b276c8eecc61ac3": [["count"], " vorgemerkt"]
 }

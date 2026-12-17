@@ -23669,5 +23669,7 @@
   "4aa738d45c696590": "Ainda não há turno concluído com arquivos alterados",
   "3588af691d024ca6": "Nenhum arquivo alterado neste turno",
   "f71ceb4ea6637473": "Seções do agente",
-  "ce767f7d5332dc6d": "O patch foi cortado no limite de tamanho, então esta revisão está incompleta."
+  "ce767f7d5332dc6d": "O patch foi cortado no limite de tamanho, então esta revisão está incompleta.",
+  "0c0cb1733ea9e9ed": [["count"], " aguardando a próxima mensagem. Abrir o thread"],
+  "8b276c8eecc61ac3": [["count"], " aguardando"]
 }

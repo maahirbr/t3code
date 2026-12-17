@@ -23661,5 +23661,7 @@
   "4aa738d45c696590": "Aún no hay un turno terminado con cambios de archivos",
   "3588af691d024ca6": "Sin cambios de archivos en este turno",
   "f71ceb4ea6637473": "Secciones del agente",
-  "ce767f7d5332dc6d": "El parche se cortó en su límite de tamaño, así que esta revisión está incompleta."
+  "ce767f7d5332dc6d": "El parche se cortó en su límite de tamaño, así que esta revisión está incompleta.",
+  "0c0cb1733ea9e9ed": [["count"], " en espera para el próximo mensaje. Abrir el hilo"],
+  "8b276c8eecc61ac3": [["count"], " en espera"]
 }

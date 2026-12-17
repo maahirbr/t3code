@@ -23771,5 +23771,7 @@
   "4aa738d45c696590": "Aucun tour terminé avec des fichiers modifiés pour l'instant",
   "3588af691d024ca6": "Aucun fichier modifié dans ce tour",
   "f71ceb4ea6637473": "Sections de l'agent",
-  "ce767f7d5332dc6d": "Le patch a été coupé à sa taille limite, cette relecture est donc incomplète."
+  "ce767f7d5332dc6d": "Le patch a été coupé à sa taille limite, cette relecture est donc incomplète.",
+  "0c0cb1733ea9e9ed": [["count"], " en attente pour le prochain message. Ouvrir le fil"],
+  "8b276c8eecc61ac3": [["count"], " en attente"]
 }

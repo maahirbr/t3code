@@ -23361,5 +23361,7 @@
   "4aa738d45c696590": "No finished turn with file changes yet",
   "3588af691d024ca6": "No file changes in this turn",
   "f71ceb4ea6637473": "Sections by the agent",
-  "ce767f7d5332dc6d": "The patch was cut off at its size limit, so this review is incomplete."
+  "ce767f7d5332dc6d": "The patch was cut off at its size limit, so this review is incomplete.",
+  "0c0cb1733ea9e9ed": [["count"], " held for the next message. Open the thread"],
+  "8b276c8eecc61ac3": [["count"], " held"]
 }

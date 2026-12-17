@@ -29,6 +29,7 @@ import {
   type RunningItem,
 } from "./mochaHome.logic";
 import { MochaBroadcastText } from "./MochaBroadcastUi";
+import { MochaHeldMark } from "./MochaHeldMark";
 import { useMochaLook } from "./mochaLook";
 import {
   deriveFailedReleases,
@@ -288,22 +289,29 @@ function ProjectCardView(props: {
       {card.running.length > 0 ? (
         <RunLanes items={card.running} onOpen={props.onOpen} />
       ) : (
-        <button
-          type="button"
-          onClick={() => props.onOpen(card.newest)}
-          className={cn(
-            QUIET,
-            "grid w-full cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-x-(--mocha-space-body) gap-y-(--mocha-space-mark) text-left text-sm text-muted-foreground",
-          )}
-        >
-          <span className="truncate">
-            <MochaBroadcastText text={card.newest.title} />
-          </span>
-          <span className={MOCHA_MONO_LABEL}>
-            {formatWaiting(minutesBetween(card.lastActivity, props.now))}
-          </span>
-          {isIdleCard(card, props.now) ? <WhereWasI thread={card.newest} /> : null}
-        </button>
+        <div className="flex min-w-0 items-start gap-(--mocha-space-row)">
+          <button
+            type="button"
+            onClick={() => props.onOpen(card.newest)}
+            className={cn(
+              QUIET,
+              "grid w-full cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-x-(--mocha-space-body) gap-y-(--mocha-space-mark) text-left text-sm text-muted-foreground",
+            )}
+          >
+            <span className="truncate">
+              <MochaBroadcastText text={card.newest.title} />
+            </span>
+            <span className={MOCHA_MONO_LABEL}>
+              {formatWaiting(minutesBetween(card.lastActivity, props.now))}
+            </span>
+            {isIdleCard(card, props.now) ? <WhereWasI thread={card.newest} /> : null}
+          </button>
+          <MochaHeldMark
+            threadRef={{ environmentId: card.newest.environmentId, threadId: card.newest.threadId }}
+            onOpen={() => props.onOpen(card.newest)}
+            className="mt-0.5"
+          />
+        </div>
       )}
       <MochaSettleNote projectKey={card.project.key} threads={props.threads} />
       {card.momentum.squares.length > 0 || card.failedCi !== null ? (

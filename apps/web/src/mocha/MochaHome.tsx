@@ -55,6 +55,7 @@ import { setMochaLook, useMochaLook } from "./mochaLook";
 import { MochaMailPeek } from "./MochaMailPeek";
 import { useNeedsYouActions } from "./MochaNeedsYouActions";
 import { MochaReviewTurnButton } from "./MochaGuidedReview";
+import { MochaHeldMark } from "./MochaHeldMark";
 import { MochaPlannerStrip } from "./MochaPlannerStrip";
 import { MochaProjectCards, MochaReleaseBanner, RunLanes, useGithubFeed } from "./MochaProjects";
 import { MochaQuickLaunch, type QuickLaunchHandle } from "./MochaQuickLaunch";
@@ -225,9 +226,15 @@ function NeedsYouCard(props: {
       <div className="flex items-center gap-(--mocha-space-row)">
         <KindTag kind={kind} hue={hue} />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm text-foreground">
-            <MochaBroadcastText text={thread.title} />
-          </p>
+          <div className="flex min-w-0 items-center gap-(--mocha-space-row)">
+            <p className="min-w-0 truncate text-sm text-foreground">
+              <MochaBroadcastText text={thread.title} />
+            </p>
+            <MochaHeldMark
+              threadRef={{ environmentId: thread.environmentId, threadId: thread.threadId }}
+              onOpen={props.onOpen}
+            />
+          </div>
           {thread.projectName ? (
             <p className={cn(MOCHA_MONO_LABEL, "mt-0.5 truncate")}>{thread.projectName}</p>
           ) : null}
@@ -338,13 +345,22 @@ function ReadyToReviewRows(props: {
               className="size-2 self-center rounded-xs"
               style={{ backgroundColor: item.hue }}
             />
-            <button
-              type="button"
-              onClick={() => props.onOpen(item)}
-              className="min-w-0 cursor-pointer truncate rounded-sm text-left text-sm text-foreground outline-none transition-colors duration-200 hover:text-foreground/80 focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring"
-            >
-              <MochaBroadcastText text={item.thread.title} />
-            </button>
+            <span className="flex min-w-0 items-baseline gap-(--mocha-space-row)">
+              <button
+                type="button"
+                onClick={() => props.onOpen(item)}
+                className="min-w-0 cursor-pointer truncate rounded-sm text-left text-sm text-foreground outline-none transition-colors duration-200 hover:text-foreground/80 focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring"
+              >
+                <MochaBroadcastText text={item.thread.title} />
+              </button>
+              <MochaHeldMark
+                threadRef={{
+                  environmentId: item.thread.environmentId,
+                  threadId: item.thread.threadId,
+                }}
+                onOpen={() => props.onOpen(item)}
+              />
+            </span>
             <span className={cn(MOCHA_MONO_LABEL, "max-w-32 truncate")}>
               {item.thread.projectName ?? ""}
             </span>

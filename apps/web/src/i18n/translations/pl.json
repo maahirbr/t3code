@@ -25340,5 +25340,7 @@
   "4aa738d45c696590": "Nie ma jeszcze zakończonej tury ze zmianami w plikach",
   "3588af691d024ca6": "Brak zmian w plikach w tej turze",
   "f71ceb4ea6637473": "Sekcje od agenta",
-  "ce767f7d5332dc6d": "Patch został ucięty na limicie rozmiaru, więc ten przegląd jest niepełny."
+  "ce767f7d5332dc6d": "Patch został ucięty na limicie rozmiaru, więc ten przegląd jest niepełny.",
+  "0c0cb1733ea9e9ed": ["Wstrzymane do następnej wiadomości: ", ["count"], ". Otwórz wątek"],
+  "8b276c8eecc61ac3": ["Wstrzymane: ", ["count"]]
 }

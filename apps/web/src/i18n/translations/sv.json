@@ -23501,5 +23501,7 @@
   "4aa738d45c696590": "Ingen avslutad omgång med filändringar än",
   "3588af691d024ca6": "Inga filändringar i den här omgången",
   "f71ceb4ea6637473": "Avsnitt från agenten",
-  "ce767f7d5332dc6d": "Patchen kapades vid sin storleksgräns, så den här granskningen är ofullständig."
+  "ce767f7d5332dc6d": "Patchen kapades vid sin storleksgräns, så den här granskningen är ofullständig.",
+  "0c0cb1733ea9e9ed": [["count"], " väntar på nästa meddelande. Öppna tråden"],
+  "8b276c8eecc61ac3": [["count"], " väntar"]
 }
