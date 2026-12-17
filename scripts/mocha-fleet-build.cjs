@@ -11,9 +11,13 @@ const { execFileSync } = require("node:child_process");
 const flags = {};
 for (let i = 2; i < process.argv.length; i++) {
   const [key, inline] = process.argv[i].split("=", 2);
+  if (key === "--allow-stale") {
+    flags["allow-stale"] = true;
+    continue;
+  }
   if (!["--source", "--out", "--fleet"].includes(key)) {
     console.error(
-      "Usage: node scripts/mocha-fleet-build.cjs [--source DIR] [--out DIR] [--fleet DIR]",
+      "Usage: node scripts/mocha-fleet-build.cjs [--source DIR] [--out DIR] [--fleet DIR] [--allow-stale]",
     );
     process.exit(2);
   }
@@ -35,6 +39,28 @@ if (target.startsWith(fleet + path.sep) || target === fleet)
 const html = fs.readFileSync(path.join(source, "index.html"), "utf8");
 if (!html.includes("</head>") || !html.includes('id="root"'))
   throw Error("Unexpected client layout in " + source);
+
+// A build older than the last web or package commit would ship old code under a new commit label.
+function refuseStaleBuild(dist) {
+  if (flags["allow-stale"]) return;
+  const repo = path.join(__dirname, "..");
+  if (path.resolve(dist) !== path.join(repo, "apps/web/dist")) return;
+  const { execFileSync } = require("node:child_process");
+  const committed = Number(
+    execFileSync("git", ["-C", repo, "log", "-1", "--format=%ct", "--", "apps/web", "packages"], {
+      encoding: "utf8",
+    }).trim(),
+  );
+  const built = fs.statSync(path.join(dist, "index.html")).mtimeMs / 1000;
+  if (built < committed) {
+    console.error(
+      "The web build is older than the last commit to apps/web or packages.\n" +
+        "Run (cd apps/web && vp build) first, or pass --allow-stale.",
+    );
+    process.exit(1);
+  }
+}
+refuseStaleBuild(source);
 if (fs.existsSync(target) && !fs.existsSync(path.join(target, marker))) {
   throw Error("Refusing to replace an unknown folder at " + target);
 }
