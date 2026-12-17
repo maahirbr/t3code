@@ -35,7 +35,7 @@ export function emitMochaComposerSend(
 
 /** Dark cockpit: the header trace shows only while the run is live, never while it waits. */
 export function isHeaderTraceVisible(look: MochaLook, status: ThreadListStatus | null): boolean {
-  return look === "sim" && (status === "working" || status === "preparing");
+  return look === "mocha" && (status === "working" || status === "preparing");
 }
 
 export type HeaderTraceEvent = "start" | "finish";

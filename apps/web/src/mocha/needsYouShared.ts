@@ -11,7 +11,7 @@ import { MOCHA_MONO_LABEL } from "./MochaSectionLabel";
 import { isTypingTarget } from "./mochaHome.logic";
 import { isMochaKeybindsOpen } from "./mochaKeybinds";
 
-// HEX x Sim: Opus green marks the one actionable press on the card.
+// Mocha look: Opus green marks the one actionable press on the card.
 export const APPROVE_STYLE = { backgroundColor: "#14e900", color: "#0a0a0a" } as const;
 
 export const NEEDS_YOU_BUTTON =

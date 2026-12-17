@@ -115,10 +115,12 @@ function MochaThreadProjectBody(props: {
                 >
                   <span
                     aria-hidden
-                    data-mocha-sim-status={form}
-                    style={hue === null ? undefined : ({ "--mocha-sim-hue": hue } as CSSProperties)}
+                    data-mocha-mark={form}
+                    style={
+                      hue === null ? undefined : ({ "--mocha-mark-hue": hue } as CSSProperties)
+                    }
                   >
-                    <span data-mocha-sim-dot="" />
+                    <span data-mocha-mark-dot="" />
                   </span>
                   <span className="min-w-0 flex-1 truncate">
                     <MochaBroadcastText text={peer.title} />
@@ -141,7 +143,7 @@ export function MochaThreadProjectSection(props: {
   readonly threadRef: ScopedThreadRef;
   readonly project: EnvironmentProject | null;
 }) {
-  const sim = useMochaLook() === "sim";
+  const isMochaLook = useMochaLook() === "mocha";
   const serverConfig = useServerConfigs().get(props.threadRef.environmentId);
   const [collapsed, setCollapsed] = useState(readProjectPanelCollapsed);
   const headingId = useId();
@@ -173,12 +175,12 @@ export function MochaThreadProjectSection(props: {
           id={headingId}
           className={cn(
             "min-w-0 truncate select-none",
-            sim ? MOCHA_MONO_LABEL : "text-2xs font-medium text-muted-foreground",
+            isMochaLook ? MOCHA_MONO_LABEL : "text-2xs font-medium text-muted-foreground",
           )}
         >
-          {sim ? "[ " : null}
+          {isMochaLook ? "[ " : null}
           <T>Project</T>
-          {sim ? " ]" : null}
+          {isMochaLook ? " ]" : null}
         </span>
         <Chevron className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
       </button>

@@ -165,7 +165,7 @@ describe("feed parsing", () => {
 });
 
 describe("modelHue", () => {
-  it("maps each model to its HEX x Sim hue", () => {
+  it("maps each model to its Mocha look hue", () => {
     expect(modelHue("opus")).toBe("#14e900");
     expect(modelHue("Fable 5.2")).toBe("#fb58e2");
     expect(modelHue("neon")).toBe("#30c3f8");

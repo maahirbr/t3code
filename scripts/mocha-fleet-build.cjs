@@ -156,9 +156,10 @@ try {
     const content = fs.readFileSync(path.join(fleet, file), "utf8");
     fs.writeFileSync(path.join(stage, name), content.replace(local, '"./$1-' + revision + '.js"'));
   }
-  // Loaded after Fleet's CSS so the Mocha Sim look wins on equal cascade terms.
+  // Loaded after Fleet's CSS so the Mocha look wins on equal cascade terms.
   const hasLookTheme = fs.existsSync(lookTheme);
-  if (hasLookTheme) fs.copyFileSync(lookTheme, path.join(stage, `mocha-fleet-sim-${revision}.css`));
+  if (hasLookTheme)
+    fs.copyFileSync(lookTheme, path.join(stage, `mocha-fleet-look-${revision}.css`));
   let commit = "unknown";
   try {
     commit = execFileSync("git", ["-C", source, "rev-parse", "--short", "HEAD"], {
@@ -174,7 +175,7 @@ try {
         "</head>",
         `    <link rel="stylesheet" href="/board-${revision}.css">\n` +
           (hasLookTheme
-            ? `    <link rel="stylesheet" href="/mocha-fleet-sim-${revision}.css">\n`
+            ? `    <link rel="stylesheet" href="/mocha-fleet-look-${revision}.css">\n`
             : "") +
           "  </head>",
       ),

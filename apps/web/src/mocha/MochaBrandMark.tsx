@@ -21,7 +21,7 @@ import { MODEL_HUES } from "./threadStatusMark.logic";
 
 // Fable, Neon, Sonnet, Opus: the four model hues the sidebar rows already use.
 const HUES = [MODEL_HUES.fable, MODEL_HUES.neon, MODEL_HUES.sonnet, MODEL_HUES.opus];
-// Marks the one live element of a mark; Opus green is the "running" hue elsewhere in Sim.
+// Marks the one live element of a mark; Opus green is the "running" hue elsewhere in the Mocha look.
 const ACTIVE_HUE = MODEL_HUES.opus;
 // Marks the one pointing element (nose, dial pointer); Neon blue, never a state.
 const POINTER_HUE = MODEL_HUES.neon;
@@ -293,7 +293,7 @@ function BrandPicker() {
 }
 
 /**
- * Sim look: left-click opens / (new thread); right-click or Alt+click opens the brand picker.
+ * Mocha look: left-click opens / (new thread); right-click or Alt+click opens the brand picker.
  * T3 look: renders `fallback` untouched.
  */
 export function MochaBrandMark({

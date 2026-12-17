@@ -1,6 +1,6 @@
 /* mocha-layer: home
    Run bars and squares for Mocha Home. Hue comes in through --mocha-home-hue. Stripes stream only in
-   the Sim look, in steps so a bar repaints a few times a second, and never with reduced motion. */
+   the Mocha look, in steps so a bar repaints a few times a second, and never with reduced motion. */
 
 [data-mocha-home-stripes] {
   background: repeating-linear-gradient(
@@ -11,7 +11,7 @@
   background-size: 11.314px 11.314px;
 }
 
-html[data-mocha-look="sim"] [data-mocha-home-stripes] {
+html[data-mocha-look="mocha"] [data-mocha-home-stripes] {
   animation: mocha-home-stream 1.4s steps(4) infinite;
 }
 
@@ -22,7 +22,7 @@ html[data-mocha-look="sim"] [data-mocha-home-stripes] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html[data-mocha-look="sim"] [data-mocha-home-stripes] {
+  html[data-mocha-look="mocha"] [data-mocha-home-stripes] {
     animation: none;
   }
 }

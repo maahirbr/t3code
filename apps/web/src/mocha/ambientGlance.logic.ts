@@ -164,7 +164,7 @@ export function parseWorkspaceFeed(contents: string | null): WorkspaceFeed | nul
 const newestFirst = <A>(items: readonly A[], at: (item: A) => number | null) =>
   items.toSorted((a, b) => (at(b) ?? 0) - (at(a) ?? 0));
 
-// HEX x Sim model hues: a push takes the colour of the model that made it.
+// Mocha look model hues: a push takes the colour of the model that made it.
 const MODEL_HUES: Record<string, string> = {
   opus: "#14e900",
   fable: "#fb58e2",

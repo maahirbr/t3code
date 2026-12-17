@@ -1,7 +1,7 @@
-/* mocha-layer: sim-look
-   HEX × Sim skin over T3's tokens. Every rule hangs off html[data-mocha-look="sim"], and colour
+/* mocha-layer: mocha-look
+   Mocha look skin over T3's tokens. Every rule hangs off html[data-mocha-look="mocha"], and colour
    rules also need .dark, so "t3" (or a light appearance) leaves stock T3 untouched.
-   Values: ~/Code/design/taste/hex-sim and wireframes/mocha-layer-v1.html (body.sim).
+   Values: the Mocha design taste notes and wireframes/mocha-layer-v1.html.
    No webfont requests: the stacks use locally installed faces, then bundled Inter, then system. */
 
 /* mocha-layer: spacing
@@ -14,7 +14,7 @@
   --mocha-space-section: 48px; /* section to section, column to column */
 }
 
-html[data-mocha-look="sim"] {
+html[data-mocha-look="mocha"] {
   --font-sans:
     "Inter Tight", "Inter Variable", "Helvetica Neue", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
@@ -29,7 +29,7 @@ html[data-mocha-look="sim"] {
 
 /* Ground #0c0c0c, canvas and sidebar #151515, raised #1b1b1b / #212121, hairline 9% white.
    Text stays neutral; colour belongs to runs only. */
-html.dark[data-mocha-look="sim"] {
+html.dark[data-mocha-look="mocha"] {
   --background: #151515;
   --app-chrome-background: #151515;
   --toolbar-background: #151515;
@@ -86,7 +86,7 @@ html.dark[data-mocha-look="sim"] {
 }
 
 /* The sidebar declares its own palette, so it needs the same values at its own level. */
-html.dark[data-mocha-look="sim"] [data-app-sidebar] {
+html.dark[data-mocha-look="mocha"] [data-app-sidebar] {
   --background: #151515;
   --foreground: #f2f2f2;
   --card: #151515;
@@ -111,7 +111,7 @@ html.dark[data-mocha-look="sim"] [data-app-sidebar] {
 }
 
 /* Flat geometry: floating surfaces at 6px max, a crisp 14% line in place of drop shadows. */
-html.dark[data-mocha-look="sim"]
+html.dark[data-mocha-look="mocha"]
   :is(
     [data-slot="popover-popup"],
     [data-slot="menu-popup"],
@@ -122,7 +122,7 @@ html.dark[data-mocha-look="sim"]
     [data-slot="alert-dialog-popup"],
     [data-slot="command-dialog-popup"]
   ),
-html.dark[data-mocha-look="sim"] .dropdown-glass {
+html.dark[data-mocha-look="mocha"] .dropdown-glass {
   border-radius: 6px;
   border-color: var(--mocha-line-strong);
   box-shadow: none;
@@ -130,7 +130,7 @@ html.dark[data-mocha-look="sim"] .dropdown-glass {
   backdrop-filter: none;
 }
 
-html.dark[data-mocha-look="sim"]
+html.dark[data-mocha-look="mocha"]
   :is(
     [data-slot="popover-popup"],
     [data-slot="menu-popup"],
@@ -145,25 +145,25 @@ html.dark[data-mocha-look="sim"]
   box-shadow: none;
 }
 
-html.dark[data-mocha-look="sim"] [data-slot="tooltip-popup"] {
+html.dark[data-mocha-look="mocha"] [data-slot="tooltip-popup"] {
   border-radius: 4px;
   box-shadow: none;
 }
 
 /* Composer: a flat #1b1b1b plate whose 12% line sharpens to 26% on focus, never a soft ring. */
-html.dark[data-mocha-look="sim"] [data-slot="composer-shell"] {
+html.dark[data-mocha-look="mocha"] [data-slot="composer-shell"] {
   --chat-composer-glass-surface: #1b1b1b;
   --chat-composer-highlight: transparent;
   --chat-composer-outline: rgb(255 255 255 / 12%);
   --chat-composer-contrast-outline: rgb(255 255 255 / 12%);
 }
 
-html.dark[data-mocha-look="sim"] [data-slot="composer-shell"]:focus-within {
+html.dark[data-mocha-look="mocha"] [data-slot="composer-shell"]:focus-within {
   --chat-composer-outline: rgb(255 255 255 / 26%);
   --chat-composer-contrast-outline: rgb(255 255 255 / 26%);
 }
 
-html.dark[data-mocha-look="sim"]
+html.dark[data-mocha-look="mocha"]
   :is(
     [data-slot="composer-shell"]::before,
     [data-slot="composer-host"],
@@ -176,21 +176,21 @@ html.dark[data-mocha-look="sim"]
   box-shadow: none;
 }
 
-html.dark[data-mocha-look="sim"] [data-chat-composer-form="true"] button[type="submit"] {
+html.dark[data-mocha-look="mocha"] [data-chat-composer-form="true"] button[type="submit"] {
   border-radius: 4px;
   background-color: #f2f2f2;
   color: #0a0a0a;
   box-shadow: none;
 }
 
-html[data-mocha-look="sim"] :is(.surface-glass, .alert-glass) {
+html[data-mocha-look="mocha"] :is(.surface-glass, .alert-glass) {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
 
 /* Sidebar project headers read as compartment labels: mono 11/15 caps, tabular. */
-html[data-mocha-look="sim"] button[data-project-folder] > span.truncate,
-html[data-mocha-look="sim"] button[data-project-folder] span.tabular-nums {
+html[data-mocha-look="mocha"] button[data-project-folder] > span.truncate,
+html[data-mocha-look="mocha"] button[data-project-folder] span.tabular-nums {
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 500;
@@ -200,25 +200,26 @@ html[data-mocha-look="sim"] button[data-project-folder] span.tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-html[data-mocha-look="sim"] :is(h1, h2, h3, [data-slot="dialog-title"], [data-slot="sheet-title"]) {
+html[data-mocha-look="mocha"]
+  :is(h1, h2, h3, [data-slot="dialog-title"], [data-slot="sheet-title"]) {
   letter-spacing: -0.02em;
 }
 
 /* Chrome: one flat 9% hairline between topbar, sidebar, canvas and right panel. */
-html.dark[data-mocha-look="sim"] [data-chat-header] {
+html.dark[data-mocha-look="mocha"] [data-chat-header] {
   border-bottom: 1px solid rgb(255 255 255 / 9%);
 }
 
-html.dark[data-mocha-look="sim"] [data-right-panel-tabbar] {
+html.dark[data-mocha-look="mocha"] [data-right-panel-tabbar] {
   border-bottom: 1px solid rgb(255 255 255 / 9%);
 }
 
-html.dark[data-mocha-look="sim"] [data-right-panel-surface-content] {
+html.dark[data-mocha-look="mocha"] [data-right-panel-surface-content] {
   border-inline-start: 1px solid rgb(255 255 255 / 9%);
 }
 
 /* A faint 28px machined grid under the chat; message and code surfaces stay opaque above it. */
-html.dark[data-mocha-look="sim"] [data-chat-canvas] {
+html.dark[data-mocha-look="mocha"] [data-chat-canvas] {
   background-color: #151515;
   background-image:
     linear-gradient(rgb(255 255 255 / 3.2%) 1px, transparent 1px),
@@ -227,33 +228,34 @@ html.dark[data-mocha-look="sim"] [data-chat-canvas] {
 }
 
 /* Own stacking context, so the draft floor plan sits behind the hero headline and composer. */
-html[data-mocha-look="sim"] [data-chat-composer-overlay="true"] {
+html[data-mocha-look="mocha"] [data-chat-composer-overlay="true"] {
   isolation: isolate;
 }
 
-html[data-mocha-look="sim"]
+html[data-mocha-look="mocha"]
   [data-chat-header]
   :is([data-slot="workspace-breadcrumb-text"], .tabular-nums) {
   font-variant-numeric: tabular-nums;
 }
 
-html[data-mocha-look="sim"] [data-chat-header] .tabular-nums {
+html[data-mocha-look="mocha"] [data-chat-header] .tabular-nums {
   font-family: var(--font-mono);
   letter-spacing: 0.06em;
 }
 
 /* Right panel: flat #1b1b1b cards at 4px, mono caps headings and tabular counts. */
-html.dark[data-mocha-look="sim"] :is([data-thread-details-panel], [data-thread-details-panel] > *) {
+html.dark[data-mocha-look="mocha"]
+  :is([data-thread-details-panel], [data-thread-details-panel] > *) {
   border-radius: 4px;
   background-color: #1b1b1b;
   box-shadow: none;
 }
 
-html.dark[data-mocha-look="sim"] [data-thread-details-panel] section {
+html.dark[data-mocha-look="mocha"] [data-thread-details-panel] section {
   border-color: rgb(255 255 255 / 9%);
 }
 
-html[data-mocha-look="sim"] [data-thread-details-panel] section h3 {
+html[data-mocha-look="mocha"] [data-thread-details-panel] section h3 {
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 500;
@@ -262,7 +264,7 @@ html[data-mocha-look="sim"] [data-thread-details-panel] section h3 {
   text-transform: uppercase;
 }
 
-html[data-mocha-look="sim"]
+html[data-mocha-look="mocha"]
   :is([data-thread-details-panel], [data-right-panel-surface-content])
   .tabular-nums {
   font-family: var(--font-mono);
@@ -270,91 +272,93 @@ html[data-mocha-look="sim"]
 }
 
 /* Code blocks and tool groups: 4px corners, #1b1b1b ground, a 1px hairline. */
-html.dark[data-mocha-look="sim"] :is(.chat-markdown, .composer-tiptap) .chat-markdown-codeblock,
-html.dark[data-mocha-look="sim"] .chat-markdown pre {
+html.dark[data-mocha-look="mocha"] :is(.chat-markdown, .composer-tiptap) .chat-markdown-codeblock,
+html.dark[data-mocha-look="mocha"] .chat-markdown pre {
   border-radius: 4px;
   background-color: #1b1b1b;
   box-shadow: none;
 }
 
-html.dark[data-mocha-look="sim"] :is(.chat-markdown, .composer-tiptap) .chat-markdown-codeblock {
+html.dark[data-mocha-look="mocha"] :is(.chat-markdown, .composer-tiptap) .chat-markdown-codeblock {
   border: 1px solid rgb(255 255 255 / 9%);
 }
 
-html.dark[data-mocha-look="sim"]
+html.dark[data-mocha-look="mocha"]
   :is(.chat-markdown, .composer-tiptap)
   .chat-markdown-codeblock
   pre {
   background-color: transparent;
 }
 
-html[data-mocha-look="sim"] :is(.chat-markdown, .composer-tiptap) .chat-markdown-codeblock-header {
+html[data-mocha-look="mocha"]
+  :is(.chat-markdown, .composer-tiptap)
+  .chat-markdown-codeblock-header {
   font-family: var(--font-mono);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   font-variant-numeric: tabular-nums;
 }
 
-html.dark[data-mocha-look="sim"] [data-tool-group-scroll] {
+html.dark[data-mocha-look="mocha"] [data-tool-group-scroll] {
   border-radius: 4px;
   font-variant-numeric: tabular-nums;
 }
 
 /* Mocha pieces share the compartment-label voice. */
-html.dark[data-mocha-look="sim"] :is([data-mocha-quota], [data-mocha-glance]) {
+html.dark[data-mocha-look="mocha"] :is([data-mocha-quota], [data-mocha-glance]) {
   border-color: rgb(255 255 255 / 9%);
   font-variant-numeric: tabular-nums;
 }
 
-html[data-mocha-look="sim"] [data-mocha-quota-header] {
+html[data-mocha-look="mocha"] [data-mocha-quota-header] {
   font-family: var(--font-mono);
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
 /* Row mark: hue = model, form = state (Taste rule 3). */
-[data-mocha-sim-status] {
-  --mocha-sim-hue: rgb(242 242 242 / 35%);
+[data-mocha-mark] {
+  --mocha-mark-hue: rgb(242 242 242 / 35%);
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
   gap: var(--mocha-space-mark);
-  color: var(--mocha-sim-hue);
+  color: var(--mocha-mark-hue);
 }
 
-[data-mocha-sim-dot] {
+[data-mocha-mark-dot] {
   width: 8px;
   height: 8px;
   flex-shrink: 0;
   border-radius: 2px;
   background: transparent;
-  box-shadow: inset 0 0 0 1px var(--mocha-sim-hue);
+  box-shadow: inset 0 0 0 1px var(--mocha-mark-hue);
   transition:
     background-color 200ms var(--mocha-ease),
     box-shadow 200ms var(--mocha-ease);
 }
 
-[data-mocha-sim-status="need"] [data-mocha-sim-dot] {
-  background: var(--mocha-sim-hue);
+[data-mocha-mark="need"] [data-mocha-mark-dot] {
+  background: var(--mocha-mark-hue);
 }
 
 /* Running reads as streaming stripes; only working squares carry motion. */
-[data-mocha-sim-status="working"] [data-mocha-sim-dot] {
+[data-mocha-mark="working"] [data-mocha-mark-dot] {
   background: repeating-linear-gradient(
     -45deg,
-    var(--mocha-sim-hue) 0 2px,
-    color-mix(in srgb, var(--mocha-sim-hue) 35%, transparent) 2px 4px
+    var(--mocha-mark-hue) 0 2px,
+    color-mix(in srgb, var(--mocha-mark-hue) 35%, transparent) 2px 4px
   );
   background-size: 5.657px 5.657px;
-  animation: mocha-sim-stripe 1.4s steps(4) infinite;
+  animation: mocha-stripe 1.4s steps(4) infinite;
 }
 
-[data-mocha-sim-status="muted"] [data-mocha-sim-dot] {
+[data-mocha-mark="muted"] [data-mocha-mark-dot] {
   box-shadow: inset 0 0 0 1px rgb(242 242 242 / 28%);
 }
 
 /* A finished run not opened since: the row's unread mark, beside the outline square. */
-[data-mocha-sim-unread] {
+[data-mocha-mark-unread] {
   width: 4px;
   height: 4px;
   flex-shrink: 0;
@@ -363,39 +367,39 @@ html[data-mocha-look="sim"] [data-mocha-quota-header] {
 }
 
 /* Focus mode keeps rows quiet: no unread marks pulling the eye to other threads, in either look. */
-html[data-mocha-focus] [data-mocha-sim-unread],
+html[data-mocha-focus] [data-mocha-mark-unread],
 html[data-mocha-focus] [data-mocha-t3-unread] {
   display: none;
 }
 
 /* One square per 200ms, only on working rows; steps() keeps it to a few repaints a cycle. */
-[data-mocha-sim-ticker] {
+[data-mocha-mark-ticker] {
   display: inline-grid;
   grid-auto-flow: column;
   gap: 2px;
 }
 
-[data-mocha-sim-ticker] i {
+[data-mocha-mark-ticker] i {
   width: 4px;
   height: 4px;
   background: currentColor;
   opacity: 0.15;
-  animation: mocha-sim-tick 1.6s steps(1) infinite;
+  animation: mocha-tick 1.6s steps(1) infinite;
 }
 
-[data-mocha-sim-ticker] i:nth-child(2) {
+[data-mocha-mark-ticker] i:nth-child(2) {
   animation-delay: 0.2s;
 }
 
-[data-mocha-sim-ticker] i:nth-child(3) {
+[data-mocha-mark-ticker] i:nth-child(3) {
   animation-delay: 0.4s;
 }
 
-[data-mocha-sim-ticker] i:nth-child(4) {
+[data-mocha-mark-ticker] i:nth-child(4) {
   animation-delay: 0.6s;
 }
 
-@keyframes mocha-sim-tick {
+@keyframes mocha-tick {
   0%,
   62% {
     opacity: 1;
@@ -406,36 +410,36 @@ html[data-mocha-focus] [data-mocha-t3-unread] {
   }
 }
 
-@keyframes mocha-sim-stripe {
+@keyframes mocha-stripe {
   to {
     background-position: 5.657px 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-mocha-sim-status="working"] [data-mocha-sim-dot] {
+  [data-mocha-mark="working"] [data-mocha-mark-dot] {
     animation: none;
   }
 
-  [data-mocha-sim-ticker] i {
+  [data-mocha-mark-ticker] i {
     animation: none;
     opacity: 1;
   }
 
-  [data-mocha-sim-dot] {
+  [data-mocha-mark-dot] {
     transition: none;
   }
 }
 
 /* mocha-layer: settle-tick
-   The sidebar settle mark: near-white at rest, green on hover, focus and drop. Green is Sim's one
+   The sidebar settle mark: near-white at rest, green on hover, focus and drop. Green is the Mocha look's one
    actionable colour. `settleTick.ts` draws the one-shot confirm. */
-html[data-mocha-look="sim"] {
+html[data-mocha-look="mocha"] {
   --mocha-settle: #15803d;
   --mocha-settle-rest: var(--foreground);
 }
 
-html.dark[data-mocha-look="sim"] {
+html.dark[data-mocha-look="mocha"] {
   --mocha-settle: #14e900;
   --mocha-settle-rest: rgb(242 242 242 / 92%);
 }
@@ -485,7 +489,7 @@ html[data-mocha-look] [data-active-tab] > button:first-child:hover::after {
   opacity: 1;
 }
 
-html[data-mocha-look="sim"] [data-sidebar-row] button:has(> .lucide-check) {
+html[data-mocha-look="mocha"] [data-sidebar-row] button:has(> .lucide-check) {
   border-radius: 4px;
   color: var(--mocha-settle-rest);
   transition:
@@ -493,31 +497,31 @@ html[data-mocha-look="sim"] [data-sidebar-row] button:has(> .lucide-check) {
     background-color 120ms var(--mocha-ease);
 }
 
-html[data-mocha-look="sim"] [data-sidebar-row] button > .lucide-check {
+html[data-mocha-look="mocha"] [data-sidebar-row] button > .lucide-check {
   width: 15px;
   height: 15px;
   stroke-width: 3;
 }
 
-html[data-mocha-look="sim"]
+html[data-mocha-look="mocha"]
   [data-sidebar-row]
   button:has(> .lucide-check):is(:hover, :focus-visible) {
   color: var(--mocha-settle);
   background-color: color-mix(in srgb, var(--mocha-settle) 14%, transparent);
 }
 
-html[data-mocha-look="sim"] [data-sidebar-row] [role="status"]:has(> .lucide-circle-check) {
+html[data-mocha-look="mocha"] [data-sidebar-row] [role="status"]:has(> .lucide-circle-check) {
   border-color: color-mix(in srgb, var(--mocha-settle) 45%, transparent);
   background-color: color-mix(in srgb, var(--mocha-settle) 14%, transparent);
   color: var(--mocha-settle);
 }
 
-html[data-mocha-look="sim"] [data-mocha-settle] > .lucide-circle-check {
+html[data-mocha-look="mocha"] [data-mocha-settle] > .lucide-circle-check {
   color: var(--mocha-settle-rest);
   stroke-width: 2.5;
 }
 
-html[data-mocha-look="sim"] [data-mocha-settle][data-highlighted] > .lucide-circle-check {
+html[data-mocha-look="mocha"] [data-mocha-settle][data-highlighted] > .lucide-circle-check {
   color: var(--mocha-settle);
 }
 
@@ -547,9 +551,9 @@ html[data-mocha-look="sim"] [data-mocha-settle][data-highlighted] > .lucide-circ
   stroke-dasharray: 1;
 }
 
-/* mocha-layer: sim-dropdowns
+/* mocha-layer: look-dropdowns
    Unify selects, menus, comboboxes, popovers and inputs under flat Mocha OS hardware tokens. */
-html.dark[data-mocha-look="sim"]
+html.dark[data-mocha-look="mocha"]
   :is(
     [data-slot="select-popup"] .dropdown-glass,
     [data-slot="menu-popup"],
@@ -568,12 +572,12 @@ html.dark[data-mocha-look="sim"]
   backdrop-filter: none;
 }
 
-html.dark[data-mocha-look="sim"]
+html.dark[data-mocha-look="mocha"]
   :is([data-slot="select-scroll-up-arrow"], [data-slot="select-scroll-down-arrow"])::before {
   --popover: #181818;
 }
 
-html.dark[data-mocha-look="sim"]
+html.dark[data-mocha-look="mocha"]
   :is(
     [data-slot="select-item"],
     [data-slot="menu-item"],
@@ -587,7 +591,7 @@ html.dark[data-mocha-look="sim"]
   border-radius: 4px;
 }
 
-html.dark[data-mocha-look="sim"]
+html.dark[data-mocha-look="mocha"]
   :is(
     [data-slot="select-item"],
     [data-slot="menu-item"],
@@ -602,25 +606,25 @@ html.dark[data-mocha-look="sim"]
   color: #f2f2f2;
 }
 
-html.dark[data-mocha-look="sim"] [data-slot="menu-item"][data-variant="destructive"] {
+html.dark[data-mocha-look="mocha"] [data-slot="menu-item"][data-variant="destructive"] {
   color: #f2423c;
 }
 
-html.dark[data-mocha-look="sim"]
+html.dark[data-mocha-look="mocha"]
   [data-slot="menu-item"][data-variant="destructive"][data-highlighted] {
   background-color: rgb(242 66 60 / 14%);
   color: #f2423c;
 }
 
-html.dark[data-mocha-look="sim"] [data-slot="menu-separator"] {
+html.dark[data-mocha-look="mocha"] [data-slot="menu-separator"] {
   margin-block: 6px;
   background-color: rgb(255 255 255 / 16%);
 }
 
-/* mocha-layer: sim-context-menu
+/* mocha-layer: look-context-menu
    Style the DOM context menu in the Mocha look: flat plate, quiet highlight, red destructive
    rows and clearer group separators. Inline styles in contextMenuFallback.ts require !important. */
-html.dark[data-mocha-look="sim"] [data-context-menu="true"] {
+html.dark[data-mocha-look="mocha"] [data-context-menu="true"] {
   --popover: #181818;
   --dropdown-glass-surface: #181818;
   --accent: #262626;
@@ -635,76 +639,76 @@ html.dark[data-mocha-look="sim"] [data-context-menu="true"] {
   backdrop-filter: none !important;
 }
 
-html[data-mocha-look="sim"]:not(.dark) [data-context-menu="true"] {
+html[data-mocha-look="mocha"]:not(.dark) [data-context-menu="true"] {
   border-radius: 6px !important;
   box-shadow: none !important;
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
 
-html[data-mocha-look="sim"] [data-context-menu="true"] button[role^="menuitem"] {
+html[data-mocha-look="mocha"] [data-context-menu="true"] button[role^="menuitem"] {
   border-radius: 4px !important;
 }
 
-html.dark[data-mocha-look="sim"]
+html.dark[data-mocha-look="mocha"]
   [data-context-menu="true"]
   button[role^="menuitem"]:not(:disabled):not(.text-destructive-foreground):is(:hover, :focus) {
   background: #262626 !important;
   color: #f2f2f2 !important;
 }
 
-html[data-mocha-look="sim"]:not(.dark)
+html[data-mocha-look="mocha"]:not(.dark)
   [data-context-menu="true"]
   button[role^="menuitem"]:not(:disabled):not(.text-destructive-foreground):is(:hover, :focus) {
   background: color-mix(in srgb, var(--foreground) 8%, transparent) !important;
   color: var(--foreground) !important;
 }
 
-html.dark[data-mocha-look="sim"]
+html.dark[data-mocha-look="mocha"]
   [data-context-menu="true"]
   button[role^="menuitem"].text-destructive-foreground {
   color: #f2423c !important;
 }
 
-html.dark[data-mocha-look="sim"]
+html.dark[data-mocha-look="mocha"]
   [data-context-menu="true"]
   button[role^="menuitem"].text-destructive-foreground:not(:disabled):is(:hover, :focus) {
   background: rgb(242 66 60 / 14%) !important;
   color: #f2423c !important;
 }
 
-html[data-mocha-look="sim"]:not(.dark)
+html[data-mocha-look="mocha"]:not(.dark)
   [data-context-menu="true"]
   button[role^="menuitem"].text-destructive-foreground {
   color: var(--destructive) !important;
 }
 
-html[data-mocha-look="sim"]:not(.dark)
+html[data-mocha-look="mocha"]:not(.dark)
   [data-context-menu="true"]
   button[role^="menuitem"].text-destructive-foreground:not(:disabled):is(:hover, :focus) {
   background: color-mix(in srgb, var(--destructive) 12%, transparent) !important;
   color: var(--destructive) !important;
 }
 
-html.dark[data-mocha-look="sim"] [data-context-menu="true"] [data-context-menu-separator="true"] {
+html.dark[data-mocha-look="mocha"] [data-context-menu="true"] [data-context-menu-separator="true"] {
   margin: 6px 4px !important;
   background: rgb(255 255 255 / 16%) !important;
 }
 
-html[data-mocha-look="sim"]:not(.dark)
+html[data-mocha-look="mocha"]:not(.dark)
   [data-context-menu="true"]
   [data-context-menu-separator="true"] {
   margin: 6px 4px !important;
   background: color-mix(in srgb, var(--foreground) 16%, transparent) !important;
 }
 
-html[data-mocha-look="sim"] [data-context-menu="true"] button[role^="menuitem"] > span.ms-auto {
+html[data-mocha-look="mocha"] [data-context-menu="true"] button[role^="menuitem"] > span.ms-auto {
   font-family: var(--font-mono) !important;
   font-size: 11px !important;
   letter-spacing: 0.04em !important;
 }
 
-html[data-mocha-look="sim"]
+html[data-mocha-look="mocha"]
   :is(
     [data-slot="select-group-label"],
     [data-slot="menu-group-label"],
@@ -719,7 +723,7 @@ html[data-mocha-look="sim"]
   text-transform: uppercase;
 }
 
-html[data-mocha-look="sim"]
+html[data-mocha-look="mocha"]
   :is(
     [data-slot="select-trigger"],
     [data-slot="select-trigger"]::before,
@@ -730,9 +734,9 @@ html[data-mocha-look="sim"]
   box-shadow: none;
 }
 
-/* mocha-layer: sim-chips
+/* mocha-layer: look-chips
    Machined color-coded inline tokens for images, attachments, @mentions, #refs and $skills. */
-html.dark[data-mocha-look="sim"] [data-slot="context-chip"][data-chip-shape="inline"] {
+html.dark[data-mocha-look="mocha"] [data-slot="context-chip"][data-chip-shape="inline"] {
   --mocha-chip-accent: var(--context-chip-accent, #f2f2f2);
   padding: 1px 6px;
   margin-inline: 1px;
@@ -754,7 +758,7 @@ html.dark[data-mocha-look="sim"] [data-slot="context-chip"][data-chip-shape="inl
   border-left: 2px solid color-mix(in srgb, var(--mocha-chip-accent) 52%, transparent);
 }
 
-html.dark[data-mocha-look="sim"]
+html.dark[data-mocha-look="mocha"]
   .chat-markdown-file-link[data-slot="context-chip"][data-chip-shape="inline"] {
   background-color: color-mix(in srgb, var(--mocha-chip-accent) 6%, #181818);
   background-image: none;
@@ -762,18 +766,18 @@ html.dark[data-mocha-look="sim"]
   border-left-width: 1px;
 }
 
-html.dark[data-mocha-look="sim"] [data-slot="context-chip"][data-chip-shape="inline"] > svg {
+html.dark[data-mocha-look="mocha"] [data-slot="context-chip"][data-chip-shape="inline"] > svg {
   color: var(--mocha-chip-accent);
 }
 
-html.dark[data-mocha-look="sim"]
+html.dark[data-mocha-look="mocha"]
   :is(button, a, [data-popup-open])[data-slot="context-chip"][data-chip-shape="inline"]:hover {
   background-color: color-mix(in srgb, var(--mocha-chip-accent) 14%, #1d1d1d);
   border-color: color-mix(in srgb, var(--mocha-chip-accent) 34%, transparent);
   border-left-color: color-mix(in srgb, var(--mocha-chip-accent) 85%, transparent);
 }
 
-html.dark[data-mocha-look="sim"]
+html.dark[data-mocha-look="mocha"]
   [data-slot="context-chip"][data-chip-shape="inline"]:is(
     [data-mocha-attachment="image"],
     [data-chip-kind="image"]
@@ -781,7 +785,7 @@ html.dark[data-mocha-look="sim"]
   --mocha-chip-accent: #30c3f8;
 }
 
-html.dark[data-mocha-look="sim"]
+html.dark[data-mocha-look="mocha"]
   [data-slot="context-chip"][data-chip-shape="inline"]:is(
     [data-mocha-attachment="file"],
     [data-chip-kind="file"]
@@ -789,7 +793,7 @@ html.dark[data-mocha-look="sim"]
   --mocha-chip-accent: #ffd200;
 }
 
-html.dark[data-mocha-look="sim"]
+html.dark[data-mocha-look="mocha"]
   [data-slot="context-chip"][data-chip-shape="inline"]:is(
     [data-mocha-attachment="video"],
     [data-chip-kind="video"]
@@ -797,12 +801,12 @@ html.dark[data-mocha-look="sim"]
   --mocha-chip-accent: #ff8a3d;
 }
 
-html.dark[data-mocha-look="sim"]
+html.dark[data-mocha-look="mocha"]
   [data-slot="context-chip"][data-chip-shape="inline"][data-chip-kind="mention"] {
   --mocha-chip-accent: #5cd6ff;
 }
 
-html.dark[data-mocha-look="sim"]
+html.dark[data-mocha-look="mocha"]
   [data-slot="context-chip"][data-chip-shape="inline"]:is(
     [data-chip-kind="model"],
     [data-chip-kind="skill"],
@@ -811,7 +815,7 @@ html.dark[data-mocha-look="sim"]
   --mocha-chip-accent: #fb58e2;
 }
 
-html.dark[data-mocha-look="sim"]
+html.dark[data-mocha-look="mocha"]
   [data-slot="context-chip"][data-chip-shape="inline"]:is(
     [data-chip-kind="thread"],
     [data-chip-kind="terminal"],
@@ -821,12 +825,12 @@ html.dark[data-mocha-look="sim"]
   --mocha-chip-accent: #14e900;
 }
 
-html.dark[data-mocha-look="sim"]
+html.dark[data-mocha-look="mocha"]
   [data-slot="context-chip"][data-chip-shape="inline"][data-chip-kind="environment"] {
   --mocha-chip-accent: #a3e635;
 }
 
-html.dark[data-mocha-look="sim"]
+html.dark[data-mocha-look="mocha"]
   [data-slot="context-chip"][data-chip-shape="inline"]:is(
     [data-chip-kind="citation"],
     [data-chip-kind="element"],
@@ -836,12 +840,12 @@ html.dark[data-mocha-look="sim"]
   --mocha-chip-accent: #ffd200;
 }
 
-html.dark[data-mocha-look="sim"]
+html.dark[data-mocha-look="mocha"]
   [data-slot="context-chip"][data-chip-shape="inline"][data-chip-kind="pr-draft"] {
   --mocha-chip-accent: #b8b8b8;
 }
 
-html.dark[data-mocha-look="sim"]
+html.dark[data-mocha-look="mocha"]
   [data-slot="context-chip"][data-chip-shape="inline"]:is(
     [data-chip-kind="pr-closed"],
     [data-state="invalid"]
@@ -849,7 +853,7 @@ html.dark[data-mocha-look="sim"]
   --mocha-chip-accent: #f2423c;
 }
 
-html.dark[data-mocha-look="sim"]
+html.dark[data-mocha-look="mocha"]
   [data-slot="context-chip"][data-chip-shape="inline"][data-state="unresolved"] {
   --mocha-chip-accent: #b8b8b8;
   border-style: dashed;

@@ -289,7 +289,7 @@ import { canShareWithGuestAtom } from "./chat/guestShareAvailability";
 import { openGuestShareDialog } from "./chat/guestShareDialogState";
 import { openUseInAnotherApp } from "./mcp/useInAnotherAppDialogStore";
 import { useThreadMutePaletteItems } from "../mocha/threadMutePalette"; // mocha-layer: mute
-import { useMochaLookPaletteItems } from "../mocha/mochaLookPalette"; // mocha-layer: sim-look
+import { useMochaLookPaletteItems } from "../mocha/mochaLookPalette"; // mocha-layer: mocha-look
 import { useMochaHomePaletteItems } from "../mocha/mochaHomePalette"; // mocha-layer: home
 import { ProjectContentSearchDialog } from "./search/ProjectContentSearchDialog";
 import { primaryServerKeybindingsAtom } from "../state/server";
@@ -2023,7 +2023,7 @@ function OpenCommandPaletteDialog(props: {
   });
 
   actionItems.push(...useThreadMutePaletteItems(activeThreadRefForSubagents)); // mocha-layer: mute
-  actionItems.push(...useMochaLookPaletteItems()); // mocha-layer: sim-look
+  actionItems.push(...useMochaLookPaletteItems()); // mocha-layer: mocha-look
   actionItems.push(...useMochaHomePaletteItems()); // mocha-layer: home
 
   if (workflowsReachable) {

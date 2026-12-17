@@ -37,14 +37,14 @@ describe("composer send bus", () => {
 });
 
 describe("isHeaderTraceVisible", () => {
-  it("shows only in the sim look while the thread runs", () => {
-    expect(isHeaderTraceVisible("sim", "working")).toBe(true);
-    expect(isHeaderTraceVisible("sim", "preparing")).toBe(true);
+  it("shows only in the Mocha look while the thread runs", () => {
+    expect(isHeaderTraceVisible("mocha", "working")).toBe(true);
+    expect(isHeaderTraceVisible("mocha", "preparing")).toBe(true);
     expect(isHeaderTraceVisible("t3", "working")).toBe(false);
     for (const status of ["waiting", "input", "approval", "ready", "failed"] as const) {
-      expect(isHeaderTraceVisible("sim", status)).toBe(false);
+      expect(isHeaderTraceVisible("mocha", status)).toBe(false);
     }
-    expect(isHeaderTraceVisible("sim", null)).toBe(false);
+    expect(isHeaderTraceVisible("mocha", null)).toBe(false);
   });
 });
 

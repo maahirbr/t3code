@@ -2,7 +2,7 @@ import type { ComponentProps } from "react";
 
 import { cn } from "~/lib/utils";
 
-import { ComposerSendPulse } from "~/mocha/ChatActivity"; // mocha-layer: sim-lines
+import { ComposerSendPulse } from "~/mocha/ChatActivity"; // mocha-layer: look-lines
 
 function Shell({
   contextRow = false,
@@ -31,7 +31,7 @@ function Shell({
       {...props}
     >
       {children}
-      <ComposerSendPulse /> {/* mocha-layer: sim-lines */}
+      <ComposerSendPulse /> {/* mocha-layer: look-lines */}
     </div>
   );
 }

@@ -134,7 +134,7 @@ export function MochaQuickLaunch({
 }) {
   const gt = useGT();
   const navigate = useNavigate();
-  const sim = useMochaLook() === "sim";
+  const isMochaLook = useMochaLook() === "mocha";
   const { scratchWorkspaceRootFor } = useScratchProject();
   const activeProjects = useProjects().filter((project) => !project.archivedAt);
   const threadShells = useQuietThreadShells();
@@ -509,9 +509,9 @@ export function MochaQuickLaunch({
       aria-label={gt`Start a thread`}
       className={cn(
         "flex min-w-0 flex-col gap-(--mocha-space-mark) rounded border border-border px-(--mocha-space-body) py-(--mocha-space-row)",
-        !sim && "bg-card",
+        !isMochaLook && "bg-card",
       )}
-      style={sim ? { backgroundColor: "#1b1b1b" } : undefined}
+      style={isMochaLook ? { backgroundColor: "#1b1b1b" } : undefined}
       onSubmit={(event) => {
         event.preventDefault();
         void launch();

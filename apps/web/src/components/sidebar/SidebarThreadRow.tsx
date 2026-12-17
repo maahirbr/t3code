@@ -142,9 +142,9 @@ import { Kbd } from "../ui/kbd";
 import { Menu, MenuItem, MenuItemDetail, MenuPopup, MenuSeparator, MenuTrigger } from "../ui/menu";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { MutedThreadGlyph } from "../../mocha/MutedThreadGlyph"; // mocha-layer: mute
-import { useMochaLook } from "../../mocha/mochaLook"; // mocha-layer: sim-look
+import { useMochaLook } from "../../mocha/mochaLook"; // mocha-layer: mocha-look
 import { useMochaFocus } from "../../mocha/mochaFocus"; // mocha-layer: focus
-import { ThreadStatusMark } from "../../mocha/ThreadStatusMark"; // mocha-layer: sim-look
+import { ThreadStatusMark } from "../../mocha/ThreadStatusMark"; // mocha-layer: mocha-look
 import { playSettleTick } from "../../mocha/settleTick"; // mocha-layer: settle-tick
 import { useSubagentRowDropdown } from "../../mocha/SubagentThreadPopover"; // mocha-layer: subagents
 import {
@@ -1041,12 +1041,12 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
   const modelLabel = selectedModel
     ? getTriggerDisplayModelName(selectedModel, providerEntry?.driverKind)
     : formatModelSlugName(thread.modelSelection.model);
-  // mocha-layer: sim-look
+  // mocha-layer: mocha-look
   const mochaLook = useMochaLook();
   const mochaFocus = useMochaFocus(); // mocha-layer: focus
-  // Sim rows lead with the mark, so the trailing status keeps only the connection icon.
+  // Mocha look rows lead with the mark, so the trailing status keeps only the connection icon.
   const statusMark =
-    mochaLook === "sim" ? (
+    mochaLook === "mocha" ? (
       <ThreadStatusMark
         threadRef={threadRef}
         status={status}
@@ -1551,7 +1551,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
       />
     ) : (
       <span className={cn("inline-flex items-center gap-1 font-medium", topStatus.className)}>
-        {statusIcon(topStatus.icon, "size-4") /* mocha-layer: sim-look */}
+        {statusIcon(topStatus.icon, "size-4") /* mocha-layer: mocha-look */}
         {/* Not a live region: a collapsed sidebar is inert, so
             BackgroundThreadAnnouncer and the open thread's
             timeline speak status changes instead. */}
@@ -1870,7 +1870,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
         >
           {/* `contents` keeps one-line rows a single flex row. */}
           <div className={multiline ? "flex h-6 min-w-0 items-center gap-2.5" : "contents"}>
-            {statusMark /* mocha-layer: sim-look */}
+            {statusMark /* mocha-layer: mocha-look */}
             {inFolder ? null : (
               <span
                 className={cn(
@@ -1976,7 +1976,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                         topStatus.className,
                       )}
                     >
-                      {statusIcon(topStatus.icon, "size-3") /* mocha-layer: sim-look */}
+                      {statusIcon(topStatus.icon, "size-3") /* mocha-layer: mocha-look */}
                       {outline ? null : topStatus.label}
                     </span>
                   ) : outline ? null : (
@@ -2150,7 +2150,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                 LINE_BADGE_ROOM_CLASS_NAME,
               )}
             >
-              {statusMark /* mocha-layer: sim-look */}
+              {statusMark /* mocha-layer: mocha-look */}
               {draftIndicator}
               {renderLine("top", topTokens.slice(0, leadingTopTokens))}
               {/* Left of the status slot, the pin would slide when hover swaps the

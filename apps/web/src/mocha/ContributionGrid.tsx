@@ -19,7 +19,7 @@ export function ContributionGrid(props: {
   readonly describe: (cell: GridCell) => ReactNode;
 }) {
   const { cells } = props.grid;
-  const radius = useMochaLook() === "sim" ? 1 : 2;
+  const radius = useMochaLook() === "mocha" ? 1 : 2;
   const [hover, setHover] = useState<{
     readonly index: number;
     readonly anchor: Element;

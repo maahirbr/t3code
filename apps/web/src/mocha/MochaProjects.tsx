@@ -180,7 +180,7 @@ export function RunLanes(props: {
   /** Title on its own line, bar and time under it: for narrow project cards. */
   readonly stacked?: boolean;
 }) {
-  const sim = useMochaLook() === "sim";
+  const isMochaLook = useMochaLook() === "mocha";
   return (
     <ul className="grid grid-cols-1 gap-(--mocha-space-row)">
       {props.items.map((item) => (
@@ -202,14 +202,14 @@ export function RunLanes(props: {
             <span aria-hidden className="relative h-(--mocha-bar-height,4px)">
               <span className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-border" />
               <span
-                data-mocha-sim-running-bar=""
-                data-mocha-home-stripes={sim ? "" : undefined}
+                data-mocha-running-bar=""
+                data-mocha-home-stripes={isMochaLook ? "" : undefined}
                 className="absolute inset-y-0 rounded-full"
                 style={{
                   ...HUE_VAR(item.hue),
                   left: `${item.laneOffset}%`,
                   width: `${item.laneWidth}%`,
-                  backgroundColor: sim ? undefined : item.hue,
+                  backgroundColor: isMochaLook ? undefined : item.hue,
                 }}
               />
             </span>

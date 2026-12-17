@@ -4,7 +4,7 @@ import type { ScopedThreadRef } from "@t3tools/contracts";
 import type { ThreadNotificationKind } from "../components/ThreadNotificationCoordinator.logic";
 import { isParked, type MochaHomeThread } from "./mochaHome.logic";
 
-/** `interrupt` toasts in Sim; `ambient` shows only as the sidebar row's unread mark. */
+/** `interrupt` toasts in the Mocha look; `ambient` shows only as the sidebar row's unread mark. */
 export type MochaNotifyTier = "interrupt" | "ambient";
 
 /** A thread that needs the user: an approval, a question, a guest's message, or a run that failed. */

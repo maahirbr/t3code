@@ -25,7 +25,7 @@ const DRAFT_PLAN: FloorPlanSpec = {
   ],
 };
 
-/** The Sim floor plan behind the empty new-thread screen; null outside the Sim look. */
+/** The floor plan behind the empty new-thread screen; null outside the Mocha look. */
 export function DraftFloorPlan() {
   return <FloorPlan plan={DRAFT_PLAN} />;
 }

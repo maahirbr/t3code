@@ -43,7 +43,7 @@ export function ComposerSendPulse() {
       );
       ring.style.boxShadow = `inset 0 0 0 1px ${hue}`;
       runningRing = ring.animate(
-        [{ opacity: readMochaLook() === "sim" ? 0.5 : 0.3 }, { opacity: 0 }],
+        [{ opacity: readMochaLook() === "mocha" ? 0.5 : 0.3 }, { opacity: 0 }],
         { duration: 280, easing: "cubic-bezier(.23,1,.32,1)" },
       );
     });
@@ -57,10 +57,10 @@ export function ComposerSendPulse() {
   return (
     <span
       aria-hidden
-      data-mocha-sim-send-pulse=""
+      data-mocha-send-pulse=""
       className={cn(
         "pointer-events-none absolute inset-0 z-20 overflow-hidden",
-        look === "sim" ? "rounded-sm" : "rounded-2xl",
+        look === "mocha" ? "rounded-sm" : "rounded-2xl",
       )}
     >
       <span ref={barRef} className="absolute top-0 left-0 h-[2px] w-[58%] -translate-x-full" />
@@ -103,7 +103,7 @@ export function ChatHeaderTrace({ thread }: { readonly thread: HeaderTraceThread
   useEffect(() => {
     const prev = prevRef.current;
     prevRef.current = { id: threadId, status };
-    if (look !== "sim" || !threadId || prev.id !== threadId || prefersReducedMotion()) return;
+    if (look !== "mocha" || !threadId || prev.id !== threadId || prefersReducedMotion()) return;
     const event = resolveHeaderTraceEvent(prev.status, status);
     if (event === "start") {
       const sweep = sweepRef.current;
@@ -135,12 +135,12 @@ export function ChatHeaderTrace({ thread }: { readonly thread: HeaderTraceThread
     [],
   );
 
-  if (look !== "sim" || !thread) return null;
+  if (look !== "mocha" || !thread) return null;
   const visible = isHeaderTraceVisible(look, status);
   return (
     <span
       aria-hidden
-      data-mocha-sim-header-trace=""
+      data-mocha-header-trace=""
       className="pointer-events-none absolute inset-x-0 -bottom-px z-10 h-[2px] overflow-hidden"
     >
       {visible ? (

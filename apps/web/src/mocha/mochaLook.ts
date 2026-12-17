@@ -1,16 +1,18 @@
 import { useSyncExternalStore } from "react";
 
-/** "sim" is the HEX × Sim skin in `mochaLook.css`; "t3" leaves T3's own look untouched. */
-export type MochaLook = "sim" | "t3";
+/** "mocha" is the skin in `mochaLook.css`; "t3" leaves T3's own look untouched. */
+export type MochaLook = "mocha" | "t3";
 
 const MOCHA_LOOK_STORAGE_KEY = "mocha:look:v1";
-const DEFAULT_MOCHA_LOOK: MochaLook = "sim";
+const DEFAULT_MOCHA_LOOK: MochaLook = "mocha";
 
 const listeners = new Set<() => void>();
 let look: MochaLook = DEFAULT_MOCHA_LOOK;
 
 function parse(raw: string | null): MochaLook {
-  return raw === "t3" || raw === "sim" ? raw : DEFAULT_MOCHA_LOOK;
+  // Saves made before the rename hold "sim", the old name of the Mocha look.
+  if (raw === "sim") return "mocha";
+  return raw === "t3" || raw === "mocha" ? raw : DEFAULT_MOCHA_LOOK;
 }
 
 function applyToDocument(next: MochaLook) {
@@ -45,7 +47,7 @@ export function setMochaLook(next: MochaLook): void {
 }
 
 export function toggleMochaLook(): MochaLook {
-  const next = look === "sim" ? "t3" : "sim";
+  const next = look === "mocha" ? "t3" : "mocha";
   setMochaLook(next);
   return next;
 }

@@ -20,7 +20,7 @@ function Control(props: {
   readonly onClick: () => void;
   readonly children?: ReactNode;
 }) {
-  const sim = useMochaLook() === "sim";
+  const isMochaLook = useMochaLook() === "mocha";
   return (
     <button
       type="button"
@@ -38,7 +38,7 @@ function Control(props: {
           aria-hidden
           className={cn(
             "size-1.5 shrink-0",
-            sim ? "rounded-none" : "rounded-full",
+            isMochaLook ? "rounded-none" : "rounded-full",
             props.pressed ? "bg-current" : "border border-border",
           )}
         />

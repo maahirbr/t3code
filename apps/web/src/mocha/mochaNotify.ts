@@ -29,7 +29,7 @@ function update(queue: ReadonlyArray<MochaInterrupt>, expanded = state.expanded)
 }
 
 /**
- * Takes over an in-app toast while the Sim look is on: an ask queues a Mocha interrupt toast,
+ * Takes over an in-app toast while the Mocha look is on: an ask queues a Mocha interrupt toast,
  * anything else is dropped and left to the sidebar's unread mark. False hands it back to T3.
  */
 export function presentMochaToast(
@@ -37,7 +37,7 @@ export function presentMochaToast(
   status: ThreadListStatus,
   kind: ThreadNotificationKind,
 ): boolean {
-  if (readMochaLook() !== "sim") return false;
+  if (readMochaLook() !== "mocha") return false;
   if (resolveMochaNotifyTier(kind, status) === "interrupt") {
     update(queueInterrupt(state.queue, { key: scopedThreadKey(ref), ref, leaving: false }));
   }

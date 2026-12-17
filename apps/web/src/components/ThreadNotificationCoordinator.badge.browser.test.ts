@@ -567,7 +567,7 @@ const completed = (runId: string, second: number, extra: MuteThreadInput = {}) =
     ...extra,
   });
 const muteTitles = () => TestNotification.sent.map(({ title }) => title);
-function muteSetup(look: "sim" | "t3" = "t3") {
+function muteSetup(look: "mocha" | "t3" = "t3") {
   const app = setup();
   state.mode = "notifications-and-sound";
   clearAllThreadMutes();
@@ -579,16 +579,16 @@ function muteSetup(look: "sim" | "t3" = "t3") {
       state.poppedOut = false;
       state.popoutFocused = false;
       clearAllThreadMutes();
-      setMochaLook("sim");
+      setMochaLook("mocha");
       dropMochaInterrupts(new Set(readMochaInterrupts().queue.map((item) => item.key)));
       await app[Symbol.asyncDispose]();
     },
   };
 }
 
-describe("mocha-layer notify: Sim tiers", () => {
+describe("mocha-layer notify: Mocha look tiers", () => {
   it("an approval queues a Mocha toast; a finished run raises no toast", async () => {
-    await using app = muteSetup("sim");
+    await using app = muteSetup("mocha");
     state.inApp = true;
     focused = true;
     app.start();

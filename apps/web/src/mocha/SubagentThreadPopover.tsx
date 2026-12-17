@@ -285,19 +285,15 @@ function SubagentRowBranch(props: SubagentRowProps & { id: string }) {
   );
 }
 
-/** The Sim mark: solid needs you, solid working, outline done, red failed. */
+/** The status mark: solid needs you, solid working, outline done, red failed. */
 function SubagentStatusSquare(props: { child: SubagentChildEntry }) {
   const { child } = props;
   const form =
     child.phase === "attention" ? "need" : child.phase === "running" ? "working" : "done";
   const hue = child.status === "failed" ? FAILED_HUE : child.hue;
   return (
-    <span
-      aria-hidden
-      data-mocha-sim-status={form}
-      style={{ "--mocha-sim-hue": hue } as CSSProperties}
-    >
-      <span data-mocha-sim-dot="" />
+    <span aria-hidden data-mocha-mark={form} style={{ "--mocha-mark-hue": hue } as CSSProperties}>
+      <span data-mocha-mark-dot="" />
     </span>
   );
 }

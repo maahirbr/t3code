@@ -28,18 +28,26 @@ afterEach(() => {
 });
 
 describe("mochaLook", () => {
-  it("defaults to sim and stamps it on <html>", async () => {
+  it("defaults to mocha and stamps it on <html>", async () => {
     const look = await import("./mochaLook");
     look.initMochaLook();
-    expect(look.readMochaLook()).toBe("sim");
-    expect(dataset.mochaLook).toBe("sim");
+    expect(look.readMochaLook()).toBe("mocha");
+    expect(dataset.mochaLook).toBe("mocha");
   });
 
   it("ignores an unknown saved value", async () => {
     store.set(KEY, "neon");
     const look = await import("./mochaLook");
     look.initMochaLook();
-    expect(look.readMochaLook()).toBe("sim");
+    expect(look.readMochaLook()).toBe("mocha");
+  });
+
+  it("reads the old saved value as the Mocha look", async () => {
+    store.set(KEY, "sim");
+    const look = await import("./mochaLook");
+    look.initMochaLook();
+    expect(look.readMochaLook()).toBe("mocha");
+    expect(dataset.mochaLook).toBe("mocha");
   });
 
   it("restores a saved t3 look", async () => {
@@ -62,8 +70,8 @@ describe("mochaLook", () => {
     look.setMochaLook("t3");
     expect(listener).toHaveBeenCalledTimes(1);
 
-    expect(look.toggleMochaLook()).toBe("sim");
-    expect(dataset.mochaLook).toBe("sim");
+    expect(look.toggleMochaLook()).toBe("mocha");
+    expect(dataset.mochaLook).toBe("mocha");
     expect(listener).toHaveBeenCalledTimes(2);
     unsubscribe();
   });

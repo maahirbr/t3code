@@ -42,15 +42,15 @@ function hueStyle(thread: MochaHomeThread): CSSProperties {
 }
 
 /**
- * The Sim look's Needs-you toasts, bottom right. T3's own toasts stay top right. The live region
+ * The Mocha look's Needs-you toasts, bottom right. T3's own toasts stay top right. The live region
  * stays mounted while empty, so screen readers announce the first toast.
  */
 export function MochaInterruptToasts() {
   const gt = useGT();
   const { queue } = useMochaInterrupts();
-  const sim = useMochaLook() === "sim";
+  const isMochaLook = useMochaLook() === "mocha";
   const inApp = useClientSettings((settings) => settings.inAppNotificationsEnabled);
-  if (!sim || !inApp) return null;
+  if (!isMochaLook || !inApp) return null;
   return (
     <section
       aria-label={gt`Notifications`}

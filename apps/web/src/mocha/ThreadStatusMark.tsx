@@ -11,8 +11,8 @@ import {
 import { useThreadMute } from "./threadMute";
 
 /**
- * The Sim row mark: an 8px square in the model's hue whose form tells the state. A finished run
- * not yet opened adds the unread dot, since Sim never toasts it; a sound mute keeps the dot.
+ * The row status mark: an 8px square in the model's hue whose form tells the state. A finished run
+ * not yet opened adds the unread dot, since the Mocha look never toasts it; a sound mute keeps the dot.
  */
 export function ThreadStatusMark(props: {
   threadRef: ScopedThreadRef;
@@ -36,15 +36,15 @@ export function ThreadStatusMark(props: {
   return (
     <span
       aria-hidden
-      data-mocha-sim-status={form}
-      style={hue === null ? undefined : ({ "--mocha-sim-hue": hue } as CSSProperties)}
+      data-mocha-mark={form}
+      style={hue === null ? undefined : ({ "--mocha-mark-hue": hue } as CSSProperties)}
     >
-      <span data-mocha-sim-dot="" />
+      <span data-mocha-mark-dot="" />
       {props.isUnread && (form === "done" || muteLevel === "sound") ? (
-        <span data-mocha-sim-unread="" />
+        <span data-mocha-mark-unread="" />
       ) : null}
       {form === "working" ? (
-        <span data-mocha-sim-ticker="">
+        <span data-mocha-mark-ticker="">
           <i />
           <i />
           <i />

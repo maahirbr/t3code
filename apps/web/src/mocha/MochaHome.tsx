@@ -164,17 +164,17 @@ function KindLabel({ kind }: { readonly kind: NeedsYouKind }) {
 }
 
 function KindTag({ kind, hue }: { readonly kind: NeedsYouKind; readonly hue: string }) {
-  const sim = useMochaLook() === "sim";
+  const isMochaLook = useMochaLook() === "mocha";
   return (
     <span
       className={cn(
         "inline-flex shrink-0 items-center whitespace-nowrap",
-        sim
+        isMochaLook
           ? "rounded-xs px-1.5 py-0.5 font-mono text-2xs leading-3.75 tracking-wider uppercase"
           : "rounded-full px-2 py-0.5 text-xs",
       )}
       style={
-        sim
+        isMochaLook
           ? { backgroundColor: hue, color: "#0a0a0a" }
           : { backgroundColor: `color-mix(in srgb, ${hue} 16%, transparent)`, color: hue }
       }
@@ -184,14 +184,14 @@ function KindTag({ kind, hue }: { readonly kind: NeedsYouKind; readonly hue: str
   );
 }
 
-/** Sim card footer: a back tab that steps down on an S-shoulder, a front tab with one round corner. */
+/** Mocha look card footer: a back tab that steps down on an S-shoulder, a front tab with one round corner. */
 function CardFooter(props: {
   readonly left: ReactNode;
   readonly right: ReactNode;
   readonly hue: string;
 }) {
-  const sim = useMochaLook() === "sim";
-  if (!sim) {
+  const isMochaLook = useMochaLook() === "mocha";
+  if (!isMochaLook) {
     return (
       <div className="mt-(--mocha-space-body) flex gap-(--mocha-space-plate) pb-(--mocha-space-body) text-xs text-muted-foreground">
         <span className="flex items-center gap-(--mocha-space-row)">
@@ -499,7 +499,7 @@ function ResetReadouts({ now }: { readonly now: number }) {
 /** Header pill while Focus mode trims Home; a click brings the full view back. */
 function MochaFocusPill() {
   const gt = useGT();
-  const sim = useMochaLook() === "sim";
+  const isMochaLook = useMochaLook() === "mocha";
   return (
     <button
       type="button"
@@ -508,10 +508,13 @@ function MochaFocusPill() {
       aria-label={gt`Focus mode is on. Click to turn off.`}
       className={cn(
         "inline-flex shrink-0 cursor-pointer items-center gap-1.5 bg-foreground font-mono text-2xs leading-3.75 font-medium tracking-wider whitespace-nowrap text-background uppercase outline-none transition-opacity duration-150 hover:opacity-85 focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring [-webkit-app-region:no-drag]",
-        sim ? "rounded-xs px-1.5 py-0.5" : "rounded-full px-2 py-0.5",
+        isMochaLook ? "rounded-xs px-1.5 py-0.5" : "rounded-full px-2 py-0.5",
       )}
     >
-      <i aria-hidden className={cn("size-1.5 bg-current", sim ? "rounded-none" : "rounded-full")} />
+      <i
+        aria-hidden
+        className={cn("size-1.5 bg-current", isMochaLook ? "rounded-none" : "rounded-full")}
+      />
       <T>FOCUS</T>
     </button>
   );
@@ -522,7 +525,7 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
   const gt = useGT();
   const navigate = useNavigate();
   const look = useMochaLook();
-  const sim = look === "sim";
+  const isMochaLook = look === "mocha";
   const keybinds = useMochaKeybinds();
   const nowMinute = useNowMinute();
   const now = Date.parse(`${nowMinute}:00Z`);
@@ -699,8 +702,12 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
       >
         <div className="flex min-h-0 flex-1 flex-col bg-background">
           <WorkspacePageHeader electron={isElectron} className="bg-background">
-            <h1 className={sim ? cn(MOCHA_MONO_LABEL, "text-foreground") : "text-sm font-medium"}>
-              {sim ? gt`[ Mocha // Home ]` : <T>Mocha Home</T>}
+            <h1
+              className={
+                isMochaLook ? cn(MOCHA_MONO_LABEL, "text-foreground") : "text-sm font-medium"
+              }
+            >
+              {isMochaLook ? gt`[ Mocha // Home ]` : <T>Mocha Home</T>}
             </h1>
             <MochaBroadcastPill />
             {focus ? <MochaFocusPill /> : null}
@@ -731,14 +738,14 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
               <button
                 type="button"
                 className={ACTION}
-                aria-label={sim ? gt`Switch to T3 native look` : gt`Switch to Mocha look`}
-                onClick={() => setMochaLook(sim ? "t3" : "sim")}
+                aria-label={isMochaLook ? gt`Switch to T3 native look` : gt`Switch to Mocha look`}
+                onClick={() => setMochaLook(isMochaLook ? "t3" : "mocha")}
               >
-                <span className={sim ? "text-foreground" : undefined}>
+                <span className={isMochaLook ? "text-foreground" : undefined}>
                   <T>Mocha</T>
                 </span>
                 {" / "}
-                <span className={sim ? undefined : "text-foreground"}>
+                <span className={isMochaLook ? undefined : "text-foreground"}>
                   <T>T3</T>
                 </span>
               </button>

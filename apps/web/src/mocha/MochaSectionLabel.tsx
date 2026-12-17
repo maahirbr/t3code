@@ -34,21 +34,24 @@ export const MOCHA_FLUSH_END = "-mr-(--mocha-space-row)";
 export const MOCHA_LINE_ACTION =
   "shrink-0 cursor-pointer rounded-sm outline-none transition-colors duration-200 hover:text-foreground focus-visible:text-foreground focus-visible:underline disabled:cursor-not-allowed disabled:opacity-50";
 
-/** Compartment label: `[ NEEDS YOU · 2 ]` in Sim, quiet sentence case in T3. */
+/** Compartment label: `[ NEEDS YOU · 2 ]` in the Mocha look, quiet sentence case in T3. */
 export function MochaSectionLabel(props: {
   readonly children: ReactNode;
   readonly className?: string;
   readonly id?: string;
 }) {
-  const sim = useMochaLook() === "sim";
+  const isMochaLook = useMochaLook() === "mocha";
   return (
     <h2
       id={props.id}
-      className={cn(sim ? MOCHA_MONO_LABEL : "text-xs text-muted-foreground", props.className)}
+      className={cn(
+        isMochaLook ? MOCHA_MONO_LABEL : "text-xs text-muted-foreground",
+        props.className,
+      )}
     >
-      {sim ? "[ " : null}
+      {isMochaLook ? "[ " : null}
       {props.children}
-      {sim ? " ]" : null}
+      {isMochaLook ? " ]" : null}
     </h2>
   );
 }

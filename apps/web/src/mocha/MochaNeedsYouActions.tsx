@@ -116,7 +116,7 @@ export function useNeedsYouActions(props: {
   readonly now: number;
 }): { readonly headerButton: ReactNode; readonly body: ReactNode } {
   const gt = useGT();
-  const sim = useMochaLook() === "sim";
+  const isMochaLook = useMochaLook() === "mocha";
   const keybinds = useMochaKeybinds();
   const { thread, kind } = props.item;
   const ref = { environmentId: thread.environmentId, threadId: thread.threadId };
@@ -275,9 +275,9 @@ export function useNeedsYouActions(props: {
                 MOCHA_MONO_LABEL,
                 NEEDS_YOU_BUTTON,
                 "hover:opacity-90",
-                !sim && "bg-primary text-primary-foreground",
+                !isMochaLook && "bg-primary text-primary-foreground",
               )}
-              style={sim ? APPROVE_STYLE : undefined}
+              style={isMochaLook ? APPROVE_STYLE : undefined}
             >
               {pickedOption ? (
                 <MochaBroadcastText text={pickedOption.label} />

@@ -171,7 +171,7 @@ export function ImageChipButton({
   return (
     <ContextChip
       render={<button type="button" disabled={disabled} />}
-      data-mocha-attachment="image" // mocha-layer: sim-chips
+      data-mocha-attachment="image" // mocha-layer: look-chips
       aria-label={
         suffix
           ? gt`Image attachment, ${{ name }}, ${{ size }}, ${{ status: suffix }}`
@@ -218,7 +218,7 @@ export function FileChip(props: {
   );
   const attributes = {
     ...(state ? { state } : {}),
-    "data-mocha-attachment": props.isVideo ? "video" : "file", // mocha-layer: sim-chips
+    "data-mocha-attachment": props.isVideo ? "video" : "file", // mocha-layer: look-chips
     "aria-label": [props.accessibleLabel, props.suffix].filter(Boolean).join(", "),
     "data-markdown-copy": props.copyMarkdown,
     "data-context-unresolved": props.unresolved ? "true" : undefined,

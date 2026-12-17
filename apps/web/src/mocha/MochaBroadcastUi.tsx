@@ -35,7 +35,7 @@ export function MochaBroadcastText(props: { readonly text: string }) {
 export function MochaBroadcastPill() {
   const gt = useGT();
   const broadcast = useMochaBroadcast();
-  const sim = useMochaLook() === "sim";
+  const isMochaLook = useMochaLook() === "mocha";
   if (!broadcast) return null;
 
   return (
@@ -50,14 +50,17 @@ export function MochaBroadcastPill() {
           aria-label={gt`Broadcast mode is on. Click to turn off.`}
           className={cn(
             "inline-flex shrink-0 cursor-pointer items-center gap-1.5 font-mono text-2xs leading-3.75 font-medium tracking-wider uppercase whitespace-nowrap outline-none transition-opacity duration-150 hover:opacity-85 focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring [-webkit-app-region:no-drag]",
-            sim
+            isMochaLook
               ? "rounded-xs bg-destructive px-1.5 py-0.5 text-primary-foreground"
               : "rounded-full bg-destructive px-2 py-0.5 text-white",
           )}
         />
       }
     >
-      <i aria-hidden className={cn("size-1.5 bg-current", sim ? "rounded-none" : "rounded-full")} />
+      <i
+        aria-hidden
+        className={cn("size-1.5 bg-current", isMochaLook ? "rounded-none" : "rounded-full")}
+      />
       <T>BROADCAST</T>
     </SharedTooltipTrigger>
   );

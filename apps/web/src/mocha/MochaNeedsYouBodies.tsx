@@ -54,7 +54,7 @@ function PrimaryButton(props: {
   readonly disabled: boolean;
   readonly onClick: () => void;
 }) {
-  const sim = useMochaLook() === "sim";
+  const isMochaLook = useMochaLook() === "mocha";
   return (
     <button
       type="button"
@@ -64,9 +64,9 @@ function PrimaryButton(props: {
         MOCHA_MONO_LABEL,
         NEEDS_YOU_BUTTON,
         "hover:opacity-90",
-        !sim && "bg-primary text-primary-foreground",
+        !isMochaLook && "bg-primary text-primary-foreground",
       )}
-      style={sim ? APPROVE_STYLE : undefined}
+      style={isMochaLook ? APPROVE_STYLE : undefined}
     >
       {props.label}
     </button>

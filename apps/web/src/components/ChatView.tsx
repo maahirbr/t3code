@@ -368,7 +368,7 @@ import { useSideChat } from "./chat/useSideChat";
 import { sideThreadComposer, sideThreadKindOf } from "@t3tools/client-runtime/side-thread";
 import { useOpenSurfaceInMainView } from "../hooks/useOpenSurfaceInMainView";
 import { useRemoteOpenState } from "~/remoteOpen";
-import { ChatHeaderTrace } from "~/mocha/ChatActivity"; // mocha-layer: sim-lines
+import { ChatHeaderTrace } from "~/mocha/ChatActivity"; // mocha-layer: look-lines
 import { DraftFloorPlan } from "~/mocha/DraftFloorPlan"; // mocha-layer: draft-plan
 import { shouldShowOpenInPicker } from "./chat/OpenInPicker.logic";
 import { useOpenFavoriteEditorShortcut } from "./chat/OpenInPickerShortcut";
@@ -4058,7 +4058,7 @@ export default function ChatView(props: ChatViewProps) {
                 : {})}
               {...(threadFindEnabled ? { onFindInThread: openThreadFindStable } : {})}
             />
-            <ChatHeaderTrace thread={activeThreadShell} /> {/* mocha-layer: sim-lines */}
+            <ChatHeaderTrace thread={activeThreadShell} /> {/* mocha-layer: look-lines */}
           </header>
         )}
 

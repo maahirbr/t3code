@@ -124,7 +124,7 @@ import {
 import { useMultipleModelSend } from "./useMultipleModelSend";
 import type { SideChatMessage } from "./useSideChat";
 import { type ComposerDispatchMode } from "@t3tools/client-runtime/state/composer-dispatch";
-import { emitMochaComposerSend } from "~/mocha/chatActivity.logic"; // mocha-layer: sim-lines
+import { emitMochaComposerSend } from "~/mocha/chatActivity.logic"; // mocha-layer: look-lines
 import {
   getUploadedAttachments,
   refreshExpiredAttachmentUploads,
@@ -1467,7 +1467,7 @@ export function useComposerSend(input: ComposerSendInput) {
       draftTarget: composerDraftTarget,
     });
     if (multipleModelSelections !== null) {
-      emitMochaComposerSend(multipleModelSelections[0]); // mocha-layer: sim-lines
+      emitMochaComposerSend(multipleModelSelections[0]); // mocha-layer: look-lines
       await sendToMultipleModels({
         threadId: threadIdForSend,
         project: activeProject,
@@ -1516,7 +1516,7 @@ export function useComposerSend(input: ComposerSendInput) {
       optimisticBlobPreviews.release(optimisticMessage);
     }
     setOptimisticUserMessages((existing) => [...existing, optimisticMessage]);
-    emitMochaComposerSend(ctxSelectedModelSelection); // mocha-layer: sim-lines
+    emitMochaComposerSend(ctxSelectedModelSelection); // mocha-layer: look-lines
     setThreadError(threadIdForSend, null);
     if (expiredTerminalContextCount > 0) {
       const toastCopy = buildExpiredTerminalContextToastCopy(

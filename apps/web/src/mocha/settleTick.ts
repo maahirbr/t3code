@@ -10,7 +10,7 @@ const SVG_NS = "http://www.w3.org/2000/svg";
  * confirm lives on the body at the mark's last position and removes itself.
  */
 export function playSettleTick(source: Element): void {
-  if (readMochaLook() !== "sim") return;
+  if (readMochaLook() !== "mocha") return;
   const doc = source.ownerDocument;
   if (doc.defaultView?.matchMedia("(prefers-reduced-motion: reduce)").matches !== false) return;
   const mark = (source.querySelector("svg") ?? source).getBoundingClientRect();

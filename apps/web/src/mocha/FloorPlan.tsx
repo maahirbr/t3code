@@ -70,7 +70,7 @@ function PlanLayer(props: {
 }
 
 /**
- * The Sim floor plan: every room and corridor painted 1px larger in the line colour, then again in
+ * The Mocha look floor plan: every room and corridor painted 1px larger in the line colour, then again in
  * the ground colour, so their union reads as one outline. Static: it redraws only on resize.
  */
 export function FloorPlan({
@@ -92,7 +92,7 @@ export function FloorPlan({
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- The plan's pixel geometry follows the host box, which only ResizeObserver reports.
   useLayoutEffect(() => {
     const host = hostRef.current;
-    if (!host || look !== "sim") return;
+    if (!host || look !== "mocha") return;
     const measure = () => {
       const w = Math.round(host.clientWidth);
       const h = Math.round(host.clientHeight);
@@ -102,7 +102,7 @@ export function FloorPlan({
     return observeResize(host, measure);
   }, [look]);
 
-  if (look !== "sim") return null;
+  if (look !== "mocha") return null;
   const W = size?.w ?? 0;
   const H = size?.h ?? 0;
   const plan = typeof planOrLayout === "function" ? planOrLayout(W || 1, H || 1) : planOrLayout;
@@ -114,7 +114,7 @@ export function FloorPlan({
     <div
       ref={hostRef}
       aria-hidden
-      data-mocha-sim-floor-plan=""
+      data-mocha-floor-plan=""
       className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
     >
       {size ? (
