@@ -14,11 +14,14 @@ import { whenLocaleReady } from "./i18n/runtime";
 import { chunkLoadState } from "./lib/chunkReloadGuard";
 import { initMochaLook } from "./mocha/mochaLook"; // mocha-layer: sim-look
 import { initMochaBroadcast } from "./mocha/mochaBroadcast"; // mocha-layer: broadcast
+import { initMochaBroadcastPeek } from "./mocha/mochaBroadcastPeek"; // mocha-layer: broadcast
 
 const stopMochaLook = initMochaLook(); // mocha-layer: sim-look
 import.meta.hot?.dispose(stopMochaLook); // mocha-layer: sim-look
 const stopMochaBroadcast = initMochaBroadcast(); // mocha-layer: broadcast
 import.meta.hot?.dispose(stopMochaBroadcast); // mocha-layer: broadcast
+const stopMochaBroadcastPeek = initMochaBroadcastPeek(); // mocha-layer: broadcast
+import.meta.hot?.dispose(stopMochaBroadcastPeek); // mocha-layer: broadcast
 
 const stopTrackingKeyboardLayout = trackKeyboardLayout();
 import.meta.hot?.dispose(stopTrackingKeyboardLayout);

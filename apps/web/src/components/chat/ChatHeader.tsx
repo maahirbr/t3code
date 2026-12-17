@@ -53,6 +53,7 @@ import { textDirection } from "~/textDirection";
 import { useClientSettings } from "../../hooks/useSettings";
 import { GuestShareIndicator } from "./GuestShareControls";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import { useMochaBroadcastText } from "../../mocha/mochaBroadcast"; // mocha-layer: broadcast
 
 interface ChatHeaderProps {
   activeThreadEnvironmentId: EnvironmentId;
@@ -95,6 +96,8 @@ export const ChatHeader = memo(function ChatHeader({
   onFindInThread,
 }: ChatHeaderProps) {
   const gt = useGT();
+  const shownTitle = useMochaBroadcastText(activeThreadTitle); // mocha-layer: broadcast
+  const shownParentTitle = useMochaBroadcastText(parentThreadLink?.title ?? ""); // mocha-layer: broadcast
   const projects = useProjects();
   const projectGroupingSettings = useClientSettings(selectProjectGroupingSettings);
   const activeProjectName = activeProject
@@ -171,7 +174,8 @@ export const ChatHeader = memo(function ChatHeader({
   }, [
     // Title, font and rename changes resize the breadcrumb text without resizing the list, so it re-measures.
     activeProjectName,
-    activeThreadTitle,
+    shownTitle, // mocha-layer: broadcast
+    shownParentTitle, // mocha-layer: broadcast
     parentThreadLink,
     interfaceFont,
     isRenamingTitle,
@@ -349,13 +353,13 @@ export const ChatHeader = memo(function ChatHeader({
                     className="inline-flex min-w-0 max-w-full cursor-pointer items-center rounded-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                   />
                 }
-                label={parentThreadLink.title}
+                label={shownParentTitle}
               >
                 <WorkspaceBreadcrumbText
                   aria-hidden
                   className={collapseParentTitle ? "w-0" : undefined}
                 >
-                  {parentThreadLink.title}
+                  {shownParentTitle}
                 </WorkspaceBreadcrumbText>
                 {collapseParentTitle ? (
                   <span aria-hidden data-parent-breadcrumb-ellipsis>
@@ -404,10 +408,10 @@ export const ChatHeader = memo(function ChatHeader({
                   className="group/thread-title inline-flex min-w-0 max-w-full cursor-pointer items-center gap-1 rounded-sm text-left focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                 />
               }
-              label={activeThreadTitle}
+              label={shownTitle}
             >
               <h2 className="min-w-0" dir={textDirection(activeThreadTitle)}>
-                <WorkspaceBreadcrumbText>{activeThreadTitle}</WorkspaceBreadcrumbText>
+                <WorkspaceBreadcrumbText>{shownTitle}</WorkspaceBreadcrumbText>
               </h2>
               <ChevronDownIcon
                 aria-hidden
@@ -424,9 +428,9 @@ export const ChatHeader = memo(function ChatHeader({
                   dir={textDirection(activeThreadTitle)}
                 />
               }
-              label={activeThreadTitle}
+              label={shownTitle}
             >
-              <WorkspaceBreadcrumbText>{activeThreadTitle}</WorkspaceBreadcrumbText>
+              <WorkspaceBreadcrumbText>{shownTitle}</WorkspaceBreadcrumbText>
             </SharedTooltipTrigger>
           )}
           {renamingTitle === null && activeThreadLinkOrigin ? (

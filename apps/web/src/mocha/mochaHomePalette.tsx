@@ -116,7 +116,7 @@ export function useMochaHomePaletteItems(): Array<CommandPaletteActionItem> {
         : resolve(msg("Turn on Broadcast mode")),
       description: resolve(
         msg(
-          "Masks emails, IPs, keys, and paths; blurs mail, hosts, and quota. Terminal output and diffs are not covered.",
+          "Masks emails, IPs, keys, and paths; blurs mail, hosts, and quota. Terminal and diffs are blurred; hold to peek.",
         ),
       ),
       descriptionBelow: true,

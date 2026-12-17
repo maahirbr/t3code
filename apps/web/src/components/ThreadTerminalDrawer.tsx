@@ -1391,7 +1391,10 @@ function TerminalSessionViewport({
   const findTotal = find.matches.length;
 
   return (
-    <div className="relative h-full w-full">
+    <div
+      data-mocha-broadcast-cover="" // mocha-layer: broadcast
+      className="relative h-full w-full"
+    >
       <div
         ref={attachContainer}
         tabIndex={-1}

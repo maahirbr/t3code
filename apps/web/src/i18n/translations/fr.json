@@ -23645,10 +23645,11 @@
   "4db899dd3f73bc84": "Mocha",
   "f36f71e0425ba2db": "Mocha",
   "a81738c75c1f0847": "Mode diffusion",
-  "6ce52e1c13af787a": "Masque les e-mails, adresses IP, clés API et chemins personnels dans les messages du chat, et floute les e-mails, noms de machine et chiffres de quota ou facturation. La sortie du terminal et les diffs ne sont pas couverts.",
+  "4908d2d4ed438e92": "Masque les e-mails, adresses IP, clés API et chemins personnels dans les messages du chat, et floute les e-mails, noms de machine et chiffres de quota ou facturation. Le terminal et les diffs sont floutés ; maintenez appuyé pour voir.",
+  "69895feeacdff67e": "BROADCAST · MAINTENIR POUR VOIR",
   "4c2f24babd6315e1": "DIFFUSION",
   "ff0ae71e3c6e0b51": "Basculer le mode diffusion",
   "74fb963dfb47fc97": "Désactiver le mode diffusion",
   "0940915a5082f799": "Activer le mode diffusion",
-  "59b86622edacd1ed": "Masque e-mails, IP, clés et chemins ; floute e-mails, hôtes et quotas. La sortie terminal et les diffs ne sont pas couverts."
+  "bf26a5db1118d85a": "Masque e-mails, IP, clés et chemins ; floute e-mails, hôtes et quotas. Le terminal et les diffs sont floutés ; maintenez appuyé pour voir."
 }

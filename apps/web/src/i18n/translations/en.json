@@ -23238,10 +23238,11 @@
   "4db899dd3f73bc84": "Mocha",
   "f36f71e0425ba2db": "Mocha",
   "a81738c75c1f0847": "Broadcast mode",
-  "6ce52e1c13af787a": "Masks emails, IP addresses, API keys, and home paths in chat messages, and blurs mail, machine names, and quota or billing numbers. Terminal output and diffs are not covered.",
+  "4908d2d4ed438e92": "Masks emails, IP addresses, API keys, and home paths in chat messages, and blurs mail, machine names, and quota or billing numbers. Terminal and diffs are blurred; hold to peek.",
+  "69895feeacdff67e": "BROADCAST · HOLD TO PEEK",
   "4c2f24babd6315e1": "BROADCAST",
   "ff0ae71e3c6e0b51": "Toggle Broadcast mode",
   "74fb963dfb47fc97": "Turn off Broadcast mode",
   "0940915a5082f799": "Turn on Broadcast mode",
-  "59b86622edacd1ed": "Masks emails, IPs, keys, and paths; blurs mail, hosts, and quota. Terminal output and diffs are not covered."
+  "bf26a5db1118d85a": "Masks emails, IPs, keys, and paths; blurs mail, hosts, and quota. Terminal and diffs are blurred; hold to peek."
 }

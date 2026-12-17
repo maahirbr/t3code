@@ -29,6 +29,7 @@ import {
   type Momentum,
   type RunningItem,
 } from "./mochaHome.logic";
+import { MochaBroadcastText } from "./MochaBroadcastUi";
 import { useMochaLook } from "./mochaLook";
 import {
   deriveFailedReleases,
@@ -202,7 +203,9 @@ function RunLanes(props: {
               "grid w-full cursor-pointer grid-cols-[minmax(0,1fr)_5rem_auto] items-center gap-x-(--mocha-space-body) text-left text-sm text-foreground",
             )}
           >
-            <span className="truncate">{item.thread.title}</span>
+            <span className="truncate">
+              <MochaBroadcastText text={item.thread.title} />
+            </span>
             <span aria-hidden className="relative h-(--mocha-bar-height,4px)">
               <span className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-border" />
               <span
@@ -277,7 +280,9 @@ function ProjectCardView(props: {
           "flex min-w-0 items-center justify-between gap-(--mocha-space-body) whitespace-nowrap",
         )}
       >
-        <h3 className="min-w-0 truncate text-foreground">{card.project.title}</h3>
+        <h3 className="min-w-0 truncate text-foreground">
+          <MochaBroadcastText text={card.project.title} />
+        </h3>
         <span className="flex min-w-0 shrink-0 items-center gap-(--mocha-space-body)">
           <UnpushedWork
             environmentId={card.project.environmentId}
@@ -296,7 +301,9 @@ function ProjectCardView(props: {
             "grid w-full cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-x-(--mocha-space-body) gap-y-(--mocha-space-mark) text-left text-sm text-muted-foreground",
           )}
         >
-          <span className="truncate">{card.newest.title}</span>
+          <span className="truncate">
+            <MochaBroadcastText text={card.newest.title} />
+          </span>
           <span className={MOCHA_MONO_LABEL}>
             {formatWaiting(minutesBetween(card.lastActivity, props.now))}
           </span>

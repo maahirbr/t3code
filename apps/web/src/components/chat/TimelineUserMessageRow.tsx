@@ -37,6 +37,7 @@ import {
   isVideoAttachment,
 } from "../../types";
 import ChatMarkdown from "../ChatMarkdown";
+import { MochaBroadcastText } from "../../mocha/MochaBroadcastUi"; // mocha-layer: broadcast
 import {
   ArrowRightIcon,
   CalendarClockIcon,
@@ -536,7 +537,10 @@ export function FoldedMessageHeader(props: {
         {props.label}
       </span>
       {/* Mentioned macOS paths can be NFD; compose them like the chips in the body. */}
-      <span className="min-w-0 flex-1 truncate">{props.summary.normalize("NFC")}</span>
+      <span className="min-w-0 flex-1 truncate">
+        {/* mocha-layer: broadcast */}
+        <MochaBroadcastText text={props.summary.normalize("NFC")} />
+      </span>
       <ChevronDownIcon
         className={cn(
           "size-3.5 shrink-0 text-muted-foreground transition-transform",

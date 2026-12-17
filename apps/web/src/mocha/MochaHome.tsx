@@ -22,7 +22,7 @@ import { environmentPresentations } from "../state/presentation";
 import { MacJobsPanel } from "./MacJobsPanel";
 import { MochaActivity } from "./MochaActivity";
 import { MochaAppDeck } from "./MochaAppDeck";
-import { MochaBroadcastPill } from "./MochaBroadcastUi";
+import { MochaBroadcastPill, MochaBroadcastText } from "./MochaBroadcastUi";
 import {
   deriveNeedsYou,
   deriveReadyToReview,
@@ -223,7 +223,9 @@ function NeedsYouCard(props: {
       <div className="flex items-center gap-(--mocha-space-row)">
         <KindTag kind={kind} hue={hue} />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm text-foreground">{thread.title}</p>
+          <p className="truncate text-sm text-foreground">
+            <MochaBroadcastText text={thread.title} />
+          </p>
           {thread.projectName ? (
             <p className={cn(MOCHA_MONO_LABEL, "mt-0.5 truncate")}>{thread.projectName}</p>
           ) : null}
@@ -336,7 +338,7 @@ function ReadyToReviewRows(props: {
               onClick={() => props.onOpen(item)}
               className="min-w-0 cursor-pointer truncate rounded-sm text-left text-sm text-foreground outline-none transition-colors duration-200 hover:text-foreground/80 focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring"
             >
-              {item.thread.title}
+              <MochaBroadcastText text={item.thread.title} />
             </button>
             <span className={cn(MOCHA_MONO_LABEL, "max-w-32 truncate")}>
               {item.thread.projectName ?? ""}

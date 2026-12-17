@@ -1058,3 +1058,34 @@ html[data-mocha-broadcast] #t3-fleet .week-row strong {
   filter: blur(6px);
   user-select: none;
 }
+
+/* mocha-layer: broadcast
+   Terminal and diff panes blur whole while Broadcast is on; pressing one (mochaBroadcastPeek.ts)
+   sets data-mocha-peek until release. A "content" cover keeps its first child (the header) sharp. */
+html[data-mocha-broadcast] [data-mocha-broadcast-cover] {
+  position: relative;
+}
+html[data-mocha-broadcast] [data-mocha-broadcast-cover]:not([data-mocha-peek]) > * {
+  filter: blur(8px);
+  user-select: none;
+}
+html[data-mocha-broadcast] [data-mocha-broadcast-cover="content"] > :first-child {
+  filter: none;
+}
+html[data-mocha-broadcast] [data-mocha-broadcast-cover]:not([data-mocha-peek])::after {
+  content: var(--mocha-broadcast-peek-label, "BROADCAST · HOLD TO PEEK");
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  z-index: 10;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.25rem;
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  pointer-events: none;
+}

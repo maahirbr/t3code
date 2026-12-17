@@ -21,6 +21,11 @@ export function withMochaBroadcastText<P extends { readonly text: string }>(
   return memo(MochaBroadcastText);
 }
 
+/** A text node that Broadcast mode masks; renders the raw string untouched while off. */
+export function MochaBroadcastText(props: { readonly text: string }) {
+  return useMochaBroadcastText(props.text);
+}
+
 /** Persistent header pill while Broadcast is on so screen-share masking is never left on by surprise. */
 export function MochaBroadcastPill() {
   const gt = useGT();
@@ -53,7 +58,7 @@ export function MochaBroadcastPill() {
   );
 }
 
-/** Settings section for toggling Broadcast mode with its keybind hint and v1 coverage note. */
+/** Settings section for toggling Broadcast mode with its keybind hint and coverage note. */
 export function MochaBroadcastSettings() {
   const gt = useGT();
   const broadcast = useMochaBroadcast();
@@ -64,7 +69,7 @@ export function MochaBroadcastSettings() {
     <SettingsSection id="mocha-broadcast" title={gt`Mocha`}>
       <SettingsRow
         title={gt`Broadcast mode`}
-        description={gt`Masks emails, IP addresses, API keys, and home paths in chat messages, and blurs mail, machine names, and quota or billing numbers. Terminal output and diffs are not covered.`}
+        description={gt`Masks emails, IP addresses, API keys, and home paths in chat messages, and blurs mail, machine names, and quota or billing numbers. Terminal and diffs are blurred; hold to peek.`}
         control={
           <div className="flex items-center gap-2.5">
             <Kbd variant="outline">{formatKeySpec(bindings.toggleBroadcast, isMac)}</Kbd>
