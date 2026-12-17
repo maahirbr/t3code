@@ -23696,7 +23696,7 @@
   "504a26f8e511eddc": "Cette connexion ne peut pas supprimer de worktrees",
   "c072b430beb96eb0": "Aucun fil n'indique quand il a été utilisé pour la dernière fois",
   "ee2f6ee5d4c45e86": "Durée d'inactivité inconnue",
-  "6595b7f5763af6ff": "Ce serveur ne fournit pas tous les détails des worktrees, donc moins de worktrees sont proposés.",
+  "81e642531cd57a95": "Ce serveur ne fournit pas tous les détails des worktrees, donc la durée d'inactivité vient des fils qui ont utilisé chaque worktree.",
   "cd0acdcb065894ee": "Les worktrees en HEAD détaché ne sont pas listés.",
   "ecdff8c9679c921a": ["Supprimer ", ["path"]],
   "d0e6678d6f18a75d": [
@@ -23729,10 +23729,10 @@
       }
     ]
   ],
-  "f2b26757cab96cd9": [
-    "Worktrees inchangés depuis ",
+  "3f283b5dc8c8b606": [
+    "Les worktrees inchangés depuis ",
     ["days"],
-    " jours ou plus. Ceux qui ont des modifications non commitées, des commits non poussés ou un fil en cours sont conservés."
+    " jours ou plus peuvent être supprimés. Ceux qui ont des modifications non commitées, des commits non poussés, un fil en cours ou aucune trace de leur dernière utilisation sont conservés."
   ],
   "ebdf8ed25c5aaf6c": [
     [

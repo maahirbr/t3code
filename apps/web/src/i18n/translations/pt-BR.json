@@ -23597,7 +23597,7 @@
   "504a26f8e511eddc": "Esta conexão não pode remover worktrees",
   "c072b430beb96eb0": "Nenhuma thread mostra quando ele foi usado pela última vez",
   "ee2f6ee5d4c45e86": "Tempo parado desconhecido",
-  "6595b7f5763af6ff": "Este servidor não informa todos os detalhes dos worktrees, então menos worktrees são oferecidos.",
+  "81e642531cd57a95": "Este servidor não informa todos os detalhes dos worktrees, então o tempo parado vem das threads que usaram cada worktree.",
   "cd0acdcb065894ee": "Worktrees com HEAD desanexado não são listados.",
   "ecdff8c9679c921a": ["Remover ", ["path"]],
   "d0e6678d6f18a75d": [
@@ -23627,10 +23627,10 @@
       }
     ]
   ],
-  "f2b26757cab96cd9": [
+  "3f283b5dc8c8b606": [
     "Worktrees sem alterações há ",
     ["days"],
-    " dias ou mais. Os que têm alterações sem commit, commits sem push ou uma thread em execução são mantidos."
+    " dias ou mais podem ser removidos. Os que têm alterações sem commit, commits sem push, uma thread em execução ou nenhum registro do último uso são mantidos."
   ],
   "ebdf8ed25c5aaf6c": [
     [

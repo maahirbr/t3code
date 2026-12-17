@@ -93,8 +93,8 @@ export interface StaleWorktree {
 export interface JanitorRow extends Omit<StaleWorktree, "idleDays"> {
   /** Null when nothing says when the worktree was last used. */
   readonly idleDays: number | null;
-  /** Read without `vcs.listWorktrees`, from refs, status and threads. */
-  readonly reduced: boolean;
+  /** Set when read without `vcs.listWorktrees`, from refs, local git reads and threads. */
+  readonly reduced: RefWorktree | null;
   readonly attachedThreads: ReadonlyArray<JanitorAttachedThread>;
   /** Empty when the worktree may be removed. */
   readonly keepReasons: ReadonlyArray<WorktreeKeepReason>;
@@ -195,7 +195,7 @@ export function toJanitorRow(stale: StaleWorktree, check: JanitorCheck): Janitor
   return {
     ...stale,
     idleDays,
-    reduced: false,
+    reduced: null,
     attachedThreads: check.attachedThreads,
     keepReasons: idleDays >= WORKTREE_STALE_AFTER_DAYS ? reasons : [...reasons, "recently-used"],
   };
@@ -235,35 +235,72 @@ export function recheckJanitorRow(
     : toJanitorRow({ ...row, worktree: fresh, idleDays: row.idleDays ?? 0 }, check);
 }
 
-/** How many worktree status reads run at once on a server without `vcs.listWorktrees`. */
+/** How many worktree reads run at once on a server without `vcs.listWorktrees`. */
 export const REDUCED_STATUS_CONCURRENCY = 4;
 
 /** The defect a server sends for an RPC method it does not have, as `squashAtomCommandFailure` gives it. */
 export function isMissingRpcMethod(failure: unknown, method: string): boolean {
-  const text = failure instanceof Error ? failure.message : failure;
-  return text === `Unknown request tag: ${method}`;
+  return failure instanceof Error && failure.message === `Unknown request tag: ${method}`;
+}
+
+/** Remote-tracking refs a worktree's HEAD is checked against to tell if its commits are pushed. */
+export interface PushBases {
+  /** The branch's own upstream. */
+  readonly own: string | null;
+  /** Without one: the upstreams of the project's default and current branches. */
+  readonly fallback: ReadonlyArray<string>;
 }
 
 export interface RefWorktree {
   readonly path: string;
   readonly branch: string;
+  readonly pushBases: PushBases;
+}
+
+function remoteTrackingRef(ref: string | undefined): string | null {
+  return ref !== undefined && ref.startsWith("refs/remotes/") ? ref : null;
 }
 
 /**
- * Linked worktrees as `vcs.listRefs` names them: local branches checked out somewhere other than
- * the listed folder's own checkout. A worktree on a detached HEAD has no branch, so it is missing.
+ * Worktree candidates as `vcs.listRefs` names them: local branches checked out somewhere other
+ * than the listed folder's own checkout. A worktree on a detached HEAD has no branch, so it is
+ * missing. One may still be the main checkout, when the listed folder is itself a linked worktree.
  */
 export function worktreesFromRefs(
-  refs: ReadonlyArray<Pick<VcsRef, "name" | "isRemote" | "current" | "worktreePath">>,
+  refs: ReadonlyArray<
+    Pick<VcsRef, "name" | "isRemote" | "current" | "isDefault" | "upstreamRef" | "worktreePath">
+  >,
 ): ReadonlyArray<RefWorktree> {
+  const local = refs.filter((ref) => ref.isRemote !== true);
+  const fallback = [
+    ...new Set(
+      local
+        .filter((ref) => ref.isDefault || ref.current)
+        .map((ref) => remoteTrackingRef(ref.upstreamRef))
+        .filter((ref) => ref !== null),
+    ),
+  ];
   const byPath = new Map<string, RefWorktree>();
-  for (const ref of refs) {
-    if (ref.isRemote === true || ref.current || ref.worktreePath === null) continue;
-    if (!byPath.has(ref.worktreePath)) {
-      byPath.set(ref.worktreePath, { path: ref.worktreePath, branch: ref.name });
-    }
+  for (const ref of local) {
+    if (ref.current || ref.worktreePath === null || byPath.has(ref.worktreePath)) continue;
+    const own = remoteTrackingRef(ref.upstreamRef);
+    byPath.set(ref.worktreePath, {
+      path: ref.worktreePath,
+      branch: ref.name,
+      pushBases: { own, fallback: own === null ? fallback : [] },
+    });
   }
   return [...byPath.values()];
+}
+
+/** Where a worktree's `.git` sits: a file in a linked worktree, a folder in a main checkout. */
+export function worktreeGitEntryPath(path: string): string {
+  return `${path.replace(/[\\/]+$/, "")}/.git`;
+}
+
+/** A `.git` entry that marks a linked worktree. A main checkout, or a folder gone from disk, has none. */
+export function isLinkedWorktreeGitEntry(entry: { readonly kind: string } | null | undefined) {
+  return entry?.kind === "file";
 }
 
 /**
@@ -280,29 +317,66 @@ export function threadIdleDays(
   return known.length === days.length ? Math.min(...known) : null;
 }
 
-export interface ReducedWorktreeStatus {
-  readonly dirty: boolean;
-  readonly hasUpstream: boolean;
-  /** Commits ahead of the upstream branch. */
-  readonly aheadCount: number;
+/**
+ * Reads the families of threads this client has not loaded, one family per thread not yet seen. A
+ * family holds the whole tree, settled threads and idle subagents too, so one read often answers
+ * many threads. An archived thread is in no family and stays null.
+ */
+export async function readThreadFamilies<Id extends string, Row extends { readonly id: string }>(
+  threadIds: ReadonlyArray<Id>,
+  readFamily: (threadId: Id) => Promise<ReadonlyArray<Row> | null>,
+): Promise<ReadonlyMap<string, Row | null>> {
+  const found = new Map<string, Row | null>();
+  for (const threadId of threadIds) {
+    if (found.has(threadId)) continue;
+    for (const row of (await readFamily(threadId)) ?? []) found.set(row.id, row);
+    if (!found.has(threadId)) found.set(threadId, null);
+  }
+  return found;
 }
 
-/** A `vcs.refreshStatus` answer for a worktree; null when it says nothing usable. */
-export function reducedWorktreeStatus(
-  response: VcsRefreshStatusResponse,
-): ReducedWorktreeStatus | null {
+/** Whether a local `vcs.refreshStatus` answer shows changes; null when it says nothing usable. */
+export function reducedDirty(response: VcsRefreshStatusResponse): boolean | null {
   if ("omitted" in response || !response.isRepo) return null;
-  return {
-    dirty: response.hasWorkingTreeChanges,
-    hasUpstream: response.hasUpstream,
-    aheadCount: response.aheadCount,
-  };
+  return response.hasWorkingTreeChanges;
 }
 
-/** What a server without `vcs.listWorktrees` says about one worktree. Null is unknown or unread. */
-export interface ReducedWorktreeFacts extends RefWorktree {
-  readonly status: ReducedWorktreeStatus | null;
+/** A `review.getBranchCommits` answer: commits on HEAD that a base does not have. */
+export interface BranchCommitsAnswer {
+  readonly commitCount: number;
+  readonly truncated: boolean;
+}
+
+/**
+ * Commits on HEAD that no remote-tracking base has; 0 is pushed, null unknown. Against its own
+ * upstream the count is exact. Against a fallback base only zero says anything: a branch merged
+ * there is pushed, any other count may be commits pushed elsewhere.
+ */
+export async function readAheadCount(
+  bases: PushBases,
+  readCommits: (baseRef: string) => Promise<BranchCommitsAnswer | null>,
+): Promise<number | null> {
+  if (bases.own !== null) {
+    const answer = await readCommits(bases.own);
+    return answer === null || answer.truncated ? null : answer.commitCount;
+  }
+  for (const base of bases.fallback) {
+    const answer = await readCommits(base);
+    if (answer !== null && !answer.truncated && answer.commitCount === 0) return 0;
+  }
+  return null;
+}
+
+/** What local git reads say about one worktree. Null is unknown. */
+export interface ReducedGitFacts {
+  readonly dirty: boolean | null;
+  readonly aheadCount: number | null;
   readonly inTaskFolder: boolean | null;
+}
+
+export interface ReducedWorktreeFacts extends RefWorktree {
+  /** Null when not read: a row of recent or unknown idle time is kept whatever git says. */
+  readonly git: ReducedGitFacts | null;
 }
 
 export interface ReducedJanitorTarget {
@@ -312,40 +386,36 @@ export interface ReducedJanitorTarget {
   readonly canRemove: boolean;
 }
 
-const STATUS_REASONS: ReadonlySet<WorktreeKeepReason> = new Set([
+const GIT_REASONS: ReadonlySet<WorktreeKeepReason> = new Set([
   "status-unknown",
   "push-state-unknown",
+  "task-folder",
 ]);
 
-/**
- * A row read without `vcs.listWorktrees`. Idle time comes from attached threads only. A branch
- * with no upstream counts as unpushed-unknown. A row of unknown idle time is kept, and its status
- * is not read, so missing status is not listed as a reason there.
- */
+/** A row read without `vcs.listWorktrees`. Idle time comes from attached threads only. */
 export function toReducedJanitorRow(
   target: ReducedJanitorTarget,
   facts: ReducedWorktreeFacts,
   check: JanitorCheck,
 ): JanitorRow {
-  const { status } = facts;
+  const { git } = facts;
   const worktree: VcsListedWorktree = {
     path: facts.path,
     isMain: false,
     branch: facts.branch,
     headCommit: null,
     lastModifiedAt: null,
-    dirty: status === null ? null : status.dirty,
-    aheadCount: status === null || !status.hasUpstream ? null : status.aheadCount,
-    ...(facts.inTaskFolder === null ? {} : { inTaskFolder: facts.inTaskFolder }),
+    dirty: git?.dirty ?? null,
+    aheadCount: git?.aheadCount ?? null,
+    ...(git === null || git.inTaskFolder === null ? {} : { inTaskFolder: git.inTaskFolder }),
   };
   const idleDays = threadIdleDays(check.attachedThreads, check.nowMs);
-  const reasons = worktreeKeepReasons(worktree, check, target.canRemove);
+  const reasons = worktreeKeepReasons(worktree, check, target.canRemove).filter(
+    (reason) => git !== null || !GIT_REASONS.has(reason),
+  );
   const keepReasons: ReadonlyArray<WorktreeKeepReason> =
     idleDays === null
-      ? [
-          "idle-unknown",
-          ...reasons.filter((reason) => status !== null || !STATUS_REASONS.has(reason)),
-        ]
+      ? ["idle-unknown", ...reasons]
       : idleDays < WORKTREE_STALE_AFTER_DAYS
         ? [...reasons, "recently-used"]
         : reasons;
@@ -357,10 +427,41 @@ export function toReducedJanitorRow(
     canRemove: target.canRemove,
     worktree,
     idleDays,
-    reduced: true,
+    reduced: { path: facts.path, branch: facts.branch, pushBases: facts.pushBases },
     attachedThreads: check.attachedThreads,
     keepReasons,
   };
+}
+
+export interface ReducedRecheckReads {
+  /** False once the path is gone or is a main checkout; null when it could not be read. */
+  readonly linked: () => Promise<boolean | null>;
+  readonly git: () => Promise<ReducedGitFacts>;
+  /** The attached threads and their state now; null when the server could not say which. */
+  readonly threads: () => Promise<JanitorCheck | null>;
+}
+
+export type ReducedRecheck =
+  | { readonly outcome: "gone" }
+  | { readonly outcome: "unread"; readonly what: "worktree" | "threads" }
+  | { readonly outcome: "checked"; readonly row: JanitorRow };
+
+/**
+ * Reads a reduced row again right before removal. Git is read first and the threads last, so a
+ * thread that starts while git is read still keeps the worktree.
+ */
+export async function recheckReducedRow(
+  target: ReducedJanitorTarget,
+  ref: RefWorktree,
+  reads: ReducedRecheckReads,
+): Promise<ReducedRecheck> {
+  const linked = await reads.linked();
+  if (linked === null) return { outcome: "unread", what: "worktree" };
+  if (!linked) return { outcome: "gone" };
+  const git = await reads.git();
+  const check = await reads.threads();
+  if (check === null) return { outcome: "unread", what: "threads" };
+  return { outcome: "checked", row: toReducedJanitorRow(target, { ...ref, git }, check) };
 }
 
 /** Runs `run` over `items` with at most `limit` calls in flight; results keep the input order. */

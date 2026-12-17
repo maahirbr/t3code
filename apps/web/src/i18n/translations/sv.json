@@ -23426,7 +23426,7 @@
   "504a26f8e511eddc": "Den här anslutningen kan inte ta bort worktrees",
   "c072b430beb96eb0": "Ingen tråd visar när den senast användes",
   "ee2f6ee5d4c45e86": "Okänd tid orörd",
-  "6595b7f5763af6ff": "Den här servern rapporterar inte alla detaljer om worktrees, så färre worktrees erbjuds.",
+  "81e642531cd57a95": "Den här servern rapporterar inte alla detaljer om worktrees, så tiden orörd hämtas från trådarna som använde varje worktree.",
   "cd0acdcb065894ee": "Worktrees med frånkopplat HEAD visas inte.",
   "ecdff8c9679c921a": ["Ta bort ", ["path"]],
   "d0e6678d6f18a75d": [
@@ -23456,10 +23456,10 @@
       }
     ]
   ],
-  "f2b26757cab96cd9": [
+  "3f283b5dc8c8b606": [
     "Worktrees som inte ändrats på ",
     ["days"],
-    " dagar eller mer. De med ej committade ändringar, commits som inte pushats eller en tråd som körs behålls."
+    " dagar eller mer kan tas bort. De med ej committade ändringar, commits som inte pushats, en tråd som körs eller utan uppgift om när de senast användes behålls."
   ],
   "ebdf8ed25c5aaf6c": [
     [

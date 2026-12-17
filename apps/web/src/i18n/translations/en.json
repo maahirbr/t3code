@@ -23289,7 +23289,7 @@
   "504a26f8e511eddc": "This connection cannot remove worktrees",
   "c072b430beb96eb0": "No thread shows when it was last used",
   "ee2f6ee5d4c45e86": "Idle time unknown",
-  "6595b7f5763af6ff": "This server does not report full worktree details, so fewer worktrees are offered.",
+  "81e642531cd57a95": "This server does not report full worktree details, so idle time comes from the threads that used each worktree.",
   "cd0acdcb065894ee": "Worktrees on a detached HEAD are not listed.",
   "ecdff8c9679c921a": ["Remove ", ["path"]],
   "d0e6678d6f18a75d": [
@@ -23319,10 +23319,10 @@
       }
     ]
   ],
-  "f2b26757cab96cd9": [
+  "3f283b5dc8c8b606": [
     "Worktrees untouched for ",
     ["days"],
-    " days or more. Ones with uncommitted changes, unpushed commits, or a running thread are kept."
+    " days or more can be removed. Ones with uncommitted changes, unpushed commits, a running thread, or no record of when they were last used are kept."
   ],
   "ebdf8ed25c5aaf6c": [
     [

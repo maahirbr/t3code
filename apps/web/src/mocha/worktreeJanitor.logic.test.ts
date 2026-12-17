@@ -4,18 +4,24 @@ import { describe, expect, it } from "vite-plus/test";
 import {
   collectStaleWorktrees,
   defaultSelectedKeys,
+  isLinkedWorktreeGitEntry,
   isMissingRpcMethod,
   isStaleJanitorRow,
   janitorAttachedThread,
   mapWithLimit,
+  readAheadCount,
+  readThreadFamilies,
   recheckJanitorRow,
-  reducedWorktreeStatus,
+  recheckReducedRow,
+  reducedDirty,
   sortJanitorRows,
   threadIdleDays,
   toJanitorRow,
   toReducedJanitorRow,
   worktreeKeepReasons,
+  worktreeGitEntryPath,
   worktreesFromRefs,
+  type BranchCommitsAnswer,
   type JanitorAttachedThread,
   type JanitorCheck,
   type JanitorListing,
@@ -220,11 +226,12 @@ describe("recheckJanitorRow", () => {
 
 describe("reduced mode", () => {
   const target = { environmentId: ENV, cwd: "/repo", projectName: "repo", canRemove: true };
+  const pushBases = { own: "refs/remotes/origin/feature/old", fallback: [] };
   const facts = (overrides: Partial<ReducedWorktreeFacts> = {}): ReducedWorktreeFacts => ({
     path: "/repo/.worktrees/old",
     branch: "feature/old",
-    status: { dirty: false, hasUpstream: true, aheadCount: 0 },
-    inTaskFolder: false,
+    pushBases,
+    git: { dirty: false, aheadCount: 0, inTaskFolder: false },
     ...overrides,
   });
   const reasonsFor = (overrides: Partial<ReducedWorktreeFacts>, threads = [thread()]) =>
@@ -234,9 +241,6 @@ describe("reduced mode", () => {
     expect(
       isMissingRpcMethod(new Error("Unknown request tag: vcs.listWorktrees"), "vcs.listWorktrees"),
     ).toBe(true);
-    expect(isMissingRpcMethod("Unknown request tag: vcs.listWorktrees", "vcs.listWorktrees")).toBe(
-      true,
-    );
     expect(
       isMissingRpcMethod(new Error("Unknown request tag: vcs.listRefs"), "vcs.listWorktrees"),
     ).toBe(false);
@@ -249,13 +253,68 @@ describe("reduced mode", () => {
   it("lists other checkouts of local branches once, never the folder's own or a remote", () => {
     expect(
       worktreesFromRefs([
-        { name: "main", current: true, worktreePath: "/repo" },
-        { name: "feature/a", current: false, worktreePath: "/wt/a" },
-        { name: "feature/a-copy", current: false, worktreePath: "/wt/a" },
-        { name: "feature/b", current: false, worktreePath: null },
-        { name: "origin/c", isRemote: true, current: false, worktreePath: "/wt/c" },
+        { name: "main", current: true, isDefault: true, worktreePath: "/repo" },
+        {
+          name: "feature/a",
+          current: false,
+          isDefault: false,
+          upstreamRef: "refs/remotes/origin/feature/a",
+          worktreePath: "/wt/a",
+        },
+        { name: "feature/a-copy", current: false, isDefault: false, worktreePath: "/wt/a" },
+        { name: "feature/b", current: false, isDefault: false, worktreePath: null },
+        {
+          name: "origin/c",
+          isRemote: true,
+          current: false,
+          isDefault: false,
+          worktreePath: "/wt/c",
+        },
       ]),
-    ).toEqual([{ path: "/wt/a", branch: "feature/a" }]);
+    ).toEqual([
+      {
+        path: "/wt/a",
+        branch: "feature/a",
+        pushBases: { own: "refs/remotes/origin/feature/a", fallback: [] },
+      },
+    ]);
+  });
+
+  it("checks a branch without a remote upstream against the default and current upstreams", () => {
+    const [local] = worktreesFromRefs([
+      {
+        name: "main",
+        current: false,
+        isDefault: true,
+        upstreamRef: "refs/remotes/origin/main",
+        worktreePath: "/repo-main",
+      },
+      {
+        name: "dev",
+        current: true,
+        isDefault: false,
+        upstreamRef: "refs/remotes/upstream/dev",
+        worktreePath: "/repo",
+      },
+      {
+        name: "feature/local",
+        current: false,
+        isDefault: false,
+        upstreamRef: "refs/heads/main",
+        worktreePath: "/wt/local",
+      },
+    ]).filter((worktree) => worktree.branch === "feature/local");
+    expect(local?.pushBases).toEqual({
+      own: null,
+      fallback: ["refs/remotes/origin/main", "refs/remotes/upstream/dev"],
+    });
+  });
+
+  it("tells a linked worktree from a main checkout or a missing folder by its .git", () => {
+    expect(worktreeGitEntryPath("/wt/a/")).toBe("/wt/a/.git");
+    expect(isLinkedWorktreeGitEntry({ kind: "file" })).toBe(true);
+    expect(isLinkedWorktreeGitEntry({ kind: "directory" })).toBe(false);
+    expect(isLinkedWorktreeGitEntry(null)).toBe(false);
   });
 
   it("takes idle time from threads, unknown when none or any thread is unknown", () => {
@@ -275,8 +334,22 @@ describe("reduced mode", () => {
     ).toBeNull();
   });
 
-  it("reads a status answer, and nothing from an omitted or non-repository one", () => {
-    expect(reducedWorktreeStatus({ omitted: true })).toBeNull();
+  it("reads one family per thread not yet returned, and leaves archived threads unknown", async () => {
+    const families: Record<string, ReadonlyArray<{ id: string }>> = {
+      a: [{ id: "root" }, { id: "a" }, { id: "b" }],
+      c: [{ id: "c" }],
+    };
+    const reads: string[] = [];
+    const found = await readThreadFamilies(["a", "b", "a", "c", "archived"], async (id) => {
+      reads.push(id);
+      return families[id] ?? [];
+    });
+    expect(reads).toEqual(["a", "c", "archived"]);
+    expect([found.get("b"), found.get("archived")]).toEqual([{ id: "b" }, null]);
+  });
+
+  it("reads only the local working tree state from a status answer", () => {
+    expect(reducedDirty({ omitted: true })).toBeNull();
     const status = {
       isRepo: true,
       hasPrimaryRemote: true,
@@ -284,37 +357,69 @@ describe("reduced mode", () => {
       refName: "feature/old",
       hasWorkingTreeChanges: true,
       workingTree: { files: [], insertions: 0, deletions: 0 },
-      hasUpstream: true,
-      aheadCount: 2,
+      hasUpstream: false,
+      aheadCount: 0,
       behindCount: 0,
       pr: null,
     };
-    expect(reducedWorktreeStatus(status)).toEqual({
-      dirty: true,
-      hasUpstream: true,
-      aheadCount: 2,
+    expect(reducedDirty(status)).toBe(true);
+    expect(reducedDirty({ ...status, isRepo: false })).toBeNull();
+  });
+
+  it("counts commits against the own upstream, and only trusts zero against a fallback", async () => {
+    const answers = (byBase: Record<string, BranchCommitsAnswer | null>) => {
+      const asked: string[] = [];
+      const read = async (base: string) => {
+        asked.push(base);
+        return byBase[base] ?? null;
+      };
+      return { asked, read };
+    };
+    const own = answers({ "refs/remotes/origin/x": { commitCount: 2, truncated: false } });
+    expect(await readAheadCount({ own: "refs/remotes/origin/x", fallback: [] }, own.read)).toBe(2);
+    const truncated = answers({ "refs/remotes/origin/x": { commitCount: 0, truncated: true } });
+    expect(
+      await readAheadCount({ own: "refs/remotes/origin/x", fallback: [] }, truncated.read),
+    ).toBeNull();
+    const failed = answers({});
+    expect(
+      await readAheadCount({ own: "refs/remotes/origin/x", fallback: [] }, failed.read),
+    ).toBeNull();
+    const fallback = { own: null, fallback: ["refs/remotes/origin/main", "refs/remotes/o/dev"] };
+    const merged = answers({
+      "refs/remotes/origin/main": { commitCount: 3, truncated: false },
+      "refs/remotes/o/dev": { commitCount: 0, truncated: false },
     });
-    expect(reducedWorktreeStatus({ ...status, isRepo: false })).toBeNull();
+    expect(await readAheadCount(fallback, merged.read)).toBe(0);
+    expect(merged.asked).toEqual(["refs/remotes/origin/main", "refs/remotes/o/dev"]);
+    const unmerged = answers({
+      "refs/remotes/origin/main": { commitCount: 3, truncated: false },
+      "refs/remotes/o/dev": { commitCount: 1, truncated: false },
+    });
+    expect(await readAheadCount(fallback, unmerged.read)).toBeNull();
+    expect(await readAheadCount({ own: null, fallback: [] }, failed.read)).toBeNull();
   });
 
   it("offers a clean, pushed worktree whose threads are idle a week", () => {
     const row = toReducedJanitorRow(target, facts(), check({ attachedThreads: [thread()] }));
-    expect([row.idleDays, row.keepReasons, row.reduced]).toEqual([30, [], true]);
+    expect([row.idleDays, row.keepReasons, row.reduced?.pushBases]).toEqual([30, [], pushBases]);
     expect(defaultSelectedKeys([row])).toEqual(new Set([row.key]));
   });
 
   it("keeps whatever is unknown", () => {
-    expect(reasonsFor({ status: null })).toEqual(["status-unknown", "push-state-unknown"]);
-    expect(reasonsFor({ status: { dirty: false, hasUpstream: false, aheadCount: 0 } })).toEqual([
+    expect(reasonsFor({ git: { dirty: null, aheadCount: null, inTaskFolder: false } })).toEqual([
+      "status-unknown",
       "push-state-unknown",
     ]);
-    expect(reasonsFor({ inTaskFolder: null })).toEqual(["task-folder"]);
+    expect(reasonsFor({ git: { dirty: false, aheadCount: 0, inTaskFolder: null } })).toEqual([
+      "task-folder",
+    ]);
     expect(reasonsFor({}, [thread({ lastActivityAt: null })])).toEqual(["idle-unknown"]);
     expect(reasonsFor({}, [])).toEqual(["idle-unknown"]);
   });
 
   it("never preselects a worktree of unknown idle time, but still shows it", () => {
-    const row = toReducedJanitorRow(target, facts({ status: null }), check());
+    const row = toReducedJanitorRow(target, facts({ git: null }), check());
     expect([row.idleDays, row.keepReasons, isStaleJanitorRow(row)]).toEqual([
       null,
       ["idle-unknown"],
@@ -324,11 +429,13 @@ describe("reduced mode", () => {
   });
 
   it("keeps dirty, unpushed, task-folder and running worktrees", () => {
-    expect(reasonsFor({ status: { dirty: true, hasUpstream: true, aheadCount: 1 } })).toEqual([
+    expect(reasonsFor({ git: { dirty: true, aheadCount: 1, inTaskFolder: false } })).toEqual([
       "dirty",
       "unpushed",
     ]);
-    expect(reasonsFor({ inTaskFolder: true })).toEqual(["task-folder"]);
+    expect(reasonsFor({ git: { dirty: false, aheadCount: 0, inTaskFolder: true } })).toEqual([
+      "task-folder",
+    ]);
     expect(reasonsFor({}, [thread({ running: true })])).toEqual(["running-thread"]);
     expect(reasonsFor({}, [thread({ lastActivityAt: daysAgo(2) })])).toEqual(["recently-used"]);
   });
@@ -336,7 +443,7 @@ describe("reduced mode", () => {
   it("sorts unknown idle time after known among kept rows", () => {
     const known = toReducedJanitorRow(
       target,
-      facts({ path: "/wt/known", status: null }),
+      facts({ path: "/wt/known", git: { dirty: null, aheadCount: 0, inTaskFolder: false } }),
       check({ attachedThreads: [thread()] }),
     );
     const unknown = toReducedJanitorRow(target, facts({ path: "/wt/unknown" }), check());
@@ -344,6 +451,80 @@ describe("reduced mode", () => {
       "/wt/known",
       "/wt/unknown",
     ]);
+  });
+
+  describe("re-check before removal", () => {
+    const ref = { path: "/repo/.worktrees/old", branch: "feature/old", pushBases };
+    const clean = { dirty: false, aheadCount: 0, inTaskFolder: false };
+
+    it("reads every git fact before it reads the threads", async () => {
+      const log: string[] = [];
+      let finishGit = () => {};
+      const gitDone = new Promise<void>((resolve) => {
+        finishGit = resolve;
+      });
+      const recheck = recheckReducedRow(target, ref, {
+        linked: async () => {
+          log.push("linked");
+          return true;
+        },
+        git: async () => {
+          log.push("git:start");
+          await gitDone;
+          log.push("git:end");
+          return clean;
+        },
+        threads: async () => {
+          log.push("threads");
+          return check({ attachedThreads: [thread()] });
+        },
+      });
+      await Promise.resolve();
+      await Promise.resolve();
+      expect(log).toEqual(["linked", "git:start"]);
+      finishGit();
+      const result = await recheck;
+      expect(log).toEqual(["linked", "git:start", "git:end", "threads"]);
+      expect(result.outcome === "checked" ? result.row.keepReasons : null).toEqual([]);
+    });
+
+    it("keeps a thread that started during the git reads", async () => {
+      const result = await recheckReducedRow(target, ref, {
+        linked: async () => true,
+        git: async () => clean,
+        threads: async () => check({ attachedThreads: [thread({ running: true })] }),
+      });
+      expect(result.outcome === "checked" ? result.row.keepReasons : null).toEqual([
+        "running-thread",
+      ]);
+    });
+
+    it("drops a worktree gone from disk, and keeps one it could not read", async () => {
+      const unused = async () => {
+        throw new Error("not read");
+      };
+      expect(
+        await recheckReducedRow(target, ref, {
+          linked: async () => false,
+          git: unused,
+          threads: unused,
+        }),
+      ).toEqual({ outcome: "gone" });
+      expect(
+        await recheckReducedRow(target, ref, {
+          linked: async () => null,
+          git: unused,
+          threads: unused,
+        }),
+      ).toEqual({ outcome: "unread", what: "worktree" });
+      expect(
+        await recheckReducedRow(target, ref, {
+          linked: async () => true,
+          git: async () => clean,
+          threads: async () => null,
+        }),
+      ).toEqual({ outcome: "unread", what: "threads" });
+    });
   });
 
   it("runs at most the limit at once and keeps the input order", async () => {

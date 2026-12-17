@@ -23655,7 +23655,7 @@
   "504a26f8e511eddc": "Diese Verbindung kann keine Worktrees entfernen",
   "c072b430beb96eb0": "Kein Thread zeigt, wann er zuletzt benutzt wurde",
   "ee2f6ee5d4c45e86": "Ungenutzt seit unbekannter Zeit",
-  "6595b7f5763af6ff": "Dieser Server liefert keine vollständigen Worktree-Details, daher werden weniger Worktrees angeboten.",
+  "81e642531cd57a95": "Dieser Server liefert keine vollständigen Worktree-Details, daher stammt die Leerlaufzeit von den Threads, die den jeweiligen Worktree benutzt haben.",
   "cd0acdcb065894ee": "Worktrees mit losgelöstem HEAD werden nicht aufgeführt.",
   "ecdff8c9679c921a": [["path"], " entfernen"],
   "d0e6678d6f18a75d": [
@@ -23690,10 +23690,10 @@
       { "one": [["count"], " Worktree entfernen?"], "other": [["count"], " Worktrees entfernen?"] }
     ]
   ],
-  "f2b26757cab96cd9": [
+  "3f283b5dc8c8b606": [
     "Worktrees, die seit ",
     ["days"],
-    " oder mehr Tagen unverändert sind. Worktrees mit nicht committeten Änderungen, nicht gepushten Commits oder einem laufenden Thread bleiben erhalten."
+    " oder mehr Tagen unverändert sind, können entfernt werden. Worktrees mit nicht committeten Änderungen, nicht gepushten Commits, einem laufenden Thread oder ohne Angabe zur letzten Nutzung bleiben erhalten."
   ],
   "ebdf8ed25c5aaf6c": [
     [

@@ -25249,7 +25249,7 @@
   "504a26f8e511eddc": "To połączenie nie może usuwać worktree",
   "c072b430beb96eb0": "Żaden wątek nie pokazuje, kiedy był ostatnio używany",
   "ee2f6ee5d4c45e86": "Czas bezczynności nieznany",
-  "6595b7f5763af6ff": "Ten serwer nie podaje pełnych informacji o worktree, więc proponowanych jest mniej worktree.",
+  "81e642531cd57a95": "Ten serwer nie podaje pełnych informacji o worktree, więc czas bezczynności pochodzi z wątków, które używały danego worktree.",
   "cd0acdcb065894ee": "Worktree z odłączonym HEAD nie są wyświetlane.",
   "ecdff8c9679c921a": ["Usuń ", ["path"]],
   "d0e6678d6f18a75d": [
@@ -25291,10 +25291,10 @@
       }
     ]
   ],
-  "f2b26757cab96cd9": [
+  "3f283b5dc8c8b606": [
     "Worktree bez zmian od ",
     ["days"],
-    " dni lub dłużej. Te z niezacommitowanymi zmianami, niewypchniętymi commitami lub działającym wątkiem zostają zachowane."
+    " dni lub dłużej można usunąć. Te z niezacommitowanymi zmianami, niewypchniętymi commitami, działającym wątkiem lub bez informacji o ostatnim użyciu zostają zachowane."
   ],
   "ebdf8ed25c5aaf6c": [
     [

@@ -23589,7 +23589,7 @@
   "504a26f8e511eddc": "Esta conexión no puede quitar worktrees",
   "c072b430beb96eb0": "Ningún hilo indica cuándo se usó por última vez",
   "ee2f6ee5d4c45e86": "Tiempo inactivo desconocido",
-  "6595b7f5763af6ff": "Este servidor no informa todos los detalles de los worktrees, así que se ofrecen menos.",
+  "81e642531cd57a95": "Este servidor no informa todos los detalles de los worktrees, así que el tiempo inactivo se toma de los hilos que usaron cada worktree.",
   "cd0acdcb065894ee": "No se muestran los worktrees con HEAD separado.",
   "ecdff8c9679c921a": ["Quitar ", ["path"]],
   "d0e6678d6f18a75d": [
@@ -23619,10 +23619,10 @@
       }
     ]
   ],
-  "f2b26757cab96cd9": [
-    "Worktrees sin cambios desde hace ",
+  "3f283b5dc8c8b606": [
+    "Se pueden quitar los worktrees sin cambios desde hace ",
     ["days"],
-    " días o más. Se conservan los que tienen cambios sin commit, commits sin enviar o un hilo en ejecución."
+    " días o más. Se conservan los que tienen cambios sin commit, commits sin enviar, un hilo en ejecución o ningún registro de su último uso."
   ],
   "ebdf8ed25c5aaf6c": [
     [
