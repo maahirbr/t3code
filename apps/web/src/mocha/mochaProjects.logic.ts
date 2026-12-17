@@ -170,6 +170,32 @@ export function deriveProjectCards<P extends ProjectCardInput>(input: {
     .slice(0, Math.max(PROJECT_CARD_LIMIT, liveCount));
 }
 
+const IDLE_CARD_MS = 2 * 24 * 60 * 60_000;
+
+/** Old enough that the project's state has slipped the mind. */
+export function isIdleCard(card: ProjectCard, now: number): boolean {
+  return card.running.length === 0 && now - card.lastActivity >= IDLE_CARD_MS;
+}
+
+const CODE_FENCE = /^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?(?:^ {0,3}\1[^\n]*$|(?![\s\S]))/gm;
+const ENDS_IN_QUESTION = /[?？][\s*_`"”')]*$/;
+
+/**
+ * The Markdown line that says where a thread stopped: the last question in the agent's final
+ * message, else that message's last line of prose. A question deep in a paragraph loses the
+ * sentences before it, since only the start of the line is sure to be seen.
+ */
+export function whereItStopped(message: string): string | null {
+  const lines = message
+    .replace(CODE_FENCE, "")
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => /[\p{L}\p{N}]/u.test(line));
+  const question = lines.findLast((line) => ENDS_IN_QUESTION.test(line));
+  if (question !== undefined) return question.split(/(?<=[.!?。！？])\s+/).at(-1) ?? question;
+  return lines.at(-1) ?? null;
+}
+
 const RELEASE_WORKFLOW = /release|deploy|publish/i;
 
 /** Release and deploy workflows whose newest finished run failed, newest first. */

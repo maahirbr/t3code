@@ -1,8 +1,11 @@
+import { useAtomValue } from "@effect/atom-react";
 import { scopedProjectKey } from "@t3tools/client-runtime/environment";
+import type { EnvironmentThread } from "@t3tools/client-runtime/state/models";
 import type { EnvironmentId } from "@t3tools/contracts";
 import { part, plural, T, useGT } from "gt-react";
 import type { CSSProperties } from "react";
 
+import { markdownPlainText } from "../components/chat/timelineMinimapItems";
 import {
   findMochaProject,
   useMochaHubRoot,
@@ -12,6 +15,7 @@ import { useProjects } from "../state/entities";
 import { useFilesystemReadAccess } from "../state/filesystem";
 import { projectEnvironment } from "../state/projects";
 import { useEnvironmentQuery } from "../state/query";
+import { environmentThreadDetails } from "../state/threads";
 import { vcsEnvironment } from "../state/vcs";
 import {
   GITHUB_FEED_PATH,
@@ -29,10 +33,12 @@ import { useMochaLook } from "./mochaLook";
 import {
   deriveFailedReleases,
   deriveProjectCards,
+  isIdleCard,
   projectRepoRef,
   type FailedCiSummary,
   type ProjectCard,
   type ProjectCardInput,
+  whereItStopped,
 } from "./mochaProjects.logic";
 import { MOCHA_MONO_LABEL, MOCHA_SECTION, MochaSectionLabel } from "./MochaSectionLabel";
 
@@ -153,6 +159,32 @@ export function ProjectFailedCi(props: {
   );
 }
 
+function lastAgentMessage(thread: EnvironmentThread | null): string | null {
+  const last = thread?.projection.messages.findLast(
+    (message) => message.role === "assistant" && message.text.trim() !== "",
+  );
+  return last?.text ?? null;
+}
+
+/**
+ * What the agent last asked or said. Mounted on idle cards only, because thread rows carry no
+ * message text: it opens the thread's own bounded snapshot, as a Needs You card does.
+ */
+function WhereWasI({ thread }: { readonly thread: MochaHomeThread }) {
+  const ref = { environmentId: thread.environmentId, threadId: thread.threadId };
+  const pending = useAtomValue(environmentThreadDetails.pendingRequestsAtom(ref));
+  const message = useAtomValue(environmentThreadDetails.threadAtom(ref), lastAgentMessage);
+  const stopped =
+    pending?.userInputs[0]?.questions[0]?.question ??
+    (message === null ? null : whereItStopped(message));
+  if (stopped === null) return null;
+  return (
+    <span className="col-span-full truncate text-xs text-muted-foreground">
+      {markdownPlainText(stopped)}
+    </span>
+  );
+}
+
 function RunLanes(props: {
   readonly items: ReadonlyArray<RunningItem>;
   readonly onOpen: (thread: MochaHomeThread) => void;
@@ -261,13 +293,14 @@ function ProjectCardView(props: {
           onClick={() => props.onOpen(card.newest)}
           className={cn(
             QUIET,
-            "grid w-full cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-x-(--mocha-space-body) text-left text-sm text-muted-foreground",
+            "grid w-full cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-x-(--mocha-space-body) gap-y-(--mocha-space-mark) text-left text-sm text-muted-foreground",
           )}
         >
           <span className="truncate">{card.newest.title}</span>
           <span className={MOCHA_MONO_LABEL}>
             {formatWaiting(minutesBetween(card.lastActivity, props.now))}
           </span>
+          {isIdleCard(card, props.now) ? <WhereWasI thread={card.newest} /> : null}
         </button>
       )}
       {card.momentum.squares.length > 0 || card.failedCi !== null ? (

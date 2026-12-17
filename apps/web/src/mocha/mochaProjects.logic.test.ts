@@ -14,6 +14,7 @@ import {
   readProjectPanelCollapsed,
   repoSlugFromRemoteUrl,
   writeProjectPanelCollapsed,
+  whereItStopped,
 } from "./mochaProjects.logic";
 
 const NOW = new Date(2026, 11, 14, 21, 0).getTime();
@@ -249,5 +250,29 @@ describe("project panel collapsed storage", () => {
     });
     expect(readProjectPanelCollapsed()).toBe(false);
     expect(() => writeProjectPanelCollapsed(true)).not.toThrow();
+  });
+});
+
+describe("whereItStopped", () => {
+  it.each([
+    ["the last question", "Done.\n\nShould I push it?\n\nTests pass.", "Should I push it?"],
+    [
+      "only the question of a paragraph",
+      "- The build is green. Do you want **v2**?",
+      "Do you want **v2**?",
+    ],
+    [
+      "the last line when nothing is asked",
+      "Fixed it.\n\nAll 12 tests pass.\n",
+      "All 12 tests pass.",
+    ],
+    ["prose, not code", "Run this:\n\n```sh\nls *.md?\n```", "Run this:"],
+    ["prose before an unclosed fence", "Run this:\n```sh\nls", "Run this:"],
+  ])("picks %s", (_, message, expected) => {
+    expect(whereItStopped(message)).toBe(expected);
+  });
+
+  it("has nothing to say for a message without words", () => {
+    expect(whereItStopped("---\n")).toBeNull();
   });
 });
