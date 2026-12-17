@@ -5,7 +5,6 @@ import { part, plural, T, useGT } from "gt-react";
 import type { CSSProperties } from "react";
 
 import { markdownPlainText } from "../components/chat/timelineMinimapItems";
-import { findMochaProject, useMochaHubRoot } from "./skillCandidates.logic";
 import { cn } from "../lib/utils";
 import { useProjects } from "../state/entities";
 import { useFilesystemReadAccess } from "../state/filesystem";
@@ -42,6 +41,7 @@ import {
 import { MOCHA_MONO_LABEL, MOCHA_SECTION, MochaSectionLabel } from "./MochaSectionLabel";
 import { MochaSettleNote } from "./MochaSettleNote";
 import { minutesBetween } from "./localTime.logic";
+import { useMochaProject } from "./useMochaProject";
 
 const HUE_VAR = (hue: string) => ({ "--mocha-home-hue": hue }) as CSSProperties;
 const QUIET =
@@ -49,9 +49,7 @@ const QUIET =
 
 /** The hub's GitHub feed. Ambient Glance reads the same file and keeps it fresh for both. */
 export function useGithubFeed(): GithubFeed | null {
-  const projects = useProjects();
-  const pinnedHub = useMochaHubRoot();
-  const mocha = findMochaProject(projects, pinnedHub);
+  const mocha = useMochaProject();
   const access = useFilesystemReadAccess(mocha?.environmentId ?? null);
   const file = useEnvironmentQuery(
     mocha && access.canReadFiles

@@ -4,7 +4,6 @@ import { AsyncResult, Atom } from "effect/reactivity";
 import { part, plural, T, useGT, Var } from "gt-react";
 import { useEffect, useState, type ReactNode } from "react";
 
-import { useProjects } from "~/state/entities";
 import { useFilesystemReadAccess } from "~/state/filesystem";
 import { projectEnvironment } from "~/state/projects";
 import { Popover, PopoverPopup, PopoverTrigger } from "../components/ui/popover";
@@ -20,14 +19,13 @@ import {
   useGlanceSeenAt,
   WORKSPACE_FEED_PATH,
 } from "./ambientGlance.logic";
-import { findMochaProject, useMochaHubRoot } from "./skillCandidates.logic";
 import { MochaActivity } from "./MochaActivity";
 import { useMochaFocus } from "./mochaFocus";
+import { useMochaProject } from "./useMochaProject";
+import { MOCHA_MONO_LABEL } from "./MochaSectionLabel";
 
 const IDLE_READ_ATOM = Atom.make(AsyncResult.initial<ProjectReadFileResult, never>(false));
 const REFRESH_MS = 60_000;
-const MONO_LABEL =
-  "font-mono text-2xs leading-3.75 tracking-wider uppercase tabular-nums text-muted-foreground";
 const TAG =
   "w-10 shrink-0 rounded-xs px-1.5 py-px text-center font-mono text-2xs leading-3.75 tracking-wider uppercase";
 const ROW_LINK =
@@ -55,12 +53,6 @@ function arriveLabel(element: HTMLElement | null) {
     ...ARRIVAL,
     delay: 80,
   });
-}
-
-function useMochaProject() {
-  const projects = useProjects();
-  const pinnedHub = useMochaHubRoot();
-  return findMochaProject(projects, pinnedHub);
 }
 
 function useFeedFile(
@@ -99,7 +91,7 @@ function FeedLink({
 function Section({ label, children }: { readonly label: ReactNode; readonly children: ReactNode }) {
   return (
     <section className="grid gap-(--mocha-space-row)">
-      <div className={MONO_LABEL}>{label}</div>
+      <div className={MOCHA_MONO_LABEL}>{label}</div>
       {children}
     </section>
   );
@@ -163,7 +155,7 @@ export function AmbientGlance() {
           render={
             <button
               type="button"
-              className={`flex w-full cursor-pointer items-center gap-(--mocha-space-row) rounded-sm px-(--mocha-space-mark) py-0.5 text-left transition-colors duration-200 ease-out hover:bg-accent/50 focus-visible:outline-1 focus-visible:outline-ring ${MONO_LABEL}`}
+              className={`flex w-full cursor-pointer items-center gap-(--mocha-space-row) rounded-sm px-(--mocha-space-mark) py-0.5 text-left transition-colors duration-200 ease-out hover:bg-accent/50 focus-visible:outline-1 focus-visible:outline-ring ${MOCHA_MONO_LABEL}`}
             />
           }
         >
@@ -256,7 +248,7 @@ export function AmbientGlance() {
                         {mail.subject}
                       </FeedLink>
                       <div
-                        className={`flex items-baseline justify-between gap-(--mocha-space-row) ${MONO_LABEL}`}
+                        className={`flex items-baseline justify-between gap-(--mocha-space-row) ${MOCHA_MONO_LABEL}`}
                       >
                         <span className="min-w-0 truncate">{mail.from}</span>
                         <span className="shrink-0 tabular-nums">{formatGlanceTime(mail.time)}</span>

@@ -1,15 +1,12 @@
-import { findMochaProject, useMochaHubRoot } from "./skillCandidates.logic";
-import { useProjects } from "../state/entities";
 import { useFilesystemReadAccess } from "../state/filesystem";
 import { projectEnvironment } from "../state/projects";
 import { useEnvironmentQuery } from "../state/query";
 import { parseWorkspaceFeed, WORKSPACE_FEED_PATH, type WorkspaceFeed } from "./ambientGlance.logic";
+import { useMochaProject } from "./useMochaProject";
 
 /** The hub's mail and calendar feed. Every reader shares one read, which Glance keeps fresh. */
 export function useWorkspaceFeed(): WorkspaceFeed | null {
-  const projects = useProjects();
-  const pinnedHub = useMochaHubRoot();
-  const mocha = findMochaProject(projects, pinnedHub);
+  const mocha = useMochaProject();
   const access = useFilesystemReadAccess(mocha?.environmentId ?? null);
   const file = useEnvironmentQuery(
     mocha && access.canReadFiles

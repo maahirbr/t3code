@@ -3,10 +3,6 @@ import { scopedProjectKey, scopeThreadRef } from "@t3tools/client-runtime/enviro
 import { deriveThreadTitleSeed } from "@t3tools/client-runtime/operations";
 import { isScratchProject } from "@t3tools/client-runtime/state/projects";
 import {
-  isAtomCommandInterrupted,
-  squashAtomCommandFailure,
-} from "@t3tools/client-runtime/state/runtime";
-import {
   AuthOrchestrationOperateScope,
   DEFAULT_SERVER_SETTINGS,
   type EnvironmentId,
@@ -91,6 +87,7 @@ import {
   type SimModelFamily,
 } from "./simThreadStatus.logic";
 import { useMochaBroadcast, useMochaBroadcastText } from "./mochaBroadcast";
+import { failureMessage } from "./needsYouShared";
 
 export const LAUNCH_PROJECT_STORAGE_KEY = "mocha:home-launch-project:v1";
 const ProjectKeySchema = Schema.NullOr(Schema.String);
@@ -375,10 +372,8 @@ export function MochaQuickLaunch({
       });
       setLaunching(false);
       if (result._tag === "Failure") {
-        if (!isAtomCommandInterrupted(result)) {
-          const failure = squashAtomCommandFailure(result);
-          setError(failure instanceof Error ? failure.message : gt`Message not sent.`);
-        }
+        const failed = failureMessage(result, gt`Message not sent.`);
+        if (failed !== null) setError(failed);
         return;
       }
       recordChatRouteDecision({
@@ -425,10 +420,8 @@ export function MochaQuickLaunch({
     });
     setLaunching(false);
     if (result._tag === "Failure") {
-      if (!isAtomCommandInterrupted(result)) {
-        const failure = squashAtomCommandFailure(result);
-        setError(failure instanceof Error ? failure.message : gt`Thread not started.`);
-      }
+      const failed = failureMessage(result, gt`Thread not started.`);
+      if (failed !== null) setError(failed);
       return;
     }
     if (isChatSelected) {
@@ -476,10 +469,8 @@ export function MochaQuickLaunch({
     flushSync(() => setLaunching(false));
     inputRef.current?.focus();
     if (result._tag === "Failure") {
-      if (!isAtomCommandInterrupted(result)) {
-        const failure = squashAtomCommandFailure(result);
-        setError(failure instanceof Error ? failure.message : gt`Launch not queued.`);
-      }
+      const failed = failureMessage(result, gt`Launch not queued.`);
+      if (failed !== null) setError(failed);
       return;
     }
     setPrompt("");

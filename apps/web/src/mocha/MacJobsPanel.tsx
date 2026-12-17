@@ -1,9 +1,7 @@
 import { T, useGT } from "gt-react";
 import { useState, type ReactNode } from "react";
 
-import { findMochaProject, useMochaHubRoot } from "./skillCandidates.logic";
 import { cn } from "../lib/utils";
-import { useProjects } from "../state/entities";
 import { usePrimaryEnvironmentId } from "../state/environments";
 import { useFilesystemReadAccess } from "../state/filesystem";
 import { projectEnvironment } from "../state/projects";
@@ -17,14 +15,13 @@ import {
   MOCHA_SECTION_HEADER,
   MochaSectionLabel,
 } from "./MochaSectionLabel";
+import { useMochaProject } from "./useMochaProject";
 
 /** One line, red only for a real fault or warning. Opening it shows aligned `LABEL  value` rows. */
 export function MacJobsPanel(props: { readonly now: number }) {
   const gt = useGT();
   const [open, setOpen] = useState(false);
-  const projects = useProjects();
-  const pinnedHub = useMochaHubRoot();
-  const mocha = findMochaProject(projects, pinnedHub);
+  const mocha = useMochaProject();
   const primaryEnvironmentId = usePrimaryEnvironmentId();
   const access = useFilesystemReadAccess(mocha?.environmentId ?? null);
   const healthRead = useEnvironmentQuery(

@@ -32,9 +32,7 @@ import { SIM_APPROVE, useNeedsYouApproval } from "./MochaNeedsYouActions";
 import { resolveSimModelHue } from "./simThreadStatus.logic";
 import { setThreadMute } from "./threadMute";
 import { useMochaHomeThreads } from "./useMochaHomeThreads";
-
-/** A new request keeps Approve disabled this long, so a click meant for the last toast misses it. */
-const APPROVE_ARM_MS = 400;
+import { CARD_ARM_MS } from "./needsYouShared";
 
 const CARD =
   "relative block w-full min-w-0 rounded-(--control-radius) border border-border border-l-3 border-l-(--mocha-notify-hue) bg-popover px-(--mocha-space-body) py-(--mocha-space-row) text-start text-popover-foreground shadow-lg";
@@ -173,7 +171,7 @@ function InterruptCard(props: { readonly item: MochaInterrupt; readonly thread: 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- arms Approve a beat after a new request shows, so a click aimed at the previous toast cannot approve it
   useEffect(() => {
     if (requestId === null) return;
-    const timer = window.setTimeout(() => setArmedId(requestId), APPROVE_ARM_MS);
+    const timer = window.setTimeout(() => setArmedId(requestId), CARD_ARM_MS);
     return () => window.clearTimeout(timer);
   }, [requestId]);
 

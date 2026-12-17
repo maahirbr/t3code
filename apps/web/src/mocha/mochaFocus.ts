@@ -1,4 +1,4 @@
-import { scopedThreadKey } from "@t3tools/client-runtime/environment";
+import { scopedProjectKey, scopedThreadKey } from "@t3tools/client-runtime/environment";
 import { selectProjectGroupingSettings } from "@t3tools/client-runtime/state/project-grouping";
 import type { ScopedThreadRef } from "@t3tools/contracts";
 import { useSyncExternalStore } from "react";
@@ -25,6 +25,7 @@ import {
   type FocusTunnel,
 } from "./mochaFocus.logic";
 import { readThreadMutes, replaceThreadMutes } from "./threadMute";
+import { parseIsoMs } from "./localTime.logic";
 
 export const MOCHA_FOCUS_STORAGE_KEY = "mocha:focus:v1";
 /** sessionStorage, so each window restores its own sidebar scope, across reloads too. */
@@ -89,18 +90,15 @@ function focusGroups(): Array<FocusProjectGroup> {
     resolveEnvironmentLabel: () => null,
   }).map((group) => ({
     projectKey: group.projectKey,
-    memberRefs: group.memberProjectRefs.map((ref) => `${ref.environmentId}:${ref.projectId}`),
+    memberRefs: group.memberProjectRefs.map(scopedProjectKey),
   }));
 }
 
 function focusThreads(): Array<FocusThread> {
-  const time = (iso: string | null | undefined) => {
-    const parsed = iso ? Date.parse(iso) : Number.NaN;
-    return Number.isFinite(parsed) ? parsed : Number.NEGATIVE_INFINITY;
-  };
+  const time = (iso: string | null | undefined) => parseIsoMs(iso) ?? Number.NEGATIVE_INFINITY;
   return appAtomRegistry.get(environmentThreadShells.quietThreadShellsAtom).map((shell) => ({
     key: scopedThreadKey({ environmentId: shell.environmentId, threadId: shell.id }),
-    projectRef: `${shell.environmentId}:${shell.projectId}`,
+    projectRef: scopedProjectKey(shell),
     lastVisitedAt: time(shell.lastVisitedAt),
     createdAt: time(shell.createdAt),
   }));
@@ -113,11 +111,7 @@ function pickTunnelProject() {
     lastOpenThread === null
       ? null
       : appAtomRegistry.get(environmentThreadShells.quietThreadShellAtom(lastOpenThread));
-  const group = pickFocusProject(
-    open ? `${open.environmentId}:${open.projectId}` : null,
-    threads,
-    groups,
-  );
+  const group = pickFocusProject(open ? scopedProjectKey(open) : null, threads, groups);
   return group === null ? null : { group, threads };
 }
 

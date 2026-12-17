@@ -3,7 +3,7 @@ import { useGT } from "gt-react";
 import type { ReactNode } from "react";
 
 import { useLocalStorage } from "../hooks/useLocalStorage";
-import { cn, isMacPlatform } from "../lib/utils";
+import { cn } from "../lib/utils";
 import { JEV_ROUTE_SETTING_STORAGE_KEY } from "./chatJevRoute.logic";
 import { setMochaBroadcast, useMochaBroadcast } from "./mochaBroadcast";
 import { setMochaFocus, useMochaFocus } from "./mochaFocus";
@@ -60,8 +60,6 @@ export function MochaHomeControls() {
   const broadcast = useMochaBroadcast();
   const focus = useMochaFocus();
   const [askJev, setAskJev] = useLocalStorage(JEV_ROUTE_SETTING_STORAGE_KEY, false, Schema.Boolean);
-  const isMac = typeof navigator !== "undefined" && isMacPlatform(navigator.platform);
-  const hint = (spec: string) => formatKeySpec(spec, isMac);
 
   return (
     <div
@@ -75,14 +73,14 @@ export function MochaHomeControls() {
       <Control
         label={gt`Broadcast`}
         ariaLabel={gt`Broadcast mode`}
-        hint={hint(keybinds.toggleBroadcast)}
+        hint={formatKeySpec(keybinds.toggleBroadcast)}
         pressed={broadcast}
         onClick={() => setMochaBroadcast(!broadcast)}
       />
       <Control
         label={gt`Focus`}
         ariaLabel={gt`Focus mode`}
-        hint={hint(keybinds.toggleFocus)}
+        hint={formatKeySpec(keybinds.toggleFocus)}
         pressed={focus}
         onClick={() => setMochaFocus(!focus)}
       />
@@ -95,7 +93,11 @@ export function MochaHomeControls() {
       />
       <span className="min-w-0 flex-1" />
       <Control label={gt`Clean up worktrees`} hint={null} onClick={openWorktreeJanitor} />
-      <Control label={gt`Keys`} hint={hint(keybinds.openKeybinds)} onClick={openMochaKeybinds} />
+      <Control
+        label={gt`Keys`}
+        hint={formatKeySpec(keybinds.openKeybinds)}
+        onClick={openMochaKeybinds}
+      />
     </div>
   );
 }

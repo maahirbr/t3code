@@ -8,7 +8,6 @@ import { ChevronRightIcon, SquarePenIcon } from "lucide-react";
 import { useComposerDraftStore } from "~/composerDraftStore";
 import { useNewThreadHandler } from "~/hooks/useHandleNewThread";
 import { m } from "~/i18n/messages";
-import { useProjects } from "~/state/entities";
 import { useFilesystemReadAccess } from "~/state/filesystem";
 import { projectEnvironment } from "~/state/projects";
 import { DialogWindow } from "../components/DialogWindow";
@@ -26,15 +25,14 @@ import {
 import { toastManager } from "../components/ui/toast";
 import {
   closeSkillCandidates,
-  findMochaProject,
   MOCHA_WORKSPACE_HINT,
   parseSkillCandidates,
   SKILL_CANDIDATES_PATH,
   skillCandidatesDialogOpenAtom,
   skillCreatorPrompt,
-  useMochaHubRoot,
   type SkillCandidate,
 } from "./skillCandidates.logic";
+import { useMochaProject } from "./useMochaProject";
 
 const IDLE_READ_ATOM = Atom.make(AsyncResult.initial<ProjectReadFileResult, never>(false));
 
@@ -46,12 +44,6 @@ export function SkillCandidatesDialogHost() {
       <SkillCandidatesDialog />
     </DialogWindow>
   );
-}
-
-function useMochaProject() {
-  const projects = useProjects();
-  const pinnedHub = useMochaHubRoot();
-  return findMochaProject(projects, pinnedHub);
 }
 
 function SkillCandidatesDialog() {

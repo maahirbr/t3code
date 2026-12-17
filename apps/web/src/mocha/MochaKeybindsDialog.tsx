@@ -17,7 +17,6 @@ import {
 } from "../components/ui/dialog";
 import { Kbd } from "../components/ui/kbd";
 import { isTerminalFocused } from "../lib/terminalFocus";
-import { isMacPlatform } from "../lib/utils";
 import { primaryServerKeybindingsAtom } from "../state/server";
 import { resolveThreadRouteTarget } from "../threadRoutes";
 import {
@@ -31,6 +30,7 @@ import {
   keybindScope,
   matchesKeySpec,
   MOCHA_GLOBAL_KEYBINDS,
+  defaultIsMac,
   MOCHA_HOME_KEYBINDS,
   openMochaKeybinds,
   resetAllMochaKeybinds,
@@ -79,17 +79,13 @@ const GESTURES = [
 const ROW =
   "grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-(--mocha-space-body) whitespace-nowrap";
 
-function platformIsMac(): boolean {
-  return typeof navigator !== "undefined" && isMacPlatform(navigator.platform);
-}
-
 function KeybindsContent() {
   const gt = useGT();
   const resolve = useMessages();
   const navigate = useNavigate();
   const bindings = useMochaKeybinds();
   const t3Keybindings = useAtomValue(primaryServerKeybindingsAtom);
-  const isMac = platformIsMac();
+  const isMac = defaultIsMac();
   const t3Clash = (id: MochaKeybindId, spec: string) => {
     const command = findT3KeybindClash(spec, keybindScope(id), t3Keybindings, isMac);
     return command === null
@@ -303,23 +299,22 @@ export function MochaKeybindsHost() {
     if (isMochaKeybindsOpen() || isCommandPaletteOpen()) return;
     if (isTerminalFocused()) return;
     if (!event.metaKey && !event.ctrlKey && !event.altKey) return;
-    const isMac = platformIsMac();
-    if (matchesKeySpec(event, bindings.openHome, isMac)) {
+    if (matchesKeySpec(event, bindings.openHome)) {
       event.preventDefault();
       void navigate({ to: "/mocha" });
-    } else if (matchesKeySpec(event, bindings.quickCapture, isMac)) {
+    } else if (matchesKeySpec(event, bindings.quickCapture)) {
       event.preventDefault();
       void navigate({ to: "/mocha", search: { capture: true } });
-    } else if (matchesKeySpec(event, bindings.toggleLook, isMac)) {
+    } else if (matchesKeySpec(event, bindings.toggleLook)) {
       event.preventDefault();
       toggleMochaLook();
-    } else if (matchesKeySpec(event, bindings.toggleBroadcast, isMac)) {
+    } else if (matchesKeySpec(event, bindings.toggleBroadcast)) {
       event.preventDefault();
       toggleMochaBroadcast();
-    } else if (matchesKeySpec(event, bindings.toggleFocus, isMac)) {
+    } else if (matchesKeySpec(event, bindings.toggleFocus)) {
       event.preventDefault();
       toggleMochaFocus();
-    } else if (matchesKeySpec(event, bindings.openKeybinds, isMac)) {
+    } else if (matchesKeySpec(event, bindings.openKeybinds)) {
       event.preventDefault();
       openMochaKeybinds();
     }

@@ -1,7 +1,3 @@
-import {
-  isAtomCommandInterrupted,
-  squashAtomCommandFailure,
-} from "@t3tools/client-runtime/state/runtime";
 import type { EnvironmentId } from "@t3tools/contracts";
 import { T, useGT } from "gt-react";
 import { useState } from "react";
@@ -14,6 +10,7 @@ import { MochaBroadcastText } from "./MochaBroadcastUi";
 import { MOCHA_LINE_ACTION, MOCHA_MONO_LABEL } from "./MochaSectionLabel";
 import { formatQuotaReset } from "./quotaMeter.logic";
 import { queuedLaunches, type QueuedLaunch } from "./runAtReset.logic";
+import { failureMessage } from "./needsYouShared";
 
 /** `QUEUED · 17:32  title  CANCEL` for every launch waiting on a reset in this environment. */
 export function MochaQueuedLaunches(props: {
@@ -42,9 +39,8 @@ export function MochaQueuedLaunches(props: {
     });
     setCancellingId(null);
     if (result._tag === "Failure") {
-      if (isAtomCommandInterrupted(result)) return;
-      const failure = squashAtomCommandFailure(result);
-      props.onError(failure instanceof Error ? failure.message : gt`Launch not cancelled.`);
+      const failed = failureMessage(result, gt`Launch not cancelled.`);
+      if (failed !== null) props.onError(failed);
       return;
     }
     props.onCancelled(task);

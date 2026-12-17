@@ -71,7 +71,7 @@ const MODIFIER_TOKENS = ["mod", "ctrl", "alt", "shift"] as const;
 const MODIFIER_KEYS = new Set(["Meta", "Control", "Alt", "Shift", "AltGraph", "CapsLock", "OS"]);
 const IGNORED_KEYS = new Set(["Dead", "Unidentified", "Process"]);
 
-function defaultIsMac(): boolean {
+export function defaultIsMac(): boolean {
   return typeof navigator !== "undefined" && isMacPlatform(navigator.platform);
 }
 
