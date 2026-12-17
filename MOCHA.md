@@ -30,7 +30,7 @@
 - **Subagent branch.** A thread's subagents open inline from its sidebar row.
 - **Ambient Glance.** GitHub pushes and CI, mail and calendar, and Mac health, read from local JSON feeds.
 - **Keybinds.** See and change Mocha's shortcuts with `Cmd+Option+K` or `?`.
-- **Look.** A dark HEX x Sim skin, with a one-click `Mocha / T3` switch back to the stock look. An optional Fleet skin is also included.
+- **Look.** The dark Mocha look, with a one-click `Mocha / T3` switch back to the stock look. An optional Fleet skin is also included.
 
 <p align="center">
   <img src="./.github/mocha/mocha-triage.webp" width="100%" alt="Mocha Home with one thread in Needs You, showing reply, mute and open on the card" />
