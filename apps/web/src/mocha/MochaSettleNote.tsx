@@ -12,6 +12,7 @@ import { environmentThreadDetails } from "../state/threads";
 import { useMochaBroadcast, useMochaBroadcastText } from "./mochaBroadcast";
 import type { MochaHomeThread } from "./mochaHome.logic";
 import { lastAgentMessage } from "./mochaProjects.logic";
+import { MochaReviewTurnButton } from "./MochaGuidedReview";
 import { MOCHA_MONO_LABEL } from "./MochaSectionLabel";
 import {
   describeTurnChange,
@@ -133,6 +134,7 @@ export function MochaSettleNote(props: {
   const editing = editingRaw && !broadcast;
   const settled = latestSettledThread(props.threads, props.projectKey);
   const note = notes[props.projectKey];
+  const reviewed = props.threads.find((thread) => thread.key === note?.threadKey);
   const changed = useMochaBroadcastText(note?.changed ?? "");
   const left = useMochaBroadcastText(note?.left ?? "");
   const save = (next: SettleNote) => {
@@ -160,6 +162,16 @@ export function MochaSettleNote(props: {
         </span>
         {editing ? null : (
           <>
+            {reviewed === undefined ? null : (
+              <MochaReviewTurnButton
+                threadRef={{
+                  environmentId: reviewed.environmentId,
+                  threadId: reviewed.threadId,
+                }}
+                threadTitle={reviewed.title}
+                className={QUIET_ACTION}
+              />
+            )}
             {/* The editor holds the raw text, so Broadcast offers no Edit. */}
             {broadcast ? null : (
               <button

@@ -23659,5 +23659,15 @@
   "70adbcda44286953": ["Precisam de você · ", ["count"]],
   "dc78ad5b7e72794a": "Silenciar",
   "9a726dafca1759f6": "Responder",
-  "fe804d2cbf2ae266": "Silencia esta conversa: sem som, sem aviso, e ela sai de Precisam de você. Desfaça pelo menu Silenciar da conversa."
+  "fe804d2cbf2ae266": "Silencia esta conversa: sem som, sem aviso, e ela sai de Precisam de você. Desfaça pelo menu Silenciar da conversa.",
+  "c7bc1074b2eee0c9": "Revisar este turno",
+  "1d835dad00dc67fd": "Revisar este turno",
+  "510f8cde86953a9f": "Seções",
+  "c50ae6a9833e461d": "Arquivos no nível superior",
+  "6d4c951e53c6a5d9": "Outros arquivos",
+  "2af634abd06edc5d": "Carregando as alterações do turno…",
+  "4aa738d45c696590": "Ainda não há turno concluído com arquivos alterados",
+  "3588af691d024ca6": "Nenhum arquivo alterado neste turno",
+  "f71ceb4ea6637473": "Seções do agente",
+  "ce767f7d5332dc6d": "O patch foi cortado no limite de tamanho, então esta revisão está incompleta."
 }

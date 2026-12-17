@@ -23351,5 +23351,15 @@
   "70adbcda44286953": ["Needs you · ", ["count"]],
   "dc78ad5b7e72794a": "Mute",
   "9a726dafca1759f6": "Reply",
-  "fe804d2cbf2ae266": "Mutes this thread: no sound, no toast, and it leaves Needs you. Undo from the thread's Mute menu."
+  "fe804d2cbf2ae266": "Mutes this thread: no sound, no toast, and it leaves Needs you. Undo from the thread's Mute menu.",
+  "c7bc1074b2eee0c9": "Review this turn",
+  "1d835dad00dc67fd": "Review this turn",
+  "510f8cde86953a9f": "Sections",
+  "c50ae6a9833e461d": "Top-level files",
+  "6d4c951e53c6a5d9": "Other files",
+  "2af634abd06edc5d": "Loading the turn's changes…",
+  "4aa738d45c696590": "No finished turn with file changes yet",
+  "3588af691d024ca6": "No file changes in this turn",
+  "f71ceb4ea6637473": "Sections by the agent",
+  "ce767f7d5332dc6d": "The patch was cut off at its size limit, so this review is incomplete."
 }

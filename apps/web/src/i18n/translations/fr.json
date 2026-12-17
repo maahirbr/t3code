@@ -23761,5 +23761,15 @@
   "70adbcda44286953": ["Vous attendent · ", ["count"]],
   "dc78ad5b7e72794a": "Couper le son",
   "9a726dafca1759f6": "Répondre",
-  "fe804d2cbf2ae266": "Coupe le son de ce fil : aucun son, aucune notification, et il quitte Vous attendent. Annulez depuis le menu Couper le son du fil."
+  "fe804d2cbf2ae266": "Coupe le son de ce fil : aucun son, aucune notification, et il quitte Vous attendent. Annulez depuis le menu Couper le son du fil.",
+  "c7bc1074b2eee0c9": "Relire ce tour",
+  "1d835dad00dc67fd": "Relire ce tour",
+  "510f8cde86953a9f": "Sections",
+  "c50ae6a9833e461d": "Fichiers à la racine",
+  "6d4c951e53c6a5d9": "Autres fichiers",
+  "2af634abd06edc5d": "Chargement des modifications du tour…",
+  "4aa738d45c696590": "Aucun tour terminé avec des fichiers modifiés pour l'instant",
+  "3588af691d024ca6": "Aucun fichier modifié dans ce tour",
+  "f71ceb4ea6637473": "Sections de l'agent",
+  "ce767f7d5332dc6d": "Le patch a été coupé à sa taille limite, cette relecture est donc incomplète."
 }

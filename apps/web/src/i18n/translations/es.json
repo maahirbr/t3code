@@ -23651,5 +23651,15 @@
   "70adbcda44286953": ["Te necesitan · ", ["count"]],
   "dc78ad5b7e72794a": "Silenciar",
   "9a726dafca1759f6": "Responder",
-  "fe804d2cbf2ae266": "Silencia este hilo: sin sonido, sin aviso, y sale de Te necesitan. Deshazlo desde el menú Silenciar del hilo."
+  "fe804d2cbf2ae266": "Silencia este hilo: sin sonido, sin aviso, y sale de Te necesitan. Deshazlo desde el menú Silenciar del hilo.",
+  "c7bc1074b2eee0c9": "Revisar este turno",
+  "1d835dad00dc67fd": "Revisar este turno",
+  "510f8cde86953a9f": "Secciones",
+  "c50ae6a9833e461d": "Archivos de nivel superior",
+  "6d4c951e53c6a5d9": "Otros archivos",
+  "2af634abd06edc5d": "Cargando los cambios del turno…",
+  "4aa738d45c696590": "Aún no hay un turno terminado con cambios de archivos",
+  "3588af691d024ca6": "Sin cambios de archivos en este turno",
+  "f71ceb4ea6637473": "Secciones del agente",
+  "ce767f7d5332dc6d": "El parche se cortó en su límite de tamaño, así que esta revisión está incompleta."
 }

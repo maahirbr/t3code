@@ -25330,5 +25330,15 @@
   "70adbcda44286953": ["Potrzebuje Ciebie · ", ["count"]],
   "dc78ad5b7e72794a": "Wycisz",
   "9a726dafca1759f6": "Odpowiedz",
-  "fe804d2cbf2ae266": "Wycisza ten wątek: bez dźwięku, bez powiadomienia, i znika z Potrzebuje Ciebie. Cofnij w menu Wycisz wątku."
+  "fe804d2cbf2ae266": "Wycisza ten wątek: bez dźwięku, bez powiadomienia, i znika z Potrzebuje Ciebie. Cofnij w menu Wycisz wątku.",
+  "c7bc1074b2eee0c9": "Przejrzyj tę turę",
+  "1d835dad00dc67fd": "Przejrzyj tę turę",
+  "510f8cde86953a9f": "Sekcje",
+  "c50ae6a9833e461d": "Pliki najwyższego poziomu",
+  "6d4c951e53c6a5d9": "Inne pliki",
+  "2af634abd06edc5d": "Wczytywanie zmian z tury…",
+  "4aa738d45c696590": "Nie ma jeszcze zakończonej tury ze zmianami w plikach",
+  "3588af691d024ca6": "Brak zmian w plikach w tej turze",
+  "f71ceb4ea6637473": "Sekcje od agenta",
+  "ce767f7d5332dc6d": "Patch został ucięty na limicie rozmiaru, więc ten przegląd jest niepełny."
 }

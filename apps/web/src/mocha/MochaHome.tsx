@@ -54,6 +54,7 @@ import { MochaLinks } from "./MochaLinks";
 import { setMochaLook, useMochaLook } from "./mochaLook";
 import { MochaMailPeek } from "./MochaMailPeek";
 import { useNeedsYouActions } from "./MochaNeedsYouActions";
+import { MochaReviewTurnButton } from "./MochaGuidedReview";
 import { MochaPlannerStrip } from "./MochaPlannerStrip";
 import { MochaProjectCards, MochaReleaseBanner, RunLanes, useGithubFeed } from "./MochaProjects";
 import { MochaQuickLaunch, type QuickLaunchHandle } from "./MochaQuickLaunch";
@@ -329,7 +330,7 @@ function ReadyToReviewRows(props: {
   const hidden = props.items.length - shown.length;
   return (
     <>
-      <ul className="grid grid-cols-[0.5rem_minmax(0,1fr)_auto_3.5rem_auto_auto] items-baseline gap-x-(--mocha-space-row) gap-y-(--mocha-space-mark)">
+      <ul className="grid grid-cols-[0.5rem_minmax(0,1fr)_auto_3.5rem_auto_auto_auto] items-baseline gap-x-(--mocha-space-row) gap-y-(--mocha-space-mark)">
         {shown.map((item) => (
           <li key={item.thread.key} className="contents">
             <i
@@ -350,6 +351,15 @@ function ReadyToReviewRows(props: {
             <span className={cn(MOCHA_MONO_LABEL, "text-right")}>
               {formatWaiting(item.finishedMinutes)}
             </span>
+            <MochaReviewTurnButton
+              compact
+              threadRef={{
+                environmentId: item.thread.environmentId,
+                threadId: item.thread.threadId,
+              }}
+              threadTitle={item.thread.title}
+              className={cn(MOCHA_MONO_LABEL, ACTION)}
+            />
             <button
               type="button"
               onClick={() => props.onSettle(item)}

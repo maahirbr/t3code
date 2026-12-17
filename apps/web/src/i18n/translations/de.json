@@ -23719,5 +23719,15 @@
   "70adbcda44286953": ["Braucht dich · ", ["count"]],
   "dc78ad5b7e72794a": "Stummschalten",
   "9a726dafca1759f6": "Antworten",
-  "fe804d2cbf2ae266": "Schaltet diesen Thread stumm: kein Ton, keine Meldung, und er verlässt „Braucht dich“. Rückgängig im Stummschalten-Menü des Threads."
+  "fe804d2cbf2ae266": "Schaltet diesen Thread stumm: kein Ton, keine Meldung, und er verlässt „Braucht dich“. Rückgängig im Stummschalten-Menü des Threads.",
+  "c7bc1074b2eee0c9": "Diese Runde prüfen",
+  "1d835dad00dc67fd": "Diese Runde prüfen",
+  "510f8cde86953a9f": "Abschnitte",
+  "c50ae6a9833e461d": "Dateien auf oberster Ebene",
+  "6d4c951e53c6a5d9": "Weitere Dateien",
+  "2af634abd06edc5d": "Änderungen der Runde werden geladen…",
+  "4aa738d45c696590": "Noch keine abgeschlossene Runde mit Dateiänderungen",
+  "3588af691d024ca6": "Keine Dateiänderungen in dieser Runde",
+  "f71ceb4ea6637473": "Abschnitte vom Agenten",
+  "ce767f7d5332dc6d": "Der Patch wurde an seiner Größengrenze abgeschnitten, daher ist diese Prüfung unvollständig."
 }
