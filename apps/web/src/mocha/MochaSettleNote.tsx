@@ -13,7 +13,7 @@ import { useMochaBroadcast, useMochaBroadcastText } from "./mochaBroadcast";
 import type { MochaHomeThread } from "./mochaHome.logic";
 import { lastAgentMessage } from "./mochaProjects.logic";
 import { MochaReviewTurnButton } from "./MochaGuidedReview";
-import { MOCHA_MONO_LABEL } from "./MochaSectionLabel";
+import { MOCHA_MONO_LABEL, MOCHA_REVEAL } from "./MochaSectionLabel";
 import {
   describeTurnChange,
   latestSettledThread,
@@ -157,14 +157,23 @@ export function MochaSettleNote(props: {
   if (note === undefined || (!editing && changed === "" && left === "")) return capture;
 
   return (
-    <div data-mocha-settle-note="" className={cn("grid min-w-0 gap-0.5", props.className)}>
+    <div
+      data-mocha-settle-note=""
+      className={cn("group/reveal grid min-w-0 gap-(--mocha-space-mark)", props.className)}
+    >
       {capture}
-      <div className={cn(MOCHA_MONO_LABEL, "flex items-center gap-(--mocha-space-row)")}>
-        <span className="min-w-0 flex-1 truncate">
-          <T>Settle note</T>
-        </span>
-        {editing ? null : (
-          <>
+      <span className={MOCHA_MONO_LABEL}>
+        <T>Settle note</T>
+      </span>
+      {editing ? (
+        <NoteEditor note={note} onSave={save} onCancel={() => setEditing(false)} />
+      ) : (
+        <>
+          <p className="line-clamp-2 font-mono text-xs text-foreground/85">{changed}</p>
+          {left === "" ? null : (
+            <p className="line-clamp-2 text-xs text-muted-foreground">{left}</p>
+          )}
+          <div className={cn(MOCHA_MONO_LABEL, MOCHA_REVEAL, "flex gap-(--mocha-space-row)")}>
             {reviewed === undefined ? null : (
               <MochaReviewTurnButton
                 threadRef={{
@@ -194,15 +203,7 @@ export function MochaSettleNote(props: {
             >
               <T>Clear</T>
             </button>
-          </>
-        )}
-      </div>
-      {editing ? (
-        <NoteEditor note={note} onSave={save} onCancel={() => setEditing(false)} />
-      ) : (
-        <>
-          <p className="truncate font-mono text-xs text-foreground/85">{changed}</p>
-          {left === "" ? null : <p className="truncate text-xs text-muted-foreground">{left}</p>}
+          </div>
         </>
       )}
     </div>

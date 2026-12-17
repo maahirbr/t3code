@@ -184,10 +184,12 @@ function WhereWasI({ thread }: { readonly thread: MochaHomeThread }) {
 export function RunLanes(props: {
   readonly items: ReadonlyArray<RunningItem>;
   readonly onOpen: (thread: MochaHomeThread) => void;
+  /** Title on its own line, bar and time under it: for narrow project cards. */
+  readonly stacked?: boolean;
 }) {
   const sim = useMochaLook() === "sim";
   return (
-    <ul className="grid gap-(--mocha-space-row)">
+    <ul className="grid grid-cols-1 gap-(--mocha-space-row)">
       {props.items.map((item) => (
         <li key={item.thread.key}>
           <button
@@ -195,10 +197,13 @@ export function RunLanes(props: {
             onClick={() => props.onOpen(item.thread)}
             className={cn(
               QUIET,
-              "grid w-full cursor-pointer grid-cols-[minmax(0,1fr)_5rem_auto] items-center gap-x-(--mocha-space-body) text-left text-sm text-foreground",
+              "grid w-full cursor-pointer items-center gap-x-(--mocha-space-body) text-left text-sm text-foreground",
+              props.stacked
+                ? "grid-cols-[minmax(0,1fr)_auto] gap-y-(--mocha-space-mark)"
+                : "grid-cols-[minmax(0,1fr)_5rem_auto]",
             )}
           >
-            <span className="truncate">
+            <span className={props.stacked ? "col-span-2 line-clamp-2" : "truncate"}>
               <MochaBroadcastText text={item.thread.title} />
             </span>
             <span aria-hidden className="relative h-(--mocha-bar-height,4px)">
@@ -268,12 +273,12 @@ function ProjectCardView(props: {
   return (
     <article
       aria-label={card.project.title}
-      className="flex min-w-0 flex-col gap-(--mocha-space-body) rounded-(--radius) bg-card px-(--mocha-space-plate) py-(--mocha-space-body)"
+      className="flex min-w-0 flex-col gap-(--mocha-space-body) rounded-(--radius) bg-card p-(--mocha-space-plate)"
     >
       <div
         className={cn(
           MOCHA_MONO_LABEL,
-          "flex min-w-0 items-center justify-between gap-(--mocha-space-body) whitespace-nowrap",
+          "flex min-w-0 flex-wrap items-center justify-between gap-x-(--mocha-space-body) gap-y-(--mocha-space-mark) whitespace-nowrap",
         )}
       >
         <h3 className="min-w-0 truncate text-foreground">
@@ -287,7 +292,7 @@ function ProjectCardView(props: {
         </span>
       </div>
       {card.running.length > 0 ? (
-        <RunLanes items={card.running} onOpen={props.onOpen} />
+        <RunLanes items={card.running} onOpen={props.onOpen} stacked />
       ) : (
         <div className="flex min-w-0 items-start gap-(--mocha-space-row)">
           <button
@@ -298,7 +303,7 @@ function ProjectCardView(props: {
               "grid w-full cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-x-(--mocha-space-body) gap-y-(--mocha-space-mark) text-left text-sm text-muted-foreground",
             )}
           >
-            <span className="truncate">
+            <span className="line-clamp-2">
               <MochaBroadcastText text={card.newest.title} />
             </span>
             <span className={MOCHA_MONO_LABEL}>
@@ -361,7 +366,7 @@ export function MochaProjectCards(props: {
             )}`}
       </MochaSectionLabel>
       {cards.length > 0 ? (
-        <div className="grid gap-(--mocha-space-row) lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-(--mocha-space-plate) lg:grid-cols-2">
           {cards.map((card) => (
             <ProjectCardView
               key={card.project.key}
