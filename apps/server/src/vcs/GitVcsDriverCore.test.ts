@@ -7999,6 +7999,36 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
       }),
     );
 
+    it.effect("lists a worktree without running the fsmonitor its config names", () =>
+      Effect.gen(function* () {
+        const cwd = yield* makeTmpDir();
+        const { initialBranch } = yield* initRepoWithCommit(cwd);
+        const pathService = yield* Path.Path;
+        const fileSystem = yield* FileSystem.FileSystem;
+        const worktreePath = pathService.join(yield* makeTmpDir("git-worktrees-"), "planted");
+        const driver = yield* GitVcsDriver.GitVcsDriver;
+        yield* driver.createWorktree({
+          cwd,
+          path: worktreePath,
+          refName: initialBranch,
+          newRefName: "feature/planted",
+        });
+        const marker = pathService.join(cwd, "fsmonitor-runs");
+        yield* git(cwd, ["config", "extensions.worktreeConfig", "true"]);
+        yield* git(worktreePath, [
+          "config",
+          "--worktree",
+          "core.fsmonitor",
+          `echo ran >> '${marker}'; false`,
+        ]);
+
+        const listed = yield* driver.listWorktrees(cwd);
+
+        assert.lengthOf(listed, 2);
+        assert.isFalse(yield* fileSystem.exists(marker));
+      }),
+    );
+
     it.effect("keeps the junctions of a worktree that git refuses to remove", () =>
       Effect.gen(function* () {
         const cwd = yield* makeTmpDir();

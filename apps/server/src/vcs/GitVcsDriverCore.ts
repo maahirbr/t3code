@@ -10147,17 +10147,23 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
   });
 
   // One worktree's reads run inside listWorktrees' span; a failed read leaves its field unknown.
+  // A worktree's own config is agent-writable, so every read disables fsmonitor.
   const readOptionalGit = Effect.fnUntraced(function* (
     operation: string,
     cwd: string,
     args: readonly string[],
     options: ExecuteGitOptions = {},
   ) {
-    const result = yield* executeGit(operation, cwd, args, {
-      ...options,
-      allowNonZeroExit: true,
-      timeoutMs: 15_000,
-    }).pipe(Effect.orElseSucceed(() => null));
+    const result = yield* executeGit(
+      operation,
+      cwd,
+      [...WORKSPACE_GIT_HARDENED_CONFIG_ARGS, ...args],
+      {
+        ...options,
+        allowNonZeroExit: true,
+        timeoutMs: 15_000,
+      },
+    ).pipe(Effect.orElseSucceed(() => null));
     return result?.exitCode === 0 ? result : null;
   });
 
