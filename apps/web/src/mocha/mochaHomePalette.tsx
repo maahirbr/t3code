@@ -9,6 +9,7 @@ import {
   NotebookPenIcon,
   PinIcon,
   PinOffIcon,
+  TrashIcon,
 } from "lucide-react";
 
 import { ITEM_ICON_CLASS, type CommandPaletteActionItem } from "../components/CommandPalette.logic";
@@ -23,6 +24,7 @@ import { useProjects } from "../state/entities";
 import { toggleMochaBroadcast, useMochaBroadcast } from "./mochaBroadcast";
 import { toggleMochaFocus, useMochaFocus } from "./mochaFocus";
 import { openMochaKeybinds } from "./mochaKeybinds";
+import { openWorktreeJanitor } from "./worktreeJanitorOpen";
 
 /** Jump to Mocha Home, straight into its vault quick capture, or open Mocha keybinds. */
 export function useMochaHomePaletteItems(): Array<CommandPaletteActionItem> {
@@ -98,6 +100,16 @@ export function useMochaHomePaletteItems(): Array<CommandPaletteActionItem> {
       icon: <KeyboardIcon className={ITEM_ICON_CLASS} />,
       run: async () => {
         openMochaKeybinds();
+      },
+    },
+    {
+      kind: "action",
+      value: "action:mocha-worktree-janitor",
+      searchTerms: ["worktree", "worktrees", "clean", "cleanup", "janitor", "stale", "remove"],
+      title: resolve(msg("Clean up worktrees")),
+      icon: <TrashIcon className={ITEM_ICON_CLASS} />,
+      run: async () => {
+        openWorktreeJanitor();
       },
     },
     {

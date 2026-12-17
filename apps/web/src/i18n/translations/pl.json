@@ -25235,5 +25235,89 @@
   "18b5ee83865b7633": "Edytuj notatkę z zakończenia",
   "d4e0ca99808307e0": "Wyczyść notatkę z zakończenia",
   "d1c9819d08145ed0": "Notatka z zakończenia",
-  "4f113bb0bc732b3d": "Wyczyść"
+  "4f113bb0bc732b3d": "Wyczyść",
+  "1e2736943aa2ddc5": "Wyświetla worktree nieużywane od tygodnia lub dłużej i usuwa te, przy których nic się nie traci.",
+  "986bc7a99a483235": "Wyczyść worktree",
+  "d93a436194baac84": "Wyczyść worktree",
+  "387c3532068de906": "Nie udało się odczytać zmian",
+  "11e8f92c18f13ca3": "Niewypchnięte commity",
+  "aab96e4e56885aa9": "Nie wiadomo, czy commity są wypchnięte",
+  "e6aba58f90821082": "Działa w nim wątek",
+  "c99dfa8833a59ef2": "Używany od czasu skanowania",
+  "504a26f8e511eddc": "To połączenie nie może usuwać worktree",
+  "ecdff8c9679c921a": ["Usuń ", ["path"]],
+  "d0e6678d6f18a75d": [
+    [
+      "count",
+      "plural",
+      {
+        "few": [["count"], " powiązane wątki"],
+        "many": [["count"], " powiązanych wątków"],
+        "one": [["count"], " powiązany wątek"],
+        "other": [["count"], " powiązanego wątku"]
+      }
+    ]
+  ],
+  "488db68695481978": [
+    [
+      "count",
+      "plural",
+      {
+        "few": ["Nieużywany od ", ["count"], " dni"],
+        "many": ["Nieużywany od ", ["count"], " dni"],
+        "one": ["Nieużywany od ", ["count"], " dnia"],
+        "other": ["Nieużywany od ", ["count"], " dnia"]
+      }
+    ]
+  ],
+  "b637c5b42d90158c": "Nieznany błąd",
+  "60b2b46d00186e07": ["Nie udało się wyświetlić worktree dla ", ["project"], ": ", ["reason"]],
+  "77ff23735fa01fa5": "Nie udało się ponownie sprawdzić worktree, więc został zachowany.",
+  "be2b01d3e30e9332": [
+    [
+      "count",
+      "plural",
+      {
+        "few": ["Usunąć ", ["count"], " worktree?"],
+        "many": ["Usunąć ", ["count"], " worktree?"],
+        "one": ["Usunąć ", ["count"], " worktree?"],
+        "other": ["Usunąć ", ["count"], " worktree?"]
+      }
+    ]
+  ],
+  "f2b26757cab96cd9": [
+    "Worktree bez zmian od ",
+    ["days"],
+    " dni lub dłużej. Te z niezacommitowanymi zmianami, niewypchniętymi commitami lub działającym wątkiem zostają zachowane."
+  ],
+  "ebdf8ed25c5aaf6c": [
+    [
+      "count",
+      "plural",
+      {
+        "few": ["Usunięto ", ["count"], " worktree."],
+        "many": ["Usunięto ", ["count"], " worktree."],
+        "one": ["Usunięto ", ["count"], " worktree."],
+        "other": ["Usunięto ", ["count"], " worktree."]
+      }
+    ]
+  ],
+  "c19ff80e566f8509": ["Żaden worktree nie jest nieużywany od ", ["days"], " dni lub dłużej."],
+  "16a8efce3c6ae3ff": [
+    [
+      "count",
+      "plural",
+      {
+        "few": ["Usuń ", ["count"], " worktree"],
+        "many": ["Usuń ", ["count"], " worktree"],
+        "one": ["Usuń ", ["count"], " worktree"],
+        "other": ["Usuń ", ["count"], " worktree"]
+      }
+    ]
+  ],
+  "171d3d5f34394aac": "Te foldery zostaną usunięte z dysku. Ich gałęzie i commity zostają w repozytorium.",
+  "f19de8a1f1d2cc04": "Odczytywanie worktree…",
+  "26c46c8d94d404b0": "Do usunięcia",
+  "6abef774960f35a2": "Zachowane",
+  "3a16e63273d7d383": "Projekty"
 }

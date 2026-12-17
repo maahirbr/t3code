@@ -23682,5 +23682,73 @@
   "18b5ee83865b7633": "Modifier la note de clôture",
   "d4e0ca99808307e0": "Effacer la note de clôture",
   "d1c9819d08145ed0": "Note de clôture",
-  "4f113bb0bc732b3d": "Effacer"
+  "4f113bb0bc732b3d": "Effacer",
+  "1e2736943aa2ddc5": "Liste les worktrees inactifs depuis une semaine ou plus et supprime ceux qui n'ont rien à perdre.",
+  "986bc7a99a483235": "Nettoyer les worktrees",
+  "d93a436194baac84": "Nettoyer les worktrees",
+  "387c3532068de906": "Impossible de lire ses modifications",
+  "11e8f92c18f13ca3": "Commits non poussés",
+  "aab96e4e56885aa9": "Impossible de savoir si ses commits sont poussés",
+  "e6aba58f90821082": "Un fil y est en cours d'exécution",
+  "c99dfa8833a59ef2": "Utilisé depuis l'analyse",
+  "504a26f8e511eddc": "Cette connexion ne peut pas supprimer de worktrees",
+  "ecdff8c9679c921a": ["Supprimer ", ["path"]],
+  "d0e6678d6f18a75d": [
+    [
+      "count",
+      "plural",
+      { "one": [["count"], " fil associé"], "other": [["count"], " fils associés"] }
+    ]
+  ],
+  "488db68695481978": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Inactif depuis ", ["count"], " jour"],
+        "other": ["Inactif depuis ", ["count"], " jours"]
+      }
+    ]
+  ],
+  "b637c5b42d90158c": "Erreur inconnue",
+  "60b2b46d00186e07": ["Impossible de lister les worktrees de ", ["project"], " : ", ["reason"]],
+  "77ff23735fa01fa5": "Impossible de revérifier le worktree, il a donc été conservé.",
+  "be2b01d3e30e9332": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Supprimer ", ["count"], " worktree ?"],
+        "other": ["Supprimer ", ["count"], " worktrees ?"]
+      }
+    ]
+  ],
+  "f2b26757cab96cd9": [
+    "Worktrees inchangés depuis ",
+    ["days"],
+    " jours ou plus. Ceux qui ont des modifications non commitées, des commits non poussés ou un fil en cours sont conservés."
+  ],
+  "ebdf8ed25c5aaf6c": [
+    [
+      "count",
+      "plural",
+      { "one": [["count"], " worktree supprimé."], "other": [["count"], " worktrees supprimés."] }
+    ]
+  ],
+  "c19ff80e566f8509": ["Aucun worktree n'est inactif depuis ", ["days"], " jours ou plus."],
+  "16a8efce3c6ae3ff": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Supprimer ", ["count"], " worktree"],
+        "other": ["Supprimer ", ["count"], " worktrees"]
+      }
+    ]
+  ],
+  "171d3d5f34394aac": "Ces dossiers sont supprimés du disque. Leurs branches et leurs commits restent dans le dépôt.",
+  "f19de8a1f1d2cc04": "Lecture des worktrees…",
+  "26c46c8d94d404b0": "Supprimables",
+  "6abef774960f35a2": "Conservés",
+  "3a16e63273d7d383": "Projets"
 }

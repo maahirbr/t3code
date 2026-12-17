@@ -23275,5 +23275,70 @@
   "18b5ee83865b7633": "Edit settle note",
   "d4e0ca99808307e0": "Clear settle note",
   "d1c9819d08145ed0": "Settle note",
-  "4f113bb0bc732b3d": "Clear"
+  "4f113bb0bc732b3d": "Clear",
+  "1e2736943aa2ddc5": "Lists worktrees idle for a week or more and removes the ones with nothing to lose.",
+  "986bc7a99a483235": "Clean up worktrees",
+  "d93a436194baac84": "Clean up worktrees",
+  "387c3532068de906": "Could not read its changes",
+  "11e8f92c18f13ca3": "Unpushed commits",
+  "aab96e4e56885aa9": "Could not tell if its commits are pushed",
+  "e6aba58f90821082": "A thread is running in it",
+  "c99dfa8833a59ef2": "Used since the scan",
+  "504a26f8e511eddc": "This connection cannot remove worktrees",
+  "ecdff8c9679c921a": ["Remove ", ["path"]],
+  "d0e6678d6f18a75d": [
+    [
+      "count",
+      "plural",
+      { "one": [["count"], " thread attached"], "other": [["count"], " threads attached"] }
+    ]
+  ],
+  "488db68695481978": [
+    [
+      "count",
+      "plural",
+      { "one": ["Idle ", ["count"], " day"], "other": ["Idle ", ["count"], " days"] }
+    ]
+  ],
+  "b637c5b42d90158c": "Unknown error",
+  "60b2b46d00186e07": ["Could not list worktrees for ", ["project"], ": ", ["reason"]],
+  "77ff23735fa01fa5": "Could not check the worktree again, so it was kept.",
+  "be2b01d3e30e9332": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Remove ", ["count"], " worktree?"],
+        "other": ["Remove ", ["count"], " worktrees?"]
+      }
+    ]
+  ],
+  "f2b26757cab96cd9": [
+    "Worktrees untouched for ",
+    ["days"],
+    " days or more. Ones with uncommitted changes, unpushed commits, or a running thread are kept."
+  ],
+  "ebdf8ed25c5aaf6c": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Removed ", ["count"], " worktree."],
+        "other": ["Removed ", ["count"], " worktrees."]
+      }
+    ]
+  ],
+  "c19ff80e566f8509": ["No worktree has been idle for ", ["days"], " days or more."],
+  "16a8efce3c6ae3ff": [
+    [
+      "count",
+      "plural",
+      { "one": ["Remove ", ["count"], " worktree"], "other": ["Remove ", ["count"], " worktrees"] }
+    ]
+  ],
+  "171d3d5f34394aac": "These folders are deleted from disk. Their branches and commits stay in the repository.",
+  "f19de8a1f1d2cc04": "Reading worktrees…",
+  "26c46c8d94d404b0": "Removable",
+  "6abef774960f35a2": "Kept",
+  "3a16e63273d7d383": "Projects"
 }

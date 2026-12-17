@@ -23641,5 +23641,72 @@
   "18b5ee83865b7633": "Abschlussnotiz bearbeiten",
   "d4e0ca99808307e0": "Abschlussnotiz löschen",
   "d1c9819d08145ed0": "Abschlussnotiz",
-  "4f113bb0bc732b3d": "Löschen"
+  "4f113bb0bc732b3d": "Löschen",
+  "1e2736943aa2ddc5": "Listet Worktrees auf, die seit einer Woche oder länger ruhen, und entfernt die, bei denen nichts verloren geht.",
+  "986bc7a99a483235": "Worktrees aufräumen",
+  "d93a436194baac84": "Worktrees aufräumen",
+  "387c3532068de906": "Änderungen konnten nicht gelesen werden",
+  "11e8f92c18f13ca3": "Nicht gepushte Commits",
+  "aab96e4e56885aa9": "Unklar, ob die Commits gepusht sind",
+  "e6aba58f90821082": "Darin läuft ein Thread",
+  "c99dfa8833a59ef2": "Seit dem Scan benutzt",
+  "504a26f8e511eddc": "Diese Verbindung kann keine Worktrees entfernen",
+  "ecdff8c9679c921a": [["path"], " entfernen"],
+  "d0e6678d6f18a75d": [
+    [
+      "count",
+      "plural",
+      { "one": [["count"], " Thread verknüpft"], "other": [["count"], " Threads verknüpft"] }
+    ]
+  ],
+  "488db68695481978": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Seit ", ["count"], " Tag ungenutzt"],
+        "other": ["Seit ", ["count"], " Tagen ungenutzt"]
+      }
+    ]
+  ],
+  "b637c5b42d90158c": "Unbekannter Fehler",
+  "60b2b46d00186e07": [
+    "Worktrees für ",
+    ["project"],
+    " konnten nicht gelesen werden: ",
+    ["reason"]
+  ],
+  "77ff23735fa01fa5": "Der Worktree konnte nicht erneut geprüft werden und wurde behalten.",
+  "be2b01d3e30e9332": [
+    [
+      "count",
+      "plural",
+      { "one": [["count"], " Worktree entfernen?"], "other": [["count"], " Worktrees entfernen?"] }
+    ]
+  ],
+  "f2b26757cab96cd9": [
+    "Worktrees, die seit ",
+    ["days"],
+    " oder mehr Tagen unverändert sind. Worktrees mit nicht committeten Änderungen, nicht gepushten Commits oder einem laufenden Thread bleiben erhalten."
+  ],
+  "ebdf8ed25c5aaf6c": [
+    [
+      "count",
+      "plural",
+      { "one": [["count"], " Worktree entfernt."], "other": [["count"], " Worktrees entfernt."] }
+    ]
+  ],
+  "c19ff80e566f8509": ["Kein Worktree ruht seit ", ["days"], " oder mehr Tagen."],
+  "16a8efce3c6ae3ff": [
+    [
+      "count",
+      "plural",
+      { "one": [["count"], " Worktree entfernen"], "other": [["count"], " Worktrees entfernen"] }
+    ]
+  ],
+  "171d3d5f34394aac": "Diese Ordner werden von der Festplatte gelöscht. Ihre Branches und Commits bleiben im Repository.",
+  "f19de8a1f1d2cc04": "Worktrees werden gelesen…",
+  "26c46c8d94d404b0": "Entfernbar",
+  "6abef774960f35a2": "Behalten",
+  "3a16e63273d7d383": "Projekte"
 }

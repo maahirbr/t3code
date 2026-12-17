@@ -23583,5 +23583,70 @@
   "18b5ee83865b7633": "Editar nota de conclusão",
   "d4e0ca99808307e0": "Limpar nota de conclusão",
   "d1c9819d08145ed0": "Nota de conclusão",
-  "4f113bb0bc732b3d": "Limpar"
+  "4f113bb0bc732b3d": "Limpar",
+  "1e2736943aa2ddc5": "Lista worktrees parados há uma semana ou mais e remove os que não têm nada a perder.",
+  "986bc7a99a483235": "Limpar worktrees",
+  "d93a436194baac84": "Limpar worktrees",
+  "387c3532068de906": "Não foi possível ler as alterações",
+  "11e8f92c18f13ca3": "Commits sem push",
+  "aab96e4e56885aa9": "Não foi possível saber se os commits foram enviados",
+  "e6aba58f90821082": "Há uma thread em execução nele",
+  "c99dfa8833a59ef2": "Usado desde a verificação",
+  "504a26f8e511eddc": "Esta conexão não pode remover worktrees",
+  "ecdff8c9679c921a": ["Remover ", ["path"]],
+  "d0e6678d6f18a75d": [
+    [
+      "count",
+      "plural",
+      { "one": [["count"], " thread vinculada"], "other": [["count"], " threads vinculadas"] }
+    ]
+  ],
+  "488db68695481978": [
+    [
+      "count",
+      "plural",
+      { "one": ["Parado há ", ["count"], " dia"], "other": ["Parado há ", ["count"], " dias"] }
+    ]
+  ],
+  "b637c5b42d90158c": "Erro desconhecido",
+  "60b2b46d00186e07": ["Não foi possível listar os worktrees de ", ["project"], ": ", ["reason"]],
+  "77ff23735fa01fa5": "Não foi possível verificar o worktree de novo, então ele foi mantido.",
+  "be2b01d3e30e9332": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Remover ", ["count"], " worktree?"],
+        "other": ["Remover ", ["count"], " worktrees?"]
+      }
+    ]
+  ],
+  "f2b26757cab96cd9": [
+    "Worktrees sem alterações há ",
+    ["days"],
+    " dias ou mais. Os que têm alterações sem commit, commits sem push ou uma thread em execução são mantidos."
+  ],
+  "ebdf8ed25c5aaf6c": [
+    [
+      "count",
+      "plural",
+      { "one": [["count"], " worktree removido."], "other": [["count"], " worktrees removidos."] }
+    ]
+  ],
+  "c19ff80e566f8509": ["Nenhum worktree está parado há ", ["days"], " dias ou mais."],
+  "16a8efce3c6ae3ff": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Remover ", ["count"], " worktree"],
+        "other": ["Remover ", ["count"], " worktrees"]
+      }
+    ]
+  ],
+  "171d3d5f34394aac": "Estas pastas são apagadas do disco. Os branches e commits continuam no repositório.",
+  "f19de8a1f1d2cc04": "Lendo worktrees…",
+  "26c46c8d94d404b0": "Removíveis",
+  "6abef774960f35a2": "Mantidos",
+  "3a16e63273d7d383": "Projetos"
 }

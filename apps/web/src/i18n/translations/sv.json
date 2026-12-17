@@ -23412,5 +23412,73 @@
   "18b5ee83865b7633": "Redigera avslutsanteckning",
   "d4e0ca99808307e0": "Rensa avslutsanteckning",
   "d1c9819d08145ed0": "Avslutsanteckning",
-  "4f113bb0bc732b3d": "Rensa"
+  "4f113bb0bc732b3d": "Rensa",
+  "1e2736943aa2ddc5": "Listar worktrees som legat orörda i en vecka eller mer och tar bort dem som inte har något att förlora.",
+  "986bc7a99a483235": "Rensa worktrees",
+  "d93a436194baac84": "Rensa worktrees",
+  "387c3532068de906": "Kunde inte läsa ändringarna",
+  "11e8f92c18f13ca3": "Commits som inte pushats",
+  "aab96e4e56885aa9": "Kunde inte avgöra om commits är pushade",
+  "e6aba58f90821082": "En tråd körs i den",
+  "c99dfa8833a59ef2": "Använd sedan genomsökningen",
+  "504a26f8e511eddc": "Den här anslutningen kan inte ta bort worktrees",
+  "ecdff8c9679c921a": ["Ta bort ", ["path"]],
+  "d0e6678d6f18a75d": [
+    [
+      "count",
+      "plural",
+      { "one": [["count"], " tråd kopplad"], "other": [["count"], " trådar kopplade"] }
+    ]
+  ],
+  "488db68695481978": [
+    [
+      "count",
+      "plural",
+      { "one": ["Orörd i ", ["count"], " dag"], "other": ["Orörd i ", ["count"], " dagar"] }
+    ]
+  ],
+  "b637c5b42d90158c": "Okänt fel",
+  "60b2b46d00186e07": ["Kunde inte lista worktrees för ", ["project"], ": ", ["reason"]],
+  "77ff23735fa01fa5": "Det gick inte att kontrollera worktree igen, så den behölls.",
+  "be2b01d3e30e9332": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Ta bort ", ["count"], " worktree?"],
+        "other": ["Ta bort ", ["count"], " worktrees?"]
+      }
+    ]
+  ],
+  "f2b26757cab96cd9": [
+    "Worktrees som inte ändrats på ",
+    ["days"],
+    " dagar eller mer. De med ej committade ändringar, commits som inte pushats eller en tråd som körs behålls."
+  ],
+  "ebdf8ed25c5aaf6c": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tog bort ", ["count"], " worktree."],
+        "other": ["Tog bort ", ["count"], " worktrees."]
+      }
+    ]
+  ],
+  "c19ff80e566f8509": ["Ingen worktree har legat orörd i ", ["days"], " dagar eller mer."],
+  "16a8efce3c6ae3ff": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Ta bort ", ["count"], " worktree"],
+        "other": ["Ta bort ", ["count"], " worktrees"]
+      }
+    ]
+  ],
+  "171d3d5f34394aac": "De här mapparna raderas från disken. Deras grenar och commits finns kvar i förrådet.",
+  "f19de8a1f1d2cc04": "Läser worktrees…",
+  "26c46c8d94d404b0": "Kan tas bort",
+  "6abef774960f35a2": "Behålls",
+  "3a16e63273d7d383": "Projekt"
 }

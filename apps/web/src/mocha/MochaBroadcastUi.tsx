@@ -2,6 +2,7 @@ import { T, useGT } from "gt-react";
 import { memo, type ComponentType } from "react";
 
 import { SettingsRow, SettingsSection } from "../components/settings/settingsLayout";
+import { Button } from "../components/ui/button";
 import { Kbd } from "../components/ui/kbd";
 import { SharedTooltipTrigger } from "../components/ui/shared-tooltip";
 import { Switch } from "../components/ui/switch";
@@ -9,6 +10,7 @@ import { cn, isMacPlatform } from "../lib/utils";
 import { setMochaBroadcast, useMochaBroadcast, useMochaBroadcastText } from "./mochaBroadcast";
 import { formatKeySpec, useMochaKeybinds } from "./mochaKeybinds";
 import { useMochaLook } from "./mochaLook";
+import { openWorktreeJanitor } from "./worktreeJanitorOpen";
 
 /** Wraps a markdown component so Broadcast mode masks secrets per text without touching it when off. */
 export function withMochaBroadcastText<P extends { readonly text: string }>(
@@ -79,6 +81,15 @@ export function MochaBroadcastSettings() {
               aria-label={gt`Broadcast mode`}
             />
           </div>
+        }
+      />
+      <SettingsRow
+        title={gt`Worktree cleanup`}
+        description={gt`Lists worktrees idle for a week or more and removes the ones with nothing to lose.`}
+        control={
+          <Button variant="outline" size="sm" onClick={openWorktreeJanitor}>
+            <T>Clean up worktrees</T>
+          </Button>
         }
       />
     </SettingsSection>

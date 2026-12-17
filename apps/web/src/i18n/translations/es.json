@@ -23575,5 +23575,70 @@
   "18b5ee83865b7633": "Editar nota de cierre",
   "d4e0ca99808307e0": "Borrar nota de cierre",
   "d1c9819d08145ed0": "Nota de cierre",
-  "4f113bb0bc732b3d": "Borrar"
+  "4f113bb0bc732b3d": "Borrar",
+  "1e2736943aa2ddc5": "Muestra los worktrees inactivos desde hace una semana o más y quita los que no tienen nada que perder.",
+  "986bc7a99a483235": "Limpiar worktrees",
+  "d93a436194baac84": "Limpiar worktrees",
+  "387c3532068de906": "No se pudieron leer sus cambios",
+  "11e8f92c18f13ca3": "Commits sin enviar",
+  "aab96e4e56885aa9": "No se pudo saber si sus commits están enviados",
+  "e6aba58f90821082": "Hay un hilo en ejecución en él",
+  "c99dfa8833a59ef2": "Usado desde el análisis",
+  "504a26f8e511eddc": "Esta conexión no puede quitar worktrees",
+  "ecdff8c9679c921a": ["Quitar ", ["path"]],
+  "d0e6678d6f18a75d": [
+    [
+      "count",
+      "plural",
+      { "one": [["count"], " hilo vinculado"], "other": [["count"], " hilos vinculados"] }
+    ]
+  ],
+  "488db68695481978": [
+    [
+      "count",
+      "plural",
+      { "one": ["Inactivo ", ["count"], " día"], "other": ["Inactivo ", ["count"], " días"] }
+    ]
+  ],
+  "b637c5b42d90158c": "Error desconocido",
+  "60b2b46d00186e07": ["No se pudieron listar los worktrees de ", ["project"], ": ", ["reason"]],
+  "77ff23735fa01fa5": "No se pudo volver a comprobar el worktree, así que se conservó.",
+  "be2b01d3e30e9332": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["¿Quitar ", ["count"], " worktree?"],
+        "other": ["¿Quitar ", ["count"], " worktrees?"]
+      }
+    ]
+  ],
+  "f2b26757cab96cd9": [
+    "Worktrees sin cambios desde hace ",
+    ["days"],
+    " días o más. Se conservan los que tienen cambios sin commit, commits sin enviar o un hilo en ejecución."
+  ],
+  "ebdf8ed25c5aaf6c": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Se quitó ", ["count"], " worktree."],
+        "other": ["Se quitaron ", ["count"], " worktrees."]
+      }
+    ]
+  ],
+  "c19ff80e566f8509": ["Ningún worktree lleva ", ["days"], " días o más inactivo."],
+  "16a8efce3c6ae3ff": [
+    [
+      "count",
+      "plural",
+      { "one": ["Quitar ", ["count"], " worktree"], "other": ["Quitar ", ["count"], " worktrees"] }
+    ]
+  ],
+  "171d3d5f34394aac": "Estas carpetas se borran del disco. Sus ramas y commits se quedan en el repositorio.",
+  "f19de8a1f1d2cc04": "Leyendo worktrees…",
+  "26c46c8d94d404b0": "Se pueden quitar",
+  "6abef774960f35a2": "Se conservan",
+  "3a16e63273d7d383": "Proyectos"
 }
