@@ -15751,7 +15751,16 @@
   "e05df18a60c4310e": "Shared policy",
   "1a242d5421628927": "Controls whether background work may run after a subscribed interval fires.",
   "77fdf9a4e5c0285d": "Refresh remote branch status in the background.",
-  "f611fca39aa67e8f": [["count", "plural", { "one": "second", "other": "seconds" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "second",
+        "other": "seconds"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "Provider health interval",
   "bae66b38e31db722": "Refresh provider availability, versions, and auth state. Model catalog updates follow Provider update checks.",
   "4105164e21ea3baf": "Host power monitor",
@@ -23136,7 +23145,10 @@
     [
       "count",
       "plural",
-      { "one": [["count"], " active project"], "other": [["count"], " active projects"] }
+      {
+        "one": [["count"], " active project"],
+        "other": [["count"], " active projects"]
+      }
     ]
   ],
   "a29147111fc8ab3b": "View run",
@@ -23182,5 +23194,14 @@
     " · resets ",
     ["time"]
   ],
-  "c45403c2e0f5386d": "Run at reset"
+  "c45403c2e0f5386d": "Run at reset",
+  "5dc1983b124a8cc9": "Running",
+  "efe2bbd413d7506e": "Approval",
+  "6c0eb6b7b3571b6c": "Question",
+  "7a2aed0dc2eb15f4": "Guest",
+  "f22e9ce3392ff1a5": "Limit",
+  "1906b580fc086ade": "Connecting",
+  "a16df4c66580e3f6": "Offline",
+  "0a5ad5a705e64c32": "Ready",
+  "d3fd335012ede067": "No other threads in this project"
 }

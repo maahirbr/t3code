@@ -1,14 +1,19 @@
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
-import { describe, expect, it } from "vite-plus/test";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import type { GithubFeed, GlanceCi } from "./ambientGlance.logic";
 import type { MochaHomeThread } from "./mochaHome.logic";
 import {
   deriveFailedReleases,
   deriveProjectCards,
+  deriveProjectFailedCi,
+  deriveProjectPeerThreads,
   feedRepoMatches,
+  PROJECT_PANEL_COLLAPSED_STORAGE_KEY,
   projectRepoRef,
+  readProjectPanelCollapsed,
   repoSlugFromRemoteUrl,
+  writeProjectPanelCollapsed,
 } from "./mochaProjects.logic";
 
 const NOW = new Date(2026, 11, 14, 21, 0).getTime();
@@ -169,5 +174,80 @@ describe("deriveFailedReleases", () => {
     expect(deriveFailedReleases(feed(ci({}), retry))).toHaveLength(1);
     expect(deriveFailedReleases(feed(ci({}), pass))).toEqual([]);
     expect(deriveFailedReleases(null)).toEqual([]);
+  });
+});
+
+describe("deriveProjectFailedCi", () => {
+  it("returns the newest failed CI run matching the repo, or null when cleared", () => {
+    const repo = projectRepoRef({
+      workspaceRoot: "/code/site",
+      repositoryIdentity: { locator: { remoteUrl: "git@github.com:me/site.git" } },
+    });
+    expect(deriveProjectFailedCi(repo, feed(ci({ url: "https://ci.example/1" })))).toEqual({
+      workflow: "Deploy site",
+      url: "https://ci.example/1",
+    });
+    expect(
+      deriveProjectFailedCi(repo, feed(ci({}), ci({ status: "passed", ts: minutesAgo(2) }))),
+    ).toBeNull();
+    expect(deriveProjectFailedCi(repo, null)).toBeNull();
+  });
+});
+
+describe("deriveProjectPeerThreads", () => {
+  it("excludes the current thread, caps at 3, and orders live > waiting > active > settled", () => {
+    const peers = deriveProjectPeerThreads({
+      projectKey: "site",
+      currentThreadKey: "env:current",
+      threads: [
+        thread("current", "site", { status: "working", updatedAt: minutesAgo(0) }),
+        thread("other-project", "other", { status: "working", updatedAt: minutesAgo(0) }),
+        thread("settled-new", "site", {
+          status: "ready",
+          settledAt: minutesAgo(1),
+          updatedAt: minutesAgo(1),
+        }),
+        thread("active-old", "site", { status: "ready", updatedAt: minutesAgo(20) }),
+        thread("need-input", "site", { status: "input", updatedAt: minutesAgo(30) }),
+        thread("running-old", "site", { status: "working", updatedAt: minutesAgo(40) }),
+        thread("active-new", "site", { status: "ready", updatedAt: minutesAgo(5) }),
+      ],
+    });
+    expect(peers.map((item) => item.threadId)).toEqual(["running-old", "need-input", "active-new"]);
+  });
+});
+
+describe("project panel collapsed storage", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("reads and writes collapsed state and swallows storage errors", () => {
+    const store = new Map<string, string>();
+    vi.stubGlobal("window", {
+      localStorage: {
+        getItem: (key: string) => store.get(key) ?? null,
+        setItem: (key: string, value: string) => store.set(key, value),
+      },
+    });
+    expect(readProjectPanelCollapsed()).toBe(false);
+    writeProjectPanelCollapsed(true);
+    expect(store.get(PROJECT_PANEL_COLLAPSED_STORAGE_KEY)).toBe("1");
+    expect(readProjectPanelCollapsed()).toBe(true);
+    writeProjectPanelCollapsed(false);
+    expect(readProjectPanelCollapsed()).toBe(false);
+
+    vi.stubGlobal("window", {
+      localStorage: {
+        getItem: () => {
+          throw new Error("blocked");
+        },
+        setItem: () => {
+          throw new Error("quota");
+        },
+      },
+    });
+    expect(readProjectPanelCollapsed()).toBe(false);
+    expect(() => writeProjectPanelCollapsed(true)).not.toThrow();
   });
 });

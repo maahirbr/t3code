@@ -15981,7 +15981,16 @@
   "e05df18a60c4310e": "Política compartilhada",
   "1a242d5421628927": "Controla se o trabalho em segundo plano pode rodar depois que um intervalo inscrito dispara.",
   "77fdf9a4e5c0285d": "Atualiza o status dos branches remotos em segundo plano.",
-  "f611fca39aa67e8f": [["count", "plural", { "one": "segundo", "other": "segundos" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "segundo",
+        "other": "segundos"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "Intervalo de saúde dos provedores",
   "bae66b38e31db722": "Atualiza a disponibilidade, as versões e o estado de autenticação dos provedores. As atualizações do catálogo de modelos seguem as verificações de atualização dos provedores.",
   "4105164e21ea3baf": "Monitor de energia do host",
@@ -23444,7 +23453,10 @@
     [
       "count",
       "plural",
-      { "one": [["count"], " projeto ativo"], "other": [["count"], " projetos ativos"] }
+      {
+        "one": [["count"], " projeto ativo"],
+        "other": [["count"], " projetos ativos"]
+      }
     ]
   ],
   "a29147111fc8ab3b": "Ver execução",
@@ -23490,5 +23502,14 @@
     " · redefine ",
     ["time"]
   ],
-  "c45403c2e0f5386d": "Executar na redefinição"
+  "c45403c2e0f5386d": "Executar na redefinição",
+  "5dc1983b124a8cc9": "Em execução",
+  "efe2bbd413d7506e": "Aprovação",
+  "6c0eb6b7b3571b6c": "Pergunta",
+  "7a2aed0dc2eb15f4": "Convidado",
+  "f22e9ce3392ff1a5": "Limite",
+  "1906b580fc086ade": "Conectando",
+  "a16df4c66580e3f6": "Offline",
+  "0a5ad5a705e64c32": "Pronto",
+  "d3fd335012ede067": "Nenhum outro tópico neste projeto"
 }

@@ -16022,7 +16022,16 @@
   "e05df18a60c4310e": "Politique partagée",
   "1a242d5421628927": "Détermine si le travail en arrière-plan peut s’exécuter après le déclenchement d’un intervalle abonné.",
   "77fdf9a4e5c0285d": "Actualiser l’état des branches distantes en arrière-plan.",
-  "f611fca39aa67e8f": [["count", "plural", { "one": "seconde", "other": "secondes" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "seconde",
+        "other": "secondes"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "Intervalle de santé des fournisseurs",
   "bae66b38e31db722": "Actualise la disponibilité, les versions et l’état d’authentification des fournisseurs. Les mises à jour du catalogue de modèles suivent les vérifications de mise à jour des fournisseurs.",
   "4105164e21ea3baf": "Moniteur d’alimentation de l’hôte",
@@ -23543,7 +23552,10 @@
     [
       "count",
       "plural",
-      { "one": [["count"], " projet actif"], "other": [["count"], " projets actifs"] }
+      {
+        "one": [["count"], " projet actif"],
+        "other": [["count"], " projets actifs"]
+      }
     ]
   ],
   "a29147111fc8ab3b": "Voir l’exécution",
@@ -23589,5 +23601,14 @@
     " · réinitialisation ",
     ["time"]
   ],
-  "c45403c2e0f5386d": "Exécuter à la réinitialisation"
+  "c45403c2e0f5386d": "Exécuter à la réinitialisation",
+  "5dc1983b124a8cc9": "En cours",
+  "efe2bbd413d7506e": "Approbation",
+  "6c0eb6b7b3571b6c": "Question",
+  "7a2aed0dc2eb15f4": "Invité",
+  "f22e9ce3392ff1a5": "Limite",
+  "1906b580fc086ade": "Connexion",
+  "a16df4c66580e3f6": "Hors ligne",
+  "0a5ad5a705e64c32": "Prêt",
+  "d3fd335012ede067": "Aucun autre fil dans ce projet"
 }

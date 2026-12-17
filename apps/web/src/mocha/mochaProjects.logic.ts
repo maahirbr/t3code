@@ -75,6 +75,11 @@ export interface ProjectCardInput {
   readonly repo: ProjectRepoRef;
 }
 
+export interface FailedCiSummary {
+  readonly workflow: string;
+  readonly url?: string;
+}
+
 export interface ProjectCard<P extends ProjectCardInput = ProjectCardInput> {
   readonly project: P;
   readonly newest: MochaHomeThread;
@@ -82,7 +87,23 @@ export interface ProjectCard<P extends ProjectCardInput = ProjectCardInput> {
   readonly momentum: Momentum;
   readonly lastActivity: number;
   /** The newest CI run for the repo, only when it failed. */
-  readonly failedCi: { readonly workflow: string; readonly url?: string } | null;
+  readonly failedCi: FailedCiSummary | null;
+}
+
+export function deriveProjectFailedCi(
+  repo: ProjectRepoRef,
+  github: GithubFeed | null,
+): FailedCiSummary | null {
+  const ci = (github?.ci ?? [])
+    .filter((run) => feedRepoMatches(repo, run.repo))
+    .reduce<GithubFeed["ci"][number] | null>(
+      (best, next) =>
+        best === null || (timeOf(next.ts) ?? 0) > (timeOf(best.ts) ?? 0) ? next : best,
+      null,
+    );
+  return ci?.status === "failed"
+    ? { workflow: ci.workflow, ...(ci.url ? { url: ci.url } : {}) }
+    : null;
 }
 
 const timeOf = (iso: string | null | undefined) => {
@@ -128,25 +149,13 @@ export function deriveProjectCards<P extends ProjectCardInput>(input: {
     const stale = newestAt < cutoff || isStaleScratchTitle(project.title);
     if (stale && !threads.some(isRunning)) continue;
 
-    const matches = (repo: string) => feedRepoMatches(project.repo, repo);
-    const ci = (input.github?.ci ?? [])
-      .filter((run) => matches(run.repo))
-      .reduce<GithubFeed["ci"][number] | null>(
-        (best, next) =>
-          best === null || (timeOf(next.ts) ?? 0) > (timeOf(best.ts) ?? 0) ? next : best,
-        null,
-      );
-
     cards.push({
       project,
       newest,
       running: deriveRunning(threads, input.now),
       momentum: deriveMomentum(threads, input.now),
       lastActivity: newestAt,
-      failedCi:
-        ci?.status === "failed"
-          ? { workflow: ci.workflow, ...(ci.url ? { url: ci.url } : {}) }
-          : null,
+      failedCi: deriveProjectFailedCi(project.repo, input.github),
     });
   }
   const liveCount = cards.filter((card) => card.running.length > 0).length;
@@ -176,4 +185,65 @@ export function deriveFailedReleases(github: GithubFeed | null): ReadonlyArray<G
   return [...newest.values()]
     .filter((run) => run.status === "failed")
     .toSorted((a, b) => (timeOf(b.ts) ?? 0) - (timeOf(a.ts) ?? 0));
+}
+
+export const PROJECT_PANEL_THREAD_LIMIT = 3;
+export const PROJECT_PANEL_COLLAPSED_STORAGE_KEY = "mocha:right-panel-project-collapsed:v1";
+
+const NEEDS_YOU_STATUSES: ReadonlySet<MochaHomeThread["status"]> = new Set([
+  "approval",
+  "input",
+  "request",
+  "failed",
+  "limited",
+]);
+
+function peerThreadPriority(thread: MochaHomeThread): number {
+  if (isRunning(thread)) return 3;
+  if (
+    thread.settledAt === null &&
+    NEEDS_YOU_STATUSES.has(thread.status) &&
+    thread.muteLevel !== "all"
+  ) {
+    return 2;
+  }
+  return thread.settledAt === null ? 1 : 0;
+}
+
+/** Other threads in the same project, live and waiting work first, then newest. */
+export function deriveProjectPeerThreads(input: {
+  readonly projectKey: string;
+  readonly currentThreadKey: string;
+  readonly threads: ReadonlyArray<MochaHomeThread>;
+  readonly limit?: number;
+}): ReadonlyArray<MochaHomeThread> {
+  const recency = (thread: MochaHomeThread) =>
+    timeOf(thread.updatedAt) ?? timeOf(thread.createdAt) ?? 0;
+  return input.threads
+    .filter(
+      (thread) => thread.projectKey === input.projectKey && thread.key !== input.currentThreadKey,
+    )
+    .toSorted(
+      (a, b) =>
+        peerThreadPriority(b) - peerThreadPriority(a) ||
+        recency(b) - recency(a) ||
+        a.key.localeCompare(b.key),
+    )
+    .slice(0, input.limit ?? PROJECT_PANEL_THREAD_LIMIT);
+}
+
+export function readProjectPanelCollapsed(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return window.localStorage.getItem(PROJECT_PANEL_COLLAPSED_STORAGE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+export function writeProjectPanelCollapsed(collapsed: boolean): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(PROJECT_PANEL_COLLAPSED_STORAGE_KEY, collapsed ? "1" : "0");
+  } catch {}
 }

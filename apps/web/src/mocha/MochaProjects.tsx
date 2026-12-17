@@ -30,6 +30,7 @@ import {
   deriveFailedReleases,
   deriveProjectCards,
   projectRepoRef,
+  type FailedCiSummary,
   type ProjectCard,
   type ProjectCardInput,
 } from "./mochaProjects.logic";
@@ -100,7 +101,11 @@ export function MochaReleaseBanner(props: {
  * Uncommitted files and unpushed commits in the project folder. Passive: it reads what the server
  * already holds and never starts a fetch, so the unpushed count shows only once the server has it.
  */
-function UnpushedWork(props: { readonly environmentId: EnvironmentId; readonly cwd: string }) {
+export function UnpushedWork(props: {
+  readonly environmentId: EnvironmentId;
+  readonly cwd: string;
+  readonly className?: string;
+}) {
   const gt = useGT();
   const status = useEnvironmentQuery(
     vcsEnvironment.status({
@@ -117,7 +122,35 @@ function UnpushedWork(props: { readonly environmentId: EnvironmentId; readonly c
     files > 0 ? gt`${{ count: files }} uncommitted` : null,
   ].filter((text) => text !== null);
   if (parts.length === 0) return null;
-  return <span className="min-w-0 truncate text-foreground">{parts.join(" · ")}</span>;
+  return (
+    <span className={cn("min-w-0 truncate text-foreground", props.className)}>
+      {parts.join(" · ")}
+    </span>
+  );
+}
+
+export function ProjectFailedCi(props: {
+  readonly failedCi: FailedCiSummary | null;
+  readonly className?: string;
+}) {
+  const gt = useGT();
+  if (props.failedCi === null) return null;
+  const ciUrl = safeExternalUrl(props.failedCi.url);
+  const ciText = gt`${{ workflow: props.failedCi.workflow }} failed`;
+  return ciUrl ? (
+    <a
+      href={ciUrl}
+      target="_blank"
+      rel="noreferrer"
+      className={cn(MOCHA_MONO_LABEL, QUIET, "min-w-0 truncate text-destructive", props.className)}
+    >
+      {ciText}
+    </a>
+  ) : (
+    <span className={cn(MOCHA_MONO_LABEL, "min-w-0 truncate text-destructive", props.className)}>
+      {ciText}
+    </span>
+  );
 }
 
 function RunLanes(props: {
@@ -200,10 +233,7 @@ function ProjectCardView(props: {
   readonly now: number;
   readonly onOpen: (thread: MochaHomeThread) => void;
 }) {
-  const gt = useGT();
   const { card } = props;
-  const ciUrl = safeExternalUrl(card.failedCi?.url);
-  const ciText = card.failedCi ? gt`${{ workflow: card.failedCi.workflow }} failed` : null;
   return (
     <article
       aria-label={card.project.title}
@@ -240,23 +270,10 @@ function ProjectCardView(props: {
           </span>
         </button>
       )}
-      {card.momentum.squares.length > 0 || ciText !== null ? (
+      {card.momentum.squares.length > 0 || card.failedCi !== null ? (
         <div className="mt-auto flex min-w-0 items-center justify-between gap-(--mocha-space-body)">
           <TodayCount momentum={card.momentum} />
-          {ciText === null ? null : ciUrl ? (
-            <a
-              href={ciUrl}
-              target="_blank"
-              rel="noreferrer"
-              className={cn(MOCHA_MONO_LABEL, QUIET, "ml-auto min-w-0 truncate text-destructive")}
-            >
-              {ciText}
-            </a>
-          ) : (
-            <span className={cn(MOCHA_MONO_LABEL, "ml-auto min-w-0 truncate text-destructive")}>
-              {ciText}
-            </span>
-          )}
+          <ProjectFailedCi failedCi={card.failedCi} className="ml-auto" />
         </div>
       ) : null}
     </article>

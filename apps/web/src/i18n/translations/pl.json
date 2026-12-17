@@ -17295,7 +17295,12 @@
     [
       "count",
       "plural",
-      { "few": "sekundy", "many": "sekund", "one": "sekunda", "other": "sekundy" }
+      {
+        "few": "sekundy",
+        "many": "sekund",
+        "one": "sekunda",
+        "other": "sekundy"
+      }
     ]
   ],
   "ec045fc4902f8611": "Interwał sprawdzania stanu dostawcy",
@@ -25149,5 +25154,14 @@
     " · reset ",
     ["time"]
   ],
-  "c45403c2e0f5386d": "Uruchom po resecie"
+  "c45403c2e0f5386d": "Uruchom po resecie",
+  "5dc1983b124a8cc9": "Działa",
+  "efe2bbd413d7506e": "Zatwierdzenie",
+  "6c0eb6b7b3571b6c": "Pytanie",
+  "7a2aed0dc2eb15f4": "Gość",
+  "f22e9ce3392ff1a5": "Limit",
+  "1906b580fc086ade": "Łączenie",
+  "a16df4c66580e3f6": "Offline",
+  "0a5ad5a705e64c32": "Gotowy",
+  "d3fd335012ede067": "Brak innych wątków w tym projekcie"
 }
