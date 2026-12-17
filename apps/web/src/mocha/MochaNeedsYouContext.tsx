@@ -1,6 +1,7 @@
 import { useAtomValue } from "@effect/atom-react";
 import { deriveResumableRunId } from "@t3tools/client-runtime/state/thread-execution";
 import {
+  fullAccessOverrideExplanation,
   sendApprovalFeedback,
   type ApprovalResponder,
   type ThreadPendingApproval,
@@ -13,7 +14,7 @@ import type {
   TurnItemId,
 } from "@t3tools/contracts";
 import { Atom } from "effect/reactivity";
-import { useGT } from "gt-react";
+import { useGT, useMessages } from "gt-react";
 import { useState, type ReactNode } from "react";
 
 import { ApprovalText } from "../components/chat/ApprovalText";
@@ -212,12 +213,23 @@ export function ApprovalContext(props: {
   const [reasonOpen, setReasonOpen] = useState(false);
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
-  const yes = props.picked
-    ? `${props.picked.label}${props.picked.warning ? ` · ${props.picked.warning}` : ""}`
-    : outcome.yes;
-  const no = decline
-    ? `${decline.label}${decline.warning ? ` · ${decline.warning}` : ""}`
-    : outcome.no;
+  const m = useMessages();
+  const { appName, reason: askReason, fullAccessOverride } = props.approval;
+  // Provider-authored labels and warnings are masked in Broadcast; the fixed copy is not.
+  const yes = props.picked ? (
+    <MochaBroadcastText
+      text={`${props.picked.label}${props.picked.warning ? ` · ${props.picked.warning}` : ""}`}
+    />
+  ) : (
+    outcome.yes
+  );
+  const no = decline ? (
+    <MochaBroadcastText
+      text={`${decline.label}${decline.warning ? ` · ${decline.warning}` : ""}`}
+    />
+  ) : (
+    outcome.no
+  );
 
   const sendReason = async () => {
     setBusy(true);
@@ -232,7 +244,22 @@ export function ApprovalContext(props: {
   return (
     <div className="mt-(--mocha-space-body) grid gap-(--mocha-space-mark)">
       <ContextRow label={gt`Exact`}>
+        {appName ? (
+          <p className="truncate text-foreground">
+            <MochaBroadcastText text={appName} />
+          </p>
+        ) : null}
         <ApprovalExact thread={props.thread} approval={props.approval} />
+        {askReason ? (
+          <p className="mt-(--mocha-space-mark) wrap-anywhere">
+            <MochaBroadcastText text={askReason} />
+          </p>
+        ) : null}
+        {fullAccessOverride ? (
+          <p className="mt-(--mocha-space-mark) text-warning">
+            {fullAccessOverrideExplanation(fullAccessOverride, m)}
+          </p>
+        ) : null}
       </ContextRow>
       <ContextRow label={gt`On yes`}>
         <p className="truncate">{yes}</p>

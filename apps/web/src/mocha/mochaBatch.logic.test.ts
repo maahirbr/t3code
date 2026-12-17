@@ -2,7 +2,7 @@ import type { ThreadPendingApproval } from "@t3tools/client-runtime/state/thread
 import type { RuntimeRequestId } from "@t3tools/contracts";
 import { describe, expect, it } from "vite-plus/test";
 
-import { deriveBatchGroups, isBatchable } from "./mochaBatch.logic";
+import { deriveBatchGroups, isBatchable, runBatch } from "./mochaBatch.logic";
 
 function approval(overrides: Partial<ThreadPendingApproval> = {}): ThreadPendingApproval {
   return {
@@ -30,6 +30,13 @@ describe("isBatchable", () => {
     expect(isBatchable(approval({ responseCapability: "not_resumable" }))).toBe(false);
     expect(isBatchable(approval({ fullAccessOverride: "ask_rule" }))).toBe(false);
     expect(isBatchable(approval({ appName: "GitHub" }))).toBe(false);
+    const options = (warning?: string) =>
+      [
+        { id: "y", label: "Yes", decision: "accept", ...(warning ? { warning } : {}) },
+        { id: "n", label: "No", decision: "decline" },
+      ] as never;
+    expect(isBatchable(approval({ options: options() }))).toBe(true);
+    expect(isBatchable(approval({ options: options("Runs outside the sandbox") }))).toBe(false);
     expect(
       isBatchable(approval({ pushHooks: { branch: "main", files: [], commands: [] } as never })),
     ).toBe(false);
@@ -64,5 +71,81 @@ describe("deriveBatchGroups", () => {
       { thread: thread("b", "env:p", "/wt/a"), approvals: [approval()] },
     ]);
     expect(groups).toEqual([]);
+  });
+});
+
+describe("runBatch", () => {
+  const settle = () => {
+    const log: Array<[number, string]> = [];
+    return { log, onSettled: (index: number, result: string) => log.push([index, result]) };
+  };
+
+  it("sends in order and passes over members no longer waiting", async () => {
+    const { log, onSettled } = settle();
+    const sent: string[] = [];
+    const run = await runBatch({
+      members: ["a", "b", "c"],
+      start: 0,
+      stopped: () => false,
+      pending: (member) => member !== "b",
+      send: async (member) => {
+        sent.push(member);
+        return true;
+      },
+      onSettled,
+    });
+    expect(run).toEqual({ outcome: "done", sent: 2, skipped: [1] });
+    expect(sent).toEqual(["a", "c"]);
+    expect(log).toEqual([
+      [0, "sent"],
+      [1, "skipped"],
+      [2, "sent"],
+    ]);
+  });
+
+  it("stops before the next send once the dialog closes", async () => {
+    let closed = false;
+    const sent: string[] = [];
+    const run = await runBatch({
+      members: ["a", "b", "c"],
+      start: 0,
+      stopped: () => closed,
+      pending: () => true,
+      send: async (member) => {
+        sent.push(member);
+        closed = true;
+        return true;
+      },
+      onSettled: () => {},
+    });
+    expect(run).toEqual({ outcome: "stopped", sent: 1, skipped: [] });
+    expect(sent).toEqual(["a"]);
+  });
+
+  it("halts at the first failure and resumes from there", async () => {
+    const first = await runBatch({
+      members: ["a", "b", "c"],
+      start: 0,
+      stopped: () => false,
+      pending: () => true,
+      send: async (member) => member !== "b",
+      onSettled: () => {},
+    });
+    expect(first).toEqual({ outcome: "failed", sent: 1, skipped: [], failedAt: 1 });
+    const sent: string[] = [];
+    const rest = await runBatch({
+      members: ["a", "b", "c"],
+      start: 1,
+      stopped: () => false,
+      // `b` was answered elsewhere in the meantime.
+      pending: (member) => member !== "b",
+      send: async (member) => {
+        sent.push(member);
+        return true;
+      },
+      onSettled: () => {},
+    });
+    expect(rest).toEqual({ outcome: "done", sent: 1, skipped: [1] });
+    expect(sent).toEqual(["c"]);
   });
 });

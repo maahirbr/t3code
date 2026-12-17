@@ -13,7 +13,10 @@ export interface BatchGroup<Thread> {
   readonly members: ReadonlyArray<BatchMember<Thread>>;
 }
 
-/** A plain command one yes can cover: no full-access override, hook run or app access rides along. */
+/**
+ * A plain command one yes can cover: no full-access override, hook run, app access or warned
+ * accept rides along.
+ */
 export function isBatchable(approval: ThreadPendingApproval): boolean {
   return (
     approval.requestKind === "command" &&
@@ -22,7 +25,8 @@ export function isBatchable(approval: ThreadPendingApproval): boolean {
     canApproveInPlace(approval) &&
     approval.fullAccessOverride === undefined &&
     approval.pushHooks === undefined &&
-    approval.appName === undefined
+    approval.appName === undefined &&
+    !(approval.options ?? []).some((option) => option.decision === "accept" && option.warning)
   );
 }
 
@@ -48,4 +52,43 @@ export function deriveBatchGroups<
   return [...groups].flatMap(([key, members]) =>
     members.length < 2 ? [] : [{ key, command: members[0]!.approval.detail!, members }],
   );
+}
+
+export interface BatchRun {
+  readonly outcome: "done" | "stopped" | "failed";
+  /** Members approved by this run. */
+  readonly sent: number;
+  /** Members passed over because their request was no longer waiting. */
+  readonly skipped: ReadonlyArray<number>;
+  /** The member that failed, when `outcome` is `failed`. */
+  readonly failedAt?: number;
+}
+
+/**
+ * Sends one member at a time from `start`. Stops before the next send once `stopped()` reads true
+ * (the dialog closed), passes over members no longer waiting, and halts at the first failure.
+ */
+export async function runBatch<Member>(input: {
+  readonly members: ReadonlyArray<Member>;
+  readonly start: number;
+  readonly stopped: () => boolean;
+  readonly pending: (member: Member) => boolean;
+  readonly send: (member: Member) => Promise<boolean>;
+  readonly onSettled: (index: number, result: "sent" | "skipped") => void;
+}): Promise<BatchRun> {
+  let sent = 0;
+  const skipped: number[] = [];
+  for (let index = input.start; index < input.members.length; index += 1) {
+    if (input.stopped()) return { outcome: "stopped", sent, skipped };
+    const member = input.members[index]!;
+    if (!input.pending(member)) {
+      skipped.push(index);
+      input.onSettled(index, "skipped");
+      continue;
+    }
+    if (!(await input.send(member))) return { outcome: "failed", sent, skipped, failedAt: index };
+    sent += 1;
+    input.onSettled(index, "sent");
+  }
+  return { outcome: "done", sent, skipped };
 }

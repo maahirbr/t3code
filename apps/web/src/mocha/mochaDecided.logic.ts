@@ -18,8 +18,13 @@ export type DecidedKind =
   | "limit";
 
 export type DecidedUndo =
-  | { readonly type: "thread"; readonly plan: ThreadUndoPlan }
-  | { readonly type: "unmute" }
+  | {
+      readonly type: "thread";
+      readonly plan: ThreadUndoPlan;
+      /** The thread's `settledAt` right after this settle, when the shell had it. */
+      readonly settledAt?: string;
+    }
+  | { readonly type: "unmute"; readonly level: ThreadMuteLevel }
   | { readonly type: "mute"; readonly level: ThreadMuteLevel }
   | {
       readonly type: "limit";
@@ -38,6 +43,8 @@ export interface DecidedEntry {
   readonly undoPlan?: DecidedUndo;
   /** Set once taken back; the plan is dropped so it cannot run twice. */
   readonly undone?: true;
+  /** Set once an undo found the thread moved on; the plan is dropped so `u` reaches older entries. */
+  readonly changed?: true;
 }
 
 const KINDS: ReadonlySet<string> = new Set<DecidedKind>([
@@ -83,10 +90,14 @@ export function pushDecided(
   return [entry, ...log].slice(0, DECIDED_MAX);
 }
 
-/** An undone entry stays in the log, marked, and cannot be undone twice. */
+/**
+ * An undone entry, or one whose thread changed since, stays in the log, marked, without its plan:
+ * it cannot run twice, and the undo key moves on to older entries.
+ */
 export function markUndone(
   log: ReadonlyArray<DecidedEntry>,
   target: DecidedEntry,
+  mark: "undone" | "changed" = "undone",
 ): ReadonlyArray<DecidedEntry> {
   return log.map((entry) =>
     entry.at === target.at && entry.threadKey === target.threadKey && entry.kind === target.kind
@@ -95,14 +106,17 @@ export function markUndone(
           threadKey: entry.threadKey,
           kind: entry.kind,
           decision: entry.decision,
-          undone: true as const,
+          ...(mark === "undone" ? { undone: true as const } : { changed: true as const }),
         }
       : entry,
   );
 }
 
+// The settle's own time can move from the client's guess to the server's; a later settle is newer.
+const SETTLE_MATCH_MS = 60_000;
+
 export interface DecidedThreadState {
-  readonly settled: boolean;
+  readonly settledAt: string | null;
   readonly muteLevel: ThreadMuteLevel | null;
   readonly limitRecovery: {
     readonly runId: string;
@@ -123,10 +137,15 @@ export function undoReadiness(
   if (undo === undefined) return "none";
   if (current === null) return "changed";
   switch (undo.type) {
-    case "thread":
-      return current.settled ? "ready" : "changed";
+    case "thread": {
+      if (current.settledAt === null) return "changed";
+      if (undo.settledAt === undefined) return "ready";
+      const resettled =
+        Date.parse(current.settledAt) - Date.parse(undo.settledAt) > SETTLE_MATCH_MS;
+      return resettled ? "changed" : "ready";
+    }
     case "unmute":
-      return current.muteLevel !== null ? "ready" : "changed";
+      return current.muteLevel === undo.level ? "ready" : "changed";
     case "mute":
       return current.muteLevel === null ? "ready" : "changed";
     case "limit": {

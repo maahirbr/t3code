@@ -3,6 +3,7 @@ import "./mochaHome.css";
 import { useAtomValue } from "@effect/atom-react";
 import { isAtomCommandInterrupted } from "@t3tools/client-runtime/state/runtime";
 import { useNavigate } from "@tanstack/react-router";
+import { Atom } from "effect/reactivity";
 import * as Schema from "effect/Schema";
 import { T, useGT } from "gt-react";
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
@@ -44,10 +45,13 @@ import {
   modelLabel,
   moveSelection,
   NEEDS_YOU_SORT_STORAGE_KEY,
+  type NeedsYouSelection,
   NEEDS_YOU_SORTS,
   type NeedsYouItem,
   type NeedsYouKind,
   type NeedsYouSort,
+  quotaStatesKey,
+  resolveSelection,
   type ReadyToReviewItem,
 } from "./mochaHome.logic";
 import {
@@ -84,6 +88,7 @@ import { clearThreadMute, setThreadMute } from "./threadMute";
 import { useMochaHomeThreads, useOpenMochaThread } from "./useMochaHomeThreads";
 import { VaultInboxPanel } from "./VaultInboxPanel";
 import { mochaBroadcastText } from "./mochaBroadcast";
+import { isDialogOpen } from "./needsYouShared";
 
 // Home's desk: `max-w-6xl` centred, with the page's side padding and 24px above.
 const DESK_WIDTH = 1152;
@@ -124,6 +129,18 @@ function homePlan(w: number, h: number): SimFloorPlanSpec {
     ],
   };
 }
+
+// The cost order needs only whether each quota lane is out, so Home skips every other provider push.
+const quotaKeyAtom = Atom.family((now: number) =>
+  Atom.make((get) =>
+    quotaStatesKey(
+      deriveResetReadouts(
+        deriveQuotaMeterSnapshot(get(environmentPresentations.presentationsWithProvidersAtom), now)
+          .lanes,
+      ),
+    ),
+  ).pipe(Atom.setIdleTTL(0)),
+);
 
 const NeedsYouSortSchema = Schema.Literals(["cost", "urgent", "newest", "oldest"]);
 const READY_TO_REVIEW_CAP = 5;
@@ -246,9 +263,9 @@ function NeedsYouCard(props: {
     <article
       aria-current={props.selected ? "true" : undefined}
       data-mocha-home-card=""
-      onPointerDown={props.onSelect}
+      onClick={props.onSelect}
       className={cn(
-        "rounded-(--radius) border bg-card px-(--mocha-space-plate) pt-(--mocha-space-body) transition-[border-color] duration-200",
+        "min-w-0 rounded-(--radius) border bg-card px-(--mocha-space-plate) pt-(--mocha-space-body) transition-[border-color] duration-200",
         props.selected ? "border-foreground/30" : "border-transparent",
       )}
     >
@@ -501,9 +518,8 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
   // Focus mode mounts Needs you and Running alone, whatever Sections says.
   const shows = (section: HomeSection) =>
     focus ? section === "needs-you" : sections.shows(section);
-  const presentations = useAtomValue(environmentPresentations.presentationsWithProvidersAtom);
-  const readouts = deriveResetReadouts(deriveQuotaMeterSnapshot(presentations, now).lanes);
-  const needsYou = shows("needs-you") ? deriveNeedsYou(threads, now, sort, readouts) : [];
+  const quotaKey = useAtomValue(quotaKeyAtom(now));
+  const needsYou = shows("needs-you") ? deriveNeedsYou(threads, now, sort, quotaKey) : [];
   const readyToReview = deriveReadyToReview(threads, now);
   const { settleThread } = useThreadActions();
   const running = deriveRunning(threads, now);
@@ -512,8 +528,16 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
   const captureRef = useRef<HTMLInputElement>(null);
   const launchRef = useRef<HTMLTextAreaElement>(null);
   const quickLaunch = useRef<QuickLaunchHandle>(null);
-  const [rawSelected, setSelected] = useState(0);
-  const selected = Math.min(rawSelected, Math.max(0, needsYou.length - 1));
+  // By key: the cost order moves cards on its own, and `a` must act on the card on screen.
+  const [rawSelection, setSelection] = useState<NeedsYouSelection>({ key: null, index: 0 });
+  const selection = resolveSelection(
+    needsYou.map((item) => item.thread.key),
+    rawSelection,
+  );
+  if (selection !== rawSelection) setSelection(selection);
+  const selected = selection.index;
+  const select = (index: number) =>
+    setSelection({ key: needsYou[index]?.thread.key ?? null, index });
   const batchGroups = useBatchGroups(needsYou);
   // A snapshot: approvals leave the live groups as they are sent, the dialog keeps its list.
   const [batch, setBatch] = useState<(typeof batchGroups)[number] | null>(null);
@@ -545,10 +569,11 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
       const plan = planThreadUndo("settle", readThreadShell(ref));
       const result = await settleThread(ref);
       if (result._tag === "Success") {
+        const settledAt = readThreadShell(ref)?.settledAt ?? null;
         recordDecision(ref, {
           kind: "settle",
           decision: "settled",
-          undoPlan: { type: "thread", plan },
+          undoPlan: { type: "thread", plan, ...(settledAt === null ? {} : { settledAt }) },
         });
       }
       if (result._tag === "Failure" && !isAtomCommandInterrupted(result)) {
@@ -565,7 +590,11 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
     const level = item.thread.muteLevel;
     if (level === null) {
       setThreadMute(ref, "until-needs-me");
-      recordDecision(ref, { kind: "mute", decision: "muted", undoPlan: { type: "unmute" } });
+      recordDecision(ref, {
+        kind: "mute",
+        decision: "muted",
+        undoPlan: { type: "unmute", level: "until-needs-me" },
+      });
     } else {
       clearThreadMute(ref);
       recordDecision(ref, { kind: "mute", decision: "unmuted", undoPlan: { type: "mute", level } });
@@ -575,8 +604,8 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
   const onTriageKey = useEffectEvent((event: KeyboardEvent) => {
     if (event.defaultPrevented || isMochaKeybindsOpen()) return;
     if (isTypingTarget(event.target) || isCommandPaletteOpen()) return;
-    // A dialog's keys are its own: `s` or `m` must not act on the hidden Needs-you row.
-    if (event.target instanceof Element && event.target.closest('[role="dialog"]')) return;
+    // A dialog's keys are its own, even with focus on <body>: `s` or `m` must not act behind it.
+    if (isDialogOpen()) return;
     const is = (spec: string) => matchesKeySpec(event, spec);
     // Focus is for staying put: a stray bare key must not pull the eye to Capture or end Focus.
     const bare = (spec: string) => !/(^|\+)(mod|ctrl|alt)\+/.test(spec);
@@ -598,6 +627,7 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
       return;
     }
     if (is(keybinds.undo)) {
+      if (event.repeat) return;
       const entry = latestUndoable(decided);
       if (entry === null) return;
       event.preventDefault();
@@ -614,19 +644,19 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
     const item = needsYou[selected];
     if (is(keybinds.next) || is("arrowdown")) {
       event.preventDefault();
-      setSelected(moveSelection(selected, 1, count));
+      select(moveSelection(selected, 1, count));
     } else if (is(keybinds.prev) || is("arrowup")) {
       event.preventDefault();
-      setSelected(moveSelection(selected, -1, count));
+      select(moveSelection(selected, -1, count));
     } else if (is(keybinds.open) && item) {
       // A focused button handles its own Enter.
       if (event.target instanceof HTMLElement && event.target.closest("button, a")) return;
       event.preventDefault();
       openItem(item);
-    } else if (is(keybinds.mute) && item) {
+    } else if (is(keybinds.mute) && item && !event.repeat) {
       event.preventDefault();
       toggleMute(item);
-    } else if (is(keybinds.settle) && item) {
+    } else if (is(keybinds.settle) && item && !event.repeat) {
       event.preventDefault();
       settleItem(item);
     }
@@ -751,7 +781,9 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
                               item={item}
                               now={now}
                               selected={index === selected}
-                              onSelect={() => setSelected(index)}
+                              onSelect={() => {
+                                if (index !== selected) select(index);
+                              }}
                               onOpen={() => openItem(item)}
                               onSettle={() => settleItem(item)}
                               onToggleMute={() => toggleMute(item)}

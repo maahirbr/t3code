@@ -269,13 +269,16 @@ export const NEEDS_YOU_SORT_STORAGE_KEY = "mocha:home-sort:v1";
 const isAsk = (kind: NeedsYouKind) =>
   kind === "approval" || kind === "input" || kind === "request" || kind === "plan";
 
+/** Which quota lanes are out, as one string, so a subscriber re-renders only when a lane flips. */
+export function quotaStatesKey(readouts: ReadonlyArray<ResetReadout>): string {
+  return readouts.map((readout) => `${readout.name}:${readout.exhausted ? "out" : "ok"}`).join(",");
+}
+
 /** `ok` or `out` for a model with a quota lane (Neon, Fable), null for the rest. */
-export function quotaState(
-  family: SimModelFamily,
-  readouts: ReadonlyArray<ResetReadout>,
-): "ok" | "out" | null {
-  const badge = quotaBadge(family, readouts);
-  return badge === null ? null : badge === "OUT" ? "out" : "ok";
+export function quotaState(family: SimModelFamily, quotaKey: string): "ok" | "out" | null {
+  const name = family === "neon" ? "Neon" : family === "fable" ? "Fable" : null;
+  const entry = quotaKey.split(",").find((part) => name !== null && part.startsWith(`${name}:`));
+  return entry === undefined ? null : entry.endsWith(":out") ? "out" : "ok";
 }
 
 /**
@@ -287,7 +290,7 @@ export function deriveNeedsYou(
   threads: ReadonlyArray<MochaHomeThread>,
   now: number,
   sort: NeedsYouSort = "cost",
-  readouts: ReadonlyArray<ResetReadout> = [],
+  quotaKey = "",
 ): ReadonlyArray<NeedsYouItem> {
   const since = (item: NeedsYouItem) => parseTime(item.thread.waitingSince) ?? 0;
   return threads
@@ -304,7 +307,7 @@ export function deriveNeedsYou(
             kind === "failed" || kind === "limited"
               ? SIM_FAILED_HUE
               : resolveSimModelHue(thread.family),
-          cost: needsYouCost({ kind, waitingMinutes, thread }, quotaState(thread.family, readouts)),
+          cost: needsYouCost({ kind, waitingMinutes, thread }, quotaState(thread.family, quotaKey)),
         },
       ];
     })
@@ -618,6 +621,26 @@ export function rankProjectsByActivity<
     parseTime(project.createdAt) ??
     0;
   return projects.toSorted((a, b) => activity(b) - activity(a) || a.key.localeCompare(b.key));
+}
+
+export interface NeedsYouSelection {
+  readonly key: string | null;
+  readonly index: number;
+}
+
+/**
+ * The selection follows its card's key through any reorder. Only when that card leaves the list
+ * does it fall back to the card now at its last index.
+ */
+export function resolveSelection(
+  keys: ReadonlyArray<string>,
+  selection: NeedsYouSelection,
+): NeedsYouSelection {
+  const at = selection.key === null ? -1 : keys.indexOf(selection.key);
+  if (at !== -1) return at === selection.index ? selection : { key: selection.key, index: at };
+  const index = Math.min(selection.index, Math.max(0, keys.length - 1));
+  const key = keys[index] ?? null;
+  return key === selection.key && index === selection.index ? selection : { key, index };
 }
 
 /** Wraps instead of stopping at the ends, so j and k never strand the selection. */

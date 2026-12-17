@@ -19,8 +19,11 @@ import {
   isPlanReady,
   isStaleScratchTitle,
   moveSelection,
+  resolveSelection,
   questionOptionValue,
   quotaBadge,
+  quotaState,
+  quotaStatesKey,
   rankProjectsByActivity,
   resolveNeedsYouAction,
   runningLane,
@@ -283,6 +286,20 @@ describe("helpers", () => {
     expect(moveSelection(0, 1, 0)).toBe(0);
   });
 
+  it("keeps the selection on its card through a reorder", () => {
+    const selection = { key: "b", index: 1 };
+    expect(resolveSelection(["a", "b", "c"], selection)).toBe(selection);
+    expect(resolveSelection(["b", "c", "a"], selection)).toEqual({ key: "b", index: 0 });
+  });
+
+  it("falls back to the last index only when the card leaves", () => {
+    expect(resolveSelection(["a", "c"], { key: "b", index: 1 })).toEqual({ key: "c", index: 1 });
+    expect(resolveSelection(["a"], { key: "b", index: 1 })).toEqual({ key: "a", index: 0 });
+    expect(resolveSelection(["a", "b"], { key: null, index: 0 })).toEqual({ key: "a", index: 0 });
+    const none = { key: null, index: 0 };
+    expect(resolveSelection([], none)).toBe(none);
+  });
+
   it("formats waits compactly", () => {
     expect(formatWaiting(14)).toBe("14m");
     expect(formatWaiting(65)).toBe("1h 05m");
@@ -301,6 +318,15 @@ describe("quotaBadge", () => {
     expect(quotaBadge("fable", readouts)).toBe("OUT");
     expect(quotaBadge("opus", readouts)).toBeNull();
     expect(quotaBadge("neon", [])).toBeNull();
+  });
+
+  it("reduces the lanes to ok or out, so the cost order ignores percent moves", () => {
+    const key = quotaStatesKey(readouts);
+    expect(quotaStatesKey([{ ...readouts[0], usedPercent: 43 }, readouts[1]])).toBe(key);
+    expect(quotaState("neon", key)).toBe("ok");
+    expect(quotaState("fable", key)).toBe("out");
+    expect(quotaState("opus", key)).toBeNull();
+    expect(quotaState("neon", "")).toBeNull();
   });
 });
 

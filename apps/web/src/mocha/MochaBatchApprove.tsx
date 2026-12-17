@@ -4,7 +4,7 @@ import type { ThreadPendingApproval } from "@t3tools/client-runtime/state/thread
 import { AuthOrchestrationOperateScope } from "@t3tools/contracts";
 import { Atom } from "effect/reactivity";
 import { T, useGT } from "gt-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Button } from "../components/ui/button";
 import {
@@ -17,10 +17,11 @@ import {
   DialogTitle,
 } from "../components/ui/dialog";
 import { toastManager } from "../components/ui/toast";
+import { appAtomRegistry } from "../rpc/atomRegistry";
 import { useEnvironmentScope } from "../state/session";
 import { environmentThreadDetails, threadEnvironment } from "../state/threads";
 import { useOrchestrationCommand } from "../state/use-orchestration-command";
-import { deriveBatchGroups, type BatchGroup } from "./mochaBatch.logic";
+import { deriveBatchGroups, runBatch, type BatchGroup, type BatchMember } from "./mochaBatch.logic";
 import { MochaBroadcastText } from "./MochaBroadcastUi";
 import { recordDecision } from "./mochaDecided";
 import type { MochaHomeThread, NeedsYouItem } from "./mochaHome.logic";
@@ -98,31 +99,82 @@ function BatchConfirmContent(props: {
   });
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(0);
+  const [settled, setSettled] = useState<ReadonlyMap<number, "sent" | "skipped">>(new Map());
   const [failure, setFailure] = useState<{ readonly title: string; readonly message: string }>();
+  // Any close (Escape, X, backdrop) unmounts this; the loop checks before each send.
+  const stopped = useRef(false);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Closing the dialog must stop a batch still sending.
+  useEffect(() => {
+    stopped.current = false;
+    return () => {
+      stopped.current = true;
+    };
+  }, []);
+
+  const stillPending = (member: BatchMember<MochaHomeThread>) => {
+    const pending = appAtomRegistry.get(
+      environmentThreadDetails.pendingRequestsAtom({
+        environmentId: member.thread.environmentId,
+        threadId: member.thread.threadId,
+      }),
+    );
+    // Unknown is left to the server; only a request seen gone is passed over.
+    return (
+      pending === null ||
+      pending.approvals.some((approval) => approval.requestId === member.approval.requestId)
+    );
+  };
 
   // One at a time, each with the request id captured when the dialog opened; the first failure stops the rest.
   const approveAll = async () => {
     if (busy || !canOperate) return;
     setBusy(true);
     setFailure(undefined);
-    for (const [index, member] of members.entries()) {
-      if (index < done) continue;
-      const ref = { environmentId: member.thread.environmentId, threadId: member.thread.threadId };
-      const result = await respondToApproval({
-        environmentId: ref.environmentId,
-        input: { threadId: ref.threadId, requestId: member.approval.requestId, decision: "accept" },
+    let failedMessage = "";
+    const run = await runBatch({
+      members,
+      start: done,
+      stopped: () => stopped.current,
+      pending: stillPending,
+      send: async (member) => {
+        const ref = {
+          environmentId: member.thread.environmentId,
+          threadId: member.thread.threadId,
+        };
+        const result = await respondToApproval({
+          environmentId: ref.environmentId,
+          input: {
+            threadId: ref.threadId,
+            requestId: member.approval.requestId,
+            decision: "accept",
+          },
+        });
+        if (result._tag === "Success") {
+          recordDecision(ref, { kind: "approval", decision: "accept" });
+          return true;
+        }
+        failedMessage = failureMessage(result, gt`Failed to submit approval decision.`) ?? "";
+        return false;
+      },
+      onSettled: (index, outcome) => {
+        setSettled((previous) => new Map(previous).set(index, outcome));
+        setDone(index + 1);
+      },
+    });
+    const sent = [...settled.values()].filter((outcome) => outcome === "sent").length + run.sent;
+    if (run.outcome === "stopped") {
+      toastManager.add({
+        type: "info",
+        title: gt`Batch stopped · ${{ count: sent }} of ${{ total: members.length }} approved`,
       });
-      const message = failureMessage(result, gt`Failed to submit approval decision.`);
-      if (result._tag !== "Success") {
-        setFailure({ title: member.thread.title, message: message ?? "" });
-        setBusy(false);
-        return;
-      }
-      recordDecision(ref, { kind: "approval", decision: "accept" });
-      setDone(index + 1);
+      return;
     }
     setBusy(false);
-    toastManager.add({ type: "success", title: gt`Approved ${{ count: members.length }} threads` });
+    if (run.outcome === "failed") {
+      setFailure({ title: members[run.failedAt!]!.thread.title, message: failedMessage });
+      return;
+    }
+    toastManager.add({ type: "success", title: gt`Approved ${{ count: sent }} threads` });
     props.onClose();
   };
 
@@ -149,11 +201,20 @@ function BatchConfirmContent(props: {
                     <MochaBroadcastText text={member.thread.branch} />
                   </span>
                 )}
-                {index < done ? <span className={MOCHA_MONO_LABEL}>{gt`sent`}</span> : null}
+                {settled.get(index) === "sent" ? (
+                  <span className={MOCHA_MONO_LABEL}>{gt`sent`}</span>
+                ) : settled.get(index) === "skipped" ? (
+                  <span className={MOCHA_MONO_LABEL}>{gt`no longer waiting`}</span>
+                ) : null}
               </div>
               <pre className="max-h-32 overflow-auto rounded-(--control-radius) bg-muted p-(--mocha-space-row) font-mono text-xs whitespace-pre-wrap break-all text-muted-foreground">
                 <MochaBroadcastText text={member.approval.detail ?? ""} />
               </pre>
+              {member.approval.reason ? (
+                <p className="text-xs text-muted-foreground wrap-anywhere">
+                  <MochaBroadcastText text={member.approval.reason} />
+                </p>
+              ) : null}
             </li>
           ))}
         </ol>
@@ -166,7 +227,7 @@ function BatchConfirmContent(props: {
         )}
       </DialogPanel>
       <DialogFooter>
-        <Button variant="outline" size="sm" onClick={props.onClose} disabled={busy}>
+        <Button variant="outline" size="sm" onClick={props.onClose}>
           <T>Cancel</T>
         </Button>
         <Button size="sm" onClick={() => void approveAll()} disabled={busy || !canOperate}>

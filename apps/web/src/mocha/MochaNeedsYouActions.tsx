@@ -168,7 +168,7 @@ export function useNeedsYouActions(props: {
     requestAnimationFrame(() => replyRef.current?.focus());
   };
 
-  useCardKeys(props.selected, (event) => {
+  useCardKeys(props.selected, (event, armed) => {
     if (action.type === "approve") {
       const digit = digitOf(event.key);
       if (digit !== null && !event.metaKey && !event.ctrlKey && !event.altKey) {
@@ -178,10 +178,10 @@ export function useNeedsYouActions(props: {
         setPicked({ requestId: action.approval.requestId, index: digit - 1 });
       } else if (matchesKeySpec(event, keybinds.approve)) {
         event.preventDefault();
-        void decide(pickedOption?.decision ?? "accept");
+        if (armed) void decide(pickedOption?.decision ?? "accept");
       } else if (matchesKeySpec(event, keybinds.decline)) {
         event.preventDefault();
-        void decide("decline");
+        if (armed) void decide("decline");
       }
     } else if (canReply && matchesKeySpec(event, keybinds.reply)) {
       event.preventDefault();
@@ -248,6 +248,7 @@ export function useNeedsYouActions(props: {
         <div className="mt-(--mocha-space-body)">
           {props.selected ? (
             <ApprovalContext
+              key={action.approval.requestId}
               thread={thread}
               approval={action.approval}
               picked={pickedOption ?? null}
@@ -280,7 +281,7 @@ export function useNeedsYouActions(props: {
               style={sim ? SIM_APPROVE : undefined}
             >
               {pickedOption ? (
-                pickedOption.label
+                <MochaBroadcastText text={pickedOption.label} />
               ) : (
                 <T context="verb, response to an approval request">Approve</T>
               )}
@@ -309,14 +310,16 @@ export function useNeedsYouActions(props: {
                   )}
                 >
                   {index < 9 ? `${index + 1} ` : ""}
-                  {option.label}
+                  <MochaBroadcastText text={option.label} />
                   {option.warning ? " !" : ""}
                 </button>
               ))}
             </div>
           ) : null}
           {pickedOption?.warning && !props.selected ? (
-            <p className="mt-(--mocha-space-mark) text-xs text-warning">{pickedOption.warning}</p>
+            <p className="mt-(--mocha-space-mark) text-xs text-warning">
+              <MochaBroadcastText text={pickedOption.warning} />
+            </p>
           ) : null}
           {errorLine}
         </div>

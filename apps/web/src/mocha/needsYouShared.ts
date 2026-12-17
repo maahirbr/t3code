@@ -3,7 +3,7 @@ import {
   squashAtomCommandFailure,
   type AtomCommandResult,
 } from "@t3tools/client-runtime/state/runtime";
-import { useEffect, useEffectEvent } from "react";
+import { useEffect, useEffectEvent, useRef } from "react";
 
 import { isCommandPaletteOpen } from "../commandPaletteBus";
 import { isTypingTarget } from "./mochaHome.logic";
@@ -24,25 +24,46 @@ export function failureMessage<A, E>(
   return error instanceof Error ? error.message : fallback;
 }
 
-/**
- * Whether a window key belongs to the selected card. Fields, the palette, Mocha's keybinds editor
- * and any open dialog keep their keys, so `a` can never approve behind a dialog.
- */
-export function isCardKeyEvent(event: KeyboardEvent): boolean {
-  if (event.defaultPrevented || isMochaKeybindsOpen()) return false;
-  if (isTypingTarget(event.target) || isCommandPaletteOpen()) return false;
-  if (event.target instanceof Element && event.target.closest('[role="dialog"]')) return false;
-  return true;
+/** Same beat as the interrupt toasts' Approve: a key meant for the last card lands in it. */
+export const CARD_ARM_MS = 400;
+
+/** Any open dialog, wherever focus is: a batch confirm can leave focus on <body>. */
+export function isDialogOpen(): boolean {
+  return document.querySelector('[role="dialog"],[role="alertdialog"]') !== null;
 }
 
-/** A window key listener that runs only while `active`, for the selected card's keys. */
-export function useCardKeys(active: boolean, onKey: (event: KeyboardEvent) => void) {
+/**
+ * Whether a window key belongs to the selected card. Fields, the palette, Mocha's keybinds editor
+ * and any open dialog keep their keys, so `a` can never approve behind a dialog. A held key's
+ * repeats never act, so one press cannot run on through the cards that move up.
+ */
+export function isCardKeyEvent(event: KeyboardEvent): boolean {
+  if (event.defaultPrevented || event.repeat || isMochaKeybindsOpen()) return false;
+  if (isTypingTarget(event.target) || isCommandPaletteOpen()) return false;
+  return !isDialogOpen();
+}
+
+/**
+ * A window key listener that runs only while `active`, for the selected card's keys. `armed` reads
+ * false for `CARD_ARM_MS` after the card becomes active; keys that send must check it.
+ */
+export function useCardKeys(
+  active: boolean,
+  onKey: (event: KeyboardEvent, armed: boolean) => void,
+) {
+  const activeSince = useRef(0);
   const handle = useEffectEvent((event: KeyboardEvent) => {
-    if (active && isCardKeyEvent(event)) onKey(event);
+    if (active && isCardKeyEvent(event)) {
+      onKey(event, performance.now() - activeSince.current >= CARD_ARM_MS);
+    }
   });
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Card keys are window keys, live only while this card is mounted.
   useEffect(() => {
     window.addEventListener("keydown", handle);
     return () => window.removeEventListener("keydown", handle);
   }, []);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Stamps when this card became the selected one, for the arm delay.
+  useEffect(() => {
+    if (active) activeSince.current = performance.now();
+  }, [active]);
 }

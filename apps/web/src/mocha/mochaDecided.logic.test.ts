@@ -19,7 +19,7 @@ const entry = (at: string, overrides: Partial<DecidedEntry> = {}): DecidedEntry 
   ...overrides,
 });
 
-const idle: DecidedThreadState = { settled: false, muteLevel: null, limitRecovery: null };
+const idle: DecidedThreadState = { settledAt: null, muteLevel: null, limitRecovery: null };
 
 describe("decided log", () => {
   it("keeps the newest ten, newest first", () => {
@@ -59,9 +59,33 @@ describe("decided log", () => {
   });
 
   it("finds the newest entry that can still be taken back", () => {
-    const mute = entry("2", { kind: "mute", decision: "muted", undoPlan: { type: "unmute" } });
+    const mute = entry("2", {
+      kind: "mute",
+      decision: "muted",
+      undoPlan: { type: "unmute", level: "until-needs-me" },
+    });
     expect(latestUndoable([entry("3"), mute, entry("1")])).toBe(mute);
     expect(latestUndoable([entry("1")])).toBe(null);
+  });
+
+  it("drops the plan of an entry that changed since, so the undo key reaches older ones", () => {
+    const newer = entry("2", {
+      kind: "mute",
+      undoPlan: { type: "unmute", level: "until-needs-me" },
+    });
+    const older = entry("1", {
+      kind: "settle",
+      undoPlan: { type: "thread", plan: [{ action: "unsettle" }] },
+    });
+    const log = markUndone([newer, older], newer, "changed");
+    expect(log[0]).toEqual({
+      at: "2",
+      threadKey: "env:t",
+      kind: "mute",
+      decision: "accept",
+      changed: true,
+    });
+    expect(latestUndoable(log)).toBe(older);
   });
 });
 
@@ -75,17 +99,37 @@ describe("undoReadiness", () => {
       kind: "settle",
       undoPlan: { type: "thread", plan: [{ action: "unsettle" }] },
     });
-    expect(undoReadiness(settle, { ...idle, settled: true })).toBe("ready");
+    expect(undoReadiness(settle, { ...idle, settledAt: "2026-12-18T10:00:00.000Z" })).toBe("ready");
     expect(undoReadiness(settle, idle)).toBe("changed");
     expect(undoReadiness(settle, null)).toBe("changed");
 
-    const muted = entry("1", { kind: "mute", undoPlan: { type: "unmute" } });
+    const muted = entry("1", {
+      kind: "mute",
+      undoPlan: { type: "unmute", level: "until-needs-me" },
+    });
     expect(undoReadiness(muted, { ...idle, muteLevel: "until-needs-me" })).toBe("ready");
+    expect(undoReadiness(muted, { ...idle, muteLevel: "all" })).toBe("changed");
     expect(undoReadiness(muted, idle)).toBe("changed");
 
     const unmuted = entry("1", { kind: "mute", undoPlan: { type: "mute", level: "all" } });
     expect(undoReadiness(unmuted, idle)).toBe("ready");
     expect(undoReadiness(unmuted, { ...idle, muteLevel: "sound" })).toBe("changed");
+  });
+
+  it("leaves a thread settled again since the logged settle alone", () => {
+    const settle = entry("1", {
+      kind: "settle",
+      undoPlan: {
+        type: "thread",
+        plan: [{ action: "unsettle" }],
+        settledAt: "2026-12-18T10:00:00.000Z",
+      },
+    });
+    // The server's own time for the same settle lands a moment after the client's.
+    expect(undoReadiness(settle, { ...idle, settledAt: "2026-12-18T10:00:02.000Z" })).toBe("ready");
+    expect(undoReadiness(settle, { ...idle, settledAt: "2026-12-18T10:30:00.000Z" })).toBe(
+      "changed",
+    );
   });
 
   it("undoes the limit toggle only for the same run and reset, still as it was set", () => {

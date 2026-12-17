@@ -15,6 +15,7 @@ import { useGT } from "gt-react";
 import { useRef, useState } from "react";
 
 import ChatMarkdown from "../components/ChatMarkdown";
+import { toastManager } from "../components/ui/toast";
 import { useComposerDraftStore } from "../composerDraftStore";
 import { cn, newMessageId, randomUUID } from "../lib/utils";
 import {
@@ -27,7 +28,7 @@ import { buildFileReviewComment } from "../reviewCommentContext";
 import { environmentThreadDetails, threadEnvironment } from "../state/threads";
 import { useOrchestrationCommand } from "../state/use-orchestration-command";
 import { MochaBroadcastText } from "./MochaBroadcastUi";
-import { useMochaBroadcastText } from "./mochaBroadcast";
+import { mochaBroadcastText, useMochaBroadcastText } from "./mochaBroadcast";
 import { recordDecision } from "./mochaDecided";
 import { activeProposedPlan } from "./mochaDecision.logic";
 import { digitOf, questionOptionValue, type MochaHomeThread } from "./mochaHome.logic";
@@ -128,7 +129,7 @@ export function MochaQuestionBody(props: {
     if (result._tag === "Success") recordDecision(thread, { kind: "answer", decision: "sent" });
   };
 
-  useCardKeys(props.selected, (event) => {
+  useCardKeys(props.selected, (event, armed) => {
     const digit = digitOf(event.key);
     if (digit !== null && !event.metaKey && !event.ctrlKey && !event.altKey) {
       // Digits choose; only the approve key sends.
@@ -138,7 +139,7 @@ export function MochaQuestionBody(props: {
       toggle(value);
     } else if (matchesKeySpec(event, keybinds.approve)) {
       event.preventDefault();
-      void submit();
+      if (armed) void submit();
     } else if (allowsCustom && matchesKeySpec(event, keybinds.reply)) {
       event.preventDefault();
       customRef.current?.focus();
@@ -211,6 +212,7 @@ export function MochaQuestionBody(props: {
           >
             <input
               ref={customRef}
+              data-mocha-sensitive=""
               value={draft?.customAnswer ?? ""}
               disabled={busy}
               onChange={(event) =>
@@ -271,7 +273,8 @@ export function MochaPlanBody(props: {
     if (plan === null || busy || !props.canOperate) return false;
     setBusy(true);
     setError(null);
-    if (mode !== thread.interactionMode) {
+    const switching = mode !== thread.interactionMode;
+    if (switching) {
       const switched = await setInteractionMode({
         environmentId: thread.environmentId,
         input: { threadId: thread.threadId, interactionMode: mode },
@@ -296,9 +299,24 @@ export function MochaPlanBody(props: {
         createdAt: new Date().toISOString(),
       },
     });
-    setError(failureMessage(result, gt`Message not sent.`));
+    const failed = failureMessage(result, gt`Message not sent.`);
+    setError(failed);
     setBusy(false);
-    if (result._tag !== "Success") return false;
+    if (result._tag !== "Success") {
+      if (switching) {
+        // The switch alone can move the card off Home, so the error goes to a toast too.
+        await setInteractionMode({
+          environmentId: thread.environmentId,
+          input: { threadId: thread.threadId, interactionMode: thread.interactionMode },
+        });
+        toastManager.add({
+          type: "error",
+          title: mochaBroadcastText(failed ?? gt`Message not sent.`),
+          description: mochaBroadcastText(thread.title),
+        });
+      }
+      return false;
+    }
     recordDecision(ref, { kind: "plan", decision: mode === "plan" ? "refine" : "implement" });
     return true;
   };
@@ -313,6 +331,8 @@ export function MochaPlanBody(props: {
     const text = `${PLAN_IMPLEMENTATION_PROMPT_PREFIX}${plan.markdown}`;
     // Keep what was already typed: the plan goes after it.
     store.setPrompt(ref, current.trim() === "" ? text : `${current}\n\n${text}`);
+    // The plan goes out as an implementation, so the composer leaves plan mode.
+    store.setInteractionMode(ref, "default");
     props.onOpen();
   };
   const refine = async () => {
@@ -339,10 +359,10 @@ export function MochaPlanBody(props: {
     setHeld(true);
   };
 
-  useCardKeys(true, (event) => {
+  useCardKeys(true, (event, armed) => {
     if (matchesKeySpec(event, keybinds.approve)) {
       event.preventDefault();
-      implement();
+      if (armed) implement();
     } else if (matchesKeySpec(event, keybinds.editPlan)) {
       event.preventDefault();
       edit();

@@ -56,8 +56,11 @@ export function recordDecision(
   );
 }
 
-export function markDecisionUndone(entry: DecidedEntry): void {
-  save(markUndone(load(), entry));
+export function markDecisionUndone(
+  entry: DecidedEntry,
+  mark: "undone" | "changed" = "undone",
+): void {
+  save(markUndone(load(), entry, mark));
 }
 
 function subscribe(listener: () => void): () => void {

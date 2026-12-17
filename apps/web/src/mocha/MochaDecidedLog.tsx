@@ -37,12 +37,13 @@ export function useDecidedUndo() {
       shell === null
         ? null
         : {
-            settled: shell.settledAt !== null,
+            settledAt: shell.settledAt,
             muteLevel: readThreadMute(ref),
             limitRecovery: shell.limitRecovery ?? null,
           },
     );
     if (readiness !== "ready") {
+      markDecisionUndone(entry, "changed");
       toastManager.add({ type: "info", title: gt`Changed since, so nothing was undone` });
       return;
     }
@@ -156,7 +157,11 @@ export function MochaDecidedLog(props: {
                 </button>
               ) : (
                 <span className={cn(MOCHA_MONO_LABEL, "text-muted-foreground/70")}>
-                  {entry.undone === true ? gt`undone` : gt`sent`}
+                  {entry.undone === true
+                    ? gt`undone`
+                    : entry.changed === true
+                      ? gt`changed since`
+                      : gt`sent`}
                 </span>
               )}
             </li>
