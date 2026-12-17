@@ -23170,5 +23170,17 @@
   "e222cad24831d7e6": "Launch not cancelled.",
   "2e9f4142ae62b407": "Launch not queued.",
   "20c7bf3b06d8646a": "More ways to launch",
-  "452cdf3da7f3fcfd": ["Run at reset · ", ["time"]]
+  "452cdf3da7f3fcfd": ["Run at reset · ", ["time"]],
+  "168afac11f30723f": [["limit"], " ", ["percent"], "% used"],
+  "691d697efef93cca": [["limit"], " ", ["percent"], "% · resets ", ["time"]],
+  "dd0b0f8f8a4353f5": [
+    ["limit"],
+    " ",
+    ["percent"],
+    "% · runs out ~",
+    ["out"],
+    " · resets ",
+    ["time"]
+  ],
+  "c45403c2e0f5386d": "Run at reset"
 }

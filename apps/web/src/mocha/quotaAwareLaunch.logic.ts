@@ -85,20 +85,88 @@ export function launchLimits(
   });
 }
 
-/** Every exhausted limit blocks, so the last one to reset decides. An unknown reset sorts last. */
-function lastExhaustedLimit(limits: ReadonlyArray<LaunchLimit>): LaunchLimit | null {
+export const WARN_USED_PERCENT = 90;
+const WARN_FORECAST_MS = 60 * 60_000;
+
+/** At 90% or more, or on course to run out within the hour and before the reset. */
+function isPressed(limit: LaunchLimit, now: number): boolean {
   return (
-    limits
-      .filter((limit) => limit.exhausted)
-      .toSorted((left, right) => (right.resetsAt ?? Infinity) - (left.resetsAt ?? Infinity))[0] ??
-    null
+    limit.usedPercent >= WARN_USED_PERCENT ||
+    (limit.exhaustsAt !== null && limit.exhaustsAt - now <= WARN_FORECAST_MS)
   );
 }
 
-/** When fresh quota arrives: past every exhausted limit, or the next reset when none is. */
-export function launchResetAt(limits: ReadonlyArray<LaunchLimit>): number | null {
-  const blocking = lastExhaustedLimit(limits);
-  if (blocking) return blocking.resetsAt;
+/** An unknown reset sorts last. */
+const resetOrder = (limit: LaunchLimit) => limit.resetsAt ?? Infinity;
+
+/**
+ * The limit to warn about. Every exhausted limit blocks, so the last of those to reset wins;
+ * otherwise the fullest pressed one does, and the sooner reset breaks a tie.
+ */
+export function launchWarning(limits: ReadonlyArray<LaunchLimit>, now: number): LaunchLimit | null {
+  const exhausted = limits.filter((limit) => limit.exhausted);
+  if (exhausted.length > 0) {
+    return exhausted.reduce((last, limit) => (resetOrder(limit) > resetOrder(last) ? limit : last));
+  }
+  return (
+    limits
+      .filter((limit) => isPressed(limit, now))
+      .toSorted(
+        (left, right) =>
+          right.usedPercent - left.usedPercent || resetOrder(left) - resetOrder(right),
+      )[0] ?? null
+  );
+}
+
+/** When fresh quota arrives: the warned limit's reset, or the next reset when none is warned. */
+export function launchResetAt(limits: ReadonlyArray<LaunchLimit>, now: number): number | null {
+  const warning = launchWarning(limits, now);
+  if (warning) return warning.resetsAt;
   const resets = limits.flatMap((limit) => (limit.resetsAt === null ? [] : [limit.resetsAt]));
   return resets.length === 0 ? null : Math.min(...resets);
+}
+
+/** Dearest first. Neon leads because Antigravity meters it apart from its Claude models. */
+const COST_ORDER = ["neon", "fable", "opus", "sonnet", "haiku"] as const;
+type CostTier = (typeof COST_ORDER)[number];
+export type CheaperTier = "sonnet" | "haiku";
+const CHEAPER_TIERS: ReadonlyArray<CheaperTier> = ["sonnet", "haiku"];
+
+function costTier(slug: string): CostTier | null {
+  return COST_ORDER.find((tier) => slug.toLowerCase().includes(tier)) ?? null;
+}
+
+export interface LaunchCandidate {
+  readonly key: string;
+  readonly selection: { readonly instanceId: string; readonly model: string };
+  readonly isLegacy: boolean;
+  readonly limits: ReadonlyArray<LaunchLimit>;
+}
+
+/**
+ * Sonnet, else Haiku, on the same provider instance. A limit both models share is fine while it
+ * has room, since the cheaper model burns less of it; a model with pressure of its own is not.
+ */
+export function pickCheaperModel<Candidate extends LaunchCandidate>(
+  current: Candidate,
+  candidates: ReadonlyArray<Candidate>,
+  now: number,
+): { readonly tier: CheaperTier; readonly candidate: Candidate } | null {
+  const currentTier = costTier(current.selection.model);
+  if (currentTier === null) return null;
+  const shared = new Set(current.limits.map((limit) => limit.id));
+  for (const tier of CHEAPER_TIERS) {
+    if (COST_ORDER.indexOf(tier) <= COST_ORDER.indexOf(currentTier)) continue;
+    const candidate = candidates.find(
+      (option) =>
+        option.selection.instanceId === current.selection.instanceId &&
+        !option.isLegacy &&
+        costTier(option.selection.model) === tier &&
+        !option.limits.some(
+          (limit) => limit.exhausted || (!shared.has(limit.id) && isPressed(limit, now)),
+        ),
+    );
+    if (candidate) return { tier, candidate };
+  }
+  return null;
 }

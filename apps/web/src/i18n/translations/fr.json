@@ -23577,5 +23577,17 @@
   "e222cad24831d7e6": "Lancement non annulé.",
   "2e9f4142ae62b407": "Lancement non mis en file d’attente.",
   "20c7bf3b06d8646a": "Autres façons de lancer",
-  "452cdf3da7f3fcfd": ["Exécuter à la réinitialisation · ", ["time"]]
+  "452cdf3da7f3fcfd": ["Exécuter à la réinitialisation · ", ["time"]],
+  "168afac11f30723f": [["limit"], " ", ["percent"], "% utilisés"],
+  "691d697efef93cca": [["limit"], " ", ["percent"], "% · réinitialisation ", ["time"]],
+  "dd0b0f8f8a4353f5": [
+    ["limit"],
+    " ",
+    ["percent"],
+    "% · épuisé ~",
+    ["out"],
+    " · réinitialisation ",
+    ["time"]
+  ],
+  "c45403c2e0f5386d": "Exécuter à la réinitialisation"
 }

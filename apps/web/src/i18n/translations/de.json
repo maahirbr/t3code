@@ -23536,5 +23536,17 @@
   "e222cad24831d7e6": "Start nicht abgebrochen.",
   "2e9f4142ae62b407": "Start nicht eingereiht.",
   "20c7bf3b06d8646a": "Weitere Startoptionen",
-  "452cdf3da7f3fcfd": ["Beim Zurücksetzen starten · ", ["time"]]
+  "452cdf3da7f3fcfd": ["Beim Zurücksetzen starten · ", ["time"]],
+  "168afac11f30723f": [["limit"], " ", ["percent"], "% verbraucht"],
+  "691d697efef93cca": [["limit"], " ", ["percent"], "% · Zurücksetzung ", ["time"]],
+  "dd0b0f8f8a4353f5": [
+    ["limit"],
+    " ",
+    ["percent"],
+    "% · aufgebraucht ~",
+    ["out"],
+    " · Zurücksetzung ",
+    ["time"]
+  ],
+  "c45403c2e0f5386d": "Beim Zurücksetzen starten"
 }

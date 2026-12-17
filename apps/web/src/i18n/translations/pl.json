@@ -25137,5 +25137,17 @@
   "e222cad24831d7e6": "Nie anulowano uruchomienia.",
   "2e9f4142ae62b407": "Nie dodano uruchomienia do kolejki.",
   "20c7bf3b06d8646a": "Więcej sposobów uruchomienia",
-  "452cdf3da7f3fcfd": ["Uruchom po resecie · ", ["time"]]
+  "452cdf3da7f3fcfd": ["Uruchom po resecie · ", ["time"]],
+  "168afac11f30723f": [["limit"], " ", ["percent"], "% wykorzystane"],
+  "691d697efef93cca": [["limit"], " ", ["percent"], "% · reset ", ["time"]],
+  "dd0b0f8f8a4353f5": [
+    ["limit"],
+    " ",
+    ["percent"],
+    "% · wyczerpanie ~",
+    ["out"],
+    " · reset ",
+    ["time"]
+  ],
+  "c45403c2e0f5386d": "Uruchom po resecie"
 }

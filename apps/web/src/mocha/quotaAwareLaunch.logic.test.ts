@@ -1,7 +1,12 @@
 import { ProviderDriverKind, type ServerProviderUsageWindow } from "@t3tools/contracts";
 import { describe, expect, it } from "vite-plus/test";
 
-import { launchLimits, launchResetAt } from "./quotaAwareLaunch.logic";
+import {
+  launchLimits,
+  launchResetAt,
+  launchWarning,
+  pickCheaperModel,
+} from "./quotaAwareLaunch.logic";
 
 const NOW = Date.parse("2026-12-17T10:00:00.000Z");
 const HOUR = 3_600_000;
@@ -89,19 +94,92 @@ describe("launchLimits", () => {
   });
 });
 
-describe("launchResetAt", () => {
-  it("takes the next reset while nothing is exhausted", () => {
-    expect(
-      launchResetAt(claude(FABLE, usage("five_hour", 20, 4), usage("seven_day", 30, 90))),
-    ).toBe(NOW + 4 * HOUR);
+describe("launchWarning", () => {
+  const warned = (...windows: readonly ServerProviderUsageWindow[]) =>
+    launchWarning(claude(FABLE, ...windows), NOW)?.id ?? null;
+
+  it.each([
+    // Four hours into a five hour window, 89% lasts another 30 minutes; 79% lasts 64.
+    ["five_hour", 79, 1, null],
+    ["five_hour", 89, 1, "five_hour"],
+    // Weekly use this early in its window cannot run out within the hour.
+    ["seven_day", 89, 100, null],
+    ["seven_day", 90, 100, "seven_day"],
+  ])("%s at %i%% with %i hours left warns about %s", (id, percent, hours, expected) => {
+    expect(warned(usage(id, percent, hours))).toBe(expected);
   });
 
-  it("waits for every exhausted limit, and offers nothing when one has no known reset", () => {
-    const session = usage("five_hour", 100, 2);
-    expect(launchResetAt(claude(FABLE, session, usage("seven_day_fable", 100, 50)))).toBe(
-      NOW + 50 * HOUR,
+  it("shows the fullest limit, unless exhausted ones block for longer", () => {
+    const weekly = usage("seven_day", 97, 90);
+    expect(warned(usage("five_hour", 92, 1), weekly)).toBe("seven_day");
+    expect(warned(usage("five_hour", 100, 1), weekly)).toBe("five_hour");
+    expect(warned(usage("five_hour", 100, 1), usage("seven_day_fable", 100, 90))).toBe(
+      "seven_day_fable",
     );
-    expect(launchResetAt(claude(FABLE, session, usage("seven_day_fable", 100, null)))).toBeNull();
-    expect(launchResetAt([])).toBeNull();
+  });
+
+  it("ignores pressure on another model's limit", () => {
+    expect(warned(usage("seven_day_opus", 100, 90))).toBeNull();
+  });
+});
+
+describe("launchResetAt", () => {
+  it("takes the next reset without a warning, and the warned limit's reset with one", () => {
+    const session = usage("five_hour", 20, 4);
+    expect(launchResetAt(claude(FABLE, session, usage("seven_day", 30, 90)), NOW)).toBe(
+      NOW + 4 * HOUR,
+    );
+    expect(launchResetAt(claude(FABLE, session, usage("seven_day", 95, 90)), NOW)).toBe(
+      NOW + 90 * HOUR,
+    );
+  });
+
+  it("offers nothing when an exhausted limit has no known reset", () => {
+    const windows = [usage("five_hour", 100, 2), usage("seven_day_fable", 100, null)];
+    expect(launchResetAt(claude(FABLE, ...windows), NOW)).toBeNull();
+    expect(launchResetAt([], NOW)).toBeNull();
+  });
+});
+
+describe("pickCheaperModel", () => {
+  const HAIKU = "claude-haiku-5-5";
+  const pick = (
+    current: string,
+    models: readonly string[],
+    windows: readonly ServerProviderUsageWindow[],
+    driver = "claudeAgent",
+  ) => {
+    const option = (model: string, instanceId = "main") => ({
+      key: `${instanceId}/${model}`,
+      selection: { instanceId, model },
+      isLegacy: model.endsWith("-old"),
+      limits: limits(driver, windows, model),
+    });
+    const options = [option(SONNET, "other"), ...models.map((model) => option(model))];
+    return pickCheaperModel(option(current), options, NOW)?.candidate.key ?? null;
+  };
+
+  it("prefers Sonnet, then Haiku, on the same instance and never a dearer or legacy model", () => {
+    const windows = [usage("five_hour", 93, 1)];
+    expect(pick(FABLE, [HAIKU, "claude-sonnet-old", SONNET], windows)).toBe(`main/${SONNET}`);
+    expect(pick(OPUS, [FABLE, HAIKU], windows)).toBe(`main/${HAIKU}`);
+    expect(pick(SONNET, [FABLE, SONNET, HAIKU], windows)).toBe(`main/${HAIKU}`);
+    expect(pick(HAIKU, [FABLE, SONNET, HAIKU], windows)).toBeNull();
+    expect(pick(FABLE, [FABLE, OPUS], windows)).toBeNull();
+    expect(pick("gpt-6", [SONNET], windows)).toBeNull();
+  });
+
+  it("skips a model that is out or pressed by a limit of its own", () => {
+    const models = [SONNET, HAIKU];
+    expect(pick(FABLE, models, [usage("five_hour", 100, 1)])).toBeNull();
+    expect(pick(FABLE, models, [usage("seven_day_fable", 100, 90)])).toBe(`main/${SONNET}`);
+    expect(
+      pick(FABLE, models, [usage("seven_day_fable", 95, 90), usage("seven_day_sonnet", 95, 90)]),
+    ).toBe(`main/${HAIKU}`);
+  });
+
+  it("moves Neon to the separate Claude pool on Antigravity", () => {
+    const windows = [usage("gemini-5h", 100, 1), usage("3p-5h", 40, 4)];
+    expect(pick("gemini-4-neon", [SONNET], windows, "antigravity")).toBe(`main/${SONNET}`);
   });
 });

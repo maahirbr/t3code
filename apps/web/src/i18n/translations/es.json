@@ -23470,5 +23470,17 @@
   "e222cad24831d7e6": "No se canceló el inicio.",
   "2e9f4142ae62b407": "No se puso en cola el inicio.",
   "20c7bf3b06d8646a": "Más formas de iniciar",
-  "452cdf3da7f3fcfd": ["Ejecutar al restablecer · ", ["time"]]
+  "452cdf3da7f3fcfd": ["Ejecutar al restablecer · ", ["time"]],
+  "168afac11f30723f": [["limit"], " ", ["percent"], "% usado"],
+  "691d697efef93cca": [["limit"], " ", ["percent"], "% · se restablece ", ["time"]],
+  "dd0b0f8f8a4353f5": [
+    ["limit"],
+    " ",
+    ["percent"],
+    "% · se agota ~",
+    ["out"],
+    " · se restablece ",
+    ["time"]
+  ],
+  "c45403c2e0f5386d": "Ejecutar al restablecer"
 }

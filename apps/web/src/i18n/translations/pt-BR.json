@@ -23478,5 +23478,17 @@
   "e222cad24831d7e6": "O início não foi cancelado.",
   "2e9f4142ae62b407": "O início não entrou na fila.",
   "20c7bf3b06d8646a": "Mais formas de iniciar",
-  "452cdf3da7f3fcfd": ["Executar na redefinição · ", ["time"]]
+  "452cdf3da7f3fcfd": ["Executar na redefinição · ", ["time"]],
+  "168afac11f30723f": [["limit"], " ", ["percent"], "% usado"],
+  "691d697efef93cca": [["limit"], " ", ["percent"], "% · redefine ", ["time"]],
+  "dd0b0f8f8a4353f5": [
+    ["limit"],
+    " ",
+    ["percent"],
+    "% · esgota ~",
+    ["out"],
+    " · redefine ",
+    ["time"]
+  ],
+  "c45403c2e0f5386d": "Executar na redefinição"
 }

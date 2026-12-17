@@ -23307,5 +23307,17 @@
   "e222cad24831d7e6": "Starten avbröts inte.",
   "2e9f4142ae62b407": "Starten köades inte.",
   "20c7bf3b06d8646a": "Fler sätt att starta",
-  "452cdf3da7f3fcfd": ["Kör vid återställning · ", ["time"]]
+  "452cdf3da7f3fcfd": ["Kör vid återställning · ", ["time"]],
+  "168afac11f30723f": [["limit"], " ", ["percent"], "% använt"],
+  "691d697efef93cca": [["limit"], " ", ["percent"], "% · återställs ", ["time"]],
+  "dd0b0f8f8a4353f5": [
+    ["limit"],
+    " ",
+    ["percent"],
+    "% · tar slut ~",
+    ["out"],
+    " · återställs ",
+    ["time"]
+  ],
+  "c45403c2e0f5386d": "Kör vid återställning"
 }

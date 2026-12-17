@@ -17,6 +17,7 @@ import * as Schema from "effect/Schema";
 import { T, useGT, Var } from "gt-react";
 import { ChevronDownIcon } from "lucide-react";
 import { useState, type RefObject } from "react";
+import { flushSync } from "react-dom";
 
 import { Menu, MenuItem, MenuPopup, MenuTrigger } from "../components/ui/menu";
 import {
@@ -59,8 +60,16 @@ import {
 } from "./mochaHome.logic";
 import { useMochaLook } from "./mochaLook";
 import { MochaQueuedLaunches } from "./MochaQueuedLaunches";
-import { MOCHA_MONO_LABEL } from "./MochaSectionLabel";
-import { launchLimits, launchResetAt } from "./quotaAwareLaunch.logic";
+import { MOCHA_LINE_ACTION, MOCHA_MONO_LABEL } from "./MochaSectionLabel";
+import {
+  launchLimits,
+  launchResetAt,
+  launchWarning,
+  pickCheaperModel,
+  WARN_USED_PERCENT,
+  type CheaperTier,
+} from "./quotaAwareLaunch.logic";
+import { formatForecastTime } from "./quotaForecast.logic";
 import { deriveQuotaMeterSnapshot, formatQuotaReset } from "./quotaMeter.logic";
 import { newRunAtResetTaskId, runAtResetSchedule, type QueuedLaunch } from "./runAtReset.logic";
 import {
@@ -82,6 +91,8 @@ function parentFolderLabel(workspaceRoot: string): string | null {
 function shortTitle(title: string): string {
   return title.length > 28 ? `${title.slice(0, 27)}…` : title;
 }
+
+const CHEAPER_NAMES: Record<CheaperTier, string> = { sonnet: "Sonnet", haiku: "Haiku" };
 
 const LAUNCH_BUTTON =
   "h-7 cursor-pointer rounded-(--control-radius) bg-primary text-primary-foreground outline-none transition-opacity duration-200 hover:opacity-90 focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring";
@@ -237,6 +248,7 @@ export function MochaQuickLaunch(props: {
           shortLabel: shortName,
           menuLabel: `${entry.displayName} · ${shortName}`,
           badge,
+          isLegacy: model.isLegacy === true,
           limits: launchLimits(entry.snapshot, model.slug, props.now),
         };
       }),
@@ -258,9 +270,23 @@ export function MochaQuickLaunch(props: {
   // Older servers reject one-time schedules.
   const resetAt =
     selected !== null && config?.environment.capabilities.oneTimeSchedules === true
-      ? launchResetAt(selected.limits)
+      ? launchResetAt(selected.limits, props.now)
       : null;
   const resetLabel = formatQuotaReset(resetAt, props.now);
+  const warning = selected === null ? null : launchWarning(selected.limits, props.now);
+  const cheaper =
+    selected === null || warning === null ? null : pickCheaperModel(selected, options, props.now);
+  const warningText = (() => {
+    if (warning === null) return null;
+    const { name: limit, usedPercent: percent, exhaustsAt } = warning;
+    const time = formatQuotaReset(warning.resetsAt, props.now);
+    if (time === null) return gt`${{ limit }} ${{ percent }}% used`;
+    if (percent >= WARN_USED_PERCENT || exhaustsAt === null) {
+      return gt`${{ limit }} ${{ percent }}% · resets ${{ time }}`;
+    }
+    const out = formatForecastTime(exhaustsAt, props.now);
+    return gt`${{ limit }} ${{ percent }}% · runs out ~${{ out }} · resets ${{ time }}`;
+  })();
 
   const launch = async () => {
     const text = prompt.trim();
@@ -378,7 +404,9 @@ export function MochaQuickLaunch(props: {
         creationSource: "web",
       },
     });
-    setLaunching(false);
+    // The prompt takes focus only once it is enabled again.
+    flushSync(() => setLaunching(false));
+    props.inputRef.current?.focus();
     if (result._tag === "Failure") {
       if (!isAtomCommandInterrupted(result)) {
         const failure = squashAtomCommandFailure(result);
@@ -397,6 +425,12 @@ export function MochaQuickLaunch(props: {
     setPrompt(task.prompt);
     setStoredProjectKey(scopedProjectKey({ environmentId, projectId: task.projectId }));
     setPickedModel(modelKey(task.modelSelection.instanceId, task.modelSelection.model));
+  };
+
+  const switchModel = (key: string) => {
+    setPickedModel(key);
+    // The pressed button can leave with the warning.
+    props.inputRef.current?.focus();
   };
 
   return (
@@ -603,6 +637,40 @@ export function MochaQuickLaunch(props: {
           ) : null}
         </div>
       </div>
+      {warning !== null ? (
+        <div className="flex min-w-0 flex-wrap items-center gap-x-(--mocha-space-plate) gap-y-(--mocha-space-mark) whitespace-nowrap px-(--mocha-space-mark)">
+          <span
+            role="status"
+            className={cn(
+              MOCHA_MONO_LABEL,
+              "mr-auto min-w-0 whitespace-normal",
+              warning.exhausted ? "text-destructive" : "text-warning",
+            )}
+          >
+            {warningText}
+          </span>
+          {cheaper !== null ? (
+            <button
+              type="button"
+              disabled={launching}
+              onClick={() => switchModel(cheaper.candidate.key)}
+              className={cn(MOCHA_MONO_LABEL, MOCHA_LINE_ACTION)}
+            >
+              {gt`Use ${{ model: CHEAPER_NAMES[cheaper.tier] }}`}
+            </button>
+          ) : null}
+          {resetLabel !== null ? (
+            <button
+              type="button"
+              disabled={disabled || launching || prompt.trim() === ""}
+              onClick={() => void runAtReset()}
+              className={cn(MOCHA_MONO_LABEL, MOCHA_LINE_ACTION)}
+            >
+              {gt`Run at reset`}
+            </button>
+          ) : null}
+        </div>
+      ) : null}
       {route.mode === "continue" ? (
         <div className="flex min-w-0 items-center gap-(--mocha-space-row) whitespace-nowrap px-(--mocha-space-mark)">
           {forceNew ? (
