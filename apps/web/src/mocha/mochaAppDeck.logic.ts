@@ -34,7 +34,7 @@ export const DEFAULT_APP_TILES: ReadonlyArray<AppTile> = [
 ];
 /* oxlint-enable t3code/no-untranslated-copy */
 
-export const APP_ICON_KINDS = [
+const APP_ICON_KINDS = [
   "bitwig",
   "scansion",
   "obsidian",

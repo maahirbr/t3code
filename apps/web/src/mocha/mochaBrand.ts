@@ -11,12 +11,12 @@ export const MOCHA_BRAND_VARIANTS = [
 export type MochaBrandVariant = (typeof MOCHA_BRAND_VARIANTS)[number];
 export type MochaBrand = { readonly variant: MochaBrandVariant; readonly label: string };
 
-export const MOCHA_BRAND_STORAGE_KEY = "mocha:brand:v1";
+const MOCHA_BRAND_STORAGE_KEY = "mocha:brand:v1";
 export const MOCHA_BRAND_LABEL_MAX = 16;
 // oxlint-disable-next-line t3code/no-untranslated-copy -- product name, a user-editable wordmark
 export const DEFAULT_MOCHA_BRAND: MochaBrand = { variant: "paw", label: "Mocha" };
 
-export function sanitizeMochaBrandLabel(raw: unknown): string {
+function sanitizeMochaBrandLabel(raw: unknown): string {
   if (typeof raw !== "string") return DEFAULT_MOCHA_BRAND.label;
   const label = raw.trim().slice(0, MOCHA_BRAND_LABEL_MAX).trim();
   return label === "" ? DEFAULT_MOCHA_BRAND.label : label;

@@ -49,7 +49,7 @@ export function isDialogOpen(): boolean {
  * and any open dialog keep their keys, so `a` can never approve behind a dialog. A held key's
  * repeats never act, so one press cannot run on through the cards that move up.
  */
-export function isCardKeyEvent(event: KeyboardEvent): boolean {
+function isCardKeyEvent(event: KeyboardEvent): boolean {
   if (event.defaultPrevented || event.repeat || isMochaKeybindsOpen()) return false;
   if (isTypingTarget(event.target) || isCommandPaletteOpen()) return false;
   return !isDialogOpen();

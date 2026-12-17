@@ -89,7 +89,7 @@ import {
 import { useMochaBroadcast, useMochaBroadcastText } from "./mochaBroadcast";
 import { failureMessage } from "./needsYouShared";
 
-export const LAUNCH_PROJECT_STORAGE_KEY = "mocha:home-launch-project:v1";
+const LAUNCH_PROJECT_STORAGE_KEY = "mocha:home-launch-project:v1";
 const ProjectKeySchema = Schema.NullOr(Schema.String);
 
 const currentTimeMs = () => Date.now();

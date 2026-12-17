@@ -8,7 +8,7 @@ import {
 } from "./mochaHome.logic";
 
 const DAY_MS = 86_400_000;
-export const GONE_QUIET_AFTER_MS = 2 * DAY_MS;
+const GONE_QUIET_AFTER_MS = 2 * DAY_MS;
 export const GONE_QUIET_SNOOZE_MS = 7 * DAY_MS;
 export const GONE_QUIET_LIMIT = 5;
 export const GONE_QUIET_SNOOZE_STORAGE_KEY = "mocha:gone-quiet-snoozed:v1";
@@ -26,7 +26,7 @@ export interface GoneQuietItem {
  * The newest message or run, else creation, as T3's auto-settle measures idle time. Not
  * `updatedAt`, which also moves on unarchive, rename and other edits.
  */
-export function lastMovedAt(thread: MochaHomeThread): number {
+function lastMovedAt(thread: MochaHomeThread): number {
   let latest = Number.NaN;
   for (const iso of [thread.latestMessageAt, thread.runStartedAt, thread.runCompletedAt]) {
     const at = iso === null ? Number.NaN : Date.parse(iso);

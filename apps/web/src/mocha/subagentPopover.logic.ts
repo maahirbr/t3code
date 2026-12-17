@@ -64,7 +64,7 @@ const ATTENTION: ReadonlySet<ThreadListStatus> = new Set([
 const RUNNING: ReadonlySet<ThreadListStatus> = new Set(["preparing", "working", "waiting"]);
 const PHASE_ORDER: Record<SubagentChildPhase, number> = { attention: 0, running: 1, settled: 2 };
 
-export function resolveSubagentPhase(status: ThreadListStatus): SubagentChildPhase {
+function resolveSubagentPhase(status: ThreadListStatus): SubagentChildPhase {
   if (ATTENTION.has(status)) return "attention";
   if (RUNNING.has(status)) return "running";
   return "settled";

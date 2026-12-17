@@ -7,8 +7,8 @@ import { createStoredValue } from "./storedValue";
 // Fork-only: scheduled feed writers drop these into the Mocha hub (scripts/mocha-github-feed.mjs).
 export const GITHUB_FEED_PATH = "state/github-feed.json";
 export const WORKSPACE_FEED_PATH = "state/workspace-feed.json";
-export const GLANCE_SEEN_STORAGE_KEY = "mocha:glance-seen:v1";
-export const MEETING_SOON_MS = 10 * 60_000;
+const GLANCE_SEEN_STORAGE_KEY = "mocha:glance-seen:v1";
+const MEETING_SOON_MS = 10 * 60_000;
 
 const Push = Schema.Struct({
   id: Schema.String,

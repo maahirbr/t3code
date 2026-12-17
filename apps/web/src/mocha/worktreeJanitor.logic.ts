@@ -112,12 +112,12 @@ function daysSince(time: string | null, nowMs: number): number | null {
 }
 
 /** Whole days since the worktree's HEAD or its last reflog entry changed; null when unknown. */
-export function worktreeIdleDays(worktree: VcsListedWorktree, nowMs: number): number | null {
+function worktreeIdleDays(worktree: VcsListedWorktree, nowMs: number): number | null {
   return daysSince(worktree.lastModifiedAt, nowMs);
 }
 
 /** Git's idle days, cut short by the newest activity of a thread attached to the worktree. */
-export function janitorIdleDays(
+function janitorIdleDays(
   gitIdleDays: number,
   attachedThreads: ReadonlyArray<JanitorAttachedThread>,
   nowMs: number,

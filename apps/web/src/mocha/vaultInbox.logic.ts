@@ -2,7 +2,7 @@
 import { formatClock, localDay } from "./localTime.logic";
 
 export const QUICK_LOG_PATH = "00 - Inbox/Quick Log.md";
-export const UNPROCESSED_HEADING = "## Unprocessed";
+const UNPROCESSED_HEADING = "## Unprocessed";
 export const ACTIVE_PRIORITIES_PATH = "Active Priorities.md";
 
 interface VaultProjectCandidate {
@@ -86,7 +86,7 @@ export type DailyLine =
   | { readonly kind: "text"; readonly text: string };
 
 /** Strips Markdown marks that read as noise in a small preview: bold, wiki links, link URLs. */
-export function plainInline(text: string): string {
+function plainInline(text: string): string {
   return text
     .replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g, "$2")
     .replace(/\[\[([^\]]+)\]\]/g, "$1")

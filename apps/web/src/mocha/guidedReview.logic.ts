@@ -122,7 +122,7 @@ const byPath = (left: GuidedReviewFile, right: GuidedReviewFile) =>
   left.path < right.path ? -1 : left.path > right.path ? 1 : 0;
 
 /** One section per top-level folder in path order, files at the top level first. */
-export function groupByTopFolder(
+function groupByTopFolder(
   files: ReadonlyArray<GuidedReviewFile>,
 ): ReadonlyArray<GuidedReviewSection> {
   const groups = new Map<string, GuidedReviewFile[]>();
@@ -146,7 +146,7 @@ export function groupByTopFolder(
  * The agent's sections, kept to the files the patch holds; each file goes to the first section
  * that names it, and the rest to "Other files". Null when no section names a file in the patch.
  */
-export function groupByReviewBlock(
+function groupByReviewBlock(
   files: ReadonlyArray<GuidedReviewFile>,
   block: ReadonlyArray<ReviewBlockSection>,
 ): ReadonlyArray<GuidedReviewSection> | null {

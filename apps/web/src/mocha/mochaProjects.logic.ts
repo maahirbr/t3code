@@ -70,7 +70,7 @@ export function feedRepoMatches(ref: ProjectRepoRef, feedRepo: string): boolean 
 }
 
 const PROJECT_CARD_WINDOW_MS = 7 * 24 * 60 * 60_000;
-export const PROJECT_CARD_LIMIT = 6;
+const PROJECT_CARD_LIMIT = 6;
 
 export interface ProjectCardInput {
   readonly key: string;
@@ -220,7 +220,7 @@ export function deriveFailedReleases(github: GithubFeed | null): ReadonlyArray<G
     .toSorted((a, b) => (parseIsoMs(b.ts) ?? 0) - (parseIsoMs(a.ts) ?? 0));
 }
 
-export const PROJECT_PANEL_THREAD_LIMIT = 3;
+const PROJECT_PANEL_THREAD_LIMIT = 3;
 export const PROJECT_PANEL_COLLAPSED_STORAGE_KEY = "mocha:right-panel-project-collapsed:v1";
 
 const NEEDS_YOU_STATUSES: ReadonlySet<MochaHomeThread["status"]> = new Set([

@@ -126,7 +126,7 @@ const TOPIC_CLUSTERS: ReadonlyArray<{ readonly id: string; readonly stems: Reado
     stems: new Set(words.split(" ").map((word) => stemToken(word))),
   }));
 
-export function topicsForStems(stems: ReadonlySet<string>): ReadonlySet<string> {
+function topicsForStems(stems: ReadonlySet<string>): ReadonlySet<string> {
   const topics = new Set<string>();
   for (const cluster of TOPIC_CLUSTERS) {
     for (const stem of stems) {

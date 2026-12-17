@@ -266,7 +266,7 @@ function KeybindsContent() {
   );
 }
 
-export function MochaKeybindsDialog() {
+function MochaKeybindsDialog() {
   const open = useMochaKeybindsOpen();
   return (
     <Dialog

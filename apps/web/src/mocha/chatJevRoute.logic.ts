@@ -12,15 +12,15 @@ export const JEV_HELPER_URL = "http://127.0.0.1:4387/route";
 /** Off unless the owner turns on "Ask Jev on unsure Chat routes" in Settings > Mocha. */
 export const JEV_ROUTE_SETTING_STORAGE_KEY = "mocha:jev-chat-route:v1";
 /** Two keywords, or a keyword and a topic: the local matcher is sure enough on its own. */
-export const JEV_CLEAR_SCORE = 6.5;
+const JEV_CLEAR_SCORE = 6.5;
 export const JEV_MAX_CANDIDATES = 4;
 /** docs.typesafe.ai/confidence: under this the chosen option is wrong about 1 time in 3. */
-export const JEV_SURE = 0.67;
+const JEV_SURE = 0.67;
 export const JEV_TIMEOUT_MS = 2000;
 export const JEV_DEBOUNCE_MS = 700;
 /** After a failed call the helper is left alone this long, so a stopped helper costs nothing. */
 export const JEV_RETRY_AFTER_MS = 60_000;
-export const JEV_PROMPT_LIMIT = 1000;
+const JEV_PROMPT_LIMIT = 1000;
 export const JEV_TITLE_LIMIT = 200;
 export const JEV_NEW = "new";
 /** An Enter this soon after Jev changes the route still goes where the row pointed before. */

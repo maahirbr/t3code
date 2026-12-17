@@ -5,7 +5,7 @@ import { createStoredValue } from "./storedValue";
 /** `null` is auto: the smart Neon + Fable lanes. A list pins those detail row keys instead. */
 export type PinnedQuotaKeys = readonly string[] | null;
 
-export const PINNED_QUOTA_STORAGE_KEY = "mocha:quota-pinned:v1";
+const PINNED_QUOTA_STORAGE_KEY = "mocha:quota-pinned:v1";
 
 function parse(raw: string | null): PinnedQuotaKeys {
   try {

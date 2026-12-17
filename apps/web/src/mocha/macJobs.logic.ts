@@ -3,7 +3,7 @@ import * as Schema from "effect/Schema";
 
 // Written by scripts/mocha-mac-health.mjs into the Mocha hub.
 export const MAC_HEALTH_PATH = "state/mac-health.json";
-export const LOW_DISK_GB = 20;
+const LOW_DISK_GB = 20;
 const STALE_AFTER_MS = 6 * 60 * 60_000;
 
 const MacHealthJob = Schema.Struct({
@@ -83,7 +83,7 @@ export interface MacJobsStatus {
 
 const MOCHA_JOB_PREFIX = "com.mocha.";
 
-export function shortJobLabel(label: string): string {
+function shortJobLabel(label: string): string {
   return label.startsWith(MOCHA_JOB_PREFIX) ? label.slice(MOCHA_JOB_PREFIX.length) : label;
 }
 
