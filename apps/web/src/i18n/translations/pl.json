@@ -25198,11 +25198,11 @@
   "4db899dd3f73bc84": "Mocha",
   "f36f71e0425ba2db": "Mocha",
   "a81738c75c1f0847": "Tryb transmisji",
-  "4908d2d4ed438e92": "Maskuje adresy e-mail, adresy IP, klucze API i ścieżki domowe w wiadomościach czatu oraz rozmywa pocztę, nazwy maszyn i dane limitów lub rozliczeń. Terminal i diffy są rozmyte; przytrzymaj, aby podejrzeć.",
+  "536b08d6f1d0d3af": "Maskuje adresy e-mail, adresy IP, klucze API i ścieżki domowe w wiadomościach czatu oraz rozmywa pocztę, nazwy maszyn i dane limitów lub rozliczeń. Panele terminala i diffów są rozmyte (przytrzymaj, aby podejrzeć). Wyjście poleceń w czacie, diffy pull requestów i pliki nie są objęte.",
   "69895feeacdff67e": "BROADCAST · PRZYTRZYMAJ, ABY ZOBACZYĆ",
   "4c2f24babd6315e1": "TRANSMISJA",
   "ff0ae71e3c6e0b51": "Przełącz tryb transmisji",
   "74fb963dfb47fc97": "Wyłącz tryb transmisji",
   "0940915a5082f799": "Włącz tryb transmisji",
-  "bf26a5db1118d85a": "Maskuje e-maile, IP, klucze i ścieżki; rozmywa pocztę, hosty i limity. Terminal i diffy są rozmyte; przytrzymaj, aby podejrzeć."
+  "393a5d23726e6f30": "Maskuje e-maile, IP, klucze i ścieżki; rozmywa pocztę, hosty i limity. Panele terminala i diffów są rozmyte (przytrzymaj, aby podejrzeć). Wyjście poleceń w czacie, diffy pull requestów i pliki nie są objęte."
 }

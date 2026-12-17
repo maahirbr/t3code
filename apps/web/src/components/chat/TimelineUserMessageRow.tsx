@@ -534,7 +534,7 @@ export function FoldedMessageHeader(props: {
           props.fitLabel !== true && "max-w-1/2 truncate",
         )}
       >
-        {props.label}
+        <MochaBroadcastText text={props.label} /> {/* mocha-layer: broadcast */}
       </span>
       {/* Mentioned macOS paths can be NFD; compose them like the chips in the body. */}
       <span className="min-w-0 flex-1 truncate">

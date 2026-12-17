@@ -77,6 +77,7 @@ import {
   SIM_MODEL_HUES,
   type SimModelFamily,
 } from "./simThreadStatus.logic";
+import { useMochaBroadcastText } from "./mochaBroadcast";
 
 export const LAUNCH_PROJECT_STORAGE_KEY = "mocha:home-launch-project:v1";
 const ProjectKeySchema = Schema.NullOr(Schema.String);
@@ -229,6 +230,7 @@ export function MochaQuickLaunch(props: {
     isChatSelected && prompt.trim().length >= 3
       ? routeChatPrompt(prompt, chatThreads)
       : { mode: "new" };
+  const routeTitle = useMochaBroadcastText(route.mode === "continue" ? route.thread.title : "");
   const canOperate = useEnvironmentScope(
     project?.environmentId ?? null,
     AuthOrchestrationOperateScope,
@@ -708,7 +710,7 @@ export function MochaQuickLaunch(props: {
                 <T>Auto →</T>
               </span>
               <span className="min-w-0 truncate font-mono text-2xs text-foreground">
-                {route.thread.title}
+                {routeTitle}
               </span>
             </>
           )}
@@ -722,7 +724,7 @@ export function MochaQuickLaunch(props: {
           >
             {forceNew ? (
               <T>
-                Route to <Var>{shortTitle(route.thread.title)}</Var>
+                Route to <Var>{shortTitle(routeTitle)}</Var>
               </T>
             ) : (
               <T>New thread</T>

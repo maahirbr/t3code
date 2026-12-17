@@ -34,6 +34,7 @@ import {
   type SubagentChildEntry,
   type SubagentSummary,
 } from "./subagentPopover.logic";
+import { MochaBroadcastText } from "./MochaBroadcastUi";
 
 // The chip sits inside the row button and the branch inside the sortable row item: without
 // these, a click opens the parent thread and a press starts a row drag.
@@ -259,7 +260,9 @@ function SubagentRowBranch(props: SubagentRowProps & { id: string }) {
             )}
           >
             <SubagentStatusSquare child={child} />
-            <span className="min-w-0 truncate">{child.title}</span>
+            <span className="min-w-0 truncate">
+              <MochaBroadcastText text={child.title} />
+            </span>
             <span className="truncate text-right font-mono text-3xs text-muted-foreground/75">
               {child.modelTag ?? ""}
             </span>

@@ -25,6 +25,7 @@ import {
   resolveSimStatusHue,
 } from "./simThreadStatus.logic";
 import { useMochaHomeThreads, useOpenMochaThread } from "./useMochaHomeThreads";
+import { MochaBroadcastText } from "./MochaBroadcastUi";
 
 function peerStatusLabel(peer: MochaHomeThread, gt: ReturnType<typeof useGT>): string {
   if (peer.settledAt !== null) return gt({ context: "thread status" })`Settled`;
@@ -117,7 +118,9 @@ function MochaThreadProjectBody(props: {
                   >
                     <span data-mocha-sim-dot="" />
                   </span>
-                  <span className="min-w-0 flex-1 truncate">{peer.title}</span>
+                  <span className="min-w-0 flex-1 truncate">
+                    <MochaBroadcastText text={peer.title} />
+                  </span>
                   <span className={cn(MOCHA_MONO_LABEL, "shrink-0")}>
                     {peerStatusLabel(peer, gt)}
                   </span>

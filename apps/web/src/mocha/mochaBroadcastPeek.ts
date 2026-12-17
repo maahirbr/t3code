@@ -6,21 +6,36 @@ import { readMochaBroadcast, subscribeMochaBroadcast } from "./mochaBroadcast";
 const COVER_SELECTOR = "[data-mocha-broadcast-cover]";
 const PEEK_LABEL = msg("BROADCAST · HOLD TO PEEK");
 
+const HOLD_MS = 250;
+
 let peeking: HTMLElement | null = null;
+let holdTimer: ReturnType<typeof setTimeout> | null = null;
 
 function endPeek() {
+  if (holdTimer !== null) {
+    clearTimeout(holdTimer);
+    holdTimer = null;
+  }
   if (peeking === null) return;
   delete peeking.dataset.mochaPeek;
   peeking = null;
 }
 
 function startPeek(event: PointerEvent) {
-  if (event.button !== 0) return;
-  const cover = event.target instanceof Element ? event.target.closest(COVER_SELECTOR) : null;
+  if (event.button !== 0 || event.ctrlKey) return;
+  const target = event.target instanceof Element ? event.target : null;
+  const cover = target?.closest(COVER_SELECTOR);
   if (!(cover instanceof HTMLElement)) return;
+  // A "content" cover's header stays sharp and clickable, so presses there never peek.
+  if (cover.dataset.mochaBroadcastCover === "content" && cover.firstElementChild?.contains(target))
+    return;
   endPeek();
-  cover.dataset.mochaPeek = "";
-  peeking = cover;
+  // Only a held press peeks: an ordinary click must never uncover the pane.
+  holdTimer = setTimeout(() => {
+    holdTimer = null;
+    cover.dataset.mochaPeek = "";
+    peeking = cover;
+  }, HOLD_MS);
 }
 
 function writeLabel() {
@@ -38,12 +53,14 @@ function attach(): () => void {
   window.addEventListener("pointerup", endPeek, true);
   window.addEventListener("pointercancel", endPeek, true);
   window.addEventListener("blur", endPeek);
+  window.addEventListener("contextmenu", endPeek, true);
   return () => {
     stopLabel();
     document.removeEventListener("pointerdown", startPeek, true);
     window.removeEventListener("pointerup", endPeek, true);
     window.removeEventListener("pointercancel", endPeek, true);
     window.removeEventListener("blur", endPeek);
+    window.removeEventListener("contextmenu", endPeek, true);
     endPeek();
   };
 }

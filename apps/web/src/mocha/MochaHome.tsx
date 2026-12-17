@@ -67,6 +67,7 @@ import { SimFloorPlan, type SimFloorPlanSpec } from "./SimFloorPlan";
 import { clearThreadMute, setThreadMute } from "./threadMute";
 import { useMochaHomeThreads, useOpenMochaThread } from "./useMochaHomeThreads";
 import { VaultInboxPanel } from "./VaultInboxPanel";
+import { mochaBroadcastText } from "./mochaBroadcast";
 
 // Home's desk: `max-w-6xl` centred, with the page's side padding and 24px above.
 const DESK_WIDTH = 1152;
@@ -452,7 +453,7 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
         toastManager.add({
           type: "error",
           title: gt`Failed to settle thread`,
-          description: item.thread.title,
+          description: mochaBroadcastText(item.thread.title),
         });
       }
     })();

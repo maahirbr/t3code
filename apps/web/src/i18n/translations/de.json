@@ -23604,11 +23604,11 @@
   "4db899dd3f73bc84": "Mocha",
   "f36f71e0425ba2db": "Mocha",
   "a81738c75c1f0847": "Übertragungsmodus",
-  "4908d2d4ed438e92": "Maskiert E-Mails, IP-Adressen, API-Schlüssel und Home-Pfade in Chat-Nachrichten und macht E-Mails, Maschinennamen sowie Kontingent- und Abrechnungszahlen unkenntlich. Terminal und Diffs werden unscharf; zum Ansehen gedrückt halten.",
+  "536b08d6f1d0d3af": "Maskiert E-Mails, IP-Adressen, API-Schlüssel und Home-Pfade in Chat-Nachrichten und macht E-Mails, Maschinennamen sowie Kontingent- und Abrechnungszahlen unkenntlich. Terminal- und Diff-Bereich werden unscharf (zum Ansehen gedrückt halten). Befehlsausgaben im Chat, Pull-Request-Diffs und Dateien sind nicht abgedeckt.",
   "69895feeacdff67e": "BROADCAST · ZUM ANSEHEN HALTEN",
   "4c2f24babd6315e1": "SENDUNG",
   "ff0ae71e3c6e0b51": "Übertragungsmodus umschalten",
   "74fb963dfb47fc97": "Übertragungsmodus ausschalten",
   "0940915a5082f799": "Übertragungsmodus einschalten",
-  "bf26a5db1118d85a": "Maskiert E-Mails, IPs, Schlüssel und Pfade; macht E-Mails, Hosts und Kontingente unkenntlich. Terminal und Diffs werden unscharf; zum Ansehen gedrückt halten."
+  "393a5d23726e6f30": "Maskiert E-Mails, IPs, Schlüssel und Pfade; macht E-Mails, Hosts und Kontingente unkenntlich. Terminal- und Diff-Bereich werden unscharf (zum Ansehen gedrückt halten). Befehlsausgaben im Chat, Pull-Request-Diffs und Dateien sind nicht abgedeckt."
 }

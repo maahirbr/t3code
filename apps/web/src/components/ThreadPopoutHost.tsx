@@ -37,6 +37,7 @@ import { Empty, EmptyContent, EmptyHeader, EmptyTitle } from "./ui/empty";
 import { dispatchPreviewAction } from "./preview/previewActionBus";
 import { PortalContainerContext } from "./ui/portal-container";
 import { SharedTooltipProvider } from "./ui/shared-tooltip";
+import { useMochaBroadcastText } from "../mocha/mochaBroadcast"; // mocha-layer: broadcast
 
 /**
  * The router as a pop-out's chat uses it. The app has one router, and its location is what the
@@ -141,6 +142,7 @@ function ThreadPopoutWindow({ popout }: { readonly popout: ThreadPopout }) {
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- starts the pop-out window's key scopes and area focus, and stops them when it closes
   useEffect(() => startPopoutWindow(popout.window), [popout.window]);
   const panelAnimations = usePanelAnimationSettings();
+  const shownTitle = useMochaBroadcastText(shell?.title ?? ""); // mocha-layer: broadcast
 
   if (gone) return null;
   return createPortal(
@@ -150,7 +152,7 @@ function ThreadPopoutWindow({ popout }: { readonly popout: ThreadPopout }) {
       style={{ "--panel-animation-duration": `${panelAnimations.durationMs}ms` } as CSSProperties}
     >
       {/* React moves a title to the head of the document it is drawn in: the native window's name. */}
-      <title>{shell?.title}</title>
+      <title>{shell ? shownTitle : undefined}</title>
       <RouterContextProvider router={popoutRouter}>
         <OwnerWindowContext value={popout.window}>
           <PortalContainerContext value={popout.popups}>

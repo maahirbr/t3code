@@ -83,6 +83,11 @@ export function useMochaBroadcast(): boolean {
   return useSyncExternalStore(subscribeMochaBroadcast, readMochaBroadcast, readMochaBroadcast);
 }
 
+/** Non-React read for text shown outside the tree (window titles, notifications). */
+export function mochaBroadcastText(text: string): string {
+  return broadcast ? redactSensitiveTextCached(text) : text;
+}
+
 /** Zero-cost passthrough when Broadcast is off; cached redaction when on. */
 export function useMochaBroadcastText(text: string): string {
   return useMochaBroadcast() ? redactSensitiveTextCached(text) : text;

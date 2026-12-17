@@ -74,6 +74,7 @@ import { guardDomAgainstPageTranslation } from "./lib/pageTranslationGuard";
 import { installCommandPaletteCommands } from "./shortcuts/commandPaletteCommands";
 import { registerOpenFavoriteEditorCommand } from "./components/chat/OpenInPickerShortcut";
 import { environmentThreadShells, threadEnvironment } from "./state/threads";
+import { mochaBroadcastText, subscribeMochaBroadcast } from "./mocha/mochaBroadcast"; // mocha-layer: broadcast
 import { resolveActiveThreadRouteRef, resolveThreadRouteTarget } from "./threadRoutes";
 
 /** Writes appearance settings onto the document, touching only the groups that changed. */
@@ -186,7 +187,7 @@ function startDocumentTitle(router: AppRouter): void {
           appAtomRegistry.get(primaryServerConfigAtom)?.environment.serverVersion ?? null,
       }),
       projectTitle: project?.isScratch ? m(msg("No project")) : (project?.title ?? null),
-      threadTitle: thread?.title ?? null,
+      threadTitle: thread ? mochaBroadcastText(thread.title) : null, // mocha-layer: broadcast
       ...(getClientSettings().screenReaderWindowTitle && {
         screenReader: {
           threadStatus: windowTitleThreadStatus(thread),
@@ -229,6 +230,7 @@ function startDocumentTitle(router: AppRouter): void {
   appAtomRegistry.subscribe(environmentProjects.projectsAtom, write);
   subscribeClientSettings(write);
   onCurrentMessagesChange(write);
+  subscribeMochaBroadcast(write); // mocha-layer: broadcast
   router.subscribe("onResolved", updateOpenThread);
   useComposerDraftStore.subscribe(updateOpenThread);
 }

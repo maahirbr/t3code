@@ -23546,11 +23546,11 @@
   "4db899dd3f73bc84": "Mocha",
   "f36f71e0425ba2db": "Mocha",
   "a81738c75c1f0847": "Modo de transmissão",
-  "4908d2d4ed438e92": "Oculta e-mails, endereços IP, chaves de API e caminhos pessoais nas mensagens do chat e desfoca e-mails, nomes de máquinas e números de cota ou cobrança. O terminal e os diffs ficam desfocados; segure para espiar.",
+  "536b08d6f1d0d3af": "Oculta e-mails, endereços IP, chaves de API e caminhos pessoais nas mensagens do chat e desfoca e-mails, nomes de máquinas e números de cota ou cobrança. Os painéis de terminal e de diffs ficam desfocados (segure para espiar). Saída de comandos no chat, diffs de pull requests e arquivos não são cobertos.",
   "69895feeacdff67e": "BROADCAST · SEGURE PARA ESPIAR",
   "4c2f24babd6315e1": "TRANSMISSÃO",
   "ff0ae71e3c6e0b51": "Alternar modo de transmissão",
   "74fb963dfb47fc97": "Desativar modo de transmissão",
   "0940915a5082f799": "Ativar modo de transmissão",
-  "bf26a5db1118d85a": "Oculta e-mails, IPs, chaves e caminhos; desfoca e-mails, hosts e cotas. O terminal e os diffs ficam desfocados; segure para espiar."
+  "393a5d23726e6f30": "Oculta e-mails, IPs, chaves e caminhos; desfoca e-mails, hosts e cotas. Os painéis de terminal e de diffs ficam desfocados (segure para espiar). Saída de comandos no chat, diffs de pull requests e arquivos não são cobertos."
 }

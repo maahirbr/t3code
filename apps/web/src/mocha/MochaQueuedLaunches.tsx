@@ -10,6 +10,7 @@ import { cn } from "../lib/utils";
 import { useEnvironmentQuery } from "../state/query";
 import { serverEnvironment } from "../state/server";
 import { useOrchestrationCommand } from "../state/use-orchestration-command";
+import { MochaBroadcastText } from "./MochaBroadcastUi";
 import { MOCHA_LINE_ACTION, MOCHA_MONO_LABEL } from "./MochaSectionLabel";
 import { formatQuotaReset } from "./quotaMeter.logic";
 import { queuedLaunches, type QueuedLaunch } from "./runAtReset.logic";
@@ -65,7 +66,7 @@ export function MochaQueuedLaunches(props: {
               {gt`Queued · ${{ time: time ?? "" }}`}
             </span>
             <span className="min-w-0 truncate font-mono text-2xs text-foreground">
-              {task.title}
+              <MochaBroadcastText text={task.title} />
             </span>
             <button
               type="button"

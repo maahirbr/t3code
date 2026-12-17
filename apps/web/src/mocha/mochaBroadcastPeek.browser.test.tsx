@@ -1,8 +1,8 @@
 import "./mochaSim.css";
 
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 
-import { act, render } from "../../test/render";
+import { act, fakeTimers, render } from "../../test/render";
 import { setMochaBroadcast } from "./mochaBroadcast";
 import { initMochaBroadcastPeek } from "./mochaBroadcastPeek";
 import { MochaBroadcastText } from "./MochaBroadcastUi";
@@ -11,6 +11,7 @@ const KEY = "sk-ant-api03-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
 
 /** Starts the peek listener with Broadcast in the given state and a covered pane; disposal resets all of it. */
 function setup(options: { broadcast: boolean; cover?: string }) {
+  const clock = fakeTimers();
   const stopPeek = initMochaBroadcastPeek();
   setMochaBroadcast(options.broadcast);
   const cover = document.createElement("div");
@@ -31,12 +32,18 @@ function setup(options: { broadcast: boolean; cover?: string }) {
       setMochaBroadcast(false);
       document.documentElement.style.removeProperty("--mocha-broadcast-peek-label");
       cover.remove();
+      clock[Symbol.dispose]();
     },
   };
 }
 
-function press(target: Element) {
-  target.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 0 }));
+function press(target: Element, init: PointerEventInit = {}) {
+  target.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 0, ...init }));
+}
+
+function hold(target: Element) {
+  press(target);
+  vi.advanceTimersByTime(300);
 }
 
 function release() {
@@ -49,7 +56,7 @@ const label = () => document.documentElement.style.getPropertyValue("--mocha-bro
 describe("mochaBroadcastPeek", () => {
   it("does nothing while Broadcast is off", () => {
     using pane = setup({ broadcast: false });
-    press(pane.inner);
+    hold(pane.inner);
     expect(peeking(pane.cover)).toBe(false);
     expect(getComputedStyle(pane.body).filter).toBe("none");
     expect(label()).toBe("");
@@ -60,13 +67,34 @@ describe("mochaBroadcastPeek", () => {
     expect(getComputedStyle(pane.body).filter).toContain("blur");
     expect(label()).toBe('"BROADCAST · HOLD TO PEEK"');
 
-    press(pane.inner);
+    hold(pane.inner);
     expect(peeking(pane.cover)).toBe(true);
     expect(getComputedStyle(pane.body).filter).toBe("none");
 
     release();
     expect(peeking(pane.cover)).toBe(false);
     expect(getComputedStyle(pane.body).filter).toContain("blur");
+  });
+
+  it("never uncovers on a short click", () => {
+    using pane = setup({ broadcast: true });
+    press(pane.inner);
+    vi.advanceTimersByTime(100);
+    expect(peeking(pane.cover)).toBe(false);
+    release();
+    vi.advanceTimersByTime(500);
+    expect(peeking(pane.cover)).toBe(false);
+  });
+
+  it("ignores ctrl-presses and presses on a content cover's header", () => {
+    using pane = setup({ broadcast: true, cover: "content" });
+    press(pane.inner, { ctrlKey: true });
+    vi.advanceTimersByTime(300);
+    expect(peeking(pane.cover)).toBe(false);
+    hold(pane.header);
+    expect(peeking(pane.cover)).toBe(false);
+    hold(pane.inner);
+    expect(peeking(pane.cover)).toBe(true);
   });
 
   it("keeps the header of a content cover sharp", () => {
@@ -77,13 +105,13 @@ describe("mochaBroadcastPeek", () => {
 
   it("ignores presses outside a cover and stops listening when Broadcast turns off", () => {
     using pane = setup({ broadcast: true });
-    press(document.body);
+    hold(document.body);
     expect(peeking(pane.cover)).toBe(false);
 
-    press(pane.inner);
+    hold(pane.inner);
     setMochaBroadcast(false);
     expect(peeking(pane.cover)).toBe(false);
-    press(pane.inner);
+    hold(pane.inner);
     expect(peeking(pane.cover)).toBe(false);
   });
 });

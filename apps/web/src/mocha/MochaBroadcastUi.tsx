@@ -69,7 +69,7 @@ export function MochaBroadcastSettings() {
     <SettingsSection id="mocha-broadcast" title={gt`Mocha`}>
       <SettingsRow
         title={gt`Broadcast mode`}
-        description={gt`Masks emails, IP addresses, API keys, and home paths in chat messages, and blurs mail, machine names, and quota or billing numbers. Terminal and diffs are blurred; hold to peek.`}
+        description={gt`Masks emails, IP addresses, API keys, and home paths in chat messages, and blurs mail, machine names, and quota or billing numbers. The terminal and diff panels are blurred (hold to peek). Command output in chat, pull request diffs and files are not covered.`}
         control={
           <div className="flex items-center gap-2.5">
             <Kbd variant="outline">{formatKeySpec(bindings.toggleBroadcast, isMac)}</Kbd>

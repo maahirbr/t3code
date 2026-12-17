@@ -29,6 +29,7 @@ import { getVirtualizedScrollFadeClassName } from "./ui/scroll-area";
 import { ProjectPinButton } from "./ProjectPinButton";
 import { SearchMatchHintLine, ThreadSearchMatchExcerpt } from "./ThreadSearchMatch";
 import { PickerRowContent } from "./ui/picker-row-content";
+import { MochaBroadcastText } from "../mocha/MochaBroadcastUi"; // mocha-layer: broadcast
 
 interface CommandPaletteResultsProps {
   emptyStateMessage?: string;
@@ -246,7 +247,8 @@ function CommandPaletteResultContent({
             className="truncate"
             dir={typeof title === "string" ? textDirection(title) : undefined}
           >
-            {title}
+            {/* mocha-layer: broadcast */}
+            {typeof title === "string" ? <MochaBroadcastText text={title} /> : title}
           </span>
           {inlineDescription ? (
             <span className="min-w-0 max-w-[45%] shrink-0 truncate text-muted-foreground/70 text-xs">
