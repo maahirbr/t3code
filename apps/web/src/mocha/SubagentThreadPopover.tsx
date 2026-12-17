@@ -9,7 +9,7 @@ import {
   type ThreadListStatus,
 } from "@t3tools/client-runtime/state/thread-status";
 import type { ScopedThreadRef } from "@t3tools/contracts";
-import { useNavigate, useParams } from "@tanstack/react-router";
+import { useParams } from "@tanstack/react-router";
 import * as DateTime from "effect/DateTime";
 import { Atom } from "effect/reactivity";
 import { useGT } from "gt-react";
@@ -22,7 +22,6 @@ import { useDescendantSubagentShells, useQuietThreadProjection } from "../state/
 import { orchestrationEnvironment } from "../state/orchestration";
 import { useEnvironmentQuery } from "../state/query";
 import { environmentThreadShells } from "../state/threads";
-import { revealThreadPopout } from "../threadPopoutStore";
 import { SIM_FAILED_HUE } from "./simThreadStatus.logic";
 import {
   compactAgeLabel,
@@ -35,6 +34,7 @@ import {
   type SubagentSummary,
 } from "./subagentPopover.logic";
 import { MochaBroadcastText } from "./MochaBroadcastUi";
+import { useOpenMochaThread } from "./useMochaHomeThreads";
 
 // The chip sits inside the row button and the branch inside the sortable row item: without
 // these, a click opens the parent thread and a press starts a row drag.
@@ -214,19 +214,13 @@ function SubagentRowBranch(props: SubagentRowProps & { id: string }) {
   const { summary, loadingIdle } = useSubagentSummary(props, true);
   const [showHidden, setShowHidden] = useState(false);
   const activeThreadId = useParams({ strict: false }).threadId ?? null;
-  const navigate = useNavigate();
+  const openThread = useOpenMochaThread();
   const gt = useGT();
   if (summary === null) return null;
   const slice = sliceSubagents(summary.children, showHidden);
 
-  const openChild = (child: SubagentChildEntry) => {
-    if (revealThreadPopout({ environmentId: child.environmentId, threadId: child.threadId }))
-      return;
-    void navigate({
-      to: "/$environmentId/$threadId",
-      params: { environmentId: child.environmentId, threadId: child.threadId },
-    });
-  };
+  const openChild = (child: SubagentChildEntry) =>
+    openThread({ environmentId: child.environmentId, threadId: child.threadId });
   const overflowLabel =
     slice.overflow === "previous"
       ? showHidden

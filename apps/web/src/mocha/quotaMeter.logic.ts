@@ -45,15 +45,7 @@ export interface QuotaLane {
   readonly resetLabel: string | null;
 }
 
-export interface QuotaDetailRow {
-  readonly key: string;
-  readonly model: QuotaModelKey;
-  readonly sublabel: string | null;
-  readonly color: string;
-  readonly usedPercent: number;
-  readonly exhausted: boolean;
-  readonly resetsAt: number | null;
-  readonly resetLabel: string | null;
+export interface QuotaDetailRow extends QuotaLane {
   readonly exhaustsAt: number | null;
   readonly pinned: boolean;
 }
