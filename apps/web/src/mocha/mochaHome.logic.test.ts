@@ -32,7 +32,7 @@ import {
   type MochaHomeThread,
 } from "./mochaHome.logic";
 import type { QuotaLane } from "./quotaMeter.logic";
-import { SIM_FAILED_HUE, SIM_MODEL_HUES } from "./simThreadStatus.logic";
+import { FAILED_HUE, MODEL_HUES } from "./threadStatusMark.logic";
 
 const NOW = new Date(2026, 11, 14, 21, 0).getTime();
 const minutesAgo = (minutes: number) => new Date(NOW - minutes * 60_000).toISOString();
@@ -151,8 +151,8 @@ describe("deriveNeedsYou", () => {
       NOW,
       "urgent",
     );
-    expect(failed?.hue).toBe(SIM_FAILED_HUE);
-    expect(input?.hue).toBe(SIM_MODEL_HUES.neon);
+    expect(failed?.hue).toBe(FAILED_HUE);
+    expect(input?.hue).toBe(MODEL_HUES.neon);
   });
 });
 
@@ -182,7 +182,7 @@ describe("deriveReadyToReview", () => {
       ["new", 5],
       ["old", 50],
     ]);
-    expect(items[0]?.hue).toBe(SIM_MODEL_HUES.neon);
+    expect(items[0]?.hue).toBe(MODEL_HUES.neon);
   });
 });
 
@@ -202,7 +202,7 @@ describe("deriveRunning", () => {
       ["d", 12],
       ["a", 5],
     ]);
-    expect(items[1]?.hue).toBe(SIM_MODEL_HUES.opus);
+    expect(items[1]?.hue).toBe(MODEL_HUES.opus);
   });
 
   it("keeps a lane inside the track and stable for the same thread", () => {
@@ -262,14 +262,14 @@ describe("deriveResetReadouts", () => {
     ).toEqual([
       {
         name: "Neon",
-        hue: SIM_MODEL_HUES.neon,
+        hue: MODEL_HUES.neon,
         exhausted: false,
         usedPercent: 40,
         resetLabel: "14:00",
       },
       {
         name: "Fable",
-        hue: SIM_MODEL_HUES.fable,
+        hue: MODEL_HUES.fable,
         exhausted: true,
         usedPercent: 40,
         resetLabel: "17 Dec 11:30",

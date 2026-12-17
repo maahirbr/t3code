@@ -1,4 +1,4 @@
-import "./mochaSim.css";
+import "./mochaLook.css";
 
 import { describe, expect, it, vi } from "vite-plus/test";
 

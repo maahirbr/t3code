@@ -81,11 +81,7 @@ import {
 import { formatForecastTime } from "./quotaForecast.logic";
 import { deriveQuotaMeterSnapshot, formatQuotaReset } from "./quotaMeter.logic";
 import { newRunAtResetTaskId, runAtResetSchedule, type QueuedLaunch } from "./runAtReset.logic";
-import {
-  resolveSimModelFamily,
-  SIM_MODEL_HUES,
-  type SimModelFamily,
-} from "./simThreadStatus.logic";
+import { resolveModelFamily, MODEL_HUES, type ModelFamily } from "./threadStatusMark.logic";
 import { useMochaBroadcast, useMochaBroadcastText } from "./mochaBroadcast";
 import { failureMessage } from "./needsYouShared";
 
@@ -110,13 +106,13 @@ const CHEAPER_NAMES: Record<CheaperTier, string> = { sonnet: "Sonnet", haiku: "H
 const LAUNCH_BUTTON =
   "h-7 cursor-pointer rounded-(--control-radius) bg-primary text-primary-foreground outline-none transition-opacity duration-200 hover:opacity-90 focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring";
 
-function ModelSquare({ family }: { readonly family: SimModelFamily }) {
+function ModelSquare({ family }: { readonly family: ModelFamily }) {
   if (family === "unknown") return null;
   return (
     <span
       aria-hidden
       className="size-2 shrink-0 rounded-xs"
-      style={{ backgroundColor: SIM_MODEL_HUES[family] }}
+      style={{ backgroundColor: MODEL_HUES[family] }}
     />
   );
 }
@@ -297,7 +293,7 @@ export function MochaQuickLaunch({
     .filter((entry) => entry.enabled && entry.isAvailable)
     .flatMap((entry) =>
       entry.models.map((model) => {
-        const family = resolveSimModelFamily(model.slug, entry.instanceId);
+        const family = resolveModelFamily(model.slug, entry.instanceId);
         const badge = quotaBadge(family, readouts);
         const shortName = model.shortName ?? model.name;
         return {

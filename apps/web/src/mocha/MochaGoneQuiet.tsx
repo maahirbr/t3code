@@ -20,7 +20,7 @@ import {
   MOCHA_SECTION,
   MochaSectionLabel,
 } from "./MochaSectionLabel";
-import { resolveSimModelHue } from "./simThreadStatus.logic";
+import { resolveModelHue } from "./threadStatusMark.logic";
 
 const NO_SNOOZES: GoneQuietSnoozes = {};
 
@@ -53,7 +53,7 @@ export function MochaGoneQuiet(props: {
             <i
               aria-hidden
               className="size-2 self-center rounded-xs"
-              style={{ backgroundColor: resolveSimModelHue(thread.family) }}
+              style={{ backgroundColor: resolveModelHue(thread.family) }}
             />
             <span className="min-w-0 truncate text-sm text-foreground">
               <MochaBroadcastText text={thread.title} />

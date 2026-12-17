@@ -83,7 +83,7 @@ import {
 import { MochaToday } from "./MochaToday";
 import { MochaWeeklyReceipt } from "./MochaWeeklyReceipt";
 import { deriveQuotaMeterSnapshot } from "./quotaMeter.logic";
-import { SimFloorPlan, type SimFloorPlanSpec } from "./SimFloorPlan";
+import { FloorPlan, type FloorPlanSpec } from "./FloorPlan";
 import { clearThreadMute, setThreadMute } from "./threadMute";
 import { useMochaHomeThreads, useOpenMochaThread } from "./useMochaHomeThreads";
 import { VaultInboxPanel } from "./VaultInboxPanel";
@@ -101,7 +101,7 @@ const WIDE_GUTTER = 88;
  * One room drawn 12px outside the desk, with corridors that leave through the gutters. Every line
  * stays outside the text column at any size; narrow windows keep the room alone.
  */
-function homePlan(w: number, h: number): SimFloorPlanSpec {
+function homePlan(w: number, h: number): FloorPlanSpec {
   const gutter = Math.max(0, (w - DESK_WIDTH) / 2) + DESK_PADDING;
   const left = gutter - PLAN_OFFSET;
   const right = w - left;
@@ -748,7 +748,7 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
 
           <div className="scrollbar-gutter-both min-h-0 flex-1 overflow-y-auto">
             <div className="relative isolate min-h-full">
-              <SimFloorPlan plan={homePlan} />
+              <FloorPlan plan={homePlan} />
               <div
                 className={cn(
                   "mx-auto grid max-w-6xl grid-cols-1 gap-x-8 gap-y-(--mocha-space-section) px-6 pt-6 pb-12",

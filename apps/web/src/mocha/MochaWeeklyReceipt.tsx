@@ -17,7 +17,7 @@ import {
   MOCHA_SECTION_HEADER,
   MochaSectionLabel,
 } from "./MochaSectionLabel";
-import { resolveSimModelHue } from "./simThreadStatus.logic";
+import { resolveModelHue } from "./threadStatusMark.logic";
 import { olderReceiptThreadsAtom } from "./useAgentActivity";
 import { useMochaHomeThreads } from "./useMochaHomeThreads";
 import { useWindowCost } from "./useMonthCost";
@@ -114,7 +114,7 @@ function Receipt(props: {
                   <i
                     aria-hidden
                     className="size-1.5 rounded-xs"
-                    style={{ backgroundColor: resolveSimModelHue(family) }}
+                    style={{ backgroundColor: resolveModelHue(family) }}
                   />
                   {`${modelLabel({ family, model: gt`Other` })} ${threads}`}
                 </span>

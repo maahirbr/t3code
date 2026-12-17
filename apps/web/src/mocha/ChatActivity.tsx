@@ -8,17 +8,17 @@ import { useEffect, useRef } from "react";
 import { cn } from "~/lib/utils";
 import { readMochaLook, useMochaLook } from "./mochaLook";
 import {
-  isSimHeaderTraceVisible,
-  resolveSimHeaderTraceEvent,
+  isHeaderTraceVisible,
+  resolveHeaderTraceEvent,
   subscribeMochaComposerSend,
-} from "./simChatActivity.logic";
-import { resolveSimModelFamily, resolveSimModelHue } from "./simThreadStatus.logic";
+} from "./chatActivity.logic";
+import { resolveModelFamily, resolveModelHue } from "./threadStatusMark.logic";
 
 const prefersReducedMotion = () =>
   typeof window === "undefined" || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** Tactile comet sweep + perimeter flash on send across both Mocha and T3 looks; zero idle work. */
-export function SimComposerSendPulse() {
+export function ComposerSendPulse() {
   const look = useMochaLook();
   const barRef = useRef<HTMLSpanElement>(null);
   const ringRef = useRef<HTMLSpanElement>(null);
@@ -78,13 +78,13 @@ type HeaderTraceThread = ThreadListStatusInput & {
  * Quiet chat header trace in Mocha mode: one sweep on run start, a 1px resting hairline while
  * running, and a brief fade on completion instead of a continuous animation.
  */
-export function SimChatHeaderTrace({ thread }: { readonly thread: HeaderTraceThread | null }) {
+export function ChatHeaderTrace({ thread }: { readonly thread: HeaderTraceThread | null }) {
   const look = useMochaLook();
   const status = thread ? resolveThreadListStatus(thread) : null;
   const threadId = thread?.id ?? thread?.modelSelection.instanceId ?? null;
   const hue = thread
-    ? resolveSimModelHue(
-        resolveSimModelFamily(
+    ? resolveModelHue(
+        resolveModelFamily(
           thread.modelSelection.model,
           thread.runtime?.providerInstanceId ?? thread.modelSelection.instanceId,
         ),
@@ -104,7 +104,7 @@ export function SimChatHeaderTrace({ thread }: { readonly thread: HeaderTraceThr
     const prev = prevRef.current;
     prevRef.current = { id: threadId, status };
     if (look !== "sim" || !threadId || prev.id !== threadId || prefersReducedMotion()) return;
-    const event = resolveSimHeaderTraceEvent(prev.status, status);
+    const event = resolveHeaderTraceEvent(prev.status, status);
     if (event === "start") {
       const sweep = sweepRef.current;
       if (!sweep) return;
@@ -136,7 +136,7 @@ export function SimChatHeaderTrace({ thread }: { readonly thread: HeaderTraceThr
   );
 
   if (look !== "sim" || !thread) return null;
-  const visible = isSimHeaderTraceVisible(look, status);
+  const visible = isHeaderTraceVisible(look, status);
   return (
     <span
       aria-hidden

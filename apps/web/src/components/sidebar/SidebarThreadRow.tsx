@@ -144,7 +144,7 @@ import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { MutedThreadGlyph } from "../../mocha/MutedThreadGlyph"; // mocha-layer: mute
 import { useMochaLook } from "../../mocha/mochaLook"; // mocha-layer: sim-look
 import { useMochaFocus } from "../../mocha/mochaFocus"; // mocha-layer: focus
-import { SimThreadStatus } from "../../mocha/SimThreadStatus"; // mocha-layer: sim-look
+import { ThreadStatusMark } from "../../mocha/ThreadStatusMark"; // mocha-layer: sim-look
 import { playSettleTick } from "../../mocha/settleTick"; // mocha-layer: settle-tick
 import { useSubagentRowDropdown } from "../../mocha/SubagentThreadPopover"; // mocha-layer: subagents
 import {
@@ -1045,9 +1045,9 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
   const mochaLook = useMochaLook();
   const mochaFocus = useMochaFocus(); // mocha-layer: focus
   // Sim rows lead with the mark, so the trailing status keeps only the connection icon.
-  const simMark =
+  const statusMark =
     mochaLook === "sim" ? (
-      <SimThreadStatus
+      <ThreadStatusMark
         threadRef={threadRef}
         status={status}
         isUnread={isUnread}
@@ -1056,7 +1056,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
       />
     ) : null;
   const statusIcon = (icon: keyof typeof TOP_STATUS_ICONS, className: string) =>
-    (simMark !== null && icon !== "connection") || (mochaFocus && icon === "done") ? null : (
+    (statusMark !== null && icon !== "connection") || (mochaFocus && icon === "done") ? null : (
       <TopStatusIcon icon={icon} className={className} />
     );
 
@@ -1870,7 +1870,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
         >
           {/* `contents` keeps one-line rows a single flex row. */}
           <div className={multiline ? "flex h-6 min-w-0 items-center gap-2.5" : "contents"}>
-            {simMark /* mocha-layer: sim-look */}
+            {statusMark /* mocha-layer: sim-look */}
             {inFolder ? null : (
               <span
                 className={cn(
@@ -2150,7 +2150,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                 LINE_BADGE_ROOM_CLASS_NAME,
               )}
             >
-              {simMark /* mocha-layer: sim-look */}
+              {statusMark /* mocha-layer: sim-look */}
               {draftIndicator}
               {renderLine("top", topTokens.slice(0, leadingTopTokens))}
               {/* Left of the status slot, the pin would slide when hover swaps the

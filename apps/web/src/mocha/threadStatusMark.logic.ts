@@ -3,29 +3,29 @@ import type { ThreadListStatus } from "@t3tools/client-runtime/state/thread-stat
 import type { ThreadMuteLevel } from "./threadMute";
 
 /** Hue = model (Taste rule 3). Unknown models stay neutral so colour never lies. */
-export const SIM_MODEL_HUES = {
+export const MODEL_HUES = {
   fable: "#fb58e2",
   neon: "#30c3f8",
   sonnet: "#ffd200",
   opus: "#14e900",
 } as const;
 
-export const SIM_NEUTRAL_HUE = "rgba(242,242,242,.35)";
-export const SIM_FAILED_HUE = "#f2423c";
+export const MODEL_NEUTRAL_HUE = "rgba(242,242,242,.35)";
+export const FAILED_HUE = "#f2423c";
 
-export type SimModelFamily = keyof typeof SIM_MODEL_HUES | "unknown";
+export type ModelFamily = keyof typeof MODEL_HUES | "unknown";
 
 /** Matched in order: a slug like `gemini-4-neon` or an Antigravity instance reads as Neon. */
-const FAMILY_PATTERNS: ReadonlyArray<readonly [SimModelFamily, RegExp]> = [
+const FAMILY_PATTERNS: ReadonlyArray<readonly [ModelFamily, RegExp]> = [
   ["fable", /fable/],
   ["opus", /opus/],
   ["sonnet", /sonnet/],
   ["neon", /neon|gemini|antigravity/],
 ];
 
-export function resolveSimModelFamily(
+export function resolveModelFamily(
   ...identifiers: ReadonlyArray<string | null | undefined>
-): SimModelFamily {
+): ModelFamily {
   const haystack = identifiers
     .filter((value) => typeof value === "string")
     .join(" ")
@@ -36,14 +36,14 @@ export function resolveSimModelFamily(
   return "unknown";
 }
 
-export function resolveSimModelHue(family: SimModelFamily): string {
-  return family === "unknown" ? SIM_NEUTRAL_HUE : SIM_MODEL_HUES[family];
+export function resolveModelHue(family: ModelFamily): string {
+  return family === "unknown" ? MODEL_NEUTRAL_HUE : MODEL_HUES[family];
 }
 
 /** Form = state: solid needs you, ticker working, outline done, grey outline muted. */
-export type SimStatusForm = "need" | "working" | "done" | "muted";
+export type StatusMarkForm = "need" | "working" | "done" | "muted";
 
-export interface SimStatusInput {
+export interface StatusMarkInput {
   readonly status: ThreadListStatus;
   readonly isUnread: boolean;
   readonly isWoke: boolean;
@@ -59,8 +59,8 @@ const NEEDS_YOU: ReadonlySet<ThreadListStatus> = new Set([
 ]);
 
 /** Every row gets a form: anything not needing you or running reads as a settled outline. */
-export function resolveSimStatusForm(input: SimStatusInput): SimStatusForm {
-  const base: SimStatusForm =
+export function resolveStatusMarkForm(input: StatusMarkInput): StatusMarkForm {
+  const base: StatusMarkForm =
     NEEDS_YOU.has(input.status) || input.isWoke
       ? "need"
       : input.status === "preparing" || input.status === "working"
@@ -72,7 +72,7 @@ export function resolveSimStatusForm(input: SimStatusInput): SimStatusForm {
   return "muted";
 }
 
-export function resolveSimStatusHue(form: SimStatusForm, status: ThreadListStatus, hue: string) {
+export function resolveStatusMarkHue(form: StatusMarkForm, status: ThreadListStatus, hue: string) {
   if (form === "muted") return null;
-  return status === "failed" ? SIM_FAILED_HUE : hue;
+  return status === "failed" ? FAILED_HUE : hue;
 }

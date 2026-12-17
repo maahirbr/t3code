@@ -22,11 +22,11 @@ import { isLatestRunSettled } from "../session-logic";
 import { needsYouCost, type NeedsYouCost } from "./mochaDecision.logic";
 import type { QuotaLane } from "./quotaMeter.logic";
 import {
-  resolveSimModelFamily,
-  resolveSimModelHue,
-  SIM_FAILED_HUE,
-  type SimModelFamily,
-} from "./simThreadStatus.logic";
+  resolveModelFamily,
+  resolveModelHue,
+  FAILED_HUE,
+  type ModelFamily,
+} from "./threadStatusMark.logic";
 import type { ThreadMuteLevel } from "./threadMute";
 import { isSameLocalDay, minutesBetween, parseIsoMs } from "./localTime.logic";
 
@@ -45,7 +45,7 @@ export interface MochaHomeThread {
   readonly status: ThreadListStatus;
   readonly muteLevel: ThreadMuteLevel | null;
   readonly model: string;
-  readonly family: SimModelFamily;
+  readonly family: ModelFamily;
   readonly runtimeMode: EnvironmentThreadShell["runtimeMode"];
   readonly interactionMode: EnvironmentThreadShell["interactionMode"];
   /** When the thread started to wait on a person, or last changed. */
@@ -127,7 +127,7 @@ export function toMochaHomeThread(
     status: resolveThreadListRowStatus(shell),
     muteLevel,
     model: shell.modelSelection.model,
-    family: resolveSimModelFamily(
+    family: resolveModelFamily(
       shell.modelSelection.model,
       shell.modelSelection.instanceId,
       shell.runtime?.providerInstanceId,
@@ -229,7 +229,7 @@ export function isRunning(thread: Pick<MochaHomeThread, "status">): boolean {
   return RUNNING.has(thread.status);
 }
 
-const FAMILY_NAMES: Record<SimModelFamily, string | null> = {
+const FAMILY_NAMES: Record<ModelFamily, string | null> = {
   fable: "Fable",
   neon: "Neon",
   sonnet: "Sonnet",
@@ -268,7 +268,7 @@ export function quotaStatesKey(readouts: ReadonlyArray<ResetReadout>): string {
 }
 
 /** `ok` or `out` for a model with a quota lane (Neon, Fable), null for the rest. */
-export function quotaState(family: SimModelFamily, quotaKey: string): "ok" | "out" | null {
+export function quotaState(family: ModelFamily, quotaKey: string): "ok" | "out" | null {
   const name = family === "neon" ? "Neon" : family === "fable" ? "Fable" : null;
   const entry = quotaKey.split(",").find((part) => name !== null && part.startsWith(`${name}:`));
   return entry === undefined ? null : entry.endsWith(":out") ? "out" : "ok";
@@ -297,9 +297,7 @@ export function deriveNeedsYou(
           kind,
           waitingMinutes,
           hue:
-            kind === "failed" || kind === "limited"
-              ? SIM_FAILED_HUE
-              : resolveSimModelHue(thread.family),
+            kind === "failed" || kind === "limited" ? FAILED_HUE : resolveModelHue(thread.family),
           cost: needsYouCost({ kind, waitingMinutes, thread }, quotaState(thread.family, quotaKey)),
         },
       ];
@@ -346,7 +344,7 @@ export function deriveReadyToReview(
     .map((thread) => ({
       thread,
       finishedMinutes: minutesSince(thread.runCompletedAt, now),
-      hue: resolveSimModelHue(thread.family),
+      hue: resolveModelHue(thread.family),
     }))
     .toSorted(
       (a, b) =>
@@ -391,7 +389,7 @@ export function deriveRunning(
       return {
         thread,
         elapsedMinutes,
-        hue: resolveSimModelHue(thread.family),
+        hue: resolveModelHue(thread.family),
         ...runningLane(thread.key, elapsedMinutes),
       };
     })
@@ -420,7 +418,7 @@ export function deriveMomentum(threads: ReadonlyArray<MochaHomeThread>, now: num
   const open: MomentumSquare[] = [];
   for (const thread of threads) {
     if (thread.muteLevel === "all") continue;
-    const hue = resolveSimModelHue(thread.family);
+    const hue = resolveModelHue(thread.family);
     if (isRunning(thread)) {
       open.push({ key: thread.key, form: "running", hue });
       continue;
@@ -433,7 +431,7 @@ export function deriveMomentum(threads: ReadonlyArray<MochaHomeThread>, now: num
       open.push({
         key: thread.key,
         form: "need",
-        hue: thread.status === "failed" || thread.status === "limited" ? SIM_FAILED_HUE : hue,
+        hue: thread.status === "failed" || thread.status === "limited" ? FAILED_HUE : hue,
       });
     } else if (isSameLocalDay(parseIsoMs(thread.runCompletedAt), now)) {
       closed.push({ key: thread.key, form: "done", hue });
@@ -462,8 +460,8 @@ export function deriveResetReadouts(lanes: ReadonlyArray<QuotaLane>): ReadonlyAr
   const readouts: ResetReadout[] = [];
   const neon = lanes.find((lane) => lane.model === "neon");
   const fable = lanes.find((lane) => lane.model === "fable" || lane.model === "claude");
-  if (neon) readouts.push({ name: "Neon", hue: resolveSimModelHue("neon"), ...pick(neon) });
-  if (fable) readouts.push({ name: "Fable", hue: resolveSimModelHue("fable"), ...pick(fable) });
+  if (neon) readouts.push({ name: "Neon", hue: resolveModelHue("neon"), ...pick(neon) });
+  if (fable) readouts.push({ name: "Fable", hue: resolveModelHue("fable"), ...pick(fable) });
   return readouts;
 }
 
@@ -477,7 +475,7 @@ function pick(lane: QuotaLane) {
 
 /** `42%` or `OUT` for the Neon and Fable lanes; other models carry no badge. */
 export function quotaBadge(
-  family: SimModelFamily,
+  family: ModelFamily,
   readouts: ReadonlyArray<ResetReadout>,
 ): string | null {
   const name = family === "neon" ? "Neon" : family === "fable" ? "Fable" : null;

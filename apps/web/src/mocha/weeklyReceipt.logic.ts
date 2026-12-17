@@ -1,7 +1,7 @@
 import type { AgentThread } from "./agentHeatmap.logic";
 import { localDay } from "./localTime.logic";
 import type { GithubFeed } from "./ambientGlance.logic";
-import type { SimModelFamily } from "./simThreadStatus.logic";
+import type { ModelFamily } from "./threadStatusMark.logic";
 
 export const RECEIPT_DISMISSED_STORAGE_KEY = "mocha:receipt-dismissed:v1";
 
@@ -67,7 +67,7 @@ export interface WeeklyReceipt {
   readonly settled: number | null;
   /** Threads that worked last week, per model, most first; null while unknown, like `settled`. */
   readonly models: ReadonlyArray<{
-    readonly family: SimModelFamily;
+    readonly family: ModelFamily;
     readonly threads: number;
   }> | null;
   readonly cost: number | null;
@@ -92,13 +92,13 @@ export function deriveWeeklyReceipt(input: ReceiptInput, week: ReceiptWeek): Wee
   if (input.active !== null) {
     // Can undercount: the client knows only a thread's creation and its latest run, so a thread
     // that ran last week and again since shows only the newer run.
-    const families = new Map<string, SimModelFamily>();
+    const families = new Map<string, ModelFamily>();
     for (const thread of input.active) {
       if (thread.activeAt.some((iso) => inWeek(Date.parse(iso)))) {
         families.set(thread.key, thread.family);
       }
     }
-    const counts = new Map<SimModelFamily, number>();
+    const counts = new Map<ModelFamily, number>();
     for (const family of families.values()) counts.set(family, (counts.get(family) ?? 0) + 1);
     models = [...counts]
       .map(([family, threads]) => ({ family, threads }))

@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 
-/** "sim" is the HEX × Sim skin in `mochaSim.css`; "t3" leaves T3's own look untouched. */
+/** "sim" is the HEX × Sim skin in `mochaLook.css`; "t3" leaves T3's own look untouched. */
 export type MochaLook = "sim" | "t3";
 
 const MOCHA_LOOK_STORAGE_KEY = "mocha:look:v1";

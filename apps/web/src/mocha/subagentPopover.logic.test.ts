@@ -2,7 +2,7 @@ import { EnvironmentId, ThreadId } from "@t3tools/contracts";
 import * as DateTime from "effect/DateTime";
 import { describe, expect, it } from "vite-plus/test";
 
-import { SIM_MODEL_HUES, SIM_NEUTRAL_HUE } from "./simThreadStatus.logic";
+import { MODEL_HUES, MODEL_NEUTRAL_HUE } from "./threadStatusMark.logic";
 import {
   compactAgeLabel,
   EMPTY_SUBAGENT_SUMMARY,
@@ -63,8 +63,8 @@ describe("summarizeSubagents", () => {
       child("a", "working", "2026-12-14T12:00:00Z", "claude-fable-5-2"),
       child("b", "ready", "2026-12-14T11:00:00Z", "gpt-6"),
     ]).children;
-    expect(fable).toMatchObject({ modelTag: "FABLE", hue: SIM_MODEL_HUES.fable });
-    expect(unknown).toMatchObject({ modelTag: null, hue: SIM_NEUTRAL_HUE });
+    expect(fable).toMatchObject({ modelTag: "FABLE", hue: MODEL_HUES.fable });
+    expect(unknown).toMatchObject({ modelTag: null, hue: MODEL_NEUTRAL_HUE });
   });
 });
 

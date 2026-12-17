@@ -3,18 +3,18 @@ import type { ScopedThreadRef } from "@t3tools/contracts";
 import type { CSSProperties } from "react";
 
 import {
-  resolveSimModelFamily,
-  resolveSimModelHue,
-  resolveSimStatusForm,
-  resolveSimStatusHue,
-} from "./simThreadStatus.logic";
+  resolveModelFamily,
+  resolveModelHue,
+  resolveStatusMarkForm,
+  resolveStatusMarkHue,
+} from "./threadStatusMark.logic";
 import { useThreadMute } from "./threadMute";
 
 /**
  * The Sim row mark: an 8px square in the model's hue whose form tells the state. A finished run
  * not yet opened adds the unread dot, since Sim never toasts it; a sound mute keeps the dot.
  */
-export function SimThreadStatus(props: {
+export function ThreadStatusMark(props: {
   threadRef: ScopedThreadRef;
   status: ThreadListStatus;
   isUnread: boolean;
@@ -22,16 +22,16 @@ export function SimThreadStatus(props: {
   modelIds: ReadonlyArray<string | null | undefined>;
 }) {
   const muteLevel = useThreadMute(props.threadRef);
-  const form = resolveSimStatusForm({
+  const form = resolveStatusMarkForm({
     status: props.status,
     isUnread: props.isUnread,
     isWoke: props.isWoke,
     muteLevel,
   });
-  const hue = resolveSimStatusHue(
+  const hue = resolveStatusMarkHue(
     form,
     props.status,
-    resolveSimModelHue(resolveSimModelFamily(...props.modelIds)),
+    resolveModelHue(resolveModelFamily(...props.modelIds)),
   );
   return (
     <span

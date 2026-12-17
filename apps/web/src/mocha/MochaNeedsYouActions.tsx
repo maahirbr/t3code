@@ -35,7 +35,7 @@ import {
   failureMessage,
   NEEDS_YOU_BUTTON,
   NEEDS_YOU_QUIET,
-  SIM_APPROVE,
+  APPROVE_STYLE,
   useCardKeys,
 } from "./needsYouShared";
 
@@ -277,7 +277,7 @@ export function useNeedsYouActions(props: {
                 "hover:opacity-90",
                 !sim && "bg-primary text-primary-foreground",
               )}
-              style={sim ? SIM_APPROVE : undefined}
+              style={sim ? APPROVE_STYLE : undefined}
             >
               {pickedOption ? (
                 <MochaBroadcastText text={pickedOption.label} />

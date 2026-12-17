@@ -4,19 +4,19 @@ import * as DateTime from "effect/DateTime";
 
 import { gridStart, type GridDay } from "./githubGrid.logic";
 import type { MochaHomeThread } from "./mochaHome.logic";
-import { resolveSimModelFamily, type SimModelFamily } from "./simThreadStatus.logic";
+import { resolveModelFamily, type ModelFamily } from "./threadStatusMark.logic";
 import { localDay } from "./localTime.logic";
 
 /** A thread as the heatmap counts it: its model, and every moment it is known to have worked. */
 export interface AgentThread {
   readonly key: string;
-  readonly family: SimModelFamily;
+  readonly family: ModelFamily;
   readonly activeAt: ReadonlyArray<string>;
 }
 
 export interface AgentDay extends GridDay {
   /** The model with the most threads that day. */
-  readonly family: SimModelFamily;
+  readonly family: ModelFamily;
 }
 
 export interface AgentActivity {
@@ -51,7 +51,7 @@ export function agentThreadOfShell(
 ): AgentThread {
   return {
     key: scopedThreadKey({ environmentId, threadId: shell.id }),
-    family: resolveSimModelFamily(
+    family: resolveModelFamily(
       shell.modelSelection.model,
       shell.modelSelection.instanceId,
       shell.providerInstanceId,
@@ -62,7 +62,7 @@ export function agentThreadOfShell(
   };
 }
 
-const FAMILY_ORDER: ReadonlyArray<SimModelFamily> = ["fable", "neon", "sonnet", "opus", "unknown"];
+const FAMILY_ORDER: ReadonlyArray<ModelFamily> = ["fable", "neon", "sonnet", "opus", "unknown"];
 
 /**
  * Threads per day. The client knows when a thread was created and when its latest run started and
@@ -73,7 +73,7 @@ export function deriveAgentActivity(
   today: string,
 ): AgentActivity {
   const first = gridStart(today);
-  const byDay = new Map<string, Map<SimModelFamily, number>>();
+  const byDay = new Map<string, Map<ModelFamily, number>>();
   const seen = new Set<string>();
   let threadCount = 0;
   for (const thread of threads) {
@@ -88,13 +88,13 @@ export function deriveAgentActivity(
     );
     if (days.size > 0) threadCount += 1;
     for (const day of days) {
-      const families = byDay.get(day) ?? new Map<SimModelFamily, number>();
+      const families = byDay.get(day) ?? new Map<ModelFamily, number>();
       families.set(thread.family, (families.get(thread.family) ?? 0) + 1);
       byDay.set(day, families);
     }
   }
   const days = [...byDay].map(([date, families]): AgentDay => {
-    const count = (family: SimModelFamily) => families.get(family) ?? 0;
+    const count = (family: ModelFamily) => families.get(family) ?? 0;
     return {
       date,
       count: [...families.values()].reduce((sum, value) => sum + value, 0),

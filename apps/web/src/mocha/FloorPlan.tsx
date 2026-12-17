@@ -8,7 +8,7 @@ import { useMochaLook } from "./mochaLook";
  * Fractions of the box: rooms are [x, y, w, h], paths are polylines, dots is one [x, y, w, h] zone,
  * markers are [x, y, label] blueprint ticks.
  */
-export interface SimFloorPlanSpec {
+export interface FloorPlanSpec {
   readonly rooms: ReadonlyArray<readonly [number, number, number, number]>;
   readonly paths: ReadonlyArray<ReadonlyArray<readonly [number, number]>>;
   readonly dots?: readonly [number, number, number, number];
@@ -73,13 +73,13 @@ function PlanLayer(props: {
  * The Sim floor plan: every room and corridor painted 1px larger in the line colour, then again in
  * the ground colour, so their union reads as one outline. Static: it redraws only on resize.
  */
-export function SimFloorPlan({
+export function FloorPlan({
   plan: planOrLayout,
   ground = "var(--background)",
   line: lineColor,
 }: {
   /** A function lays the plan out for the measured box, so it can follow the content's edges. */
-  readonly plan: SimFloorPlanSpec | ((w: number, h: number) => SimFloorPlanSpec);
+  readonly plan: FloorPlanSpec | ((w: number, h: number) => FloorPlanSpec);
   readonly ground?: string;
   readonly line?: string;
 }) {

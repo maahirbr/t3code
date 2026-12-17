@@ -29,16 +29,16 @@ import {
 } from "./mochaNotify.logic";
 import { MOCHA_ACTION, MOCHA_MONO_LABEL } from "./MochaSectionLabel";
 import { useNeedsYouApproval } from "./MochaNeedsYouActions";
-import { resolveSimModelHue } from "./simThreadStatus.logic";
+import { resolveModelHue } from "./threadStatusMark.logic";
 import { setThreadMute } from "./threadMute";
 import { useMochaHomeThreads } from "./useMochaHomeThreads";
-import { CARD_ARM_MS, SIM_APPROVE } from "./needsYouShared";
+import { CARD_ARM_MS, APPROVE_STYLE } from "./needsYouShared";
 
 const CARD =
   "relative block w-full min-w-0 rounded-(--control-radius) border border-border border-l-3 border-l-(--mocha-notify-hue) bg-popover px-(--mocha-space-body) py-(--mocha-space-row) text-start text-popover-foreground shadow-lg";
 
 function hueStyle(thread: MochaHomeThread): CSSProperties {
-  return { "--mocha-notify-hue": resolveSimModelHue(thread.family) } as CSSProperties;
+  return { "--mocha-notify-hue": resolveModelHue(thread.family) } as CSSProperties;
 }
 
 /**
@@ -235,7 +235,7 @@ function InterruptCard(props: { readonly item: MochaInterrupt; readonly thread: 
               MOCHA_ACTION,
               "hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50",
             )}
-            style={SIM_APPROVE}
+            style={APPROVE_STYLE}
           >
             {gt({ context: "verb, response to an approval request" })`Approve`}
           </button>

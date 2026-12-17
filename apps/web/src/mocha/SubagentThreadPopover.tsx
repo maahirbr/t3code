@@ -22,7 +22,7 @@ import { useDescendantSubagentShells, useQuietThreadProjection } from "../state/
 import { orchestrationEnvironment } from "../state/orchestration";
 import { useEnvironmentQuery } from "../state/query";
 import { environmentThreadShells } from "../state/threads";
-import { SIM_FAILED_HUE } from "./simThreadStatus.logic";
+import { FAILED_HUE } from "./threadStatusMark.logic";
 import {
   compactAgeLabel,
   mergeDescendantShells,
@@ -194,7 +194,7 @@ function SubagentRowTrigger(
         <span
           aria-hidden
           className={cn("size-1.5 shrink-0", lead.phase === "running" && "rounded-full")}
-          style={{ background: lead.status === "failed" ? SIM_FAILED_HUE : lead.hue }}
+          style={{ background: lead.status === "failed" ? FAILED_HUE : lead.hue }}
         />
       ) : null}
       <GitForkIcon aria-hidden className="size-3 shrink-0" />
@@ -290,7 +290,7 @@ function SubagentStatusSquare(props: { child: SubagentChildEntry }) {
   const { child } = props;
   const form =
     child.phase === "attention" ? "need" : child.phase === "running" ? "working" : "done";
-  const hue = child.status === "failed" ? SIM_FAILED_HUE : child.hue;
+  const hue = child.status === "failed" ? FAILED_HUE : child.hue;
   return (
     <span
       aria-hidden

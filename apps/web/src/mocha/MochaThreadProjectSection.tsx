@@ -21,10 +21,10 @@ import {
 import { MOCHA_MONO_LABEL } from "./MochaSectionLabel";
 import { MochaSettleNote } from "./MochaSettleNote";
 import {
-  resolveSimModelHue,
-  resolveSimStatusForm,
-  resolveSimStatusHue,
-} from "./simThreadStatus.logic";
+  resolveModelHue,
+  resolveStatusMarkForm,
+  resolveStatusMarkHue,
+} from "./threadStatusMark.logic";
 import { useMochaHomeThreads, useOpenMochaThread } from "./useMochaHomeThreads";
 import { MochaBroadcastText } from "./MochaBroadcastUi";
 
@@ -97,13 +97,13 @@ function MochaThreadProjectBody(props: {
       ) : (
         <ul className="flex flex-col gap-0.5">
           {peers.map((peer) => {
-            const form = resolveSimStatusForm({
+            const form = resolveStatusMarkForm({
               status: peer.status,
               isUnread: peer.readyForReview,
               isWoke: false,
               muteLevel: peer.muteLevel,
             });
-            const hue = resolveSimStatusHue(form, peer.status, resolveSimModelHue(peer.family));
+            const hue = resolveStatusMarkHue(form, peer.status, resolveModelHue(peer.family));
             return (
               <li key={peer.key}>
                 <button

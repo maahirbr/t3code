@@ -17,19 +17,14 @@ import {
   type MochaBrandVariant,
 } from "./mochaBrand";
 import { useMochaLook } from "./mochaLook";
-import { SIM_MODEL_HUES } from "./simThreadStatus.logic";
+import { MODEL_HUES } from "./threadStatusMark.logic";
 
 // Fable, Neon, Sonnet, Opus: the four model hues the sidebar rows already use.
-const HUES = [
-  SIM_MODEL_HUES.fable,
-  SIM_MODEL_HUES.neon,
-  SIM_MODEL_HUES.sonnet,
-  SIM_MODEL_HUES.opus,
-];
+const HUES = [MODEL_HUES.fable, MODEL_HUES.neon, MODEL_HUES.sonnet, MODEL_HUES.opus];
 // Marks the one live element of a mark; Opus green is the "running" hue elsewhere in Sim.
-const ACTIVE_HUE = SIM_MODEL_HUES.opus;
+const ACTIVE_HUE = MODEL_HUES.opus;
 // Marks the one pointing element (nose, dial pointer); Neon blue, never a state.
-const POINTER_HUE = SIM_MODEL_HUES.neon;
+const POINTER_HUE = MODEL_HUES.neon;
 const PRESETS = ["Mocha", "Desk", "Core", "Studio"] as const;
 
 // Toe squares arced over the pad: far-left, upper-left, upper-right, far-right.

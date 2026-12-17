@@ -7,11 +7,7 @@ import type {
 } from "@t3tools/contracts";
 import * as DateTime from "effect/DateTime";
 
-import {
-  resolveSimModelFamily,
-  resolveSimModelHue,
-  type SimModelFamily,
-} from "./simThreadStatus.logic";
+import { resolveModelFamily, resolveModelHue, type ModelFamily } from "./threadStatusMark.logic";
 import { minutesBetween } from "./localTime.logic";
 
 export interface SubagentChildInput {
@@ -33,7 +29,7 @@ export interface SubagentChildEntry {
   readonly status: ThreadListStatus;
   readonly phase: SubagentChildPhase;
   readonly updatedAtMs: number;
-  readonly family: SimModelFamily;
+  readonly family: ModelFamily;
   /** Short mono tag such as OPUS; null when the model family is unknown. */
   readonly modelTag: string | null;
   readonly hue: string;
@@ -81,7 +77,7 @@ export function summarizeSubagents(inputs: ReadonlyArray<SubagentChildInput>): S
   if (inputs.length === 0) return EMPTY_SUBAGENT_SUMMARY;
   const children = inputs
     .map((input): SubagentChildEntry => {
-      const family = resolveSimModelFamily(...input.modelIds);
+      const family = resolveModelFamily(...input.modelIds);
       const updatedAtMs = Date.parse(input.updatedAt);
       return {
         environmentId: input.environmentId,
@@ -92,7 +88,7 @@ export function summarizeSubagents(inputs: ReadonlyArray<SubagentChildInput>): S
         updatedAtMs: Number.isNaN(updatedAtMs) ? 0 : updatedAtMs,
         family,
         modelTag: family === "unknown" ? null : family.toUpperCase(),
-        hue: resolveSimModelHue(family),
+        hue: resolveModelHue(family),
       };
     })
     .toSorted(

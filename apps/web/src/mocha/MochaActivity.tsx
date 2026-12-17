@@ -19,7 +19,7 @@ import {
   MOCHA_SECTION_HEADER,
   MochaSectionLabel,
 } from "./MochaSectionLabel";
-import { resolveSimModelHue, type SimModelFamily } from "./simThreadStatus.logic";
+import { resolveModelHue, type ModelFamily } from "./threadStatusMark.logic";
 import { useAgentActivity } from "./useAgentActivity";
 
 const VIEWS = ["github", "agents"] as const;
@@ -111,7 +111,7 @@ function AgentPanel(panel: PanelProps) {
   const { today, activity } = useAgentActivity();
   if (panel.toggle === null && activity.threadCount === 0) return null;
   const families = new Map(activity.days.map((day) => [day.date, day.family]));
-  const familyOf = (cell: GridCell): SimModelFamily => families.get(cell.date) ?? "unknown";
+  const familyOf = (cell: GridCell): ModelFamily => families.get(cell.date) ?? "unknown";
   const total = (count: number) =>
     gt`${plural(
       { count },
@@ -127,7 +127,7 @@ function AgentPanel(panel: PanelProps) {
       total={total(activity.threadCount)}
       hue={(cell) => {
         const family = familyOf(cell);
-        return family === "unknown" ? NEUTRAL_HUE : resolveSimModelHue(family);
+        return family === "unknown" ? NEUTRAL_HUE : resolveModelHue(family);
       }}
       describe={(cell) =>
         [

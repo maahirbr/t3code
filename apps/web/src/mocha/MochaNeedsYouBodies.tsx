@@ -41,7 +41,7 @@ import {
   NEEDS_YOU_FIELD,
   NEEDS_YOU_INPUT,
   NEEDS_YOU_QUIET,
-  SIM_APPROVE,
+  APPROVE_STYLE,
   useCardKeys,
 } from "./needsYouShared";
 
@@ -66,7 +66,7 @@ function PrimaryButton(props: {
         "hover:opacity-90",
         !sim && "bg-primary text-primary-foreground",
       )}
-      style={sim ? SIM_APPROVE : undefined}
+      style={sim ? APPROVE_STYLE : undefined}
     >
       {props.label}
     </button>
