@@ -144,36 +144,56 @@ const updatedAtMs = (candidate: ChatRouteCandidate) => {
   return Number.isFinite(at) ? at : 0;
 };
 
-/** Pick the open Chat thread a prompt most likely continues, or ask for a new one. */
-export function routeChatPrompt<T extends ChatRouteCandidate>(
+export interface ScoredChatCandidate<T extends ChatRouteCandidate> {
+  readonly thread: T;
+  readonly score: number;
+  readonly keywordHits: number;
+}
+
+/** Every candidate's local score, best first; ties go to the most recently updated thread. */
+export function scoreChatCandidates<T extends ChatRouteCandidate>(
   prompt: string,
   candidates: ReadonlyArray<T>,
-): ChatRoute<T> {
+): ReadonlyArray<ScoredChatCandidate<T>> {
   const promptStems = tokenizeChatText(prompt);
-  if (promptStems.size === 0 || candidates.length === 0) return { mode: "new" };
+  if (promptStems.size === 0) return [];
   const promptTopics = topicsForStems(promptStems);
+  return candidates
+    .map((thread) => {
+      const titleStems = tokenizeChatText(thread.title);
+      let keywordHits = 0;
+      for (const stem of titleStems) if (promptStems.has(stem)) keywordHits += 1;
+      let topicHits = 0;
+      for (const topic of topicsForStems(titleStems)) if (promptTopics.has(topic)) topicHits += 1;
+      return {
+        thread,
+        score: keywordHits * KEYWORD_WEIGHT + topicHits * TOPIC_WEIGHT,
+        keywordHits,
+      };
+    })
+    .toSorted((a, b) => b.score - a.score || updatedAtMs(b.thread) - updatedAtMs(a.thread));
+}
 
-  let best: { thread: T; score: number; keywordHits: number; at: number } | null = null;
-  for (const thread of candidates) {
-    const titleStems = tokenizeChatText(thread.title);
-    let keywordHits = 0;
-    for (const stem of titleStems) if (promptStems.has(stem)) keywordHits += 1;
-    let topicHits = 0;
-    for (const topic of topicsForStems(titleStems)) if (promptTopics.has(topic)) topicHits += 1;
-    const score = keywordHits * KEYWORD_WEIGHT + topicHits * TOPIC_WEIGHT;
-    const at = updatedAtMs(thread);
-    if (best === null || score > best.score || (score === best.score && at > best.at)) {
-      best = { thread, score, keywordHits, at };
-    }
-  }
-
-  if (best === null || best.score < CHAT_ROUTE_THRESHOLD) return { mode: "new" };
+/** The local pick from `scoreChatCandidates`: its best thread, or a new one below the threshold. */
+export function routeFromScores<T extends ChatRouteCandidate>(
+  scored: ReadonlyArray<ScoredChatCandidate<T>>,
+): ChatRoute<T> {
+  const best = scored[0];
+  if (best === undefined || best.score < CHAT_ROUTE_THRESHOLD) return { mode: "new" };
   return {
     mode: "continue",
     thread: best.thread,
     score: best.score,
     reason: best.keywordHits > 0 ? "keyword" : "topic",
   };
+}
+
+/** Pick the open Chat thread a prompt most likely continues, or ask for a new one. */
+export function routeChatPrompt<T extends ChatRouteCandidate>(
+  prompt: string,
+  candidates: ReadonlyArray<T>,
+): ChatRoute<T> {
+  return routeFromScores(scoreChatCandidates(prompt, candidates));
 }
 
 export type ChatRouteOutcome = "routed" | "overridden-to-new" | "new";
@@ -184,6 +204,8 @@ export interface ChatRouteLogEntry {
   readonly matchedThreadId: string | null;
   readonly matchedTitle: string | null;
   readonly outcome: ChatRouteOutcome;
+  /** Set when Jev made the pick the launch started from. */
+  readonly byJev?: true;
 }
 
 type RouteLogStorage = Pick<Storage, "getItem" | "setItem">;
@@ -215,6 +237,7 @@ export function recordChatRouteDecision(
     readonly matchedThreadId: string | null;
     readonly matchedTitle: string | null;
     readonly outcome: ChatRouteOutcome;
+    readonly byJev?: boolean;
   },
   options: { readonly storage?: RouteLogStorage | null; readonly now?: Date } = {},
 ): void {
@@ -229,6 +252,7 @@ export function recordChatRouteDecision(
         matchedThreadId: entry.matchedThreadId,
         matchedTitle: entry.matchedTitle,
         outcome: entry.outcome,
+        ...(entry.byJev ? { byJev: true as const } : {}),
       },
     ];
     storage.setItem(
