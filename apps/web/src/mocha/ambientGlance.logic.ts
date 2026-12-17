@@ -30,6 +30,15 @@ const Ci = Schema.Struct({
 });
 export type GlanceCi = typeof Ci.Type;
 
+const Release = Schema.Struct({
+  repo: Schema.String,
+  tag: Schema.String,
+  name: Schema.optional(Schema.String),
+  ts: Schema.String,
+  url: Schema.optional(Schema.String),
+});
+export type GlanceRelease = typeof Release.Type;
+
 const Mail = Schema.Struct({
   id: Schema.String,
   subject: Schema.String,
@@ -51,6 +60,7 @@ export type GlanceEvent = typeof CalendarEvent.Type;
 export interface GithubFeed {
   readonly pushes: readonly GlancePush[];
   readonly ci: readonly GlanceCi[];
+  readonly releases: readonly GlanceRelease[];
 }
 
 export interface WorkspaceFeed {
@@ -61,6 +71,7 @@ export interface WorkspaceFeed {
 const decoders = {
   push: Schema.decodeUnknownOption(Push),
   ci: Schema.decodeUnknownOption(Ci),
+  release: Schema.decodeUnknownOption(Release),
   mail: Schema.decodeUnknownOption(Mail),
   event: Schema.decodeUnknownOption(CalendarEvent),
 };
@@ -112,6 +123,9 @@ export function parseGithubFeed(contents: string | null): GithubFeed | null {
   return {
     pushes: decodeList(raw.pushes, decoders.push).map((item) => withSafeUrlField(item, "url")),
     ci: decodeList(raw.ci, decoders.ci).map((item) => withSafeUrlField(item, "url")),
+    releases: decodeList(raw.releases, decoders.release).map((item) =>
+      withSafeUrlField(item, "url"),
+    ),
   };
 }
 

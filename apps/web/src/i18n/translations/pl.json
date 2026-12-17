@@ -25068,5 +25068,27 @@
   "f706aecb14cff5d5": ["Wejście: ", ["tokens"], ", ", ["cached"], " z pamięci podręcznej"],
   "4dfea773d58f15a8": ["Wejście: ", ["tokens"]],
   "a9de1f058a7e1f55": ["Wyjście: ", ["tokens"]],
-  "46501b5e7850ab04": [["name"], " runs out ~", ["time"], ", ", ["gap"], " before reset"]
+  "46501b5e7850ab04": [["name"], " runs out ~", ["time"], ", ", ["gap"], " before reset"],
+  "5ae7fd1fc9c3f5a9": "System",
+  "4d76c55c33a91e34": ["Jeszcze ", ["count"]],
+  "6fb7709f4a31b1f6": [["workflow"], " – niepowodzenie · ", ["repo"]],
+  "ae5f44a511deba06": ["+ jeszcze ", ["count"], " z niepowodzeniem"],
+  "8fc275932bcb5c1a": ["Niewypchnięte: ", ["count"]],
+  "5905f82efb0bf135": ["Niezacommitowane: ", ["count"]],
+  "a366c49ca6e02988": [["closed"], " zamkn. · ", ["open"], " otw."],
+  "df96c4da55cd2f4c": [["workflow"], " – niepowodzenie"],
+  "84e33e49a50f4818": "Brak aktywnych projektów",
+  "afc4eddf6acf9806": [
+    [
+      "count",
+      "plural",
+      {
+        "few": [["count"], " aktywne projekty"],
+        "many": [["count"], " aktywnych projektów"],
+        "one": [["count"], " aktywny projekt"],
+        "other": [["count"], " aktywnego projektu"]
+      }
+    ]
+  ],
+  "a29147111fc8ab3b": "Zobacz przebieg"
 }

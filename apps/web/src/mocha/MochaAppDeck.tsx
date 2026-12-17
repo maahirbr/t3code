@@ -1,8 +1,11 @@
 import { AuthOrchestrationOperateScope } from "@t3tools/contracts";
 import { T, useGT } from "gt-react";
+import { ChevronDownIcon } from "lucide-react";
 import { useState } from "react";
 
 import { Input } from "../components/ui/input";
+import { Menu, MenuItem, MenuPopup, MenuTrigger } from "../components/ui/menu";
+import { Tooltip, TooltipPopup, TooltipTrigger } from "../components/ui/tooltip";
 import { useLocalStorage } from "../hooks/useLocalStorage";
 import { cn } from "../lib/utils";
 import { readLocalApi } from "../localApi";
@@ -19,7 +22,6 @@ import {
   type AppTile,
 } from "./mochaAppDeck.logic";
 import { MochaAppIcon } from "./MochaAppIcon";
-import { useMochaLook } from "./mochaLook";
 import {
   MOCHA_MONO_LABEL,
   MOCHA_SECTION,
@@ -30,12 +32,19 @@ import {
 const QUIET_BUTTON =
   "cursor-pointer rounded-sm outline-none transition-colors duration-200 hover:text-foreground focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring";
 
+/** Tiles that keep their own button; the rest sit in the menu. Deck order decides which. */
+const PINNED_TILES = 4;
+
+const TILE = "rounded border border-border bg-card text-muted-foreground";
+const TILE_BUTTON =
+  "flex h-8 cursor-pointer items-center outline-none transition-colors duration-200 hover:border-foreground/30 hover:text-foreground focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring";
+
 /** Right-rail launcher: Mac apps open on this machine's server host, links in the browser. */
 export function MochaAppDeck() {
   const gt = useGT();
-  const sim = useMochaLook() === "sim";
   const [stored, setStored] = useLocalStorage(APP_DECK_STORAGE_KEY, null, AppTilesSchema);
   const tiles = resolveAppTiles(stored);
+  const more = tiles.slice(PINNED_TILES);
   const environmentId = usePrimaryEnvironmentId();
   const canOperate = useEnvironmentScope(environmentId, AuthOrchestrationOperateScope);
   const openInEditor = useAtomCommand(shellEnvironment.openInEditor, { reportFailure: false });
@@ -119,48 +128,82 @@ export function MochaAppDeck() {
         </div>
       </div>
 
-      {tiles.length > 0 ? (
+      {tiles.length === 0 ? (
+        <p className="text-xs text-muted-foreground">
+          <T>No tiles. Edit to add one, or Reset.</T>
+        </p>
+      ) : editing ? (
         <ul className="grid grid-cols-2 gap-(--mocha-space-row)">
           {tiles.map((tile) => (
-            <li key={tile.id} className="relative min-w-0">
+            <li
+              key={tile.id}
+              className={cn(
+                MOCHA_MONO_LABEL,
+                TILE,
+                "flex h-8 min-w-0 items-center gap-(--mocha-space-row) pr-(--mocha-space-row) pl-(--mocha-space-body)",
+              )}
+            >
+              <MochaAppIcon tile={tile} />
+              <span className="min-w-0 flex-1 truncate text-foreground">{tile.label}</span>
               <button
                 type="button"
-                disabled={editing}
-                onClick={() => void launch(tile)}
-                aria-label={gt`Open ${{ name: tile.label }}`}
-                className={cn(
-                  MOCHA_MONO_LABEL,
-                  "flex h-8 w-full min-w-0 cursor-pointer items-center gap-(--mocha-space-row) rounded border border-border px-(--mocha-space-body) text-left text-foreground outline-none transition-colors duration-200 hover:border-foreground/30 focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring disabled:cursor-default disabled:hover:border-border",
-                  !sim && "bg-card",
-                )}
-                style={sim ? { backgroundColor: "#1b1b1b" } : undefined}
+                aria-label={gt`Remove ${{ name: tile.label }}`}
+                onClick={() => setStored(removeAppTile(tiles, tile.id))}
+                className={cn(QUIET_BUTTON, "h-5 px-1 hover:text-destructive")}
               >
-                <span className="text-muted-foreground">
-                  <MochaAppIcon tile={tile} />
-                </span>
-                <span className="min-w-0 truncate">{tile.label}</span>
+                ×
               </button>
-              {editing ? (
-                <button
-                  type="button"
-                  aria-label={gt`Remove ${{ name: tile.label }}`}
-                  onClick={() => setStored(removeAppTile(tiles, tile.id))}
-                  className={cn(
-                    MOCHA_MONO_LABEL,
-                    QUIET_BUTTON,
-                    "absolute inset-y-0 right-1.5 my-auto h-5 px-1 hover:text-destructive",
-                  )}
-                >
-                  ×
-                </button>
-              ) : null}
             </li>
           ))}
         </ul>
       ) : (
-        <p className="text-xs text-muted-foreground">
-          <T>No tiles. Edit to add one, or Reset.</T>
-        </p>
+        <div className="flex gap-(--mocha-space-row)">
+          {tiles.slice(0, PINNED_TILES).map((tile) => (
+            <Tooltip key={tile.id}>
+              <TooltipTrigger
+                render={
+                  <button
+                    type="button"
+                    onClick={() => void launch(tile)}
+                    aria-label={gt`Open ${{ name: tile.label }}`}
+                    className={cn(TILE, TILE_BUTTON, "w-10 shrink-0 justify-center")}
+                  />
+                }
+              >
+                <MochaAppIcon tile={tile} />
+              </TooltipTrigger>
+              <TooltipPopup>{tile.label}</TooltipPopup>
+            </Tooltip>
+          ))}
+          {more.length > 0 ? (
+            <Menu>
+              <MenuTrigger
+                render={
+                  <button
+                    type="button"
+                    className={cn(
+                      MOCHA_MONO_LABEL,
+                      TILE,
+                      TILE_BUTTON,
+                      "min-w-0 flex-1 justify-between gap-(--mocha-space-row) px-(--mocha-space-body)",
+                    )}
+                  />
+                }
+              >
+                <span className="truncate">{gt`${{ count: more.length }} more`}</span>
+                <ChevronDownIcon aria-hidden className="size-3.5 shrink-0" />
+              </MenuTrigger>
+              <MenuPopup align="end">
+                {more.map((tile) => (
+                  <MenuItem key={tile.id} onClick={() => void launch(tile)}>
+                    <MochaAppIcon tile={tile} />
+                    {tile.label}
+                  </MenuItem>
+                ))}
+              </MenuPopup>
+            </Menu>
+          ) : null}
+        </div>
       )}
 
       {editing ? (

@@ -5,14 +5,7 @@ import { isAtomCommandInterrupted } from "@t3tools/client-runtime/state/runtime"
 import { useNavigate } from "@tanstack/react-router";
 import * as Schema from "effect/Schema";
 import { T, useGT } from "gt-react";
-import {
-  useEffect,
-  useEffectEvent,
-  useRef,
-  useState,
-  type CSSProperties,
-  type ReactNode,
-} from "react";
+import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
 
 import { isCommandPaletteOpen } from "../commandPaletteBus";
 import { openSkillCandidates } from "../components/skillCandidates/skillCandidates.logic";
@@ -29,7 +22,6 @@ import { environmentPresentations } from "../state/presentation";
 import { MacJobsPanel } from "./MacJobsPanel";
 import { MochaAppDeck } from "./MochaAppDeck";
 import {
-  deriveMomentum,
   deriveNeedsYou,
   deriveReadyToReview,
   deriveResetReadouts,
@@ -45,7 +37,6 @@ import {
   type NeedsYouKind,
   type NeedsYouSort,
   type ReadyToReviewItem,
-  type RunningItem,
 } from "./mochaHome.logic";
 import {
   isMochaKeybindsOpen,
@@ -56,6 +47,7 @@ import {
 import { setMochaLook, useMochaLook } from "./mochaLook";
 import { MochaMailPeek } from "./MochaMailPeek";
 import { useNeedsYouActions } from "./MochaNeedsYouActions";
+import { MochaProjectCards, MochaReleaseBanner, useGithubFeed } from "./MochaProjects";
 import { MochaQuickLaunch } from "./MochaQuickLaunch";
 import {
   MOCHA_MONO_LABEL,
@@ -108,8 +100,6 @@ function homePlan(w: number, h: number): SimFloorPlanSpec {
     ],
   };
 }
-
-const HUE_VAR = (hue: string) => ({ "--mocha-home-hue": hue }) as CSSProperties;
 
 const NeedsYouSortSchema = Schema.Literals(["urgent", "newest", "oldest"]);
 const READY_TO_REVIEW_CAP = 5;
@@ -272,51 +262,6 @@ function NeedsYouCard(props: {
   );
 }
 
-function RunningLanes(props: {
-  readonly items: ReadonlyArray<RunningItem>;
-  readonly onOpen: (item: RunningItem) => void;
-}) {
-  const sim = useMochaLook() === "sim";
-  return (
-    <ul className="grid grid-cols-[minmax(0,11rem)_minmax(0,1fr)_3.5rem] items-center gap-x-(--mocha-space-plate) gap-y-(--mocha-space-row)">
-      {props.items.map((item) => (
-        <li key={item.thread.key} className="contents">
-          <button
-            type="button"
-            onClick={() => props.onOpen(item)}
-            className="min-w-0 cursor-pointer truncate rounded-sm text-left text-sm text-muted-foreground outline-none transition-colors duration-200 hover:text-foreground focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring"
-          >
-            {item.thread.title}
-          </button>
-          <button
-            type="button"
-            tabIndex={-1}
-            aria-hidden
-            onClick={() => props.onOpen(item)}
-            className="relative h-(--mocha-bar-height,4px) cursor-pointer"
-          >
-            <span className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-border" />
-            <span
-              data-mocha-sim-running-bar=""
-              data-mocha-home-stripes={sim ? "" : undefined}
-              className="absolute inset-y-0 rounded-full"
-              style={{
-                ...HUE_VAR(item.hue),
-                left: `${item.laneOffset}%`,
-                width: `${item.laneWidth}%`,
-                backgroundColor: sim ? undefined : item.hue,
-              }}
-            />
-          </button>
-          <span className="text-right font-mono text-2xs tabular-nums text-muted-foreground">
-            {formatWaiting(item.elapsedMinutes)}
-          </span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 function SortLabel({ sort }: { readonly sort: NeedsYouSort }) {
   switch (sort) {
     case "urgent":
@@ -466,7 +411,7 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
   const readyToReview = deriveReadyToReview(threads, now);
   const { settleThread } = useThreadActions();
   const running = deriveRunning(threads, now);
-  const momentum = deriveMomentum(threads, now);
+  const github = useGithubFeed();
   const openThread = useOpenMochaThread();
   const captureRef = useRef<HTMLInputElement>(null);
   const launchRef = useRef<HTMLInputElement>(null);
@@ -607,7 +552,8 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
           <div className="relative isolate min-h-full">
             <SimFloorPlan plan={homePlan} />
             <div className="mx-auto grid max-w-6xl grid-cols-1 gap-(--mocha-space-section) px-6 pt-6 pb-12 xl:grid-cols-[minmax(0,1fr)_340px]">
-              <div className="min-w-0 xl:col-span-2">
+              <div className="grid min-w-0 gap-(--mocha-space-body) xl:col-span-2">
+                <MochaReleaseBanner github={github} now={now} />
                 <MochaQuickLaunch inputRef={launchRef} now={now} />
               </div>
               <div className="grid min-w-0 content-start gap-(--mocha-space-section)">
@@ -639,14 +585,12 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
                   )}
                 </section>
 
-                <section aria-labelledby="mocha-running" className={MOCHA_SECTION}>
-                  <MochaSectionLabel id="mocha-running">
-                    {running.length === 0
-                      ? gt`Nothing running`
-                      : gt`Running · ${{ count: running.length }}`}
-                  </MochaSectionLabel>
-                  {running.length > 0 ? <RunningLanes items={running} onOpen={openItem} /> : null}
-                </section>
+                <MochaProjectCards
+                  threads={threads}
+                  github={github}
+                  now={now}
+                  onOpen={(thread) => openItem({ thread })}
+                />
 
                 {readyToReview.length > 0 ? (
                   <section aria-labelledby="mocha-ready" className={MOCHA_SECTION}>
@@ -660,37 +604,6 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
                     />
                   </section>
                 ) : null}
-
-                <section aria-labelledby="mocha-momentum" className={MOCHA_SECTION}>
-                  <MochaSectionLabel id="mocha-momentum">
-                    <T>Momentum · today</T>
-                  </MochaSectionLabel>
-                  <div className="flex flex-wrap items-center gap-(--mocha-space-mark)">
-                    {momentum.squares.map((square) => (
-                      <i
-                        key={square.key}
-                        aria-hidden
-                        data-mocha-home-stripes={square.form === "running" ? "" : undefined}
-                        className="size-2.5 rounded-xs"
-                        style={
-                          square.form === "done"
-                            ? { boxShadow: `inset 0 0 0 1px ${square.hue}` }
-                            : square.form === "need"
-                              ? { backgroundColor: square.hue }
-                              : HUE_VAR(square.hue)
-                        }
-                      />
-                    ))}
-                    <span
-                      className={cn(
-                        MOCHA_MONO_LABEL,
-                        momentum.squares.length > 0 && "ml-(--mocha-space-row)",
-                      )}
-                    >
-                      {gt`${{ closed: momentum.closed }} closed · ${{ open: momentum.open }} open`}
-                    </span>
-                  </div>
-                </section>
               </div>
 
               <aside className="grid min-w-0 content-start gap-(--mocha-space-section)">

@@ -43,6 +43,23 @@ describe("feed parsing", () => {
     );
     expect(feed?.pushes.map((p) => p.id)).toEqual(["a"]);
     expect(feed?.ci.map((run) => run.id)).toEqual(["c1"]);
+    expect(feed?.releases).toEqual([]);
+  });
+
+  it("reads releases and strips their non-https URLs", () => {
+    const feed = parseGithubFeed(
+      JSON.stringify({
+        releases: [
+          { repo: "a/b", tag: "v1", ts: iso(-60), url: "https://github.com/a/b/releases/v1" },
+          { repo: "a/b", tag: "v0", ts: iso(-90), url: "javascript:alert(1)" },
+          { repo: "a/b", ts: iso(-90) },
+        ],
+      }),
+    );
+    expect(feed?.releases.map((release) => [release.tag, release.url])).toEqual([
+      ["v1", "https://github.com/a/b/releases/v1"],
+      ["v0", undefined],
+    ]);
   });
 
   it("treats missing lists as empty", () => {

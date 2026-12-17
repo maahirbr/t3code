@@ -22216,5 +22216,16 @@
   "f706aecb14cff5d5": ["입력: ", ["tokens"], ", ", ["cached"], " 캐시됨"],
   "4dfea773d58f15a8": ["입력: ", ["tokens"]],
   "a9de1f058a7e1f55": ["출력: ", ["tokens"]],
-  "46501b5e7850ab04": [["name"], " runs out ~", ["time"], ", ", ["gap"], " before reset"]
+  "46501b5e7850ab04": [["name"], " runs out ~", ["time"], ", ", ["gap"], " before reset"],
+  "5ae7fd1fc9c3f5a9": "시스템",
+  "4d76c55c33a91e34": [["count"], "개 더 보기"],
+  "6fb7709f4a31b1f6": [["workflow"], " 실패 · ", ["repo"]],
+  "ae5f44a511deba06": ["+ ", ["count"], "개 더 실패"],
+  "8fc275932bcb5c1a": ["푸시되지 않음 ", ["count"], "개"],
+  "5905f82efb0bf135": ["커밋되지 않음 ", ["count"], "개"],
+  "a366c49ca6e02988": [["closed"], "개 닫힘 · ", ["open"], "개 열림"],
+  "df96c4da55cd2f4c": [["workflow"], " 실패"],
+  "84e33e49a50f4818": "활성 프로젝트 없음",
+  "afc4eddf6acf9806": [["count", "plural", { "other": [["count"], "개 활성 프로젝트"] }]],
+  "a29147111fc8ab3b": "실행 보기"
 }

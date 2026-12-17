@@ -1,4 +1,4 @@
-import { scopedThreadKey } from "@t3tools/client-runtime/environment";
+import { scopedProjectKey, scopedThreadKey } from "@t3tools/client-runtime/environment";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import type {
   PendingThreadRequests,
@@ -27,6 +27,7 @@ export interface MochaHomeThread {
   readonly threadId: ThreadId;
   readonly title: string;
   readonly projectName: string | null;
+  readonly projectKey: string;
   readonly branch: string | null;
   readonly status: ThreadListStatus;
   readonly muteLevel: ThreadMuteLevel | null;
@@ -40,6 +41,7 @@ export interface MochaHomeThread {
   readonly runStartedAt: string | null;
   readonly runCompletedAt: string | null;
   readonly createdAt: string;
+  readonly updatedAt: string;
   readonly settledAt: string | null;
   readonly snoozedUntil: string | null;
   /** A finished run the user has not opened since: T3's `Done` row status. */
@@ -60,6 +62,10 @@ export function toMochaHomeThread(
     threadId: shell.id,
     title: shell.title,
     projectName,
+    projectKey: scopedProjectKey({
+      environmentId: shell.environmentId,
+      projectId: shell.projectId,
+    }),
     branch: shell.branch,
     status: resolveThreadListRowStatus(shell),
     muteLevel,
@@ -75,6 +81,7 @@ export function toMochaHomeThread(
     runStartedAt: shell.runtime?.activityStartedAt ?? run?.startedAt ?? run?.requestedAt ?? null,
     runCompletedAt: run?.completedAt ?? null,
     createdAt: shell.createdAt,
+    updatedAt: shell.updatedAt,
     settledAt: shell.settledAt,
     snoozedUntil: shell.snoozedUntil,
     readyForReview: shell.settledAt === null && hasUnseenCompletion(shell),
@@ -105,7 +112,7 @@ function isNeedsYou(thread: MochaHomeThread, now: number): boolean {
   return NEEDS_YOU_KINDS.has(thread.status) && thread.muteLevel !== "all" && !isParked(thread, now);
 }
 
-function isRunning(thread: MochaHomeThread): boolean {
+export function isRunning(thread: Pick<MochaHomeThread, "status">): boolean {
   return RUNNING.has(thread.status);
 }
 

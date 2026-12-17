@@ -1,5 +1,5 @@
 import { T, useGT } from "gt-react";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 import {
   findMochaProject,
@@ -14,11 +14,17 @@ import { useEnvironmentQuery } from "../state/query";
 import { serverEnvironment } from "../state/server";
 import { formatQuotaReset } from "./quotaMeter.logic";
 import { deriveMacJobsStatus, MAC_HEALTH_PATH, parseMacHealth } from "./macJobs.logic";
-import { MOCHA_MONO_LABEL, MOCHA_SECTION, MochaSectionLabel } from "./MochaSectionLabel";
+import {
+  MOCHA_MONO_LABEL,
+  MOCHA_SECTION,
+  MOCHA_SECTION_HEADER,
+  MochaSectionLabel,
+} from "./MochaSectionLabel";
 
-/** Dark cockpit: aligned `LABEL  value` rows, red only for a real fault or warning. */
+/** One line, red only for a real fault or warning. Opening it shows aligned `LABEL  value` rows. */
 export function MacJobsPanel(props: { readonly now: number }) {
   const gt = useGT();
+  const [open, setOpen] = useState(false);
   const projects = useProjects();
   const pinnedHub = useMochaHubRoot();
   const mocha = findMochaProject(projects, pinnedHub);
@@ -75,11 +81,40 @@ export function MacJobsPanel(props: { readonly now: number }) {
           )
           .join(" · ");
 
+  const faultParts = [
+    status.diskLow ? gt`${{ free: status.diskFreeGb }} GB free` : null,
+    tailscaleFaults.length > 0 ? tailscaleValue : null,
+    jobFaults.length > 0 ? jobsValue : null,
+  ].filter((text) => text !== null);
+  const nominalParts = [
+    status.jobsTotal > 0 ? jobsValue : null,
+    status.diskFreeGb !== null ? gt`${{ free: status.diskFreeGb }} GB free` : null,
+    status.staleHours !== null ? gt`${{ hours: status.staleHours }}h old` : null,
+  ].filter((text) => text !== null);
+
   return (
     <section aria-labelledby="mocha-mac" className={MOCHA_SECTION}>
-      <MochaSectionLabel id="mocha-mac">
-        <T>System · Health</T>
-      </MochaSectionLabel>
+      <div className={MOCHA_SECTION_HEADER}>
+        <MochaSectionLabel id="mocha-mac">
+          <T>System</T>
+        </MochaSectionLabel>
+        {status.tone === "empty" ? null : (
+          <button
+            type="button"
+            aria-expanded={open}
+            onClick={() => setOpen(!open)}
+            className={cn(
+              MOCHA_MONO_LABEL,
+              "min-w-0 cursor-pointer truncate rounded-sm outline-none transition-colors duration-200 hover:text-foreground focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring",
+              faultParts.length > 0 && "text-destructive hover:text-destructive",
+            )}
+          >
+            <span role="status">
+              {(faultParts.length > 0 ? faultParts : nominalParts).join(" · ")}
+            </span>
+          </button>
+        )}
+      </div>
       {status.tone === "empty" ? (
         <p className="text-xs text-muted-foreground">
           {unparsable ? (
@@ -90,9 +125,8 @@ export function MacJobsPanel(props: { readonly now: number }) {
             <T>No health report yet. Run scripts/mocha-mac-health.mjs</T>
           )}
         </p>
-      ) : (
+      ) : open ? (
         <dl
-          role="status"
           className={cn(
             MOCHA_MONO_LABEL,
             "grid grid-cols-[4.5rem_minmax(0,1fr)] gap-x-(--mocha-space-body) gap-y-(--mocha-space-mark)",
@@ -133,7 +167,7 @@ export function MacJobsPanel(props: { readonly now: number }) {
             </HealthRow>
           ) : null}
         </dl>
-      )}
+      ) : null}
     </section>
   );
 }
