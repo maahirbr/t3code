@@ -104,7 +104,7 @@ function InterruptStack() {
       ) : (
         <>
           {mode === "expanded" ? (
-            <div className="flex items-center justify-between gap-(--mocha-space-row) px-(--mocha-space-mark)">
+            <div className="flex items-center justify-between gap-(--mocha-space-row) rounded-(--control-radius) border border-border bg-popover py-(--mocha-space-mark) pr-(--mocha-space-mark) pl-(--mocha-space-body) shadow-lg">
               <span className={MOCHA_MONO_LABEL}>
                 {"[ "}
                 {gt`Needs you · ${{ count: live.length }}`}
@@ -120,7 +120,13 @@ function InterruptStack() {
               </button>
             </div>
           ) : null}
-          <ul className="flex max-h-[min(32rem,70vh)] flex-col gap-(--mocha-space-row) overflow-y-auto">
+          <ul
+            className={cn(
+              "flex flex-col gap-(--mocha-space-row)",
+              // The bottom padding holds the slide-in offset, so entering cards never scroll.
+              mode === "expanded" && "max-h-[min(32rem,70vh)] overflow-y-auto pb-2",
+            )}
+          >
             {live.map(({ item, thread }) => (
               <InterruptCard key={item.key} item={item} thread={thread} />
             ))}

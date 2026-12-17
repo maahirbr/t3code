@@ -1114,11 +1114,12 @@ html[data-mocha-broadcast] [data-mocha-broadcast-cover]:not([data-mocha-peek])::
 /* Two cards peek out under a folded stack. Shadows, not layers: the slide-in transform
    would lift z-indexed layers over the card. */
 [data-mocha-notify-stack] {
+  --mocha-notify-peek: color-mix(in srgb, var(--foreground) 18%, var(--popover));
   box-shadow:
-    0 5px 0 -3px var(--popover),
-    0 5px 0 -2px var(--border),
-    0 10px 0 -6px var(--popover),
-    0 10px 0 -5px var(--border),
+    0 9px 0 -5px var(--popover),
+    0 9px 0 -4px var(--mocha-notify-peek),
+    0 16px 0 -10px var(--popover),
+    0 16px 0 -9px var(--mocha-notify-peek),
     0 12px 24px -8px rgb(0 0 0 / 35%);
 }
 
