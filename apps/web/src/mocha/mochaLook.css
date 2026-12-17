@@ -1064,11 +1064,14 @@ html[data-mocha-look="mocha"] [data-surface-subheader] {
   border-bottom: 1px solid var(--border);
 }
 
-/* Faded secondary text drops under 4.5:1 on these grounds, so it stays at the plain muted tone. */
+/* Faded secondary text drops under 4.5:1 on these grounds, so it stays at the plain muted tone.
+   Elements with their own hover, active or focus colour keep it. */
 html[data-mocha-look="mocha"]
   :is([data-right-panel-surface-content], [data-thread-terminal-drawer])
   :is([class^="text-muted-foreground/"], [class*=" text-muted-foreground/"]):not(
-    :hover,
+    [class*="hover:text-"],
+    [class*="active:text-"],
+    [class*="focus-visible:text-"],
     [data-popup-open],
     [data-chat-canvas] *
   ) {

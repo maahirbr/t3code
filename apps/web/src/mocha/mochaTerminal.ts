@@ -2,7 +2,7 @@ import type { GhosttyColor } from "~/terminal/ghostty/core";
 import { useMochaLook } from "./mochaLook";
 
 // The terminal draws on a canvas, which rejects the `ui-monospace` in the look's --font-mono.
-const MOCHA_TERMINAL_FONT = '"JetBrains Mono", "SF Mono", Menlo';
+const MOCHA_TERMINAL_FONT = '"JetBrains Mono", "SF Mono", Menlo, Consolas, "Liberation Mono"';
 
 /** The terminal's font: the saved one, or the Mocha mono while none is saved. */
 export function useMochaTerminalFont(saved: string): string {
