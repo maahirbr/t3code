@@ -65,7 +65,7 @@ export function keybindScope(id: MochaKeybindId): MochaKeybindScope {
   return GLOBAL_IDS.has(id) ? "global" : "home";
 }
 
-export const MOCHA_KEYBINDS_STORAGE_KEY = "mocha:keybinds:v1";
+const MOCHA_KEYBINDS_STORAGE_KEY = "mocha:keybinds:v1";
 
 const MODIFIER_TOKENS = ["mod", "ctrl", "alt", "shift"] as const;
 const MODIFIER_KEYS = new Set(["Meta", "Control", "Alt", "Shift", "AltGraph", "CapsLock", "OS"]);

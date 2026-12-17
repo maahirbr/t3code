@@ -301,7 +301,7 @@ html.dark[data-mocha-look="sim"] [data-tool-group-scroll] {
 }
 
 /* Mocha pieces share the compartment-label voice. */
-html.dark[data-mocha-look="sim"] :is([data-mocha-quota], [data-mocha-home], [data-mocha-glance]) {
+html.dark[data-mocha-look="sim"] :is([data-mocha-quota], [data-mocha-glance]) {
   border-color: rgb(255 255 255 / 9%);
   font-variant-numeric: tabular-nums;
 }
@@ -1105,16 +1105,8 @@ html.dark[data-mocha-look="t3"]
 }
 
 /* mocha-layer: broadcast
-   Blur marked sensitive slots and Fleet host/usage readouts while Broadcast mode is on. */
-html[data-mocha-broadcast] [data-mocha-sensitive],
-html[data-mocha-broadcast] #t3-fleet .hub strong,
-html[data-mocha-broadcast] #t3-fleet .host-title strong,
-html[data-mocha-broadcast] #t3-fleet .host-detail small,
-html[data-mocha-broadcast] #t3-fleet .usage-total strong,
-html[data-mocha-broadcast] #t3-fleet .usage-row > b,
-html[data-mocha-broadcast] #t3-fleet .usage-row > span:last-child,
-html[data-mocha-broadcast] #t3-fleet .week-row > span,
-html[data-mocha-broadcast] #t3-fleet .week-row strong {
+   Blur marked sensitive slots while Broadcast mode is on; mochaFleetSim.css covers Fleet's. */
+html[data-mocha-broadcast] [data-mocha-sensitive] {
   filter: blur(6px);
   user-select: none;
 }

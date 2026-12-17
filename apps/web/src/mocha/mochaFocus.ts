@@ -27,7 +27,7 @@ import {
 import { readThreadMutes, replaceThreadMutes } from "./threadMute";
 import { parseIsoMs } from "./localTime.logic";
 
-export const MOCHA_FOCUS_STORAGE_KEY = "mocha:focus:v1";
+const MOCHA_FOCUS_STORAGE_KEY = "mocha:focus:v1";
 /** sessionStorage, so each window restores its own sidebar scope, across reloads too. */
 const SCOPE_BEFORE_KEY = "mocha:focus:scope-before:v1";
 

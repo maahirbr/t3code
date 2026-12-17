@@ -263,7 +263,6 @@ function NeedsYouCard(props: {
   return (
     <article
       aria-current={props.selected ? "true" : undefined}
-      data-mocha-home-card=""
       onClick={props.onSelect}
       className={cn(
         "group/reveal min-w-0 rounded-(--radius) border bg-card px-(--mocha-space-plate) pt-(--mocha-space-plate) transition-[border-color] duration-200",

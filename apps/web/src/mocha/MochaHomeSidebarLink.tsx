@@ -36,7 +36,6 @@ export function MochaHomeSidebarLink() {
       <div className="mb-(--mocha-space-mark) flex items-center gap-1">
         <Link
           to="/mocha"
-          data-mocha-home-link=""
           aria-label={count > 0 ? gt`Mocha Home, ${{ count }} need you` : gt`Mocha Home`}
           className="flex h-8 min-w-0 flex-1 items-center gap-(--mocha-space-row) rounded-md px-(--mocha-space-row) text-sm font-medium text-sidebar-muted-foreground outline-none hover:bg-sidebar-row-hover hover:text-sidebar-foreground focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring/70 data-[status=active]:bg-sidebar-row-active data-[status=active]:text-sidebar-foreground"
         >

@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 
 import { redactSensitiveTextCached } from "./redact.logic";
 
-export const MOCHA_BROADCAST_STORAGE_KEY = "mocha:broadcast:v1";
+const MOCHA_BROADCAST_STORAGE_KEY = "mocha:broadcast:v1";
 
 const listeners = new Set<() => void>();
 let broadcast = false;
