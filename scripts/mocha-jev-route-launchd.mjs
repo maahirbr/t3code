@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Fork-only (Mocha layer): runs scripts/mocha-jev-route.mjs as the user launchd job
-// com.mocha.jev-route (at login, restarted on exit, log /tmp/mocha-jev-route.log). The plist holds
+// com.mocha.jev-route (at login, restarted on exit, log ~/Library/Logs/mocha-jev-route.log). The plist holds
 // no key or env: the helper reads the Keychain item "typesafe" itself.
 // Usage: node scripts/mocha-jev-route-launchd.mjs install|uninstall|status [--helper|--node <abs>]
 import * as NodeChildProcess from "node:child_process";
@@ -12,7 +12,7 @@ import * as NodeURL from "node:url";
 
 const LABEL = "com.mocha.jev-route";
 const PORT = 4387;
-const LOG = "/tmp/mocha-jev-route.log";
+const LOG = NodePath.join(NodeOS.homedir(), "Library/Logs/mocha-jev-route.log");
 const PLIST = NodePath.join(NodeOS.homedir(), "Library/LaunchAgents", `${LABEL}.plist`);
 const DOMAIN = `gui/${process.getuid()}`;
 
@@ -74,7 +74,7 @@ function bootout() {
   }
 }
 
-function install() {
+async function install() {
   for (const [name, path] of [
     ["helper", helper],
     ["node", node],
@@ -83,6 +83,15 @@ function install() {
       console.error(`${name} not found: ${path}`);
       process.exit(1);
     }
+  }
+  const repo = NodePath.dirname(NodePath.dirname(helper));
+  // A linked worktree has a .git file, not a folder; the job breaks when that worktree is removed.
+  if (NodeFS.statSync(NodePath.join(repo, ".git"), { throwIfNoEntry: false })?.isFile()) {
+    console.error(`refusing ${helper}: ${repo} is a linked git worktree. Use the main checkout.`);
+    process.exit(1);
+  }
+  if (/[/.](nvm|fnm|volta|asdf|mise)\b/.test(node)) {
+    console.warn(`warning: ${node} looks version-managed; a version switch can break the job.`);
   }
   bootout();
   NodeFS.mkdirSync(NodePath.dirname(PLIST), { recursive: true });
@@ -93,6 +102,17 @@ function install() {
     process.exit(1);
   }
   console.log(`installed ${LABEL}: ${node} ${helper}\nplist ${PLIST}\nlog ${LOG}`);
+  const deadline = Date.now() + 5000;
+  let answer = await probe();
+  while (answer !== "HTTP 405" && Date.now() < deadline) {
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    answer = await probe();
+  }
+  if (answer !== "HTTP 405") {
+    console.error(`FAILED: the helper did not answer within 5 s (${answer}). See ${LOG}.`);
+    process.exit(1);
+  }
+  console.log(`helper answered on 127.0.0.1:${PORT}`);
 }
 
 function uninstall() {
@@ -127,11 +147,13 @@ function probe() {
 async function status() {
   console.log(`plist: ${NodeFS.existsSync(PLIST) ? PLIST : "missing"}`);
   const result = launchctl("print", `${DOMAIN}/${LABEL}`);
+  let running = false;
   if (result.status === 0) {
     const fields = result.stdout
       .split("\n")
       .map((line) => line.trim())
       .filter((line) => /^(state|pid|last exit code|runs) = /.test(line));
+    running = fields.includes("state = running");
     console.log(`launchd: loaded, ${[...new Set(fields)].join(", ")}`);
   } else {
     console.log("launchd: not loaded");
@@ -140,10 +162,11 @@ async function status() {
   console.log(
     `GET http://127.0.0.1:${PORT}/route: ${answer}${answer === "HTTP 405" ? " (ok)" : ""}`,
   );
-  if (answer !== "HTTP 405") process.exitCode = 1;
+  // A probe answer without a running job means something else (a hand-started helper) holds the port.
+  if (answer !== "HTTP 405" || !running) process.exitCode = 1;
 }
 
-if (command === "install") install();
+if (command === "install") await install();
 else if (command === "uninstall") uninstall();
 else if (command === "status") await status();
 else {
