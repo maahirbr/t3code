@@ -211,11 +211,20 @@ describe("mergeUsage", () => {
     const partialSummary = summary(
       [
         bucket({ sourcePath: source.homePath, costUsd: 4, records: 2 }),
+        // One new cell split over two folders: both count.
         bucket({
           day: "2026-08-08" as UsageDay,
           sourcePath: source.homePath,
-          costUsd: 3,
+          projectPath: "/a",
+          costUsd: 2,
           records: 1,
+        }),
+        bucket({
+          day: "2026-08-08" as UsageDay,
+          sourcePath: source.homePath,
+          projectPath: "/b",
+          costUsd: 1,
+          records: 0,
         }),
       ],
       [{ ...source, distinctSessions: 2 }],
@@ -251,6 +260,35 @@ describe("mergeUsage", () => {
     const merged = mergeUsage([complete, filtered], USAGE_CONTRACT_VERSION);
     expect(merged.costUsd).toBe(10);
     expect(merged.sessions).toBe(1);
+
+    // Each case has a true cost of $10: a newer partial scan splits or cap-folds folders differently.
+    const later = (buckets: readonly UsageBucket[]) => {
+      const scan = summary(buckets, [source]);
+      return environment("new", {
+        ...scan,
+        readAt: "2026-08-08T01:00:00.000Z",
+        sources: scan.sources.map((entry) => ({ ...entry, status: "partial" as const })),
+      });
+    };
+    const split = (projectPath: string | undefined, costUsd: number) =>
+      bucket({
+        sourcePath: source.homePath,
+        costUsd,
+        ...(projectPath === undefined ? {} : { projectPath }),
+      });
+    const unsplitThenSplit = mergeUsage(
+      [complete, later([split("/a", 6), split("/b", 4)])],
+      USAGE_CONTRACT_VERSION,
+    );
+    expect(unsplitThenSplit.costUsd).toBe(10);
+    const bothSplit = mergeUsage(
+      [
+        environment("old", summary([split("/a", 6), split("/b", 4)], [source])),
+        later([split("/a", 6), split(undefined, 4)]),
+      ],
+      USAGE_CONTRACT_VERSION,
+    );
+    expect(bothSplit.costUsd).toBe(10);
   });
 
   it("identifies an environment reporting an older contract version", () => {

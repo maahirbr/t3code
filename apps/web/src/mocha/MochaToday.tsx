@@ -95,13 +95,23 @@ function ProjectCostList({ folders }: { readonly folders: readonly ProjectFolder
   if (breakdown === null) return null;
   const rows = [
     ...breakdown.rows.map((row) => ({ ...row, masked: true })),
-    ...(breakdown.other === null
+    ...(breakdown.otherProjects === null
       ? []
       : [
           {
             key: "other",
-            label: gt({ context: "projects outside the five costliest" })`Other`,
-            ...breakdown.other,
+            label: gt({ context: "projects outside the five costliest" })`Other projects`,
+            ...breakdown.otherProjects,
+            masked: false,
+          },
+        ]),
+    ...(breakdown.noFolder === null
+      ? []
+      : [
+          {
+            key: "no-folder",
+            label: gt({ context: "usage whose transcript names no folder" })`No folder recorded`,
+            ...breakdown.noFolder,
             masked: false,
           },
         ]),

@@ -162,13 +162,7 @@ function bucketsForSource(summary: UsageSummary, source: UsageSource): readonly 
 }
 
 function bucketKey(bucket: UsageBucket): string {
-  return JSON.stringify([
-    bucket.day,
-    bucket.hourStart ?? null,
-    bucket.provider,
-    bucket.model,
-    bucket.projectPath ?? null,
-  ]);
+  return JSON.stringify([bucket.day, bucket.hourStart ?? null, bucket.provider, bucket.model]);
 }
 
 function claimSources(
@@ -232,15 +226,16 @@ function claimSources(
       }
       const supplemental =
         supplementalBucketsByEnvironment.get(environment.environmentId) ?? new Set<UsageBucket>();
-      let added = false;
+      // Cells, not folders: two scans can split or cap-fold one cell's folders differently.
+      const newCells = new Set<string>();
       for (const bucket of bucketsForSource(environment.summary, source)) {
         const cell = bucketKey(bucket);
         if (seen.has(cell)) continue;
-        seen.add(cell);
+        newCells.add(cell);
         supplemental.add(bucket);
-        added = true;
       }
-      if (!added) continue;
+      if (newCells.size === 0) continue;
+      for (const cell of newCells) seen.add(cell);
       supplementalBucketsByEnvironment.set(environment.environmentId, supplemental);
       sessionsByFingerprint.set(
         key,
