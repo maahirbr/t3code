@@ -331,8 +331,8 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
           <>
             <div className="group/details-items">
               <ThreadDetailsBlocks order={order} blocks={blocks} density={density} />
-              <MochaThreadProjectSection threadRef={activeThreadRef} project={project} />{" "}
               {/* mocha-layer: project-section */}
+              <MochaThreadProjectSection threadRef={activeThreadRef} project={project} />
               {/* Shown only when no section above has content, so an emptied card can be refilled. */}
               <div className="p-2 group-has-[[data-thread-details-block]:not(:empty)]/details-items:hidden">
                 <ThreadDetailsControl
