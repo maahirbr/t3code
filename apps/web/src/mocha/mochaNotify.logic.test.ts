@@ -3,7 +3,9 @@ import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
 import { describe, expect, it } from "vite-plus/test";
 
 import {
+  collapseInterrupts,
   liveInterrupts,
+  previewShowsWhole,
   queueInterrupt,
   resolveMochaNotifyTier,
   resolveStackMode,
@@ -18,10 +20,19 @@ const item = (id: string, leaving = false): MochaInterrupt => ({
   leaving,
 });
 
+const NOW = Date.parse("2026-12-18T00:00:00Z");
+
 const threads = (
-  entries: ReadonlyArray<[string, ThreadListStatus, ThreadMuteLevel | null]>,
+  entries: ReadonlyArray<
+    [string, ThreadListStatus, ThreadMuteLevel | null, Partial<MochaInterruptThread>?]
+  >,
 ): ReadonlyMap<string, MochaInterruptThread> =>
-  new Map(entries.map(([id, status, muteLevel]) => [`env:${id}`, { status, muteLevel }]));
+  new Map(
+    entries.map(([id, status, muteLevel, extra]) => [
+      `env:${id}`,
+      { status, muteLevel, settledAt: null, snoozedUntil: null, ...extra },
+    ]),
+  );
 
 describe("resolveMochaNotifyTier", () => {
   it("interrupts for approvals, questions and guest requests", () => {
@@ -46,6 +57,29 @@ describe("queueInterrupt", () => {
     );
     expect(queue.map((queued) => queued.key)).toEqual(["env:a", "env:b"]);
   });
+
+  it("drops a dismissed toast when a new ask folds the stack, so it never sticks", () => {
+    // A dismissed single toast is leaving; a second ask arrives before its exit ends.
+    const queue = queueInterrupt([item("a", true)], item("b"));
+    const live = liveInterrupts(
+      queue,
+      threads([
+        ["a", "approval", null],
+        ["b", "input", null],
+      ]),
+      null,
+      NOW,
+    );
+    expect(live.map(({ item }) => item.key)).toEqual(["env:b"]);
+    expect(resolveStackMode(live.length, false)).toBe("single");
+  });
+});
+
+describe("collapseInterrupts", () => {
+  it("drops leaving toasts when the stack folds, so the count stays true", () => {
+    const queue = collapseInterrupts([item("a"), item("b", true), item("c")]);
+    expect(queue.map((queued) => queued.key)).toEqual(["env:a", "env:c"]);
+  });
 });
 
 describe("liveInterrupts", () => {
@@ -68,13 +102,41 @@ describe("liveInterrupts", () => {
         ["sound", "request", "sound"],
       ]),
       "env:open",
+      NOW,
     );
     expect(live.map(({ item }) => item.key)).toEqual(["env:ask", "env:sound"]);
   });
 
+  it("drops settled threads and threads snoozed into the future", () => {
+    const live = liveInterrupts(
+      [item("settled"), item("snoozed"), item("woke")],
+      threads([
+        ["settled", "approval", null, { settledAt: "2026-12-17T00:00:00Z" }],
+        ["snoozed", "input", null, { snoozedUntil: "2026-12-18T01:00:00Z" }],
+        ["woke", "input", null, { snoozedUntil: "2026-12-17T23:00:00Z" }],
+      ]),
+      null,
+      NOW,
+    );
+    expect(live.map(({ item }) => item.key)).toEqual(["env:woke"]);
+  });
+
   it("keeps a leaving toast until its exit ends", () => {
-    const live = liveInterrupts([item("muted", true)], threads([["muted", "input", "all"]]), null);
+    const live = liveInterrupts(
+      [item("muted", true)],
+      threads([["muted", "input", "all"]]),
+      null,
+      NOW,
+    );
     expect(live).toHaveLength(1);
+  });
+});
+
+describe("previewShowsWhole", () => {
+  it("allows approve only when the preview holds the whole command", () => {
+    expect(previewShowsWhole("  rm  -rf dist ", "rm -rf dist")).toBe(true);
+    expect(previewShowsWhole("git push\ngit push --force", "git push")).toBe(false);
+    expect(previewShowsWhole(`echo ${"x".repeat(200)}`, "echo …")).toBe(false);
   });
 });
 

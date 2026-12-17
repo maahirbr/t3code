@@ -23757,5 +23757,6 @@
   "bbbc0c7cff3d59ef": "Liste les worktrees inactifs depuis une semaine ou plus pour que vous puissiez supprimer ceux sans modifications non validées ni commits non poussés.",
   "70adbcda44286953": ["Vous attendent · ", ["count"]],
   "dc78ad5b7e72794a": "Couper le son",
-  "9a726dafca1759f6": "Répondre"
+  "9a726dafca1759f6": "Répondre",
+  "fe804d2cbf2ae266": "Coupe le son de ce fil : aucun son, aucune notification, et il quitte Vous attendent. Annulez depuis le menu Couper le son du fil."
 }

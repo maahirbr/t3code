@@ -23647,5 +23647,6 @@
   "bbbc0c7cff3d59ef": "Muestra los worktrees inactivos desde hace una semana o más para que puedas quitar los que no tienen cambios sin confirmar ni commits sin enviar.",
   "70adbcda44286953": ["Te necesitan · ", ["count"]],
   "dc78ad5b7e72794a": "Silenciar",
-  "9a726dafca1759f6": "Responder"
+  "9a726dafca1759f6": "Responder",
+  "fe804d2cbf2ae266": "Silencia este hilo: sin sonido, sin aviso, y sale de Te necesitan. Deshazlo desde el menú Silenciar del hilo."
 }

@@ -23487,5 +23487,6 @@
   "bbbc0c7cff3d59ef": "Listar worktrees som legat orörda i en vecka eller mer, så att du kan ta bort dem utan ocommittade ändringar eller opushade commits.",
   "70adbcda44286953": ["Behöver dig · ", ["count"]],
   "dc78ad5b7e72794a": "Tysta",
-  "9a726dafca1759f6": "Svara"
+  "9a726dafca1759f6": "Svara",
+  "fe804d2cbf2ae266": "Tystar den här tråden: inget ljud, ingen avisering, och den lämnar Behöver dig. Ångra i trådens Tysta-meny."
 }

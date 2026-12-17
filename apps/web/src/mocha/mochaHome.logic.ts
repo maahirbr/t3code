@@ -103,7 +103,10 @@ const NEEDS_YOU_KINDS: ReadonlySet<ThreadListStatus> = new Set<NeedsYouKind>([
 const RUNNING: ReadonlySet<ThreadListStatus> = new Set(["working", "preparing", "waiting"]);
 
 /** Settled threads and threads snoozed into the future are parked: Home leaves them alone. */
-function isParked(thread: MochaHomeThread, now: number): boolean {
+export function isParked(
+  thread: Pick<MochaHomeThread, "settledAt" | "snoozedUntil">,
+  now: number,
+): boolean {
   if (thread.settledAt !== null) return true;
   const wakesAt = parseTime(thread.snoozedUntil);
   return wakesAt !== null && wakesAt > now;

@@ -2,7 +2,7 @@ import type { ThreadListStatus } from "@t3tools/client-runtime/state/thread-stat
 import type { ScopedThreadRef } from "@t3tools/contracts";
 
 import type { ThreadNotificationKind } from "../components/ThreadNotificationCoordinator.logic";
-import type { ThreadMuteLevel } from "./threadMute";
+import { isParked, type MochaHomeThread } from "./mochaHome.logic";
 
 /** `interrupt` toasts in Sim; `ambient` shows only as the sidebar row's unread mark. */
 export type MochaNotifyTier = "interrupt" | "ambient";
@@ -24,39 +24,59 @@ export interface MochaInterrupt {
   readonly leaving: boolean;
 }
 
-/** One toast per thread, newest first: a thread that asks again moves to the front. */
+/**
+ * One toast per thread, newest first: a thread that asks again moves to the front. A new ask
+ * drops toasts still leaving, since a folded stack never plays their exit.
+ */
 export function queueInterrupt(
   queue: ReadonlyArray<MochaInterrupt>,
   item: MochaInterrupt,
 ): ReadonlyArray<MochaInterrupt> {
-  return [item, ...queue.filter((queued) => queued.key !== item.key)];
+  return [item, ...queue.filter((queued) => queued.key !== item.key && !queued.leaving)];
 }
 
-export interface MochaInterruptThread {
-  readonly status: ThreadListStatus;
-  readonly muteLevel: ThreadMuteLevel | null;
+export const MOCHA_STACK_MIN = 2;
+
+/** Folding the stack drops toasts still leaving: a folded stack never plays their exit. */
+export function collapseInterrupts(
+  queue: ReadonlyArray<MochaInterrupt>,
+): ReadonlyArray<MochaInterrupt> {
+  return queue.some((item) => item.leaving) ? queue.filter((item) => !item.leaving) : queue;
 }
+
+export type MochaInterruptThread = Pick<
+  MochaHomeThread,
+  "status" | "muteLevel" | "settledAt" | "snoozedUntil"
+>;
 
 /**
- * The queued toasts still worth showing: the thread still asks, is not fully muted and is not
- * the open thread. A leaving toast stays until its exit ends.
+ * The queued toasts still worth showing: the thread still asks, is not fully muted, parked or
+ * open. A leaving toast stays until its exit ends.
  */
 export function liveInterrupts<T extends MochaInterruptThread>(
   queue: ReadonlyArray<MochaInterrupt>,
   threads: ReadonlyMap<string, T>,
   openKey: string | null,
+  now: number,
 ): ReadonlyArray<{ readonly item: MochaInterrupt; readonly thread: T }> {
   const live: Array<{ readonly item: MochaInterrupt; readonly thread: T }> = [];
   for (const item of queue) {
     const thread = threads.get(item.key);
     if (thread === undefined) continue;
-    const asks = ASKS.has(thread.status) && thread.muteLevel !== "all" && item.key !== openKey;
+    const asks =
+      ASKS.has(thread.status) &&
+      thread.muteLevel !== "all" &&
+      !isParked(thread, now) &&
+      item.key !== openKey;
     if (asks || item.leaving) live.push({ item, thread });
   }
   return live;
 }
 
-export const MOCHA_STACK_MIN = 2;
+/** Approve only what the toast shows in full: a cut preview hides part of the command. */
+export function previewShowsWhole(source: string, preview: string): boolean {
+  return source.replace(/\s+/g, " ").trim() === preview;
+}
 
 export type MochaStackMode = "single" | "collapsed" | "expanded";
 

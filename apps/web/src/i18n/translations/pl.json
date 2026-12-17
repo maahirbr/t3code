@@ -25326,5 +25326,6 @@
   "bbbc0c7cff3d59ef": "Wyświetla worktree nieużywane od tygodnia lub dłużej, aby można było usunąć te bez niezatwierdzonych zmian i niewypchniętych commitów.",
   "70adbcda44286953": ["Potrzebuje Ciebie · ", ["count"]],
   "dc78ad5b7e72794a": "Wycisz",
-  "9a726dafca1759f6": "Odpowiedz"
+  "9a726dafca1759f6": "Odpowiedz",
+  "fe804d2cbf2ae266": "Wycisza ten wątek: bez dźwięku, bez powiadomienia, i znika z Potrzebuje Ciebie. Cofnij w menu Wycisz wątku."
 }

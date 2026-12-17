@@ -6,6 +6,7 @@ import { useSyncExternalStore } from "react";
 import type { ThreadNotificationKind } from "../components/ThreadNotificationCoordinator.logic";
 import { readMochaLook } from "./mochaLook";
 import {
+  collapseInterrupts,
   MOCHA_STACK_MIN,
   queueInterrupt,
   resolveMochaNotifyTier,
@@ -53,8 +54,13 @@ export function dropMochaInterrupts(keys: ReadonlySet<string>): void {
   update(state.queue.filter((item) => !keys.has(item.key)));
 }
 
+/** Drops queued toasts whose thread the user can no longer see or hear. */
+export function closeMochaInterrupts(shouldClose: (key: string) => boolean): void {
+  dropMochaInterrupts(new Set(state.queue.map((item) => item.key).filter(shouldClose)));
+}
+
 export function setMochaInterruptsExpanded(expanded: boolean): void {
-  update(state.queue, expanded);
+  update(expanded ? state.queue : collapseInterrupts(state.queue), expanded);
 }
 
 function subscribe(listener: () => void): () => void {

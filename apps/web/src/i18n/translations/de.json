@@ -23715,5 +23715,6 @@
   "bbbc0c7cff3d59ef": "Listet Worktrees auf, die seit einer Woche oder länger ruhen, damit du die ohne nicht committete Änderungen oder nicht gepushte Commits entfernen kannst.",
   "70adbcda44286953": ["Braucht dich · ", ["count"]],
   "dc78ad5b7e72794a": "Stummschalten",
-  "9a726dafca1759f6": "Antworten"
+  "9a726dafca1759f6": "Antworten",
+  "fe804d2cbf2ae266": "Schaltet diesen Thread stumm: kein Ton, keine Meldung, und er verlässt „Braucht dich“. Rückgängig im Stummschalten-Menü des Threads."
 }

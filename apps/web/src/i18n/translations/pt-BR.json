@@ -23655,5 +23655,6 @@
   "bbbc0c7cff3d59ef": "Lista worktrees parados há uma semana ou mais para você remover os que não têm alterações sem commit nem commits sem push.",
   "70adbcda44286953": ["Precisam de você · ", ["count"]],
   "dc78ad5b7e72794a": "Silenciar",
-  "9a726dafca1759f6": "Responder"
+  "9a726dafca1759f6": "Responder",
+  "fe804d2cbf2ae266": "Silencia esta conversa: sem som, sem aviso, e ela sai de Precisam de você. Desfaça pelo menu Silenciar da conversa."
 }

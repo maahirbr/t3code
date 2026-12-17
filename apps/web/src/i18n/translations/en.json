@@ -23347,5 +23347,6 @@
   "bbbc0c7cff3d59ef": "Lists worktrees idle for a week or more, so you can remove the ones without uncommitted changes or unpushed commits.",
   "70adbcda44286953": ["Needs you · ", ["count"]],
   "dc78ad5b7e72794a": "Mute",
-  "9a726dafca1759f6": "Reply"
+  "9a726dafca1759f6": "Reply",
+  "fe804d2cbf2ae266": "Mutes this thread: no sound, no toast, and it leaves Needs you. Undo from the thread's Mute menu."
 }
