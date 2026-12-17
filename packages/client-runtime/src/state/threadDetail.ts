@@ -1,6 +1,7 @@
 import type {
   OrchestrationV2ConversationMessage,
   OrchestrationV2ThreadProjection,
+  OrchestrationV2TurnItem,
   ScopedThreadRef,
 } from "@t3tools/contracts";
 import * as Option from "effect/Option";
@@ -602,13 +603,34 @@ export function createEnvironmentThreadDetailAtoms<E>(
         (request) => request.status === "pending",
       );
       const ids = new Set(runtimeRequests.map((request) => request.id));
-      const turnItems =
+      const requestItems =
         ids.size === 0
           ? []
           : projection.turnItems.filter(
               (item) =>
                 (item.type === "approval_request" || item.type === "user_input_request") &&
                 ids.has(item.requestId),
+            );
+      // mocha-layer: batch
+      // derivePendingThreadRequests reads the shell command an approval gates by native ref.
+      const nativeKey = (item: OrchestrationV2TurnItem) =>
+        item.nativeItemRef?.nativeId == null
+          ? null
+          : `${item.nativeItemRef.driver}:${item.nativeItemRef.nativeId}`;
+      const approvalRefs = new Set(
+        requestItems.flatMap((item) => {
+          const ref = item.type === "approval_request" ? nativeKey(item) : null;
+          return ref === null ? [] : [ref];
+        }),
+      );
+      const turnItems =
+        approvalRefs.size === 0
+          ? requestItems
+          : requestItems.concat(
+              projection.turnItems.filter((item) => {
+                const ref = item.type === "command_execution" ? nativeKey(item) : null;
+                return ref !== null && approvalRefs.has(ref);
+              }),
             );
       if (
         previous === null ||

@@ -65,6 +65,9 @@ export interface ThreadPendingApproval {
   readonly options?: ReadonlyArray<ProviderApprovalOption>;
   readonly responseCapability: "live" | "not_resumable";
   readonly supportsFeedback?: boolean;
+  // mocha-layer: batch
+  /** The input of the shell command item this approval gates, when one shares its native ref. */
+  readonly commandInput?: string;
 }
 
 export interface ApprovalTextPart {
@@ -526,6 +529,17 @@ export function derivePendingThreadRequests(
     const item = projection.turnItems.findLast(
       (candidate) => candidate.type === "approval_request" && candidate.requestId === request.id,
     );
+    // mocha-layer: batch
+    const nativeRef = item?.nativeItemRef;
+    const commandItem =
+      nativeRef?.nativeId == null
+        ? undefined
+        : projection.turnItems.findLast(
+            (candidate) =>
+              candidate.type === "command_execution" &&
+              candidate.nativeItemRef?.driver === nativeRef.driver &&
+              candidate.nativeItemRef.nativeId === nativeRef.nativeId,
+          );
     approvals.push({
       requestId: request.id,
       requestKind: request.kind,
@@ -544,6 +558,7 @@ export function derivePendingThreadRequests(
       ...(request.responseCapability.type === "live" && request.responseCapability.supportsFeedback
         ? { supportsFeedback: true }
         : {}),
+      ...(commandItem?.type === "command_execution" ? { commandInput: commandItem.input } : {}),
     });
   }
 

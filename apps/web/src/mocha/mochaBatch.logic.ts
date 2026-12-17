@@ -14,14 +14,18 @@ export interface BatchGroup<Thread> {
 }
 
 /**
- * A plain command one yes can cover: no full-access override, hook run, app access or warned
- * accept rides along.
+ * A plain shell command one yes can cover: no full-access override, hook run, app access or warned
+ * accept rides along. Claude also asks "command" approvals for Agent, Task or WebFetch, whose
+ * detail is only a summary, so the shown text must start with the gated command item's input.
  */
 export function isBatchable(approval: ThreadPendingApproval): boolean {
+  const command = approval.commandInput;
   return (
     approval.requestKind === "command" &&
+    command !== undefined &&
+    command.trim() !== "" &&
     approval.detail !== undefined &&
-    approval.detail !== "" &&
+    (approval.detail === command || approval.detail.startsWith(`${command}\n`)) &&
     canApproveInPlace(approval) &&
     approval.fullAccessOverride === undefined &&
     approval.pushHooks === undefined &&
@@ -46,7 +50,12 @@ export function deriveBatchGroups<
   for (const { thread, approvals } of candidates) {
     const approval = approvals[0];
     if (approvals.length !== 1 || approval === undefined || !isBatchable(approval)) continue;
-    const key = JSON.stringify([thread.projectKey, thread.worktreePath, approval.detail]);
+    const key = JSON.stringify([
+      thread.projectKey,
+      thread.worktreePath,
+      approval.detail,
+      approval.commandInput,
+    ]);
     groups.set(key, [...(groups.get(key) ?? []), { thread, approval }]);
   }
   return [...groups].flatMap(([key, members]) =>

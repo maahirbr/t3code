@@ -10,6 +10,7 @@ function approval(overrides: Partial<ThreadPendingApproval> = {}): ThreadPending
     requestKind: "command",
     createdAt: "2026-12-18T10:00:00.000Z",
     detail: "vp test run",
+    commandInput: "vp test run",
     responseCapability: "live",
     ...overrides,
   };
@@ -26,6 +27,14 @@ describe("isBatchable", () => {
     expect(isBatchable(approval())).toBe(true);
     expect(isBatchable(approval({ requestKind: "file-change" }))).toBe(false);
     expect(isBatchable(approval({ detail: "" }))).toBe(false);
+    // Claude's Agent, Task and WebFetch asks are "command" approvals with no shell command item.
+    expect(isBatchable({ ...approval(), commandInput: undefined } as never)).toBe(false);
+    expect(isBatchable(approval({ commandInput: "" }))).toBe(false);
+    expect(isBatchable(approval({ detail: "Run the tests", commandInput: "make deploy" }))).toBe(
+      false,
+    );
+    expect(isBatchable(approval({ detail: "vp test run\ncwd /wt/a" }))).toBe(true);
+    expect(isBatchable(approval({ detail: "vp test run && make deploy" }))).toBe(false);
     expect(isBatchable({ ...approval(), detail: undefined } as never)).toBe(false);
     expect(isBatchable(approval({ responseCapability: "not_resumable" }))).toBe(false);
     expect(isBatchable(approval({ fullAccessOverride: "ask_rule" }))).toBe(false);
@@ -63,6 +72,15 @@ describe("deriveBatchGroups", () => {
     expect(groups).toHaveLength(1);
     expect(groups[0]!.command).toBe("vp test run");
     expect(groups[0]!.members.map((member) => member.thread.key)).toEqual(["a", "b"]);
+  });
+
+  it("keeps apart the same shown text over different commands", () => {
+    const shown = "vp test run\ncwd /wt/a";
+    const groups = deriveBatchGroups([
+      { thread: thread("a"), approvals: [approval({ detail: shown })] },
+      { thread: thread("b"), approvals: [approval({ detail: shown, commandInput: shown })] },
+    ]);
+    expect(groups).toEqual([]);
   });
 
   it("treats the project root as its own folder and skips a lone match", () => {

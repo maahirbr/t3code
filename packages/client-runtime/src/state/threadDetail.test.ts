@@ -6,7 +6,10 @@ import {
   EventId,
   MessageId,
   NodeId,
+  ProviderDriverKind,
+  ProviderSessionId,
   RunId,
+  RuntimeRequestId,
   TurnItemId,
   type OrchestrationV2Checkpoint,
   type OrchestrationV2ConversationMessage,
@@ -155,6 +158,86 @@ describe("lastVisitedAtAtom", () => {
     expect(registry.get(details.lastVisitedAtAtom(ref))).toBe(later);
     unmountQuiet();
     unmountVisit();
+    registry.dispose();
+  });
+});
+
+describe("pendingRequestsAtom", () => {
+  it("gives a pending approval the input of the shell command it gates", () => {
+    const ref = (nativeId: string) => ({
+      driver: ProviderDriverKind.make("claudeCode"),
+      nativeId,
+      strength: "strong" as const,
+    });
+    const base = {
+      threadId: v2ThreadId,
+      runId: null,
+      nodeId: NodeId.make("node-root"),
+      providerThreadId: null,
+      providerTurnId: null,
+      parentItemId: null,
+      ordinal: 0,
+      status: "waiting" as const,
+      title: null,
+      startedAt: v2Now,
+      completedAt: null,
+      updatedAt: v2Now,
+    };
+    const ask = (id: string, nativeId: string, prompt: string): OrchestrationV2TurnItem => ({
+      ...base,
+      id: TurnItemId.make(`approval-${id}`),
+      nativeItemRef: ref(nativeId),
+      type: "approval_request",
+      requestId: RuntimeRequestId.make(id),
+      requestKind: "command",
+      prompt,
+    });
+    const projection: OrchestrationV2ThreadProjection = {
+      ...v2Projection,
+      runtimeRequests: ["bash", "agent"].map((id) => ({
+        id: RuntimeRequestId.make(id),
+        nodeId: NodeId.make("node-root"),
+        providerTurnId: null,
+        nativeRequestRef: null,
+        kind: "command",
+        status: "pending",
+        responseCapability: { type: "live", providerSessionId: ProviderSessionId.make("s") },
+        createdAt: v2Now,
+        resolvedAt: null,
+      })),
+      turnItems: [
+        {
+          ...base,
+          id: TurnItemId.make("bash-item"),
+          nativeItemRef: ref("toolu_bash"),
+          type: "command_execution",
+          input: "git status",
+        },
+        {
+          ...base,
+          id: TurnItemId.make("agent-item"),
+          nativeItemRef: ref("toolu_agent"),
+          type: "dynamic_tool",
+          toolName: "Agent",
+          input: { prompt: "git status" },
+        },
+        ask("bash", "toolu_bash", "git status"),
+        ask("agent", "toolu_agent", "Review the diff"),
+      ],
+    };
+    const stateAtom = Atom.make(
+      AsyncResult.success({ ...EMPTY_ENVIRONMENT_THREAD_STATE, data: Option.some(projection) }),
+    );
+    const pendingAtom = createEnvironmentThreadDetailAtoms(() => stateAtom).pendingRequestsAtom({
+      environmentId: EnvironmentId.make("environment-1"),
+      threadId: v2ThreadId,
+    });
+    const registry = AtomRegistry.make();
+    registry.mount(pendingAtom);
+    expect(registry.get(pendingAtom)?.approvals.map((approval) => approval.commandInput)).toEqual([
+      "git status",
+      undefined,
+    ]);
     registry.dispose();
   });
 });
