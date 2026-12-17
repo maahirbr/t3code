@@ -10,6 +10,7 @@ import {
   type Momentum,
   type RunningItem,
 } from "./mochaHome.logic";
+import { parseIsoMs } from "./localTime.logic";
 
 /** What a project offers for joining feed rows: its remote `owner/repo`, else its folder name. */
 export interface ProjectRepoRef {
@@ -100,7 +101,7 @@ export function deriveProjectFailedCi(
     .filter((run) => feedRepoMatches(repo, run.repo))
     .reduce<GithubFeed["ci"][number] | null>(
       (best, next) =>
-        best === null || (timeOf(next.ts) ?? 0) > (timeOf(best.ts) ?? 0) ? next : best,
+        best === null || (parseIsoMs(next.ts) ?? 0) > (parseIsoMs(best.ts) ?? 0) ? next : best,
       null,
     );
   return ci?.status === "failed"
@@ -108,13 +109,8 @@ export function deriveProjectFailedCi(
     : null;
 }
 
-const timeOf = (iso: string | null | undefined) => {
-  const value = iso ? Date.parse(iso) : Number.NaN;
-  return Number.isFinite(value) ? value : null;
-};
-
 /** Live cards order by this, not by activity: a streaming thread updates all the time. */
-const runStart = (card: ProjectCard) => timeOf(card.running[0]?.thread.runStartedAt) ?? 0;
+const runStart = (card: ProjectCard) => parseIsoMs(card.running[0]?.thread.runStartedAt) ?? 0;
 
 /**
  * Projects with thread activity in the last 7 days, at most six: live ones first, longest run on
@@ -141,7 +137,7 @@ export function deriveProjectCards<P extends ProjectCardInput>(input: {
     let newest: MochaHomeThread | null = null;
     let newestAt = Number.NEGATIVE_INFINITY;
     for (const thread of threads) {
-      const at = timeOf(thread.updatedAt) ?? timeOf(thread.createdAt) ?? 0;
+      const at = parseIsoMs(thread.updatedAt) ?? parseIsoMs(thread.createdAt) ?? 0;
       if (at > newestAt || (at === newestAt && newest !== null && thread.key < newest.key)) {
         newest = thread;
         newestAt = at;
@@ -216,11 +212,12 @@ export function deriveFailedReleases(github: GithubFeed | null): ReadonlyArray<G
     if (run.status === "running" || !RELEASE_WORKFLOW.test(run.workflow)) continue;
     const key = `${run.repo.toLowerCase()} ${run.workflow}`;
     const best = newest.get(key);
-    if (best === undefined || (timeOf(run.ts) ?? 0) > (timeOf(best.ts) ?? 0)) newest.set(key, run);
+    if (best === undefined || (parseIsoMs(run.ts) ?? 0) > (parseIsoMs(best.ts) ?? 0))
+      newest.set(key, run);
   }
   return [...newest.values()]
     .filter((run) => run.status === "failed")
-    .toSorted((a, b) => (timeOf(b.ts) ?? 0) - (timeOf(a.ts) ?? 0));
+    .toSorted((a, b) => (parseIsoMs(b.ts) ?? 0) - (parseIsoMs(a.ts) ?? 0));
 }
 
 export const PROJECT_PANEL_THREAD_LIMIT = 3;
@@ -254,7 +251,7 @@ export function deriveProjectPeerThreads(input: {
   readonly limit?: number;
 }): ReadonlyArray<MochaHomeThread> {
   const recency = (thread: MochaHomeThread) =>
-    timeOf(thread.updatedAt) ?? timeOf(thread.createdAt) ?? 0;
+    parseIsoMs(thread.updatedAt) ?? parseIsoMs(thread.createdAt) ?? 0;
   return input.threads
     .filter(
       (thread) => thread.projectKey === input.projectKey && thread.key !== input.currentThreadKey,

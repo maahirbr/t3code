@@ -39,7 +39,6 @@ import {
   deriveReadyToReview,
   deriveResetReadouts,
   deriveRunning,
-  formatClock,
   formatWaiting,
   isTypingTarget,
   modelLabel,
@@ -90,6 +89,7 @@ import { useMochaHomeThreads, useOpenMochaThread } from "./useMochaHomeThreads";
 import { VaultInboxPanel } from "./VaultInboxPanel";
 import { mochaBroadcastText } from "./mochaBroadcast";
 import { isDialogOpen } from "./needsYouShared";
+import { formatClock } from "./localTime.logic";
 
 // Home's desk: `max-w-6xl` centred, with the page's side padding and 24px above.
 const DESK_WIDTH = 1152;

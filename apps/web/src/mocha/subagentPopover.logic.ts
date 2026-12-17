@@ -12,6 +12,7 @@ import {
   resolveSimModelHue,
   type SimModelFamily,
 } from "./simThreadStatus.logic";
+import { minutesBetween } from "./localTime.logic";
 
 export interface SubagentChildInput {
   readonly environmentId: EnvironmentId;
@@ -136,7 +137,7 @@ export function subagentCountLabel(summary: SubagentSummary): string {
 
 /** Compact mono age: now, 5m, 3h, 2d. */
 export function compactAgeLabel(updatedAtMs: number, nowMs: number): string {
-  const minutes = Math.max(0, Math.floor((nowMs - updatedAtMs) / 60_000));
+  const minutes = minutesBetween(updatedAtMs, nowMs);
   if (minutes < 1) return "now";
   if (minutes < 60) return `${minutes}m`;
   const hours = Math.floor(minutes / 60);

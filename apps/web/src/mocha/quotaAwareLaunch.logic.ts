@@ -2,6 +2,7 @@ import type { ServerProvider, ServerProviderUsageWindow } from "@t3tools/contrac
 
 import { forecastExhaustion, quotaWindowMs } from "./quotaForecast.logic";
 import { clampPercent, quotaWindowName } from "./quotaMeter.logic";
+import { parseIsoMs } from "./localTime.logic";
 
 /** One usage window that meters the selected model. */
 export interface LaunchLimit {
@@ -63,8 +64,7 @@ export function launchLimits(
   const windows = provider.usageLimits?.windows ?? [];
   return windows.flatMap((window) => {
     if (!windowMetersModel(provider.driver, window, windows, model)) return [];
-    const parsedReset = window.resetsAt ? Date.parse(window.resetsAt) : NaN;
-    const resetsAt = Number.isFinite(parsedReset) ? parsedReset : null;
+    const resetsAt = parseIsoMs(window.resetsAt);
     if (resetsAt !== null && resetsAt <= now) return [];
     const usedPercent = clampPercent(window.usedPercent);
     return [

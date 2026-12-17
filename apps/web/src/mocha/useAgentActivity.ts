@@ -11,11 +11,11 @@ import {
   agentThreadOfHome,
   agentThreadOfShell,
   deriveAgentActivity,
-  localDay,
   type AgentActivity,
   type AgentThread,
 } from "./agentHeatmap.logic";
 import { useMochaHomeThreads } from "./useMochaHomeThreads";
+import { localDay } from "./localTime.logic";
 
 // 25 threads a page, so at most the 1,000 newest older threads of each environment.
 const MAX_OLDER_PAGES = 40;

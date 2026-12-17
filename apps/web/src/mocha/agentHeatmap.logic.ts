@@ -5,6 +5,7 @@ import * as DateTime from "effect/DateTime";
 import { gridStart, type GridDay } from "./githubGrid.logic";
 import type { MochaHomeThread } from "./mochaHome.logic";
 import { resolveSimModelFamily, type SimModelFamily } from "./simThreadStatus.logic";
+import { localDay } from "./localTime.logic";
 
 /** A thread as the heatmap counts it: its model, and every moment it is known to have worked. */
 export interface AgentThread {
@@ -59,14 +60,6 @@ export function agentThreadOfShell(
       (at) => (at ? [DateTime.formatIso(at)] : []),
     ),
   };
-}
-
-const pad2 = (value: number) => String(value).padStart(2, "0");
-
-/** The user's own calendar day, not UTC's: late-evening work belongs to that evening. */
-export function localDay(at: number): string {
-  const date = new Date(at);
-  return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
 }
 
 const FAMILY_ORDER: ReadonlyArray<SimModelFamily> = ["fable", "neon", "sonnet", "opus", "unknown"];

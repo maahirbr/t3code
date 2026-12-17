@@ -5,7 +5,7 @@ import { Tooltip, TooltipPopup, TooltipTrigger } from "../components/ui/tooltip"
 import { cn } from "../lib/utils";
 import { environmentPresentations } from "../state/presentation";
 import type { GithubFeed } from "./ambientGlance.logic";
-import { formatClock } from "./mochaHome.logic";
+import { formatClock } from "./localTime.logic";
 import { derivePlannerDays, type DayEntry, type PlannerDay } from "./mochaPlanner.logic";
 import { MOCHA_MONO_LABEL, MOCHA_SECTION, MochaSectionLabel } from "./MochaSectionLabel";
 import { deriveQuotaMeterSnapshot } from "./quotaMeter.logic";

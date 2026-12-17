@@ -1,4 +1,5 @@
 import type { LimitPoolWindow } from "@t3tools/shared/usageLimits";
+import { formatClock, isSameLocalDay } from "./localTime.logic";
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -36,20 +37,10 @@ export function forecastExhaustion(input: {
   return exhaustAt < resetsAt ? exhaustAt : null;
 }
 
-function pad2(value: number): string {
-  return value < 10 ? `0${value}` : String(value);
-}
-
 /** Forecasts land inside a window of at most 7 days, so a weekday is never ambiguous. */
 export function formatForecastTime(at: number, now: number): string {
-  const atDate = new Date(at);
-  const nowDate = new Date(now);
-  const time = `${pad2(atDate.getHours())}:${pad2(atDate.getMinutes())}`;
-  const sameDay =
-    atDate.getFullYear() === nowDate.getFullYear() &&
-    atDate.getMonth() === nowDate.getMonth() &&
-    atDate.getDate() === nowDate.getDate();
-  return sameDay ? time : `${WEEKDAYS[atDate.getDay()]} ${time}`;
+  const time = formatClock(at);
+  return isSameLocalDay(at, now) ? time : `${WEEKDAYS[new Date(at).getDay()]} ${time}`;
 }
 
 export function formatForecastGap(ms: number): string {

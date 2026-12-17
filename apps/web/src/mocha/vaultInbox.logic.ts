@@ -1,4 +1,6 @@
 // Fork-only: the user's Obsidian vault, read and appended through the projects file RPCs.
+import { formatClock, localDay } from "./localTime.logic";
+
 export const QUICK_LOG_PATH = "00 - Inbox/Quick Log.md";
 export const UNPROCESSED_HEADING = "## Unprocessed";
 export const ACTIVE_PRIORITIES_PATH = "Active Priorities.md";
@@ -20,24 +22,16 @@ export function findVaultProject<P extends VaultProjectCandidate>(
   );
 }
 
-function pad2(value: number): string {
-  return value < 10 ? `0${value}` : String(value);
-}
-
-export function localDate(now: Date): string {
-  return `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
-}
-
 export function dailyNotePath(now: Date): string {
   // oxlint-disable-next-line t3code/no-untranslated-copy -- A vault path, not copy.
-  return `01 - Daily Notes/${localDate(now)}.md`;
+  return `01 - Daily Notes/${localDay(now.getTime())}.md`;
 }
 
 /** The vault's entry shape: `- YYYY-MM-DD HH:MM · text`, on one line. */
 export function quickLogEntry(text: string, now: Date): string | null {
   const line = text.replace(/\s+/g, " ").trim();
   if (line === "") return null;
-  return `- ${localDate(now)} ${pad2(now.getHours())}:${pad2(now.getMinutes())} · ${line}`;
+  return `- ${localDay(now.getTime())} ${formatClock(now.getTime())} · ${line}`;
 }
 
 /**

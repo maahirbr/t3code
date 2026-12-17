@@ -6,9 +6,9 @@ import {
   agentThreadOfHome,
   agentThreadOfShell,
   deriveAgentActivity,
-  localDay,
   type AgentThread,
 } from "./agentHeatmap.logic";
+import { localDay } from "./localTime.logic";
 
 const TODAY = "2026-12-17";
 const at = (day: number, hour = 12) => new Date(2026, 11, day, hour).toISOString();

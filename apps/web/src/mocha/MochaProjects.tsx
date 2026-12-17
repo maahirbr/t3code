@@ -41,13 +41,11 @@ import {
 } from "./mochaProjects.logic";
 import { MOCHA_MONO_LABEL, MOCHA_SECTION, MochaSectionLabel } from "./MochaSectionLabel";
 import { MochaSettleNote } from "./MochaSettleNote";
+import { minutesBetween } from "./localTime.logic";
 
 const HUE_VAR = (hue: string) => ({ "--mocha-home-hue": hue }) as CSSProperties;
 const QUIET =
   "rounded-sm outline-none transition-colors duration-200 hover:text-foreground focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring";
-
-const minutesBetween = (then: number, now: number) =>
-  Math.max(0, Math.floor((now - then) / 60_000));
 
 /** The hub's GitHub feed. Ambient Glance reads the same file and keeps it fresh for both. */
 export function useGithubFeed(): GithubFeed | null {

@@ -7,6 +7,7 @@ import {
 } from "@t3tools/shared/usageLimits";
 
 import { forecastExhaustion, quotaWindowMs } from "./quotaForecast.logic";
+import { formatClock, isSameLocalDay, parseIsoMs } from "./localTime.logic";
 
 export const MOCHA_MODEL_COLORS = {
   neon: "#30c3f8",
@@ -108,20 +109,11 @@ function orderRank<T>(order: readonly T[], value: T): number {
   return index === -1 ? order.length : index;
 }
 
-function pad2(value: number): string {
-  return value < 10 ? `0${value}` : String(value);
-}
-
 export function formatQuotaReset(resetsAt: number | null, now: number): string | null {
   if (resetsAt === null || !Number.isFinite(resetsAt) || resetsAt <= now) return null;
+  const time = formatClock(resetsAt);
+  if (isSameLocalDay(resetsAt, now)) return time;
   const resetDate = new Date(resetsAt);
-  const nowDate = new Date(now);
-  const time = `${pad2(resetDate.getHours())}:${pad2(resetDate.getMinutes())}`;
-  const sameDay =
-    resetDate.getFullYear() === nowDate.getFullYear() &&
-    resetDate.getMonth() === nowDate.getMonth() &&
-    resetDate.getDate() === nowDate.getDate();
-  if (sameDay) return time;
   return `${resetDate.getDate()} ${MONTHS[resetDate.getMonth()]} ${time}`;
 }
 
@@ -141,16 +133,10 @@ export function clampPercent(value: number): number {
   return Math.max(0, Math.min(100, Math.round(value)));
 }
 
-function parseReset(raw: string | undefined): number | null {
-  if (!raw) return null;
-  const parsed = Date.parse(raw);
-  return Number.isFinite(parsed) ? parsed : null;
-}
-
 function earliestFutureReset(window: LimitPoolWindow, now: number): number | null {
   let earliest: number | null = null;
   for (const member of window.members) {
-    const at = parseReset(member.window.resetsAt);
+    const at = parseIsoMs(member.window.resetsAt);
     if (at !== null && at > now && (earliest === null || at < earliest)) earliest = at;
   }
   return earliest;
@@ -160,7 +146,7 @@ function earliestFutureReset(window: LimitPoolWindow, now: number): number | nul
 function isExhausted(window: LimitPoolWindow, now: number): boolean {
   if (clampPercent(window.usedPercent) < 100) return false;
   return window.members.every((member) => {
-    const at = parseReset(member.window.resetsAt);
+    const at = parseIsoMs(member.window.resetsAt);
     return at === null || at > now;
   });
 }

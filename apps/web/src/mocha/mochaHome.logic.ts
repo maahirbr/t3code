@@ -28,6 +28,7 @@ import {
   type SimModelFamily,
 } from "./simThreadStatus.logic";
 import type { ThreadMuteLevel } from "./threadMute";
+import { isSameLocalDay, minutesBetween, parseIsoMs } from "./localTime.logic";
 
 /** One listed thread, flattened so Home's rules never touch the full shell. */
 export interface MochaHomeThread {
@@ -209,7 +210,7 @@ export function isParked(
   now: number,
 ): boolean {
   if (thread.settledAt !== null) return true;
-  const wakesAt = parseTime(thread.snoozedUntil);
+  const wakesAt = parseIsoMs(thread.snoozedUntil);
   return wakesAt !== null && wakesAt > now;
 }
 
@@ -242,15 +243,9 @@ export function modelLabel(thread: Pick<MochaHomeThread, "family" | "model">): s
   return FAMILY_NAMES[thread.family] ?? thread.model;
 }
 
-function parseTime(iso: string | null): number | null {
-  if (iso === null) return null;
-  const value = Date.parse(iso);
-  return Number.isFinite(value) ? value : null;
-}
-
 function minutesSince(iso: string | null, now: number): number {
-  const at = parseTime(iso);
-  return at === null ? 0 : Math.max(0, Math.floor((now - at) / 60_000));
+  const at = parseIsoMs(iso);
+  return at === null ? 0 : minutesBetween(at, now);
 }
 
 export interface NeedsYouItem {
@@ -292,7 +287,7 @@ export function deriveNeedsYou(
   sort: NeedsYouSort = "cost",
   quotaKey = "",
 ): ReadonlyArray<NeedsYouItem> {
-  const since = (item: NeedsYouItem) => parseTime(item.thread.waitingSince) ?? 0;
+  const since = (item: NeedsYouItem) => parseIsoMs(item.thread.waitingSince) ?? 0;
   return threads
     .flatMap((thread): NeedsYouItem[] => {
       const kind = needsYouKind(thread);
@@ -357,7 +352,7 @@ export function deriveReadyToReview(
     }))
     .toSorted(
       (a, b) =>
-        (parseTime(b.thread.runCompletedAt) ?? 0) - (parseTime(a.thread.runCompletedAt) ?? 0) ||
+        (parseIsoMs(b.thread.runCompletedAt) ?? 0) - (parseIsoMs(a.thread.runCompletedAt) ?? 0) ||
         a.thread.key.localeCompare(b.thread.key),
     );
 }
@@ -421,17 +416,6 @@ export interface Momentum {
   readonly open: number;
 }
 
-function isSameLocalDay(at: number | null, now: number): boolean {
-  if (at === null) return false;
-  const a = new Date(at);
-  const b = new Date(now);
-  return (
-    a.getFullYear() === b.getFullYear() &&
-    a.getMonth() === b.getMonth() &&
-    a.getDate() === b.getDate()
-  );
-}
-
 /** Today's work: closed runs as outlines first, then open threads, solid or striped. */
 export function deriveMomentum(threads: ReadonlyArray<MochaHomeThread>, now: number): Momentum {
   const closed: MomentumSquare[] = [];
@@ -444,8 +428,8 @@ export function deriveMomentum(threads: ReadonlyArray<MochaHomeThread>, now: num
       continue;
     }
     const touchedToday =
-      isSameLocalDay(parseTime(thread.runCompletedAt), now) ||
-      isSameLocalDay(parseTime(thread.createdAt), now);
+      isSameLocalDay(parseIsoMs(thread.runCompletedAt), now) ||
+      isSameLocalDay(parseIsoMs(thread.createdAt), now);
     if (!touchedToday) continue;
     if (isNeedsYou(thread, now)) {
       open.push({
@@ -453,26 +437,17 @@ export function deriveMomentum(threads: ReadonlyArray<MochaHomeThread>, now: num
         form: "need",
         hue: thread.status === "failed" || thread.status === "limited" ? SIM_FAILED_HUE : hue,
       });
-    } else if (isSameLocalDay(parseTime(thread.runCompletedAt), now)) {
+    } else if (isSameLocalDay(parseIsoMs(thread.runCompletedAt), now)) {
       closed.push({ key: thread.key, form: "done", hue });
     }
   }
   return { squares: [...closed, ...open], closed: closed.length, open: open.length };
 }
 
-function pad2(value: number): string {
-  return value < 10 ? `0${value}` : String(value);
-}
-
-export function formatClock(now: number): string {
-  const date = new Date(now);
-  return `${pad2(date.getHours())}:${pad2(date.getMinutes())}`;
-}
-
 export function formatWaiting(minutes: number): string {
   if (minutes < 60) return `${minutes}m`;
   const hours = Math.floor(minutes / 60);
-  if (hours < 48) return `${hours}h ${pad2(minutes % 60)}m`;
+  if (hours < 48) return `${hours}h ${String(minutes % 60).padStart(2, "0")}m`;
   return `${Math.floor(hours / 24)}d`;
 }
 
@@ -617,8 +592,8 @@ export function rankProjectsByActivity<
 >(projects: ReadonlyArray<P>, lastActivityByKey: ReadonlyMap<string, number>): ReadonlyArray<P> {
   const activity = (project: P) =>
     lastActivityByKey.get(project.key) ??
-    parseTime(project.updatedAt) ??
-    parseTime(project.createdAt) ??
+    parseIsoMs(project.updatedAt) ??
+    parseIsoMs(project.createdAt) ??
     0;
   return projects.toSorted((a, b) => activity(b) - activity(a) || a.key.localeCompare(b.key));
 }

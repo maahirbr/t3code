@@ -1,4 +1,4 @@
-import { localDay } from "./agentHeatmap.logic";
+import { localDay } from "./localTime.logic";
 import type { GlanceEvent, GlanceRelease } from "./ambientGlance.logic";
 import { quotaName, type QuotaDetailRow } from "./quotaMeter.logic";
 

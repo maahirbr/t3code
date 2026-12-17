@@ -16,6 +16,7 @@ import { formatWaiting, type MochaHomeThread } from "./mochaHome.logic";
 import { MOCHA_MONO_LABEL, MOCHA_SECTION, MochaSectionLabel } from "./MochaSectionLabel";
 import { NEEDS_YOU_BUTTON } from "./needsYouShared";
 import { clearThreadMute, readThreadMute, setThreadMute } from "./threadMute";
+import { minutesBetween } from "./localTime.logic";
 
 /**
  * Takes a Home decision back. The thread must still show what the decision did; when something
@@ -131,7 +132,7 @@ export function MochaDecidedLog(props: {
       <ul className="grid grid-cols-[3rem_minmax(0,1fr)_auto_auto] items-baseline gap-x-(--mocha-space-row) gap-y-(--mocha-space-row)">
         {log.map((entry) => {
           const title = titles.get(entry.threadKey);
-          const minutes = Math.max(0, Math.floor((props.now - Date.parse(entry.at)) / 60_000));
+          const minutes = minutesBetween(Date.parse(entry.at), props.now);
           return (
             <li key={`${entry.at}:${entry.threadKey}:${entry.kind}`} className="contents">
               <span className={cn(MOCHA_MONO_LABEL, "text-right")}>{formatWaiting(minutes)}</span>

@@ -1,5 +1,5 @@
 import type { AgentThread } from "./agentHeatmap.logic";
-import { localDay } from "./agentHeatmap.logic";
+import { localDay } from "./localTime.logic";
 import type { GithubFeed } from "./ambientGlance.logic";
 import type { SimModelFamily } from "./simThreadStatus.logic";
 

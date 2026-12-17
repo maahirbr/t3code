@@ -1,6 +1,7 @@
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import { useSyncExternalStore } from "react";
+import { formatClock, parseIsoMs } from "./localTime.logic";
 
 // Fork-only: scheduled feed writers drop these into the Mocha hub (scripts/mocha-github-feed.mjs).
 export const GITHUB_FEED_PATH = "state/github-feed.json";
@@ -159,11 +160,6 @@ export function parseWorkspaceFeed(contents: string | null): WorkspaceFeed | nul
   };
 }
 
-const time = (iso: string | undefined) => {
-  const ms = iso === undefined ? Number.NaN : Date.parse(iso);
-  return Number.isNaN(ms) ? null : ms;
-};
-
 const newestFirst = <A>(items: readonly A[], at: (item: A) => number | null) =>
   items.toSorted((a, b) => (at(b) ?? 0) - (at(a) ?? 0));
 
@@ -186,9 +182,9 @@ export function modelHue(model: string | undefined): string {
 export function nextMeetingSoon(events: readonly GlanceEvent[], now: number): string | null {
   let soonest: number | null = null;
   for (const event of events) {
-    const start = time(event.startsAt);
+    const start = parseIsoMs(event.startsAt);
     if (start === null) continue;
-    const end = time(event.endsAt);
+    const end = parseIsoMs(event.endsAt);
     if (start <= now && end !== null && end > now) return "now";
     const until = start - now;
     if (until > 0 && until <= MEETING_SOON_MS && (soonest === null || until < soonest)) {
@@ -222,20 +218,23 @@ export function deriveGlanceSnapshot(input: {
   readonly now: number;
 }): GlanceSnapshot {
   const { github, workspace, seenAt, now } = input;
-  const pushes = newestFirst(github?.pushes ?? [], (push) => time(push.ts)).slice(0, MAX_PUSHES);
-  const ci = newestFirst(github?.ci ?? [], (run) => time(run.ts)).slice(0, MAX_CI);
+  const pushes = newestFirst(github?.pushes ?? [], (push) => parseIsoMs(push.ts)).slice(
+    0,
+    MAX_PUSHES,
+  );
+  const ci = newestFirst(github?.ci ?? [], (run) => parseIsoMs(run.ts)).slice(0, MAX_CI);
   const mail = (workspace?.mail ?? []).slice(0, MAX_MAIL);
   const events = (workspace?.events ?? [])
     .filter((event) => {
-      const start = time(event.startsAt);
+      const start = parseIsoMs(event.startsAt);
       if (start === null) return false;
-      return start > now || (time(event.endsAt) ?? start) > now;
+      return start > now || (parseIsoMs(event.endsAt) ?? start) > now;
     })
-    .toSorted((a, b) => (time(a.startsAt) ?? 0) - (time(b.startsAt) ?? 0))
+    .toSorted((a, b) => (parseIsoMs(a.startsAt) ?? 0) - (parseIsoMs(b.startsAt) ?? 0))
     .slice(0, MAX_EVENTS);
 
   const isNew = (ts: string) => {
-    const at = time(ts);
+    const at = parseIsoMs(ts);
     return at !== null && (seenAt === null || at > seenAt);
   };
   const newIds = new Set<string>();
@@ -258,10 +257,9 @@ export function deriveGlanceSnapshot(input: {
 
 /** Clock time for an ISO stamp; anything else (a writer's own "09:12") shows as written. */
 export function formatGlanceTime(value: string): string {
-  const at = time(value);
+  const at = parseIsoMs(value);
   if (at === null) return value;
-  const date = new Date(at);
-  return `${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
+  return formatClock(at);
 }
 
 const listeners = new Set<() => void>();
