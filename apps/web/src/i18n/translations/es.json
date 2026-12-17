@@ -23576,7 +23576,6 @@
   "d4e0ca99808307e0": "Borrar nota de cierre",
   "d1c9819d08145ed0": "Nota de cierre",
   "4f113bb0bc732b3d": "Borrar",
-  "1e2736943aa2ddc5": "Muestra los worktrees inactivos desde hace una semana o más y quita los que no tienen nada que perder.",
   "986bc7a99a483235": "Limpiar worktrees",
   "d93a436194baac84": "Limpiar worktrees",
   "387c3532068de906": "No se pudieron leer sus cambios",
@@ -23640,5 +23639,10 @@
   "f19de8a1f1d2cc04": "Leyendo worktrees…",
   "26c46c8d94d404b0": "Se pueden quitar",
   "6abef774960f35a2": "Se conservan",
-  "3a16e63273d7d383": "Proyectos"
+  "3a16e63273d7d383": "Proyectos",
+  "075b2182eb1e3017": "Forma parte de la carpeta de tarea de un hilo",
+  "17e5543f6c3de9e9": "Un proyecto usa esta carpeta",
+  "52f464ebb46b79d5": "No se pudo comprobar qué hilos lo usan, así que se conservó.",
+  "2193a1a91d317e95": "También se borran los archivos que Git ignora, como .env.",
+  "bbbc0c7cff3d59ef": "Muestra los worktrees inactivos desde hace una semana o más para que puedas quitar los que no tienen cambios sin confirmar ni commits sin enviar."
 }

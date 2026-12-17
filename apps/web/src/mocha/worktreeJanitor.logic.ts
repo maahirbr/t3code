@@ -1,3 +1,7 @@
+import {
+  threadFollowsConnection,
+  type EnvironmentThreadShell,
+} from "@t3tools/client-runtime/state/models";
 import type { EnvironmentId, VcsListedWorktree } from "@t3tools/contracts";
 
 /** A worktree untouched this long is offered for cleanup. */
@@ -11,12 +15,53 @@ export type WorktreeKeepReason =
   | "push-state-unknown"
   | "running-thread"
   | "recently-used"
+  | "task-folder"
+  | "project-root"
   | "no-permission";
 
 export interface JanitorAttachedThread {
   readonly id: string;
   readonly title: string;
+  /** At work, or parked on background tasks that hold its completion. */
   readonly running: boolean;
+  /** Its latest user message or run; null when unknown. */
+  readonly lastActivityAt: string | null;
+}
+
+/** What a row is checked against besides the worktree itself. */
+export interface JanitorCheck {
+  readonly attachedThreads: ReadonlyArray<JanitorAttachedThread>;
+  /** Workspace roots of every project in the row's environment. */
+  readonly projectRoots: ReadonlyArray<string>;
+  readonly nowMs: number;
+}
+
+type JanitorThreadShell = Pick<
+  EnvironmentThreadShell,
+  "title" | "runtime" | "pendingBackgroundTasks" | "latestUserMessageAt" | "latestRun"
+>;
+
+/** An attached thread as its shell describes it; a thread with no loaded shell is not running. */
+export function janitorAttachedThread(
+  id: string,
+  shell: JanitorThreadShell | null,
+): JanitorAttachedThread {
+  if (shell === null) return { id, title: "", running: false, lastActivityAt: null };
+  const run = shell.latestRun;
+  const times = [
+    shell.latestUserMessageAt,
+    run?.completedAt ?? null,
+    run?.startedAt ?? null,
+    run?.requestedAt ?? null,
+  ]
+    .map((time) => (time === null ? Number.NaN : Date.parse(time)))
+    .filter(Number.isFinite);
+  return {
+    id,
+    title: shell.title,
+    running: threadFollowsConnection(shell),
+    lastActivityAt: times.length === 0 ? null : new Date(Math.max(...times)).toISOString(),
+  };
 }
 
 /** One project's listing, as `vcs.listWorktrees` returned it for the project root. */
@@ -49,12 +94,34 @@ export function janitorWorktreeKey(environmentId: EnvironmentId, path: string): 
   return `${environmentId}\u0000${path}`;
 }
 
-/** Whole days since the worktree's HEAD or index last changed; null when unknown. */
+function daysSince(time: string | null, nowMs: number): number | null {
+  if (time === null) return null;
+  const timeMs = Date.parse(time);
+  if (!Number.isFinite(timeMs)) return null;
+  return Math.max(0, Math.floor((nowMs - timeMs) / DAY_MS));
+}
+
+/** Whole days since the worktree's HEAD or its last reflog entry changed; null when unknown. */
 export function worktreeIdleDays(worktree: VcsListedWorktree, nowMs: number): number | null {
-  if (worktree.lastModifiedAt === null) return null;
-  const modifiedMs = Date.parse(worktree.lastModifiedAt);
-  if (!Number.isFinite(modifiedMs)) return null;
-  return Math.max(0, Math.floor((nowMs - modifiedMs) / DAY_MS));
+  return daysSince(worktree.lastModifiedAt, nowMs);
+}
+
+/** Git's idle days, cut short by the newest activity of a thread attached to the worktree. */
+export function janitorIdleDays(
+  gitIdleDays: number,
+  attachedThreads: ReadonlyArray<JanitorAttachedThread>,
+  nowMs: number,
+): number {
+  return Math.min(
+    gitIdleDays,
+    ...attachedThreads
+      .map((thread) => daysSince(thread.lastActivityAt, nowMs))
+      .filter((days) => days !== null),
+  );
+}
+
+function isSameOrInside(parent: string, child: string): boolean {
+  return child === parent || child.startsWith(`${parent}/`) || child.startsWith(`${parent}\\`);
 }
 
 /**
@@ -90,7 +157,7 @@ export function collectStaleWorktrees(
 /** Why a worktree must stay. Unknown state counts against removal. */
 export function worktreeKeepReasons(
   worktree: VcsListedWorktree,
-  attachedThreads: ReadonlyArray<JanitorAttachedThread>,
+  check: Omit<JanitorCheck, "nowMs">,
   canRemove: boolean,
 ): ReadonlyArray<WorktreeKeepReason> {
   const reasons: WorktreeKeepReason[] = [];
@@ -98,20 +165,34 @@ export function worktreeKeepReasons(
   else if (worktree.dirty) reasons.push("dirty");
   if (worktree.aheadCount === null) reasons.push("push-state-unknown");
   else if (worktree.aheadCount > 0) reasons.push("unpushed");
-  if (attachedThreads.some((thread) => thread.running)) reasons.push("running-thread");
+  if (check.attachedThreads.some((thread) => thread.running)) reasons.push("running-thread");
+  // The server removes a task folder's worktree with the whole folder, sibling worktrees too;
+  // a server that does not say counts as one.
+  if (worktree.inTaskFolder !== false) reasons.push("task-folder");
+  if (check.projectRoots.some((root) => isSameOrInside(worktree.path, root))) {
+    reasons.push("project-root");
+  }
   if (!canRemove) reasons.push("no-permission");
   return reasons;
 }
 
-export function toJanitorRow(
-  stale: StaleWorktree,
-  attachedThreads: ReadonlyArray<JanitorAttachedThread>,
-): JanitorRow {
+/** A row whose idle time, threads included, is under a week carries "recently-used". */
+export function toJanitorRow(stale: StaleWorktree, check: JanitorCheck): JanitorRow {
+  const gitIdleDays = worktreeIdleDays(stale.worktree, check.nowMs);
+  const idleDays =
+    gitIdleDays === null ? 0 : janitorIdleDays(gitIdleDays, check.attachedThreads, check.nowMs);
+  const reasons = worktreeKeepReasons(stale.worktree, check, stale.canRemove);
   return {
     ...stale,
-    attachedThreads,
-    keepReasons: worktreeKeepReasons(stale.worktree, attachedThreads, stale.canRemove),
+    idleDays,
+    attachedThreads: check.attachedThreads,
+    keepReasons: idleDays >= WORKTREE_STALE_AFTER_DAYS ? reasons : [...reasons, "recently-used"],
   };
+}
+
+/** A scanned row worth showing: idle a week or more, threads included. */
+export function isStaleJanitorRow(row: JanitorRow): boolean {
+  return row.idleDays >= WORKTREE_STALE_AFTER_DAYS;
 }
 
 /** Removable rows first, then kept ones; each group oldest first. */
@@ -134,14 +215,8 @@ export function defaultSelectedKeys(rows: ReadonlyArray<JanitorRow>): ReadonlySe
 export function recheckJanitorRow(
   row: JanitorRow,
   freshWorktrees: ReadonlyArray<VcsListedWorktree>,
-  attachedThreads: ReadonlyArray<JanitorAttachedThread>,
-  nowMs: number,
+  check: JanitorCheck,
 ): JanitorRow | null {
   const fresh = freshWorktrees.find((worktree) => worktree.path === row.worktree.path);
-  if (fresh === undefined) return null;
-  const rechecked = toJanitorRow({ ...row, worktree: fresh }, attachedThreads);
-  const idleDays = worktreeIdleDays(fresh, nowMs);
-  return idleDays !== null && idleDays >= WORKTREE_STALE_AFTER_DAYS
-    ? { ...rechecked, idleDays }
-    : { ...rechecked, keepReasons: [...rechecked.keepReasons, "recently-used"] };
+  return fresh === undefined ? null : toJanitorRow({ ...row, worktree: fresh }, check);
 }

@@ -23642,7 +23642,6 @@
   "d4e0ca99808307e0": "Abschlussnotiz löschen",
   "d1c9819d08145ed0": "Abschlussnotiz",
   "4f113bb0bc732b3d": "Löschen",
-  "1e2736943aa2ddc5": "Listet Worktrees auf, die seit einer Woche oder länger ruhen, und entfernt die, bei denen nichts verloren geht.",
   "986bc7a99a483235": "Worktrees aufräumen",
   "d93a436194baac84": "Worktrees aufräumen",
   "387c3532068de906": "Änderungen konnten nicht gelesen werden",
@@ -23708,5 +23707,10 @@
   "f19de8a1f1d2cc04": "Worktrees werden gelesen…",
   "26c46c8d94d404b0": "Entfernbar",
   "6abef774960f35a2": "Behalten",
-  "3a16e63273d7d383": "Projekte"
+  "3a16e63273d7d383": "Projekte",
+  "075b2182eb1e3017": "Teil des Aufgabenordners eines Threads",
+  "17e5543f6c3de9e9": "Ein Projekt nutzt diesen Ordner",
+  "52f464ebb46b79d5": "Konnte nicht prüfen, welche Threads ihn nutzen, daher wurde er behalten.",
+  "2193a1a91d317e95": "Dateien, die Git ignoriert, etwa .env, werden ebenfalls gelöscht.",
+  "bbbc0c7cff3d59ef": "Listet Worktrees auf, die seit einer Woche oder länger ruhen, damit du die ohne nicht committete Änderungen oder nicht gepushte Commits entfernen kannst."
 }

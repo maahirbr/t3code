@@ -85,7 +85,7 @@ export function MochaBroadcastSettings() {
       />
       <SettingsRow
         title={gt`Worktree cleanup`}
-        description={gt`Lists worktrees idle for a week or more and removes the ones with nothing to lose.`}
+        description={gt`Lists worktrees idle for a week or more, so you can remove the ones without uncommitted changes or unpushed commits.`}
         control={
           <Button variant="outline" size="sm" onClick={openWorktreeJanitor}>
             <T>Clean up worktrees</T>

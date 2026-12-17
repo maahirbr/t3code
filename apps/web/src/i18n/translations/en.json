@@ -23276,7 +23276,6 @@
   "d4e0ca99808307e0": "Clear settle note",
   "d1c9819d08145ed0": "Settle note",
   "4f113bb0bc732b3d": "Clear",
-  "1e2736943aa2ddc5": "Lists worktrees idle for a week or more and removes the ones with nothing to lose.",
   "986bc7a99a483235": "Clean up worktrees",
   "d93a436194baac84": "Clean up worktrees",
   "387c3532068de906": "Could not read its changes",
@@ -23340,5 +23339,10 @@
   "f19de8a1f1d2cc04": "Reading worktrees…",
   "26c46c8d94d404b0": "Removable",
   "6abef774960f35a2": "Kept",
-  "3a16e63273d7d383": "Projects"
+  "3a16e63273d7d383": "Projects",
+  "075b2182eb1e3017": "Part of a thread's task folder",
+  "17e5543f6c3de9e9": "A project uses this folder",
+  "52f464ebb46b79d5": "Could not check which threads use it, so it was kept.",
+  "2193a1a91d317e95": "Files Git ignores, such as .env, are deleted too.",
+  "bbbc0c7cff3d59ef": "Lists worktrees idle for a week or more, so you can remove the ones without uncommitted changes or unpushed commits."
 }

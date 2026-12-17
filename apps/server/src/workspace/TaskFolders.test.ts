@@ -562,6 +562,38 @@ it.live("keeps a worktree while another project's folder lies inside it", () =>
   ),
 );
 
+it.live("marks the worktrees that lie in a task folder", () =>
+  withState((state) =>
+    Effect.gen(function* () {
+      const { fileSystem, path, tmp, run, repository } = yield* fixture;
+      const api = yield* repository("shop/api");
+      state.workspaceRoot = path.join(tmp, "shop");
+      state.trackedFolders = tracked(api);
+      const plain = path.join(tmp, "plain");
+      yield* run(api, "worktree", "add", "-q", "-b", "plain", plain);
+      const { taskFolder } = yield* create("feature", [{ path: api }]);
+      const taskFolders = yield* TaskFolders.TaskFolders;
+
+      const { worktrees } = yield* taskFolders.listWorktrees({ cwd: api });
+      const marked = new Map(
+        yield* Effect.forEach(worktrees, (worktree) =>
+          fileSystem
+            .realPath(worktree.path)
+            .pipe(Effect.map((real) => [real, worktree.inTaskFolder] as const)),
+        ),
+      );
+      assert.deepEqual(
+        marked,
+        new Map([
+          [api, false],
+          [plain, false],
+          [yield* fileSystem.realPath(taskFolder.repositories[0]!.worktreePath), true],
+        ]),
+      );
+    }),
+  ),
+);
+
 it.live("leaves a project's layout commands out for a request that may not run them", () =>
   withState((state) =>
     Effect.gen(function* () {

@@ -194,6 +194,8 @@ export type VcsRemoveWorktreeInput = typeof VcsRemoveWorktreeInput.Type;
 
 export const VcsListWorktreesInput = Schema.Struct({
   cwd: NonBlankString,
+  /** Lists only the worktree at this path, as an earlier listing named it. */
+  path: Schema.optional(NonBlankString),
 });
 export type VcsListWorktreesInput = typeof VcsListWorktreesInput.Type;
 
@@ -203,11 +205,13 @@ export const VcsListedWorktree = Schema.Struct({
   isMain: Schema.Boolean,
   branch: Schema.NullOr(Schema.String),
   headCommit: Schema.NullOr(Schema.String),
-  /** The newest change to the worktree's HEAD or its reflog: the last checkout, commit or reset. */
+  /** The newest change to the worktree's HEAD or its last reflog entry: a checkout, commit or reset. */
   lastModifiedAt: Schema.NullOr(IsoDateTime),
   dirty: Schema.NullOr(Schema.Boolean),
   /** Commits on HEAD that no remote branch holds. */
   aheadCount: Schema.NullOr(NonNegativeInt),
+  /** Part of a thread's task folder: removing it there removes the whole folder. */
+  inTaskFolder: Schema.optional(Schema.Boolean),
 });
 export type VcsListedWorktree = typeof VcsListedWorktree.Type;
 

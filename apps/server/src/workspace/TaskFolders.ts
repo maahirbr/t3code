@@ -16,6 +16,8 @@ import {
   type ThreadId,
   type VcsCreateWorktreeInput,
   type VcsCreateWorktreeResult,
+  type VcsListWorktreesInput,
+  type VcsListWorktreesResult,
   type WorkspaceLayoutCommandsResult,
   type WorktreeLayoutCommandKind,
   T3_PROJECT_FILE_NAME,
@@ -236,6 +238,13 @@ export class TaskFolders extends Context.Service<
       readonly force: boolean;
       readonly projectCommands: ProjectCommandsNow;
     }) => Effect.Effect<void, TaskFolderError | GitCommandError>;
+    /**
+     * The repository's worktrees, each marked when it lies in a task folder: removing one there
+     * goes through `removeWorktree`, which may take the whole folder with it.
+     */
+    readonly listWorktrees: (
+      input: VcsListWorktreesInput,
+    ) => Effect.Effect<VcsListWorktreesResult, TaskFolderError | GitCommandError>;
     /**
      * Threads using the worktree at `worktreePath`, archived ones included: at it or in a folder
      * inside it, as written or once symbolic links are resolved.
@@ -1760,6 +1769,22 @@ const make = Effect.gen(function* () {
           Effect.orElseSucceed(() => [value]),
         );
 
+  const listWorktrees: TaskFolders["Service"]["listWorktrees"] = Effect.fn(
+    "TaskFolders.listWorktrees",
+  )(function* (input) {
+    const { worktrees } = yield* git.listWorktrees(input);
+    return {
+      worktrees: yield* Effect.forEach(
+        worktrees,
+        (worktree) =>
+          store
+            .findContaining(worktree.path)
+            .pipe(Effect.map((found) => ({ ...worktree, inTaskFolder: found !== null }))),
+        { concurrency: 4 },
+      ),
+    };
+  });
+
   const worktreeThreadIds: TaskFolders["Service"]["worktreeThreadIds"] = Effect.fn(
     "TaskFolders.worktreeThreadIds",
   )(function* (worktreePath) {
@@ -1995,6 +2020,7 @@ const make = Effect.gen(function* () {
     find: store.findContaining,
     remove,
     removeWorktree,
+    listWorktrees,
     worktreeThreadIds,
     renameBranch,
     restore,

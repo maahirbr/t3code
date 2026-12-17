@@ -60,6 +60,8 @@ export const layerTaskFoldersWithGit = (
       return Layer.mock(GitWorkflowService.GitWorkflowService)({
         createWorktree: git.createWorktree,
         removeWorktree: git.removeWorktree,
+        listWorktrees: (input) =>
+          git.listWorktrees(input.cwd, input.path).pipe(Effect.map((worktrees) => ({ worktrees }))),
         deleteLocalBranch: git.deleteLocalBranch,
         listLocalBranchNames: (cwd) =>
           git

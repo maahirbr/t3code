@@ -1,12 +1,7 @@
-import { scopedProjectKey, scopedThreadKey } from "@t3tools/client-runtime/environment";
+import { scopedProjectKey } from "@t3tools/client-runtime/environment";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
-import { threadRuntimeIsActive } from "@t3tools/client-runtime/state/models";
 import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
-import {
-  AuthSourceControlWriteScope,
-  type EnvironmentId,
-  type VcsListedWorktree,
-} from "@t3tools/contracts";
+import { AuthSourceControlWriteScope, type EnvironmentId, type ThreadId } from "@t3tools/contracts";
 import { msg, part, plural, T, useGT, useMessages } from "gt-react";
 import { useEffect, useEffectEvent, useState } from "react";
 
@@ -29,7 +24,7 @@ import {
   SelectValue,
 } from "../components/ui/select";
 import { m } from "../i18n/messages";
-import { useProjects, useThreadShells } from "../state/entities";
+import { readThreadShell, useProjects, useThreadShells } from "../state/entities";
 import { orchestrationEnvironment } from "../state/orchestration";
 import { readEnvironmentScope } from "../state/session";
 import { useAtomCommand } from "../state/use-atom-command";
@@ -39,11 +34,13 @@ import { MochaSectionLabel } from "./MochaSectionLabel";
 import {
   collectStaleWorktrees,
   defaultSelectedKeys,
+  isStaleJanitorRow,
+  janitorAttachedThread,
   recheckJanitorRow,
   sortJanitorRows,
   toJanitorRow,
   WORKTREE_STALE_AFTER_DAYS,
-  type JanitorAttachedThread,
+  type JanitorCheck,
   type JanitorListing,
   type JanitorRow,
   type WorktreeKeepReason,
@@ -60,6 +57,8 @@ const KEEP_REASON_LABELS = {
   "push-state-unknown": msg("Could not tell if its commits are pushed"),
   "running-thread": msg("A thread is running in it"),
   "recently-used": msg("Used since the scan"),
+  "task-folder": msg("Part of a thread's task folder"),
+  "project-root": msg("A project uses this folder"),
   "no-permission": msg("This connection cannot remove worktrees"),
 } as const satisfies Record<WorktreeKeepReason, string>;
 
@@ -141,7 +140,7 @@ function JanitorRowView(props: {
   );
 }
 
-function JanitorContent() {
+function JanitorContent(props: { readonly onRemovingChange: (removing: boolean) => void }) {
   const gt = useGT();
   const projects = useProjects();
   const shells = useThreadShells();
@@ -176,37 +175,19 @@ function JanitorContent() {
     });
   }
 
-  const shellsByKey = new Map(
-    shells.map((shell) => [
-      scopedThreadKey({ environmentId: shell.environmentId, threadId: shell.id }),
-      shell,
-    ]),
-  );
-
-  const attachedThreads = async (
+  // Read at call time: a thread may start between the scan and the confirm.
+  const checkFor = (
     environmentId: EnvironmentId,
-    worktreePath: string,
-  ): Promise<ReadonlyArray<JanitorAttachedThread>> => {
-    const result = await loadThreadIds({ environmentId, input: { worktreePath } });
-    // Without the server's answer, the threads this client has loaded still say which one runs.
-    const threadIds =
-      result._tag === "Success"
-        ? result.value.threadIds
-        : shells
-            .filter(
-              (shell) =>
-                shell.environmentId === environmentId && shell.worktreePath === worktreePath,
-            )
-            .map((shell) => shell.id);
-    return threadIds.map((threadId) => {
-      const shell = shellsByKey.get(scopedThreadKey({ environmentId, threadId }));
-      return {
-        id: threadId,
-        title: shell?.title ?? "",
-        running: shell !== undefined && threadRuntimeIsActive(shell.runtime),
-      };
-    });
-  };
+    threadIds: ReadonlyArray<ThreadId>,
+  ): JanitorCheck => ({
+    attachedThreads: threadIds.map((threadId) =>
+      janitorAttachedThread(threadId, readThreadShell({ environmentId, threadId })),
+    ),
+    projectRoots: projects
+      .filter((project) => project.environmentId === environmentId)
+      .map((project) => project.workspaceRoot),
+    nowMs: currentTimeMs(),
+  });
 
   const scan = async (nextScope: string) => {
     const scanned = targets.filter(
@@ -236,13 +217,28 @@ function JanitorContent() {
       }),
     );
     const stale = collectStaleWorktrees(listings, currentTimeMs());
-    const scannedRows = sortJanitorRows(
-      await Promise.all(
-        stale.map(async (entry) =>
-          toJanitorRow(entry, await attachedThreads(entry.environmentId, entry.worktree.path)),
-        ),
-      ),
+    const built = await Promise.all(
+      stale.map(async (entry) => {
+        const { environmentId, worktree } = entry;
+        const result = await loadThreadIds({
+          environmentId,
+          input: { worktreePath: worktree.path },
+        });
+        // Without the server's answer, the threads this client has loaded still say which one
+        // runs. Removal asks the server again and keeps the worktree if it cannot answer.
+        const threadIds =
+          result._tag === "Success"
+            ? result.value.threadIds
+            : shells
+                .filter(
+                  (shell) =>
+                    shell.environmentId === environmentId && shell.worktreePath === worktree.path,
+                )
+                .map((shell) => shell.id);
+        return toJanitorRow(entry, checkFor(environmentId, threadIds));
+      }),
     );
+    const scannedRows = sortJanitorRows(built.filter(isStaleJanitorRow));
     setScanErrors(errors);
     setRows(scannedRows);
     setSelected(defaultSelectedKeys(scannedRows));
@@ -262,58 +258,65 @@ function JanitorContent() {
 
   const removeSelected = async () => {
     setPhase("removing");
+    props.onRemovingChange(true);
     const nextRows = new Map(rows.map((row) => [row.key, row]));
     const errors = new Map<string, string>();
     let removed = 0;
-    const fresh = new Map<string, ReadonlyArray<VcsListedWorktree> | null>();
-    for (const row of selectedRows) {
-      const listingKey = `${row.environmentId}\u0000${row.cwd}`;
-      if (!fresh.has(listingKey)) {
+    try {
+      for (const row of selectedRows) {
+        // Each row is read again right before it goes: a commit made since the scan, even on a
+        // detached HEAD, must keep it.
         const listed = await listWorktrees({
           environmentId: row.environmentId,
-          input: { cwd: row.cwd },
+          input: { cwd: row.cwd, path: row.worktree.path },
         });
-        fresh.set(listingKey, listed._tag === "Success" ? listed.value.worktrees : null);
-      }
-      const freshWorktrees = fresh.get(listingKey) ?? null;
-      if (freshWorktrees === null) {
-        errors.set(row.key, gt`Could not check the worktree again, so it was kept.`);
-        continue;
-      }
-      const rechecked = recheckJanitorRow(
-        row,
-        freshWorktrees,
-        await attachedThreads(row.environmentId, row.worktree.path),
-        currentTimeMs(),
-      );
-      if (rechecked === null) {
-        nextRows.delete(row.key);
-        continue;
-      }
-      if (rechecked.keepReasons.length > 0) {
-        nextRows.set(row.key, rechecked);
-        continue;
-      }
-      const result = await removeWorktree({
-        environmentId: row.environmentId,
-        input: { cwd: row.cwd, path: row.worktree.path },
-      });
-      if (result._tag === "Success") {
-        nextRows.delete(row.key);
-        removed += 1;
-      } else {
-        errors.set(
-          row.key,
-          thrownErrorMessage(squashAtomCommandFailure(result), m) ?? gt`Unknown error`,
+        if (listed._tag !== "Success") {
+          errors.set(row.key, gt`Could not check the worktree again, so it was kept.`);
+          continue;
+        }
+        const occupants = await loadThreadIds({
+          environmentId: row.environmentId,
+          input: { worktreePath: row.worktree.path },
+        });
+        if (occupants._tag !== "Success") {
+          errors.set(row.key, gt`Could not check which threads use it, so it was kept.`);
+          continue;
+        }
+        const rechecked = recheckJanitorRow(
+          row,
+          listed.value.worktrees,
+          checkFor(row.environmentId, occupants.value.threadIds),
         );
+        if (rechecked === null) {
+          nextRows.delete(row.key);
+          continue;
+        }
+        if (rechecked.keepReasons.length > 0) {
+          nextRows.set(row.key, rechecked);
+          continue;
+        }
+        const result = await removeWorktree({
+          environmentId: row.environmentId,
+          input: { cwd: row.cwd, path: row.worktree.path },
+        });
+        if (result._tag === "Success") {
+          nextRows.delete(row.key);
+          removed += 1;
+        } else {
+          errors.set(
+            row.key,
+            thrownErrorMessage(squashAtomCommandFailure(result), m) ?? gt`Unknown error`,
+          );
+        }
       }
+    } finally {
+      setRows(sortJanitorRows([...nextRows.values()]));
+      setSelected(new Set());
+      setRowErrors(errors);
+      setRemovedCount(removed);
+      setPhase("list");
+      props.onRemovingChange(false);
     }
-    const remaining = sortJanitorRows([...nextRows.values()]);
-    setRows(remaining);
-    setSelected(new Set());
-    setRowErrors(errors);
-    setRemovedCount(removed);
-    setPhase("list");
   };
 
   const removable = rows.filter((row) => row.keepReasons.length === 0);
@@ -357,7 +360,8 @@ function JanitorContent() {
             <T>
               These folders are deleted from disk. Their branches and commits stay in the
               repository.
-            </T>
+            </T>{" "}
+            <T>Files Git ignores, such as .env, are deleted too.</T>
           </DialogDescription>
         </DialogHeader>
         <DialogPanel>
@@ -477,7 +481,12 @@ function JanitorContent() {
         </div>
       </DialogPanel>
       <DialogFooter>
-        <Button variant="outline" size="sm" onClick={closeWorktreeJanitor}>
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={phase === "removing"}
+          onClick={closeWorktreeJanitor}
+        >
           <T>Close</T>
         </Button>
         <Button
@@ -504,14 +513,18 @@ function JanitorContent() {
 /** Lists worktrees idle a week or more across projects and removes the safe ones after a confirm. */
 export function MochaWorktreeJanitorDialog() {
   const open = useWorktreeJanitorOpen();
+  // Closing mid-removal would hide which worktrees went and which failed.
+  const [removing, setRemoving] = useState(false);
   return (
     <Dialog
       open={open}
       onOpenChange={(next) => {
-        if (!next) closeWorktreeJanitor();
+        if (!next && !removing) closeWorktreeJanitor();
       }}
     >
-      <DialogPopup className="sm:max-w-2xl">{open ? <JanitorContent /> : null}</DialogPopup>
+      <DialogPopup className="sm:max-w-2xl">
+        {open ? <JanitorContent onRemovingChange={setRemoving} /> : null}
+      </DialogPopup>
     </Dialog>
   );
 }

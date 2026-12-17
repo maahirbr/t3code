@@ -23413,7 +23413,6 @@
   "d4e0ca99808307e0": "Rensa avslutsanteckning",
   "d1c9819d08145ed0": "Avslutsanteckning",
   "4f113bb0bc732b3d": "Rensa",
-  "1e2736943aa2ddc5": "Listar worktrees som legat orörda i en vecka eller mer och tar bort dem som inte har något att förlora.",
   "986bc7a99a483235": "Rensa worktrees",
   "d93a436194baac84": "Rensa worktrees",
   "387c3532068de906": "Kunde inte läsa ändringarna",
@@ -23480,5 +23479,10 @@
   "f19de8a1f1d2cc04": "Läser worktrees…",
   "26c46c8d94d404b0": "Kan tas bort",
   "6abef774960f35a2": "Behålls",
-  "3a16e63273d7d383": "Projekt"
+  "3a16e63273d7d383": "Projekt",
+  "075b2182eb1e3017": "Del av en tråds uppgiftsmapp",
+  "17e5543f6c3de9e9": "Ett projekt använder den här mappen",
+  "52f464ebb46b79d5": "Kunde inte kontrollera vilka trådar som använder den, så den behölls.",
+  "2193a1a91d317e95": "Filer som Git ignorerar, som .env, raderas också.",
+  "bbbc0c7cff3d59ef": "Listar worktrees som legat orörda i en vecka eller mer, så att du kan ta bort dem utan ocommittade ändringar eller opushade commits."
 }

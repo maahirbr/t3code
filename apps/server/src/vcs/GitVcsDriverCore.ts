@@ -10161,6 +10161,27 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
     return result?.exitCode === 0 ? result : null;
   });
 
+  // Reads only the file's tail: an entry is one line well under 4 KiB, ending in `<seconds> <zone>\t`.
+  const lastReflogEntryMs = Effect.fnUntraced(
+    function* (reflogPath: string) {
+      const file = yield* fileSystem.open(reflogPath, { flag: "r" });
+      const size = (yield* file.stat).size;
+      const tail = size < 4096n ? size : 4096n;
+      yield* file.seek(size - tail, "start");
+      const bytes = yield* file.readAlloc(Number(tail));
+      const seconds = Option.match(bytes, {
+        onNone: () => [],
+        onSome: (value) => new TextDecoder().decode(value).split("\n"),
+      })
+        .findLast((line) => line.includes("\t"))
+        ?.split("\t")[0]
+        ?.match(/ (\d+) [+-]\d{4}$/)?.[1];
+      return seconds === undefined ? null : Number(seconds) * 1000;
+    },
+    Effect.scoped,
+    Effect.orElseSucceed(() => null),
+  );
+
   const describeWorktree = Effect.fnUntraced(function* (worktreePath: string) {
     const dirs = yield* readOptionalGit("GitVcsDriver.listWorktrees.gitDir", worktreePath, [
       "rev-parse",
@@ -10169,16 +10190,18 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
     ]);
     const [gitDir, commonDir] = dirs?.stdout.split("\n") ?? [];
     // The index is no idle signal: any `git status` may rewrite it. The reflog moves only on
-    // commit, checkout and reset; edits show up as dirty instead.
-    const mtimes = gitDir
-      ? yield* Effect.forEach(["HEAD", "logs/HEAD"], (name) =>
-          fileSystem.stat(path.join(gitDir, name)).pipe(
+    // commit, checkout and reset; edits show up as dirty instead. `reflog expire` rewrites
+    // logs/HEAD without a new entry, so its last entry's own time counts, not its mtime.
+    const times = gitDir
+      ? [
+          yield* fileSystem.stat(path.join(gitDir, "HEAD")).pipe(
             Effect.map((info) => Option.getOrNull(info.mtime)?.getTime() ?? null),
             Effect.orElseSucceed(() => null),
           ),
-        )
+          yield* lastReflogEntryMs(path.join(gitDir, "logs", "HEAD")),
+        ]
       : [];
-    const newest = Math.max(...mtimes.filter((mtime) => mtime !== null));
+    const newest = Math.max(...times.filter((time) => time !== null));
     const realPathOrSelf = (target: string) =>
       fileSystem.realPath(target).pipe(Effect.orElseSucceed(() => target));
     const isMain =
@@ -10236,9 +10259,13 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
 
   const listWorktrees: GitVcsDriver.GitVcsDriver["Service"]["listWorktrees"] = Effect.fn(
     "GitVcsDriver.listWorktrees",
-  )(function* (cwd) {
+  )(function* (cwd, onlyPath) {
     const paths = yield* listWorktreePaths(cwd);
-    return yield* Effect.forEach(paths, describeWorktree, { concurrency: 4 });
+    return yield* Effect.forEach(
+      onlyPath === undefined ? paths : paths.filter((listed) => listed === onlyPath),
+      describeWorktree,
+      { concurrency: 4 },
+    );
   });
 
   const withListRefsInvalidation = <A, E>(

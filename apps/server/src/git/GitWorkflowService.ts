@@ -537,7 +537,7 @@ const makeWithGitManager = Effect.fn("GitWorkflowService.makeWithGitManager")(fu
     listWorktrees: Effect.fn("GitWorkflowService.listWorktrees")(function (input) {
       return detectGitRepositoryForCommand("GitWorkflowService.listWorktrees", input.cwd).pipe(
         Effect.flatMap((isGitRepository) =>
-          isGitRepository ? git.listWorktrees(input.cwd) : Effect.succeed([]),
+          isGitRepository ? git.listWorktrees(input.cwd, input.path) : Effect.succeed([]),
         ),
         Effect.map((worktrees) => ({ worktrees })),
       );

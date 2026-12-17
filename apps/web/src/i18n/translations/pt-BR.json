@@ -23584,7 +23584,6 @@
   "d4e0ca99808307e0": "Limpar nota de conclusão",
   "d1c9819d08145ed0": "Nota de conclusão",
   "4f113bb0bc732b3d": "Limpar",
-  "1e2736943aa2ddc5": "Lista worktrees parados há uma semana ou mais e remove os que não têm nada a perder.",
   "986bc7a99a483235": "Limpar worktrees",
   "d93a436194baac84": "Limpar worktrees",
   "387c3532068de906": "Não foi possível ler as alterações",
@@ -23648,5 +23647,10 @@
   "f19de8a1f1d2cc04": "Lendo worktrees…",
   "26c46c8d94d404b0": "Removíveis",
   "6abef774960f35a2": "Mantidos",
-  "3a16e63273d7d383": "Projetos"
+  "3a16e63273d7d383": "Projetos",
+  "075b2182eb1e3017": "Faz parte da pasta de tarefa de uma conversa",
+  "17e5543f6c3de9e9": "Um projeto usa esta pasta",
+  "52f464ebb46b79d5": "Não foi possível verificar quais conversas o usam, então ele foi mantido.",
+  "2193a1a91d317e95": "Arquivos que o Git ignora, como .env, também são apagados.",
+  "bbbc0c7cff3d59ef": "Lista worktrees parados há uma semana ou mais para você remover os que não têm alterações sem commit nem commits sem push."
 }

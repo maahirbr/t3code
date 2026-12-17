@@ -23683,7 +23683,6 @@
   "d4e0ca99808307e0": "Effacer la note de clôture",
   "d1c9819d08145ed0": "Note de clôture",
   "4f113bb0bc732b3d": "Effacer",
-  "1e2736943aa2ddc5": "Liste les worktrees inactifs depuis une semaine ou plus et supprime ceux qui n'ont rien à perdre.",
   "986bc7a99a483235": "Nettoyer les worktrees",
   "d93a436194baac84": "Nettoyer les worktrees",
   "387c3532068de906": "Impossible de lire ses modifications",
@@ -23750,5 +23749,10 @@
   "f19de8a1f1d2cc04": "Lecture des worktrees…",
   "26c46c8d94d404b0": "Supprimables",
   "6abef774960f35a2": "Conservés",
-  "3a16e63273d7d383": "Projets"
+  "3a16e63273d7d383": "Projets",
+  "075b2182eb1e3017": "Fait partie du dossier de tâche d'un fil",
+  "17e5543f6c3de9e9": "Un projet utilise ce dossier",
+  "52f464ebb46b79d5": "Impossible de vérifier quels fils l'utilisent, il a donc été conservé.",
+  "2193a1a91d317e95": "Les fichiers que Git ignore, comme .env, sont aussi supprimés.",
+  "bbbc0c7cff3d59ef": "Liste les worktrees inactifs depuis une semaine ou plus pour que vous puissiez supprimer ceux sans modifications non validées ni commits non poussés."
 }

@@ -7948,12 +7948,21 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
         const stale = "2026-01-01T00:00:00.000Z";
         const staleSeconds = Date.parse(stale) / 1000;
         const cleanGitDir = yield* git(cleanPath, ["rev-parse", "--absolute-git-dir"]);
-        for (const name of ["HEAD", "logs/HEAD"]) {
-          NodeFS.utimesSync(pathService.join(cleanGitDir, name), staleSeconds, staleSeconds);
-        }
-        // T3's own status polling rewrites the index of every worktree it shows.
+        const reflogPath = pathService.join(cleanGitDir, "logs", "HEAD");
+        NodeFS.writeFileSync(
+          reflogPath,
+          NodeFS.readFileSync(reflogPath, "utf8").replace(
+            / \d+ ([+-]\d{4}\t)/g,
+            ` ${staleSeconds} $1`,
+          ),
+        );
+        NodeFS.utimesSync(pathService.join(cleanGitDir, "HEAD"), staleSeconds, staleSeconds);
+        // T3's own status polling rewrites the index of every worktree it shows, and
+        // `reflog expire` rewrites logs/HEAD without adding an entry.
         const polledSeconds = Date.parse("2026-06-01T00:00:00.000Z") / 1000;
-        NodeFS.utimesSync(pathService.join(cleanGitDir, "index"), polledSeconds, polledSeconds);
+        for (const name of ["index", "logs/HEAD"]) {
+          NodeFS.utimesSync(pathService.join(cleanGitDir, name), polledSeconds, polledSeconds);
+        }
 
         const listed = yield* driver.listWorktrees(cwd);
         const byPath = new Map(
@@ -7980,6 +7989,13 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
           dirty: true,
           aheadCount: 1,
         });
+
+        const cleanListedPath = byPath.get(cleanPath)!.path;
+        const one = yield* driver.listWorktrees(cwd, cleanListedPath);
+        assert.deepEqual(
+          one.map((entry) => entry.path),
+          [cleanListedPath],
+        );
       }),
     );
 
