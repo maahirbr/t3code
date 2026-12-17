@@ -45,16 +45,23 @@ export function isCardKeyEvent(event: KeyboardEvent): boolean {
 
 /**
  * A window key listener that runs only while `active`, for the selected card's keys. `armed` reads
- * false for `CARD_ARM_MS` after the card becomes active; keys that send must check it.
+ * false for `CARD_ARM_MS` after the card becomes active or `armKey` (the request on screen)
+ * changes; keys that send must check it.
  */
 export function useCardKeys(
   active: boolean,
+  armKey: string | null,
   onKey: (event: KeyboardEvent, armed: boolean) => void,
 ) {
-  const activeSince = useRef(0);
+  // Which request the arm delay runs for: a key pressed before a new request is stamped never sends.
+  const arming = useRef<{ readonly key: string | null; readonly since: number }>({
+    key: null,
+    since: 0,
+  });
   const handle = useEffectEvent((event: KeyboardEvent) => {
     if (active && isCardKeyEvent(event)) {
-      onKey(event, performance.now() - activeSince.current >= CARD_ARM_MS);
+      const { key, since } = arming.current;
+      onKey(event, key === armKey && performance.now() - since >= CARD_ARM_MS);
     }
   });
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Card keys are window keys, live only while this card is mounted.
@@ -62,8 +69,8 @@ export function useCardKeys(
     window.addEventListener("keydown", handle);
     return () => window.removeEventListener("keydown", handle);
   }, []);
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Stamps when this card became the selected one, for the arm delay.
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Stamps when this card, or a new request on it, became the one on screen, for the arm delay.
   useEffect(() => {
-    if (active) activeSince.current = performance.now();
-  }, [active]);
+    if (active) arming.current = { key: armKey, since: performance.now() };
+  }, [active, armKey]);
 }

@@ -129,7 +129,7 @@ export function MochaQuestionBody(props: {
     if (result._tag === "Success") recordDecision(thread, { kind: "answer", decision: "sent" });
   };
 
-  useCardKeys(props.selected, (event, armed) => {
+  useCardKeys(props.selected, input.requestId, (event, armed) => {
     const digit = digitOf(event.key);
     if (digit !== null && !event.metaKey && !event.ctrlKey && !event.altKey) {
       // Digits choose; only the approve key sends.
@@ -359,7 +359,7 @@ export function MochaPlanBody(props: {
     setHeld(true);
   };
 
-  useCardKeys(true, (event, armed) => {
+  useCardKeys(true, plan?.planId ?? null, (event, armed) => {
     if (matchesKeySpec(event, keybinds.approve)) {
       event.preventDefault();
       if (armed) implement();

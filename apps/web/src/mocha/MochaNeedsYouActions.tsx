@@ -168,7 +168,8 @@ export function useNeedsYouActions(props: {
     requestAnimationFrame(() => replyRef.current?.focus());
   };
 
-  useCardKeys(props.selected, (event, armed) => {
+  const armKey = action.type === "approve" ? action.approval.requestId : null;
+  useCardKeys(props.selected, armKey, (event, armed) => {
     if (action.type === "approve") {
       const digit = digitOf(event.key);
       if (digit !== null && !event.metaKey && !event.ctrlKey && !event.altKey) {
