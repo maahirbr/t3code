@@ -345,6 +345,7 @@ export function ThreadDetailsPrRow({
             <div className="flex min-w-0 max-w-80 flex-col gap-2 px-1 py-2">
               <div className="flex min-w-0 items-baseline gap-1.5 text-xs leading-none">
                 <span
+                  data-mocha-pr-tooltip-title="" // mocha-layer: git-card
                   className="min-w-0 truncate font-medium text-foreground"
                   dir={textDirection(detail.title)}
                 >
@@ -582,7 +583,10 @@ export function ThreadDetailsPrRow({
   return (
     <>
       {detail !== null && (showChecks || trailingAction !== null || watching) ? (
-        <div className="pb-1.5">
+        <div
+          data-mocha-pr-row="" // mocha-layer: git-card
+          className="pb-1.5"
+        >
           {openRow(detail.title, "row", true)}
           <div className="flex h-5 min-w-0 items-center gap-0.5 ps-9 pe-2.5 text-xs text-muted-foreground">
             <span aria-hidden className="me-1 shrink-0 tabular-nums">

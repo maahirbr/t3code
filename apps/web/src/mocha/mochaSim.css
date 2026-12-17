@@ -987,3 +987,59 @@ html.dark[data-mocha-look="t3"]
   [data-slot="context-chip"][data-chip-shape="inline"][data-state="unresolved"] {
   --mocha-chip-accent: #b8b8b8;
 }
+
+/* mocha-layer: git-card
+   Clamp the PR title to one truncated line with #number and Ready/Merge on the same row,
+   and let the hover tooltip wrap so it always shows the full title. */
+[data-mocha-pr-row] {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
+  padding-bottom: 0;
+  padding-inline-end: 0.375rem;
+}
+
+[data-mocha-pr-row] > button {
+  width: auto;
+  min-width: 0;
+  flex: 1 1 0%;
+  height: 2rem;
+  align-items: center;
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-inline-end: 0.25rem;
+}
+
+[data-mocha-pr-row] > button > svg {
+  margin-top: 0;
+}
+
+[data-mocha-pr-row] > button > span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  -webkit-line-clamp: unset;
+  line-height: 1.25rem;
+}
+
+[data-mocha-pr-row] > div {
+  flex-shrink: 0;
+  height: 2rem;
+  padding-inline-start: 0;
+  padding-inline-end: 0;
+  gap: 4px;
+}
+
+[data-mocha-pr-row] > div > span.flex-1 {
+  display: none;
+}
+
+[data-mocha-pr-tooltip-title] {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
