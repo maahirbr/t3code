@@ -2,6 +2,7 @@ import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import { useSyncExternalStore } from "react";
 import { formatClock, parseIsoMs } from "./localTime.logic";
+import { createStoredValue } from "./storedValue";
 
 // Fork-only: scheduled feed writers drop these into the Mocha hub (scripts/mocha-github-feed.mjs).
 export const GITHUB_FEED_PATH = "state/github-feed.json";
@@ -262,66 +263,24 @@ export function formatGlanceTime(value: string): string {
   return formatClock(at);
 }
 
-const listeners = new Set<() => void>();
-let seenAt: number | null = null;
-let lastRaw: string | null | undefined;
-
-function load(): number | null {
-  if (typeof window === "undefined") return seenAt;
-  let raw: string | null;
-  try {
-    raw = window.localStorage.getItem(GLANCE_SEEN_STORAGE_KEY);
-  } catch {
-    return seenAt;
-  }
-  if (raw !== lastRaw) {
-    lastRaw = raw;
+const seenStore = createStoredValue<number | null>(
+  GLANCE_SEEN_STORAGE_KEY,
+  null,
+  (raw) => {
     const parsed = raw === null ? Number.NaN : Number(raw);
-    seenAt = Number.isFinite(parsed) ? parsed : null;
-  }
-  return seenAt;
-}
+    return Number.isFinite(parsed) ? parsed : null;
+  },
+  (at) => (at === null ? null : String(at)),
+);
 
-function emit() {
-  for (const listener of listeners) listener();
-}
-
-export function readGlanceSeenAt(): number | null {
-  return load();
-}
+export const readGlanceSeenAt = seenStore.read;
 
 export function markGlanceSeen(now: number): void {
-  if ((load() ?? Number.NEGATIVE_INFINITY) >= now) return;
-  seenAt = now;
-  try {
-    const raw = String(now);
-    window.localStorage.setItem(GLANCE_SEEN_STORAGE_KEY, raw);
-    lastRaw = raw;
-  } catch {}
-  emit();
+  if ((seenStore.read() ?? Number.NEGATIVE_INFINITY) >= now) return;
+  seenStore.write(now);
 }
 
-let unsubscribeStorage: (() => void) | null = null;
-
-export function subscribeGlanceSeenAt(listener: () => void): () => void {
-  listeners.add(listener);
-  if (unsubscribeStorage === null && typeof window !== "undefined") {
-    const onStorage = (event: StorageEvent) => {
-      if (event.key !== GLANCE_SEEN_STORAGE_KEY && event.key !== null) return;
-      const before = seenAt;
-      if (load() !== before) emit();
-    };
-    window.addEventListener("storage", onStorage);
-    unsubscribeStorage = () => window.removeEventListener("storage", onStorage);
-  }
-  return () => {
-    listeners.delete(listener);
-    if (listeners.size === 0) {
-      unsubscribeStorage?.();
-      unsubscribeStorage = null;
-    }
-  };
-}
+export const subscribeGlanceSeenAt = seenStore.subscribe;
 
 export function useGlanceSeenAt(): number | null {
   return useSyncExternalStore(subscribeGlanceSeenAt, readGlanceSeenAt, () => null);

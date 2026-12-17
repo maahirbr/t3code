@@ -2,6 +2,8 @@ import { scopedThreadKey } from "@t3tools/client-runtime/environment";
 import type { ScopedThreadRef } from "@t3tools/contracts";
 import { useSyncExternalStore } from "react";
 
+import { createStoredValue } from "./storedValue";
+
 /** `sound` drops only the cue; the `until-*` levels drop completions; `all` drops everything. */
 export type ThreadMuteLevel = "sound" | "until-needs-me" | "until-done" | "all";
 
@@ -22,9 +24,6 @@ export interface ThreadMuteEntry {
 export type ThreadMutes = Readonly<Record<string, ThreadMuteEntry>>;
 
 const EMPTY: ThreadMutes = {};
-const listeners = new Set<() => void>();
-let mutes: ThreadMutes = EMPTY;
-let lastRaw: string | null | undefined;
 
 function isLevel(value: unknown): value is ThreadMuteLevel {
   return THREAD_MUTE_LEVELS.includes(value as ThreadMuteLevel);
@@ -49,36 +48,14 @@ function parse(raw: string | null): ThreadMutes {
   }
 }
 
-/** Reads localStorage only when its text changed, so snapshots stay stable for React. */
-function load(): ThreadMutes {
-  if (typeof window === "undefined") return mutes;
-  let raw: string | null;
-  try {
-    raw = window.localStorage.getItem(THREAD_MUTES_STORAGE_KEY);
-  } catch {
-    return mutes;
-  }
-  if (raw !== lastRaw) {
-    lastRaw = raw;
-    mutes = parse(raw);
-  }
-  return mutes;
-}
-
-function emit() {
-  for (const listener of listeners) listener();
-}
+const store = createStoredValue(THREAD_MUTES_STORAGE_KEY, EMPTY, parse, (next) =>
+  Object.keys(next).length === 0 ? null : JSON.stringify(next),
+);
+const load = store.read;
 
 function save(next: ThreadMutes) {
-  if (next === mutes) return;
-  mutes = next;
-  try {
-    const raw = Object.keys(next).length === 0 ? null : JSON.stringify(next);
-    if (raw === null) window.localStorage.removeItem(THREAD_MUTES_STORAGE_KEY);
-    else window.localStorage.setItem(THREAD_MUTES_STORAGE_KEY, raw);
-    lastRaw = raw;
-  } catch {}
-  emit();
+  if (next === load()) return;
+  store.write(next);
 }
 
 export function readThreadMute(ref: ScopedThreadRef): ThreadMuteLevel | null {
@@ -120,28 +97,7 @@ export function clearAllThreadMutes(): void {
   save(EMPTY);
 }
 
-let unsubscribeStorage: (() => void) | null = null;
-
-/** Also hears other tabs, which share the same localStorage. */
-export function subscribeThreadMutes(listener: () => void): () => void {
-  listeners.add(listener);
-  if (unsubscribeStorage === null && typeof window !== "undefined") {
-    const onStorage = (event: StorageEvent) => {
-      if (event.key !== THREAD_MUTES_STORAGE_KEY && event.key !== null) return;
-      const before = mutes;
-      if (load() !== before) emit();
-    };
-    window.addEventListener("storage", onStorage);
-    unsubscribeStorage = () => window.removeEventListener("storage", onStorage);
-  }
-  return () => {
-    listeners.delete(listener);
-    if (listeners.size === 0) {
-      unsubscribeStorage?.();
-      unsubscribeStorage = null;
-    }
-  };
-}
+export const subscribeThreadMutes = store.subscribe;
 
 export function useThreadMute(ref: ScopedThreadRef | null): ThreadMuteLevel | null {
   const key = ref === null ? null : scopedThreadKey(ref);
