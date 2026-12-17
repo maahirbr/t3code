@@ -10,7 +10,10 @@ import {
 } from "./simThreadStatus.logic";
 import { useThreadMute } from "./threadMute";
 
-/** The Sim row mark: an 8px square in the model's hue whose form tells the state. */
+/**
+ * The Sim row mark: an 8px square in the model's hue whose form tells the state. A finished run
+ * not yet opened adds the unread dot, since Sim never toasts it.
+ */
 export function SimThreadStatus(props: {
   threadRef: ScopedThreadRef;
   status: ThreadListStatus;
@@ -37,6 +40,7 @@ export function SimThreadStatus(props: {
       style={hue === null ? undefined : ({ "--mocha-sim-hue": hue } as CSSProperties)}
     >
       <span data-mocha-sim-dot="" />
+      {form === "done" && props.isUnread ? <span data-mocha-sim-unread="" /> : null}
       {form === "working" ? (
         <span data-mocha-sim-ticker="">
           <i />

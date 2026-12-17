@@ -353,6 +353,15 @@ html[data-mocha-look="sim"] [data-mocha-quota-header] {
   box-shadow: inset 0 0 0 1px rgb(242 242 242 / 28%);
 }
 
+/* A finished run not opened since: the row's unread mark, beside the outline square. */
+[data-mocha-sim-unread] {
+  width: 4px;
+  height: 4px;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  background: var(--foreground);
+}
+
 /* One square per 200ms, only on working rows; steps() keeps it to a few repaints a cycle. */
 [data-mocha-sim-ticker] {
   display: inline-grid;
