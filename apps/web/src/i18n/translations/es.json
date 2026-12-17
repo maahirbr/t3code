@@ -23544,5 +23544,11 @@
   "ff0ae71e3c6e0b51": "Alternar modo de transmisión",
   "74fb963dfb47fc97": "Desactivar modo de transmisión",
   "0940915a5082f799": "Activar modo de transmisión",
-  "393a5d23726e6f30": "Oculta correos, IPs, claves y rutas; difumina correo, hosts y cuota. Los paneles de terminal y de diffs se difuminan (mantén pulsado para ver). La salida de comandos en el chat, los diffs de pull requests y los archivos no están cubiertos."
+  "393a5d23726e6f30": "Oculta correos, IPs, claves y rutas; difumina correo, hosts y cuota. Los paneles de terminal y de diffs se difuminan (mantén pulsado para ver). La salida de comandos en el chat, los diffs de pull requests y los archivos no están cubiertos.",
+  "3a914ecb3c130b54": "En silencio",
+  "7d4c2cc7eb0f0b5d": ["En silencio · ", ["count"]],
+  "39b4070d872d2028": "Posponer",
+  "7c40383536c3612b": ["Posponer ", ["title"], " 7 días"],
+  "c83302e59dd9c71f": "Resolver",
+  "aad5a5d9845ece1b": ["Resolver ", ["title"]]
 }

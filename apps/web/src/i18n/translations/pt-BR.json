@@ -23552,5 +23552,11 @@
   "ff0ae71e3c6e0b51": "Alternar modo de transmissão",
   "74fb963dfb47fc97": "Desativar modo de transmissão",
   "0940915a5082f799": "Ativar modo de transmissão",
-  "393a5d23726e6f30": "Oculta e-mails, IPs, chaves e caminhos; desfoca e-mails, hosts e cotas. Os painéis de terminal e de diffs ficam desfocados (segure para espiar). Saída de comandos no chat, diffs de pull requests e arquivos não são cobertos."
+  "393a5d23726e6f30": "Oculta e-mails, IPs, chaves e caminhos; desfoca e-mails, hosts e cotas. Os painéis de terminal e de diffs ficam desfocados (segure para espiar). Saída de comandos no chat, diffs de pull requests e arquivos não são cobertos.",
+  "3a914ecb3c130b54": "Em silêncio",
+  "7d4c2cc7eb0f0b5d": ["Em silêncio · ", ["count"]],
+  "39b4070d872d2028": "Adiar",
+  "7c40383536c3612b": ["Adiar ", ["title"], " por 7 dias"],
+  "c83302e59dd9c71f": "Concluir",
+  "aad5a5d9845ece1b": ["Concluir ", ["title"]]
 }

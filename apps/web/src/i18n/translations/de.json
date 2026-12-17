@@ -23610,5 +23610,11 @@
   "ff0ae71e3c6e0b51": "Übertragungsmodus umschalten",
   "74fb963dfb47fc97": "Übertragungsmodus ausschalten",
   "0940915a5082f799": "Übertragungsmodus einschalten",
-  "393a5d23726e6f30": "Maskiert E-Mails, IPs, Schlüssel und Pfade; macht E-Mails, Hosts und Kontingente unkenntlich. Terminal- und Diff-Bereich werden unscharf (zum Ansehen gedrückt halten). Befehlsausgaben im Chat, Pull-Request-Diffs und Dateien sind nicht abgedeckt."
+  "393a5d23726e6f30": "Maskiert E-Mails, IPs, Schlüssel und Pfade; macht E-Mails, Hosts und Kontingente unkenntlich. Terminal- und Diff-Bereich werden unscharf (zum Ansehen gedrückt halten). Befehlsausgaben im Chat, Pull-Request-Diffs und Dateien sind nicht abgedeckt.",
+  "3a914ecb3c130b54": "Still geworden",
+  "7d4c2cc7eb0f0b5d": ["Still geworden · ", ["count"]],
+  "39b4070d872d2028": "Zurückstellen",
+  "7c40383536c3612b": [["title"], " 7 Tage zurückstellen"],
+  "c83302e59dd9c71f": "Erledigen",
+  "aad5a5d9845ece1b": [["title"], " erledigen"]
 }

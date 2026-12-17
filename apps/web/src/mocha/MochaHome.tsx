@@ -23,6 +23,7 @@ import { MacJobsPanel } from "./MacJobsPanel";
 import { MochaActivity } from "./MochaActivity";
 import { MochaAppDeck } from "./MochaAppDeck";
 import { MochaBroadcastPill, MochaBroadcastText } from "./MochaBroadcastUi";
+import { MochaGoneQuiet } from "./MochaGoneQuiet";
 import {
   deriveNeedsYou,
   deriveReadyToReview,
@@ -56,6 +57,8 @@ import { MochaProjectCards, MochaReleaseBanner, useGithubFeed } from "./MochaPro
 import { MochaQuickLaunch, type QuickLaunchHandle } from "./MochaQuickLaunch";
 import { MochaScratch } from "./MochaScratch";
 import {
+  MOCHA_ACTION as ACTION,
+  MOCHA_FLUSH_END as FLUSH_END,
   MOCHA_MONO_LABEL,
   MOCHA_SECTION,
   MOCHA_SECTION_HEADER,
@@ -111,12 +114,6 @@ function homePlan(w: number, h: number): SimFloorPlanSpec {
 
 const NeedsYouSortSchema = Schema.Literals(["urgent", "newest", "oldest"]);
 const READY_TO_REVIEW_CAP = 5;
-
-const ACTION =
-  "shrink-0 whitespace-nowrap cursor-pointer rounded-(--control-radius) px-(--mocha-space-row) py-(--mocha-space-mark) outline-none transition-colors duration-200 ease-out hover:bg-accent hover:text-foreground focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring";
-
-// An action pads its text; pulling it back ends the text on the column edge, like the labels above.
-const FLUSH_END = "-mr-(--mocha-space-row)";
 
 function KindLabel({ kind }: { readonly kind: NeedsYouKind }) {
   switch (kind) {
@@ -638,6 +635,15 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
                       onSettle={settleItem}
                     />
                   </section>
+                ) : null}
+
+                {shows("gone-quiet") ? (
+                  <MochaGoneQuiet
+                    threads={threads}
+                    now={now}
+                    onResume={(thread) => openItem({ thread })}
+                    onSettle={(thread) => settleItem({ thread })}
+                  />
                 ) : null}
 
                 {shows("activity") ? (

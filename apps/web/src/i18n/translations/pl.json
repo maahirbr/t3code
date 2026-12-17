@@ -25204,5 +25204,11 @@
   "ff0ae71e3c6e0b51": "Przełącz tryb transmisji",
   "74fb963dfb47fc97": "Wyłącz tryb transmisji",
   "0940915a5082f799": "Włącz tryb transmisji",
-  "393a5d23726e6f30": "Maskuje e-maile, IP, klucze i ścieżki; rozmywa pocztę, hosty i limity. Panele terminala i diffów są rozmyte (przytrzymaj, aby podejrzeć). Wyjście poleceń w czacie, diffy pull requestów i pliki nie są objęte."
+  "393a5d23726e6f30": "Maskuje e-maile, IP, klucze i ścieżki; rozmywa pocztę, hosty i limity. Panele terminala i diffów są rozmyte (przytrzymaj, aby podejrzeć). Wyjście poleceń w czacie, diffy pull requestów i pliki nie są objęte.",
+  "3a914ecb3c130b54": "Ucichłe",
+  "7d4c2cc7eb0f0b5d": ["Ucichłe · ", ["count"]],
+  "39b4070d872d2028": "Odłóż",
+  "7c40383536c3612b": ["Odłóż ", ["title"], " na 7 dni"],
+  "c83302e59dd9c71f": "Dokończ",
+  "aad5a5d9845ece1b": ["Dokończ ", ["title"]]
 }

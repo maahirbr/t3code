@@ -7,6 +7,7 @@ import { useLocalStorage } from "../hooks/useLocalStorage";
 const SECTIONS = [
   { id: "needs-you", label: msg("Needs you") },
   { id: "projects", label: msg("Projects") },
+  { id: "gone-quiet", label: msg("Gone quiet") },
   { id: "activity", label: msg("Activity grid") },
   { id: "planner", label: msg("Next 14 days") },
   { id: "today", label: msg("Today") },

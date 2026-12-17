@@ -23381,5 +23381,11 @@
   "ff0ae71e3c6e0b51": "Växla sändningsläge",
   "74fb963dfb47fc97": "Stäng av sändningsläge",
   "0940915a5082f799": "Slå på sändningsläge",
-  "393a5d23726e6f30": "Maskerar e-post, IP, nycklar och sökvägar; gör mejl, värdar och kvot oskarpa. Terminal- och diffpanelerna blir oskarpa (håll ned för att titta). Kommandoutdata i chatten, pull request-diffar och filer täcks inte."
+  "393a5d23726e6f30": "Maskerar e-post, IP, nycklar och sökvägar; gör mejl, värdar och kvot oskarpa. Terminal- och diffpanelerna blir oskarpa (håll ned för att titta). Kommandoutdata i chatten, pull request-diffar och filer täcks inte.",
+  "3a914ecb3c130b54": "Tystnat",
+  "7d4c2cc7eb0f0b5d": ["Tystnat · ", ["count"]],
+  "39b4070d872d2028": "Snooza",
+  "7c40383536c3612b": ["Snooza ", ["title"], " i 7 dagar"],
+  "c83302e59dd9c71f": "Markera som klar",
+  "aad5a5d9845ece1b": ["Markera ", ["title"], " som klar"]
 }

@@ -13,6 +13,13 @@ export const MOCHA_SECTION = "grid min-w-0 gap-(--mocha-space-body)";
 export const MOCHA_SECTION_HEADER =
   "flex h-3.75 items-center justify-between gap-(--mocha-space-plate)";
 
+/** A padded text action: Settle, Open and the like on Home's cards and rows. */
+export const MOCHA_ACTION =
+  "shrink-0 whitespace-nowrap cursor-pointer rounded-(--control-radius) px-(--mocha-space-row) py-(--mocha-space-mark) outline-none transition-colors duration-200 ease-out hover:bg-accent hover:text-foreground focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring";
+
+// An action pads its text; pulling it back ends the text on the column edge, like the labels above.
+export const MOCHA_FLUSH_END = "-mr-(--mocha-space-row)";
+
 /** A text action on a one-line row under Quick Launch. */
 export const MOCHA_LINE_ACTION =
   "shrink-0 cursor-pointer rounded-sm outline-none transition-colors duration-200 hover:text-foreground focus-visible:text-foreground focus-visible:underline disabled:cursor-not-allowed disabled:opacity-50";

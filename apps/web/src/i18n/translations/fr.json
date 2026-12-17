@@ -23651,5 +23651,11 @@
   "ff0ae71e3c6e0b51": "Basculer le mode diffusion",
   "74fb963dfb47fc97": "Désactiver le mode diffusion",
   "0940915a5082f799": "Activer le mode diffusion",
-  "393a5d23726e6f30": "Masque e-mails, IP, clés et chemins ; floute e-mails, hôtes et quotas. Les panneaux du terminal et des diffs sont floutés (maintenez appuyé pour voir). La sortie des commandes dans le chat, les diffs de pull requests et les fichiers ne sont pas couverts."
+  "393a5d23726e6f30": "Masque e-mails, IP, clés et chemins ; floute e-mails, hôtes et quotas. Les panneaux du terminal et des diffs sont floutés (maintenez appuyé pour voir). La sortie des commandes dans le chat, les diffs de pull requests et les fichiers ne sont pas couverts.",
+  "3a914ecb3c130b54": "Au calme",
+  "7d4c2cc7eb0f0b5d": ["Au calme · ", ["count"]],
+  "39b4070d872d2028": "Reporter",
+  "7c40383536c3612b": ["Reporter ", ["title"], " de 7 jours"],
+  "c83302e59dd9c71f": "Clore",
+  "aad5a5d9845ece1b": ["Clore ", ["title"]]
 }
