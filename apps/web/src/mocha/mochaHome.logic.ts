@@ -3,6 +3,7 @@ import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/model
 import type {
   PendingThreadRequests,
   ThreadPendingApproval,
+  ThreadPendingUserInput,
 } from "@t3tools/client-runtime/state/thread-requests";
 import {
   hasUnseenCompletion,
@@ -11,6 +12,7 @@ import {
 } from "@t3tools/client-runtime/state/thread-status";
 import { isListedThreadLineage, type EnvironmentId, type ThreadId } from "@t3tools/contracts";
 
+import { isLatestRunSettled } from "../session-logic";
 import type { QuotaLane } from "./quotaMeter.logic";
 import {
   resolveSimModelFamily,
@@ -29,6 +31,9 @@ export interface MochaHomeThread {
   readonly projectName: string | null;
   readonly projectKey: string;
   readonly branch: string | null;
+  readonly worktreePath: string | null;
+  /** The project's folder, where a thread without a worktree runs. */
+  readonly projectRoot: string | null;
   readonly status: ThreadListStatus;
   readonly muteLevel: ThreadMuteLevel | null;
   readonly model: string;
@@ -47,6 +52,27 @@ export interface MochaHomeThread {
   readonly snoozedUntil: string | null;
   /** A finished run the user has not opened since: T3's `Done` row status. */
   readonly readyForReview: boolean;
+  /** The sidebar's `Plan Ready`: a plan-mode thread whose proposed plan waits on a decision. */
+  readonly planReady: boolean;
+}
+
+/** The sidebar's `Plan Ready` rule, so Home and the sidebar never disagree. */
+export function isPlanReady(
+  shell: Pick<
+    EnvironmentThreadShell,
+    | "interactionMode"
+    | "hasActionableProposedPlan"
+    | "hasPendingUserInput"
+    | "latestRun"
+    | "runtime"
+  >,
+): boolean {
+  return (
+    shell.interactionMode === "plan" &&
+    shell.hasActionableProposedPlan &&
+    !shell.hasPendingUserInput &&
+    isLatestRunSettled(shell.latestRun, shell.runtime)
+  );
 }
 
 /** Null for archived threads and threads that surface on a parent (subagents, side chats). */
@@ -54,6 +80,7 @@ export function toMochaHomeThread(
   shell: EnvironmentThreadShell,
   projectName: string | null,
   muteLevel: ThreadMuteLevel | null,
+  projectRoot: string | null = null,
 ): MochaHomeThread | null {
   if (shell.archivedAt !== null || !isListedThreadLineage(shell.lineage)) return null;
   const run = shell.latestRun;
@@ -68,6 +95,8 @@ export function toMochaHomeThread(
       projectId: shell.projectId,
     }),
     branch: shell.branch,
+    worktreePath: shell.worktreePath,
+    projectRoot,
     status: resolveThreadListRowStatus(shell),
     muteLevel,
     model: shell.modelSelection.model,
@@ -87,12 +116,13 @@ export function toMochaHomeThread(
     settledAt: shell.settledAt,
     snoozedUntil: shell.snoozedUntil,
     readyForReview: shell.settledAt === null && hasUnseenCompletion(shell),
+    planReady: isPlanReady(shell),
   };
 }
 
-export type NeedsYouKind = "approval" | "input" | "request" | "failed" | "limited";
+export type NeedsYouKind = "approval" | "input" | "request" | "plan" | "failed" | "limited";
 
-const NEEDS_YOU_KINDS: ReadonlySet<ThreadListStatus> = new Set<NeedsYouKind>([
+const NEEDS_YOU_STATUSES: ReadonlySet<ThreadListStatus> = new Set<ThreadListStatus>([
   "approval",
   "input",
   "request",
@@ -112,9 +142,17 @@ export function isParked(
   return wakesAt !== null && wakesAt > now;
 }
 
+/** What a thread asks of you, or null. A ready plan only counts once nothing else is going on. */
+export function needsYouKind(
+  thread: Pick<MochaHomeThread, "status" | "planReady">,
+): NeedsYouKind | null {
+  if (NEEDS_YOU_STATUSES.has(thread.status)) return thread.status as NeedsYouKind;
+  return thread.status === "ready" && thread.planReady ? "plan" : null;
+}
+
 function isNeedsYou(thread: MochaHomeThread, now: number): boolean {
   // A full mute silences a thread even when it asks; lighter mutes still let it through.
-  return NEEDS_YOU_KINDS.has(thread.status) && thread.muteLevel !== "all" && !isParked(thread, now);
+  return needsYouKind(thread) !== null && thread.muteLevel !== "all" && !isParked(thread, now);
 }
 
 export function isRunning(thread: Pick<MochaHomeThread, "status">): boolean {
@@ -156,11 +194,12 @@ export type NeedsYouSort = "urgent" | "newest" | "oldest";
 export const NEEDS_YOU_SORTS: ReadonlyArray<NeedsYouSort> = ["urgent", "newest", "oldest"];
 export const NEEDS_YOU_SORT_STORAGE_KEY = "mocha:home-sort:v1";
 
-const isAsk = (kind: NeedsYouKind) => kind === "approval" || kind === "input" || kind === "request";
+const isAsk = (kind: NeedsYouKind) =>
+  kind === "approval" || kind === "input" || kind === "request" || kind === "plan";
 
 /**
- * `urgent`: approvals, questions and guest requests before failures and limits, each newest
- * first. `newest` and `oldest` order by `waitingSince` alone.
+ * `urgent`: approvals, questions, guest requests and plans before failures and limits, each
+ * newest first. `newest` and `oldest` order by `waitingSince` alone.
  */
 export function deriveNeedsYou(
   threads: ReadonlyArray<MochaHomeThread>,
@@ -169,18 +208,20 @@ export function deriveNeedsYou(
 ): ReadonlyArray<NeedsYouItem> {
   const since = (item: NeedsYouItem) => parseTime(item.thread.waitingSince) ?? 0;
   return threads
-    .filter((thread) => isNeedsYou(thread, now))
-    .map((thread) => {
-      const kind = thread.status as NeedsYouKind;
-      return {
-        thread,
-        kind,
-        waitingMinutes: minutesSince(thread.waitingSince, now),
-        hue:
-          kind === "failed" || kind === "limited"
-            ? SIM_FAILED_HUE
-            : resolveSimModelHue(thread.family),
-      };
+    .flatMap((thread): NeedsYouItem[] => {
+      const kind = needsYouKind(thread);
+      if (kind === null || !isNeedsYou(thread, now)) return [];
+      return [
+        {
+          thread,
+          kind,
+          waitingMinutes: minutesSince(thread.waitingSince, now),
+          hue:
+            kind === "failed" || kind === "limited"
+              ? SIM_FAILED_HUE
+              : resolveSimModelHue(thread.family),
+        },
+      ];
     })
     .toSorted((a, b) => {
       const order =
@@ -214,6 +255,7 @@ export function deriveReadyToReview(
       (thread) =>
         thread.readyForReview &&
         thread.status === "ready" &&
+        !thread.planReady &&
         thread.muteLevel !== "all" &&
         !isParked(thread, now),
     )
@@ -384,10 +426,9 @@ export function quotaBadge(
 export type NeedsYouAction =
   | { readonly type: "approve"; readonly approval: ThreadPendingApproval; readonly preview: string }
   | {
-      readonly type: "answer";
-      readonly requestId: ThreadPendingApproval["requestId"];
-      readonly questionId: string;
-      readonly question: string;
+      readonly type: "question";
+      readonly input: ThreadPendingUserInput;
+      readonly question: ThreadPendingUserInput["questions"][number];
     }
   | { readonly type: "message" }
   | { readonly type: "open" };
@@ -416,12 +457,14 @@ function canApproveInPlace(approval: ThreadPendingApproval): boolean {
 }
 
 /**
- * One live approval, or one free-text question, can be answered on the card. Failures and
- * limits take a follow-up message. Anything richer opens the thread instead of a partial form.
+ * One live approval, or one live request with one question, can be answered on the card.
+ * Failures and limits take a follow-up message. Several questions, a message-mode question, or a
+ * draft that holds attachments open the thread instead of a partial form.
  */
 export function resolveNeedsYouAction(
   kind: NeedsYouKind,
   pending: PendingThreadRequests | null,
+  draftHasAttachments = false,
 ): NeedsYouAction {
   if (kind === "failed" || kind === "limited") return { type: "message" };
   if (pending === null) return { type: "open" };
@@ -443,22 +486,31 @@ export function resolveNeedsYouAction(
       pending.userInputs.length !== 1 ||
       !input ||
       input.responseCapability !== "live" ||
-      input.responseMode === "message" ||
+      input.responseMode !== undefined ||
       input.questions.length !== 1 ||
       !question ||
-      question.allowCustomAnswer === false ||
-      (question.multiSelect && question.minSelections !== undefined)
+      (question.options.length === 0 && question.allowCustomAnswer === false) ||
+      draftHasAttachments
     ) {
       return { type: "open" };
     }
-    return {
-      type: "answer",
-      requestId: input.requestId,
-      questionId: question.id,
-      question: question.question,
-    };
+    return { type: "question", input, question };
   }
   return { type: "open" };
+}
+
+/** The value a digit picks: option N of the question, counted from 1. */
+export function questionOptionValue(
+  question: ThreadPendingUserInput["questions"][number],
+  digit: number,
+): string | null {
+  const option = question.options[digit - 1];
+  return option ? (option.value ?? option.label) : null;
+}
+
+/** `1` to `9` pick an option on the selected card; they never submit. */
+export function digitOf(key: string): number | null {
+  return /^[1-9]$/.test(key) ? Number(key) : null;
 }
 
 const STALE_SCRATCH_TITLE = /^scratch-\d{4}-\d{2}-\d{2}-/i;

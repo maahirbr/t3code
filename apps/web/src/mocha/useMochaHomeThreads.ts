@@ -14,21 +14,23 @@ export function useMochaHomeThreads(): ReadonlyArray<MochaHomeThread> {
   const shells = useAtomValue(environmentThreadShells.quietThreadShellsAtom);
   const projects = useProjects();
   const mutes = useThreadMutes();
-  const projectNames = new Map(
+  const projectsByKey = new Map(
     projects.map((project) => [
       scopedProjectKey({ environmentId: project.environmentId, projectId: project.id }),
-      project.title,
+      project,
     ]),
   );
   const threads: MochaHomeThread[] = [];
   for (const shell of shells) {
+    const project = projectsByKey.get(
+      scopedProjectKey({ environmentId: shell.environmentId, projectId: shell.projectId }),
+    );
     const thread = toMochaHomeThread(
       shell,
-      projectNames.get(
-        scopedProjectKey({ environmentId: shell.environmentId, projectId: shell.projectId }),
-      ) ?? null,
+      project?.title ?? null,
       mutes[scopedThreadKey({ environmentId: shell.environmentId, threadId: shell.id })]?.level ??
         null,
+      project?.workspaceRoot ?? null,
     );
     if (thread !== null) threads.push(thread);
   }

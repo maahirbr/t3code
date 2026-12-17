@@ -24,6 +24,7 @@ import {
   closeMochaKeybinds,
   eventToKeySpec,
   findKeybindConflict,
+  isReservedHomeSpec,
   formatKeySpec,
   isCustomKeybind,
   isMochaKeybindsOpen,
@@ -58,6 +59,8 @@ const ACTION_LABELS = {
   prev: msg("Previous Needs You card"),
   open: msg("Open selected card"),
   approve: msg("Approve selected card"),
+  decline: msg("Decline selected card"),
+  editPlan: msg("Edit the plan in the composer"),
   reply: msg("Reply on selected card"),
   settle: msg("Settle selected card"),
   mute: msg("Mute or unmute selected card"),
@@ -116,6 +119,10 @@ function KeybindsContent() {
           ? gt`Global shortcuts need Cmd, Ctrl, or Alt`
           : gt`That key is not usable`,
       );
+      return;
+    }
+    if (scope === "home" && isReservedHomeSpec(spec)) {
+      setError(gt`1 to 9 pick options on a card`);
       return;
     }
     const conflict = findKeybindConflict(bindings, recording, spec);

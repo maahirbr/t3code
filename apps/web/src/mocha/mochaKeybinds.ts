@@ -20,6 +20,8 @@ export const MOCHA_KEYBIND_DEFAULTS = {
   prev: "k",
   open: "enter",
   approve: "a",
+  decline: "d",
+  editPlan: "e",
   reply: "r",
   settle: "s",
   mute: "m",
@@ -45,6 +47,8 @@ export const MOCHA_HOME_KEYBINDS = [
   "prev",
   "open",
   "approve",
+  "decline",
+  "editPlan",
   "reply",
   "settle",
   "mute",
@@ -124,6 +128,11 @@ export function matchesKeySpec(
   return eventToKeySpec(event, "home", isMac) === spec;
 }
 
+/** `1` to `9`, bare or with Shift, pick options on a Home card, so no Home key may take them. */
+export function isReservedHomeSpec(spec: string): boolean {
+  return /^(?:shift\+)?[1-9]$/.test(spec);
+}
+
 function isValidSpec(spec: unknown, scope: MochaKeybindScope): spec is string {
   if (typeof spec !== "string" || spec === "") return false;
   const tokens = spec.split("+");
@@ -132,7 +141,8 @@ function isValidSpec(spec: unknown, scope: MochaKeybindScope): spec is string {
   if (!tokens.every((token) => (MODIFIER_TOKENS as ReadonlyArray<string>).includes(token))) {
     return false;
   }
-  return scope === "home" || tokens.some((token) => token !== "shift");
+  if (scope === "home") return !isReservedHomeSpec(spec);
+  return tokens.some((token) => token !== "shift");
 }
 
 const MAC_SYMBOLS: Readonly<Record<string, string>> = {

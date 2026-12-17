@@ -99,6 +99,21 @@ describe("mochaKeybinds store", () => {
     expect(store.has(KEY)).toBe(false);
   });
 
+  it("reserves 1 to 9 for card options, so no Home key takes a digit", async () => {
+    const kb = await import("./mochaKeybinds");
+    for (const spec of ["1", "9", "shift+5"]) {
+      expect(kb.isReservedHomeSpec(spec)).toBe(true);
+      expect(kb.setMochaKeybind("approve", spec)).toBe(false);
+    }
+    expect(kb.isReservedHomeSpec("0")).toBe(false);
+    expect(kb.isReservedHomeSpec("mod+alt+1")).toBe(false);
+    expect(kb.setMochaKeybind("openHome", "mod+alt+1")).toBe(true);
+    store.set(KEY, JSON.stringify({ settle: "3" }));
+    vi.resetModules();
+    const reloaded = await import("./mochaKeybinds");
+    expect(reloaded.getMochaKeybinds().settle).toBe("s");
+  });
+
   it("resets one binding, then all, and notifies only on change", async () => {
     const kb = await import("./mochaKeybinds");
     const listener = vi.fn();

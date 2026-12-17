@@ -1,9 +1,4 @@
 import { useAtomValue } from "@effect/atom-react";
-import {
-  isAtomCommandInterrupted,
-  squashAtomCommandFailure,
-  type AtomCommandResult,
-} from "@t3tools/client-runtime/state/runtime";
 import type { PendingThreadRequests } from "@t3tools/client-runtime/state/thread-requests";
 import {
   AuthOrchestrationOperateScope,
@@ -12,34 +7,46 @@ import {
 } from "@t3tools/contracts";
 import { Atom } from "effect/reactivity";
 import { T, useGT } from "gt-react";
-import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 
-import { isCommandPaletteOpen } from "../commandPaletteBus";
+import { useComposerDraftStore } from "../composerDraftStore";
 import { cn, newMessageId } from "../lib/utils";
+import { questionAttachmentDraftId } from "../questionAttachments";
 import { useEnvironmentScope } from "../state/session";
 import { environmentThreadDetails, threadEnvironment } from "../state/threads";
 import { useOrchestrationCommand } from "../state/use-orchestration-command";
+import { MochaBroadcastText } from "./MochaBroadcastUi";
 import {
-  isTypingTarget,
+  digitOf,
   resolveNeedsYouAction,
   type NeedsYouItem,
   type NeedsYouKind,
 } from "./mochaHome.logic";
-import { isMochaKeybindsOpen, matchesKeySpec, useMochaKeybinds } from "./mochaKeybinds";
+import { matchesKeySpec, useMochaKeybinds } from "./mochaKeybinds";
 import { useMochaLook } from "./mochaLook";
+import { MochaPlanBody, MochaQuestionBody } from "./MochaNeedsYouBodies";
 import { MOCHA_MONO_LABEL } from "./MochaSectionLabel";
+import { failureMessage, NEEDS_YOU_BUTTON, SIM_APPROVE, useCardKeys } from "./needsYouShared";
 
-// HEX x Sim: Opus green marks the one actionable press on the card.
-export const SIM_APPROVE = { backgroundColor: "#14e900", color: "#0a0a0a" } as const;
 const NO_PENDING_ATOM = Atom.make<PendingThreadRequests | null>(null);
+const BUTTON = NEEDS_YOU_BUTTON;
 
-const BUTTON =
-  "cursor-pointer rounded-(--control-radius) px-(--mocha-space-row) py-(--mocha-space-mark) outline-none transition-colors duration-200 ease-out focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
+export { SIM_APPROVE };
 
-function failureMessage<A, E>(result: AtomCommandResult<A, E>, fallback: string): string | null {
-  if (result._tag !== "Failure" || isAtomCommandInterrupted(result)) return null;
-  const error = squashAtomCommandFailure(result);
-  return error instanceof Error ? error.message : fallback;
+/** True while a question's composer draft holds images or files: only the thread can send those. */
+function useQuestionDraftHasAttachments(
+  ref: ScopedThreadRef,
+  pending: PendingThreadRequests | null,
+) {
+  const input = pending?.userInputs.length === 1 ? pending.userInputs[0] : undefined;
+  const questionId = input?.questions.length === 1 ? input.questions[0]?.id : undefined;
+  return useComposerDraftStore((store) => {
+    if (input === undefined || questionId === undefined) return false;
+    const draft = store.getComposerDraft(
+      questionAttachmentDraftId(ref.environmentId, ref.threadId, input.requestId, questionId),
+    );
+    return (draft?.images.length ?? 0) + (draft?.files.length ?? 0) > 0;
+  });
 }
 
 /**
@@ -53,7 +60,8 @@ export function useNeedsYouApproval(ref: ScopedThreadRef, kind: NeedsYouKind) {
       ? environmentThreadDetails.pendingRequestsAtom(ref)
       : NO_PENDING_ATOM,
   );
-  const action = resolveNeedsYouAction(kind, pending);
+  const hasAttachments = useQuestionDraftHasAttachments(ref, pending);
+  const action = resolveNeedsYouAction(kind, pending, hasAttachments);
   const canOperate = useEnvironmentScope(ref.environmentId, AuthOrchestrationOperateScope);
   const respondToApproval = useOrchestrationCommand(threadEnvironment.respondToApproval, {
     reportFailure: false,
@@ -79,63 +87,56 @@ export function useNeedsYouApproval(ref: ScopedThreadRef, kind: NeedsYouKind) {
 }
 
 /**
- * The in-place answer for a Needs You card: approve or decline one live approval, or a one-line
- * reply.
+ * The in-place answer for a Needs You card: approve or decline one live approval, answer one
+ * question, decide a ready plan, or a one-line reply.
  */
 export function useNeedsYouActions(props: {
   readonly item: NeedsYouItem;
   readonly selected: boolean;
+  readonly onOpen: () => void;
 }): { readonly headerButton: ReactNode; readonly body: ReactNode } {
   const gt = useGT();
   const sim = useMochaLook() === "sim";
   const keybinds = useMochaKeybinds();
   const { thread, kind } = props.item;
-  const approval = useNeedsYouApproval(
-    { environmentId: thread.environmentId, threadId: thread.threadId },
-    kind,
-  );
+  const ref = { environmentId: thread.environmentId, threadId: thread.threadId };
+  const approval = useNeedsYouApproval(ref, kind);
   const { action, canOperate, decide } = approval;
-  const respondToUserInput = useOrchestrationCommand(threadEnvironment.respondToUserInput, {
-    reportFailure: false,
-  });
   const startTurn = useOrchestrationCommand(threadEnvironment.startTurn, { reportFailure: false });
   const [replyBusy, setBusy] = useState(false);
   const [replyError, setError] = useState<string | null>(null);
   const [replyOpen, setReplyOpen] = useState(false);
   const [draft, setDraft] = useState("");
+  const [picked, setPicked] = useState<{ readonly requestId: string; readonly index: number }>();
   const replyRef = useRef<HTMLInputElement>(null);
-  const canReply = action.type === "answer" || action.type === "message";
+  const canReply = action.type === "message";
   // A card either approves or replies, so one busy flag and one error line serve both.
   const busy = approval.busy || replyBusy;
   const error = approval.error ?? replyError;
+
+  const options = action.type === "approve" ? (action.approval.options ?? []) : [];
+  const pickedIndex =
+    action.type === "approve" && picked?.requestId === action.approval.requestId
+      ? picked.index
+      : options.findIndex((option) => option.decision === "accept");
+  const pickedOption = options[pickedIndex];
 
   const sendReply = async () => {
     const text = draft.trim();
     if (text === "" || busy || !canOperate) return;
     setBusy(true);
     setError(null);
-    const result =
-      action.type === "answer"
-        ? await respondToUserInput({
-            environmentId: thread.environmentId,
-            input: {
-              threadId: thread.threadId,
-              requestId: action.requestId,
-              answers: { [action.questionId]: text },
-            },
-          })
-        : await startTurn({
-            environmentId: thread.environmentId,
-            input: {
-              threadId: thread.threadId,
-              message: { messageId: newMessageId(), role: "user", text, attachments: [] },
-              runtimeMode: thread.runtimeMode,
-              interactionMode: thread.interactionMode,
-              createdAt: new Date().toISOString(),
-            },
-          });
-    const failed = failureMessage(result, gt`Reply not sent.`);
-    setError(failed);
+    const result = await startTurn({
+      environmentId: thread.environmentId,
+      input: {
+        threadId: thread.threadId,
+        message: { messageId: newMessageId(), role: "user", text, attachments: [] },
+        runtimeMode: thread.runtimeMode,
+        interactionMode: thread.interactionMode,
+        createdAt: new Date().toISOString(),
+      },
+    });
+    setError(failureMessage(result, gt`Reply not sent.`));
     setBusy(false);
     if (result._tag === "Success") {
       setDraft("");
@@ -149,23 +150,26 @@ export function useNeedsYouActions(props: {
     requestAnimationFrame(() => replyRef.current?.focus());
   };
 
-  const onKey = useEffectEvent((event: KeyboardEvent) => {
-    if (!props.selected || event.defaultPrevented || isMochaKeybindsOpen()) return;
-    if (isTypingTarget(event.target) || isCommandPaletteOpen()) return;
-    if (matchesKeySpec(event, keybinds.approve) && action.type === "approve") {
-      event.preventDefault();
-      void decide("accept");
-    } else if (matchesKeySpec(event, keybinds.reply) && canReply) {
+  useCardKeys(props.selected, (event) => {
+    if (action.type === "approve") {
+      const digit = digitOf(event.key);
+      if (digit !== null && !event.metaKey && !event.ctrlKey && !event.altKey) {
+        // Digits pick a provider option; they never send it.
+        if (options[digit - 1] === undefined) return;
+        event.preventDefault();
+        setPicked({ requestId: action.approval.requestId, index: digit - 1 });
+      } else if (matchesKeySpec(event, keybinds.approve)) {
+        event.preventDefault();
+        void decide(pickedOption?.decision ?? "accept");
+      } else if (matchesKeySpec(event, keybinds.decline)) {
+        event.preventDefault();
+        void decide("decline");
+      }
+    } else if (canReply && matchesKeySpec(event, keybinds.reply)) {
       event.preventDefault();
       openReply();
     }
   });
-
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Approve and reply are window keys, live only while this card is mounted.
-  useEffect(() => {
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
 
   const headerButton =
     canReply && !replyOpen ? (
@@ -182,9 +186,33 @@ export function useNeedsYouActions(props: {
   const errorLine =
     error === null ? null : (
       <p role="alert" className="mt-(--mocha-space-row) truncate text-xs text-destructive">
-        {error}
+        <MochaBroadcastText text={error} />
       </p>
     );
+
+  if (kind === "plan") {
+    return {
+      headerButton: null,
+      body: props.selected ? (
+        <MochaPlanBody thread={thread} canOperate={canOperate} onOpen={props.onOpen} />
+      ) : null,
+    };
+  }
+
+  if (action.type === "question") {
+    return {
+      headerButton: null,
+      body: (
+        <MochaQuestionBody
+          thread={thread}
+          input={action.input}
+          question={action.question}
+          selected={props.selected}
+          canOperate={canOperate}
+        />
+      ),
+    };
+  }
 
   if (action.type === "approve") {
     return {
@@ -193,7 +221,7 @@ export function useNeedsYouActions(props: {
         <div className="mt-(--mocha-space-body)">
           <div className="flex items-center gap-(--mocha-space-row)">
             <p className="min-w-0 flex-1 truncate font-mono text-xs text-muted-foreground">
-              {action.preview}
+              <MochaBroadcastText text={action.preview} />
             </p>
             <button
               type="button"
@@ -206,7 +234,7 @@ export function useNeedsYouActions(props: {
             <button
               type="button"
               disabled={busy || !canOperate}
-              onClick={() => void decide("accept")}
+              onClick={() => void decide(pickedOption?.decision ?? "accept")}
               className={cn(
                 MOCHA_MONO_LABEL,
                 BUTTON,
@@ -215,9 +243,45 @@ export function useNeedsYouActions(props: {
               )}
               style={sim ? SIM_APPROVE : undefined}
             >
-              <T context="verb, response to an approval request">Approve</T>
+              {pickedOption ? (
+                pickedOption.label
+              ) : (
+                <T context="verb, response to an approval request">Approve</T>
+              )}
             </button>
           </div>
+          {options.length > 0 ? (
+            <div
+              role="radiogroup"
+              aria-label={gt`Approval options`}
+              className="mt-(--mocha-space-mark) flex flex-wrap gap-(--mocha-space-mark)"
+            >
+              {options.map((option, index) => (
+                <button
+                  key={option.decision}
+                  type="button"
+                  role="radio"
+                  aria-checked={index === pickedIndex}
+                  aria-description={option.warning}
+                  disabled={busy || !canOperate}
+                  onClick={() => setPicked({ requestId: action.approval.requestId, index })}
+                  className={cn(
+                    MOCHA_MONO_LABEL,
+                    BUTTON,
+                    "ring-1 ring-inset ring-border hover:text-foreground",
+                    index === pickedIndex && "text-foreground ring-foreground/40",
+                  )}
+                >
+                  {index < 9 ? `${index + 1} ` : ""}
+                  {option.label}
+                  {option.warning ? " !" : ""}
+                </button>
+              ))}
+            </div>
+          ) : null}
+          {pickedOption?.warning ? (
+            <p className="mt-(--mocha-space-mark) text-xs text-warning">{pickedOption.warning}</p>
+          ) : null}
           {errorLine}
         </div>
       ),
@@ -249,7 +313,7 @@ export function useNeedsYouActions(props: {
               event.preventDefault();
               setReplyOpen(false);
             }}
-            placeholder={action.type === "answer" ? action.question : gt`Reply to the thread…`}
+            placeholder={gt`Reply to the thread…`}
             aria-label={gt`Reply to ${{ title: thread.title }}`}
             className="min-w-0 flex-1 bg-transparent font-mono text-xs text-foreground outline-none placeholder:text-placeholder"
           />

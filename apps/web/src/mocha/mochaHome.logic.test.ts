@@ -14,9 +14,12 @@ import {
   deriveReadyToReview,
   deriveResetReadouts,
   deriveRunning,
+  digitOf,
   formatWaiting,
+  isPlanReady,
   isStaleScratchTitle,
   moveSelection,
+  questionOptionValue,
   quotaBadge,
   rankProjectsByActivity,
   resolveNeedsYouAction,
@@ -38,6 +41,8 @@ function thread(id: string, overrides: Partial<MochaHomeThread> = {}): MochaHome
     projectName: "mocha",
     projectKey: "env:mocha",
     branch: null,
+    worktreePath: null,
+    projectRoot: null,
     status: "ready",
     muteLevel: null,
     model: "claude-fable-5-2",
@@ -53,6 +58,7 @@ function thread(id: string, overrides: Partial<MochaHomeThread> = {}): MochaHome
     settledAt: null,
     snoozedUntil: null,
     readyForReview: false,
+    planReady: false,
     ...overrides,
   };
 }
@@ -78,6 +84,18 @@ describe("deriveNeedsYou", () => {
       ["g", "limited", 2],
       ["d", "failed", 30],
     ]);
+  });
+
+  it("lists a ready plan as a plan and keeps it out of Ready to review", () => {
+    const threads = [
+      thread("p", { planReady: true, readyForReview: true, interactionMode: "plan" }),
+      thread("busy", { status: "working", planReady: true }),
+      thread("done", { readyForReview: true, runCompletedAt: minutesAgo(2) }),
+    ];
+    expect(deriveNeedsYou(threads, NOW).map((item) => [item.thread.threadId, item.kind])).toEqual([
+      ["p", "plan"],
+    ]);
+    expect(deriveReadyToReview(threads, NOW).map((item) => item.thread.threadId)).toEqual(["done"]);
   });
 
   it("sorts by wait alone for newest and oldest", () => {
@@ -276,6 +294,34 @@ describe("quotaBadge", () => {
   });
 });
 
+describe("isPlanReady", () => {
+  const run = (status: "completed" | "running") => ({
+    runId: "run-1" as never,
+    status,
+    requestedAt: null,
+    startedAt: null,
+    completedAt: null,
+    assistantMessageId: null,
+  });
+  const shell = (overrides: Partial<Parameters<typeof isPlanReady>[0]> = {}) => ({
+    interactionMode: "plan" as const,
+    hasActionableProposedPlan: true,
+    hasPendingUserInput: false,
+    latestRun: run("completed"),
+    runtime: null,
+    ...overrides,
+  });
+
+  it("follows the sidebar's Plan Ready rule", () => {
+    expect(isPlanReady(shell())).toBe(true);
+    expect(isPlanReady(shell({ interactionMode: "default" }))).toBe(false);
+    expect(isPlanReady(shell({ hasActionableProposedPlan: false }))).toBe(false);
+    expect(isPlanReady(shell({ hasPendingUserInput: true }))).toBe(false);
+    expect(isPlanReady(shell({ latestRun: run("running") }))).toBe(false);
+    expect(isPlanReady(shell({ latestRun: null }))).toBe(false);
+  });
+});
+
 describe("resolveNeedsYouAction", () => {
   const requestId = "req-1" as RuntimeRequestId;
   const approval = (overrides: Partial<ThreadPendingApproval> = {}): ThreadPendingApproval => ({
@@ -332,14 +378,28 @@ describe("resolveNeedsYouAction", () => {
     ).toEqual(open);
   });
 
-  it("answers one free-text question and opens anything richer", () => {
-    expect(resolveNeedsYouAction("input", pending({ userInputs: [input()] }))).toEqual({
-      type: "answer",
-      requestId,
-      questionId: "q1",
-      question: "Which branch?",
+  it("answers one live question on the card and opens anything richer", () => {
+    const one = input();
+    expect(resolveNeedsYouAction("input", pending({ userInputs: [one] }))).toEqual({
+      type: "question",
+      input: one,
+      question: one.questions[0],
     });
-    const base = input().questions[0]!;
+    const base = one.questions[0]!;
+    const choices = input({
+      questions: [
+        {
+          ...base,
+          options: [{ label: "main", description: "main" }],
+          multiSelect: true,
+          minSelections: 1,
+          allowCustomAnswer: false,
+        },
+      ],
+    });
+    expect(resolveNeedsYouAction("input", pending({ userInputs: [choices] })).type).toBe(
+      "question",
+    );
     for (const richer of [
       input({ questions: [base, { ...base, id: "q2" }] }),
       input({ questions: [{ ...base, allowCustomAnswer: false }] }),
@@ -350,6 +410,30 @@ describe("resolveNeedsYouAction", () => {
         type: "open",
       });
     }
+    expect(resolveNeedsYouAction("input", pending({ userInputs: [one, input()] }))).toEqual({
+      type: "open",
+    });
+    // A draft holding images or files can only be sent from the thread.
+    expect(resolveNeedsYouAction("input", pending({ userInputs: [one] }), true)).toEqual({
+      type: "open",
+    });
+  });
+
+  it("maps digits to options and never past the list", () => {
+    const question = {
+      ...input().questions[0]!,
+      options: [
+        { label: "main", description: "main" },
+        { label: "dev", description: "dev", value: "develop" },
+      ],
+    };
+    expect(questionOptionValue(question, 1)).toBe("main");
+    expect(questionOptionValue(question, 2)).toBe("develop");
+    expect(questionOptionValue(question, 3)).toBeNull();
+    expect(digitOf("1")).toBe(1);
+    expect(digitOf("9")).toBe(9);
+    expect(digitOf("0")).toBeNull();
+    expect(digitOf("a")).toBeNull();
   });
 
   it("replies to failures and limits with a message, and opens guest requests", () => {

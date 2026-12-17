@@ -129,6 +129,8 @@ function KindLabel({ kind }: { readonly kind: NeedsYouKind }) {
       return <T>Question</T>;
     case "request":
       return <T>Guest</T>;
+    case "plan":
+      return <T>Plan</T>;
     case "limited":
       return <T>Limit</T>;
     case "failed":
@@ -212,7 +214,11 @@ function NeedsYouCard(props: {
   const gt = useGT();
   const { thread, kind, hue, waitingMinutes } = props.item;
   const muted = thread.muteLevel !== null;
-  const actions = useNeedsYouActions({ item: props.item, selected: props.selected });
+  const actions = useNeedsYouActions({
+    item: props.item,
+    selected: props.selected,
+    onOpen: props.onOpen,
+  });
   const route = [thread.branch, modelLabel(thread)].filter(Boolean).join(" · ");
   return (
     <article
@@ -559,6 +565,7 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
       event.preventDefault();
       openItem(item);
     } else if (is(keybinds.mute) && item) {
+      event.preventDefault();
       toggleMute(item);
     } else if (is(keybinds.settle) && item) {
       event.preventDefault();

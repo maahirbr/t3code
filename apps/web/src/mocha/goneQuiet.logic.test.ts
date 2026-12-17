@@ -21,6 +21,8 @@ function thread(
     projectName: "mocha",
     projectKey: "env:mocha",
     branch: null,
+    worktreePath: null,
+    projectRoot: null,
     status: "ready",
     muteLevel: null,
     model: "claude-fable-5-2",
@@ -36,6 +38,7 @@ function thread(
     settledAt: null,
     snoozedUntil: null,
     readyForReview: false,
+    planReady: false,
     ...overrides,
   };
 }
