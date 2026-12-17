@@ -20,10 +20,7 @@ import {
   useGlanceSeenAt,
   WORKSPACE_FEED_PATH,
 } from "./ambientGlance.logic";
-import {
-  findMochaProject,
-  useMochaHubRoot,
-} from "../components/skillCandidates/skillCandidates.logic";
+import { findMochaProject, useMochaHubRoot } from "./skillCandidates.logic";
 import { MochaActivity } from "./MochaActivity";
 import { useMochaFocus } from "./mochaFocus";
 

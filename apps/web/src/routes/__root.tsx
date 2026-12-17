@@ -23,7 +23,7 @@ import { ThreadHandoffDialogHost } from "../components/chat/ThreadHandoffDialog"
 import { ThreadGroupDialogHost } from "../components/ThreadGroupDialog";
 import { ThreadPopoutHost } from "../components/ThreadPopoutHost";
 import { GuestShareDialogHost } from "../components/chat/GuestShareControls";
-import { SkillCandidatesDialogHost } from "../components/skillCandidates/SkillCandidatesDialog";
+import { SkillCandidatesDialogHost } from "../mocha/SkillCandidatesDialog"; // mocha-layer: skills
 import { MochaWorktreeJanitorDialog } from "../mocha/MochaWorktreeJanitor"; // mocha-layer: worktree janitor
 import { MochaInterruptToasts } from "../mocha/MochaInterruptToasts"; // mocha-layer: notify
 import { ThreadWorkspaceDialogHost } from "../components/chat/ThreadWorkspaceDialog";
@@ -221,7 +221,7 @@ function RootRouteBranch() {
       <ConnectDeviceApprovalCoordinator />
       <AddProjectToMachineDialogHost />
       <UseInAnotherAppDialogHost />
-      <SkillCandidatesDialogHost />
+      <SkillCandidatesDialogHost /* mocha-layer: skills */ />
       <MochaWorktreeJanitorDialog /> {/* mocha-layer: worktree janitor */}
       <MochaInterruptToasts /> {/* mocha-layer: notify */}
       {import.meta.env.DEV && primaryEnvironmentAuthenticated ? <DevReplayHost /> : null}

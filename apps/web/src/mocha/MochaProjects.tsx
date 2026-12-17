@@ -5,10 +5,7 @@ import { part, plural, T, useGT } from "gt-react";
 import type { CSSProperties } from "react";
 
 import { markdownPlainText } from "../components/chat/timelineMinimapItems";
-import {
-  findMochaProject,
-  useMochaHubRoot,
-} from "../components/skillCandidates/skillCandidates.logic";
+import { findMochaProject, useMochaHubRoot } from "./skillCandidates.logic";
 import { cn } from "../lib/utils";
 import { useProjects } from "../state/entities";
 import { useFilesystemReadAccess } from "../state/filesystem";

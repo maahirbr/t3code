@@ -80,7 +80,6 @@ import {
   PaletteIcon,
   RotateCcwIcon,
   SettingsIcon,
-  RepeatIcon,
   MonitorIcon,
   PinIcon,
   PinOffIcon,
@@ -289,7 +288,6 @@ import { openLinkPullRequestDialog } from "./pullRequest/LinkPullRequestDialog";
 import { canShareWithGuestAtom } from "./chat/guestShareAvailability";
 import { openGuestShareDialog } from "./chat/guestShareDialogState";
 import { openUseInAnotherApp } from "./mcp/useInAnotherAppDialogStore";
-import { openSkillCandidates } from "./skillCandidates/skillCandidates.logic";
 import { useThreadMutePaletteItems } from "../mocha/threadMutePalette"; // mocha-layer: mute
 import { useMochaLookPaletteItems } from "../mocha/mochaLookPalette"; // mocha-layer: sim-look
 import { useMochaHomePaletteItems } from "../mocha/mochaHomePalette"; // mocha-layer: home
@@ -2024,16 +2022,6 @@ function OpenCommandPaletteDialog(props: {
     },
   });
 
-  actionItems.push({
-    kind: "action",
-    value: "action:skill-candidates",
-    searchTerms: ["skill", "skills", "candidates", "miner", "mocha", "repeated"],
-    title: gt`Show skill candidates`,
-    icon: <RepeatIcon className={ITEM_ICON_CLASS} />,
-    run: async () => {
-      openSkillCandidates();
-    },
-  });
   actionItems.push(...useThreadMutePaletteItems(activeThreadRefForSubagents)); // mocha-layer: mute
   actionItems.push(...useMochaLookPaletteItems()); // mocha-layer: sim-look
   actionItems.push(...useMochaHomePaletteItems()); // mocha-layer: home

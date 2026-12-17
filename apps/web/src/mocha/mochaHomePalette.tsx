@@ -9,6 +9,7 @@ import {
   NotebookPenIcon,
   PinIcon,
   PinOffIcon,
+  RepeatIcon,
   TrashIcon,
 } from "lucide-react";
 
@@ -16,10 +17,11 @@ import { ITEM_ICON_CLASS, type CommandPaletteActionItem } from "../components/Co
 import {
   clearMochaHubRoot,
   isMochaHubFolder,
+  openSkillCandidates,
   sameWorkspaceRoot,
   setMochaHubRoot,
   useMochaHubRoot,
-} from "../components/skillCandidates/skillCandidates.logic";
+} from "./skillCandidates.logic";
 import { useProjects } from "../state/entities";
 import { toggleMochaBroadcast, useMochaBroadcast } from "./mochaBroadcast";
 import { toggleMochaFocus, useMochaFocus } from "./mochaFocus";
@@ -168,6 +170,16 @@ export function useMochaHomePaletteItems(): Array<CommandPaletteActionItem> {
       icon: <FocusIcon className={ITEM_ICON_CLASS} />,
       run: async () => {
         toggleMochaFocus();
+      },
+    },
+    {
+      kind: "action",
+      value: "action:skill-candidates",
+      searchTerms: ["skill", "skills", "candidates", "miner", "mocha", "repeated"],
+      title: resolve(msg("Show skill candidates")),
+      icon: <RepeatIcon className={ITEM_ICON_CLASS} />,
+      run: async () => {
+        openSkillCandidates();
       },
     },
     ...hubActions,

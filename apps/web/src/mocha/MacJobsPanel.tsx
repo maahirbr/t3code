@@ -1,10 +1,7 @@
 import { T, useGT } from "gt-react";
 import { useState, type ReactNode } from "react";
 
-import {
-  findMochaProject,
-  useMochaHubRoot,
-} from "../components/skillCandidates/skillCandidates.logic";
+import { findMochaProject, useMochaHubRoot } from "./skillCandidates.logic";
 import { cn } from "../lib/utils";
 import { useProjects } from "../state/entities";
 import { usePrimaryEnvironmentId } from "../state/environments";

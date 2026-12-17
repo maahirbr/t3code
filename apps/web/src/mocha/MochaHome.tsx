@@ -9,7 +9,7 @@ import { T, useGT } from "gt-react";
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
 
 import { isCommandPaletteOpen } from "../commandPaletteBus";
-import { openSkillCandidates } from "../components/skillCandidates/skillCandidates.logic";
+import { openSkillCandidates } from "./skillCandidates.logic";
 import { SidebarInset } from "../components/ui/sidebar";
 import { toastManager } from "../components/ui/toast";
 import { WorkspacePageHeader } from "../components/WorkspacePageHeader";

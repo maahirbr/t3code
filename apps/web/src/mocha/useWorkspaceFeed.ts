@@ -1,7 +1,4 @@
-import {
-  findMochaProject,
-  useMochaHubRoot,
-} from "../components/skillCandidates/skillCandidates.logic";
+import { findMochaProject, useMochaHubRoot } from "./skillCandidates.logic";
 import { useProjects } from "../state/entities";
 import { useFilesystemReadAccess } from "../state/filesystem";
 import { projectEnvironment } from "../state/projects";

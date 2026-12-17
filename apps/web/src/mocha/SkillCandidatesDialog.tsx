@@ -11,10 +11,10 @@ import { m } from "~/i18n/messages";
 import { useProjects } from "~/state/entities";
 import { useFilesystemReadAccess } from "~/state/filesystem";
 import { projectEnvironment } from "~/state/projects";
-import { DialogWindow } from "../DialogWindow";
-import { Badge } from "../ui/badge";
-import { Button } from "../ui/button";
-import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "../ui/collapsible";
+import { DialogWindow } from "../components/DialogWindow";
+import { Badge } from "../components/ui/badge";
+import { Button } from "../components/ui/button";
+import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "../components/ui/collapsible";
 import {
   Dialog,
   DialogDescription,
@@ -22,8 +22,8 @@ import {
   DialogPanel,
   DialogPopup,
   DialogTitle,
-} from "../ui/dialog";
-import { toastManager } from "../ui/toast";
+} from "../components/ui/dialog";
+import { toastManager } from "../components/ui/toast";
 import {
   closeSkillCandidates,
   findMochaProject,
