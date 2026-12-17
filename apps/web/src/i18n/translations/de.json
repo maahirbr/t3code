@@ -23712,5 +23712,8 @@
   "17e5543f6c3de9e9": "Ein Projekt nutzt diesen Ordner",
   "52f464ebb46b79d5": "Konnte nicht prüfen, welche Threads ihn nutzen, daher wurde er behalten.",
   "2193a1a91d317e95": "Dateien, die Git ignoriert, etwa .env, werden ebenfalls gelöscht.",
-  "bbbc0c7cff3d59ef": "Listet Worktrees auf, die seit einer Woche oder länger ruhen, damit du die ohne nicht committete Änderungen oder nicht gepushte Commits entfernen kannst."
+  "bbbc0c7cff3d59ef": "Listet Worktrees auf, die seit einer Woche oder länger ruhen, damit du die ohne nicht committete Änderungen oder nicht gepushte Commits entfernen kannst.",
+  "70adbcda44286953": ["Braucht dich · ", ["count"]],
+  "dc78ad5b7e72794a": "Stummschalten",
+  "9a726dafca1759f6": "Antworten"
 }

@@ -23344,5 +23344,8 @@
   "17e5543f6c3de9e9": "A project uses this folder",
   "52f464ebb46b79d5": "Could not check which threads use it, so it was kept.",
   "2193a1a91d317e95": "Files Git ignores, such as .env, are deleted too.",
-  "bbbc0c7cff3d59ef": "Lists worktrees idle for a week or more, so you can remove the ones without uncommitted changes or unpushed commits."
+  "bbbc0c7cff3d59ef": "Lists worktrees idle for a week or more, so you can remove the ones without uncommitted changes or unpushed commits.",
+  "70adbcda44286953": ["Needs you · ", ["count"]],
+  "dc78ad5b7e72794a": "Mute",
+  "9a726dafca1759f6": "Reply"
 }

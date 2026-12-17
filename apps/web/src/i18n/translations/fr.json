@@ -23754,5 +23754,8 @@
   "17e5543f6c3de9e9": "Un projet utilise ce dossier",
   "52f464ebb46b79d5": "Impossible de vérifier quels fils l'utilisent, il a donc été conservé.",
   "2193a1a91d317e95": "Les fichiers que Git ignore, comme .env, sont aussi supprimés.",
-  "bbbc0c7cff3d59ef": "Liste les worktrees inactifs depuis une semaine ou plus pour que vous puissiez supprimer ceux sans modifications non validées ni commits non poussés."
+  "bbbc0c7cff3d59ef": "Liste les worktrees inactifs depuis une semaine ou plus pour que vous puissiez supprimer ceux sans modifications non validées ni commits non poussés.",
+  "70adbcda44286953": ["Vous attendent · ", ["count"]],
+  "dc78ad5b7e72794a": "Couper le son",
+  "9a726dafca1759f6": "Répondre"
 }

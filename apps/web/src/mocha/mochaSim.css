@@ -1098,3 +1098,47 @@ html[data-mocha-broadcast] [data-mocha-broadcast-cover]:not([data-mocha-peek])::
   white-space: nowrap;
   pointer-events: none;
 }
+
+/* mocha-layer: notify
+   Needs-you toasts: one slide in and one slide out, no idle motion. Reduced motion keeps the
+   1ms run so `animationend` still removes a dismissed toast. */
+[data-mocha-notify-item] {
+  animation: mocha-notify-in 220ms var(--mocha-ease, ease-out) both;
+}
+
+[data-mocha-notify-item][data-leaving] {
+  pointer-events: none;
+  animation: mocha-notify-out 160ms var(--mocha-ease, ease-in) both;
+}
+
+/* Two cards peek out under a folded stack. Shadows, not layers: the slide-in transform
+   would lift z-indexed layers over the card. */
+[data-mocha-notify-stack] {
+  box-shadow:
+    0 5px 0 -3px var(--popover),
+    0 5px 0 -2px var(--border),
+    0 10px 0 -6px var(--popover),
+    0 10px 0 -5px var(--border),
+    0 12px 24px -8px rgb(0 0 0 / 35%);
+}
+
+@keyframes mocha-notify-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes mocha-notify-out {
+  to {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-mocha-notify-item],
+  [data-mocha-notify-item][data-leaving] {
+    animation-duration: 1ms;
+  }
+}

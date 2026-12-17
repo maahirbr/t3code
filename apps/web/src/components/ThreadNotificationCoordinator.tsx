@@ -57,6 +57,7 @@ import { primaryEnvironmentIdAtom } from "../state/primaryEnvironment";
 import { subscribeThreadMutes } from "../mocha/threadMute"; // mocha-layer: mute
 import * as mute from "../mocha/threadMuteGate"; // mocha-layer: mute
 import { mochaBroadcastText } from "../mocha/mochaBroadcast"; // mocha-layer: broadcast
+import { presentMochaToast } from "../mocha/mochaNotify"; // mocha-layer: notify
 
 interface NotificationState extends ThreadNotificationObservation {
   readonly raw: OrchestrationV2ThreadShell;
@@ -229,6 +230,7 @@ export function startThreadNotifications(
         active.threadId !== thread.id ||
         isThreadPoppedOut(threadRef))
     ) {
+      if (presentMochaToast(threadRef, status, kind)) return; // mocha-layer: notify
       const toastKey = threadKey({ environmentId, threadId: thread.id });
       const toastId: ToastId = toastManager.add({
         onRemove: (): void => forgetToast(toastKey, toastId),

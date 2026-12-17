@@ -23652,5 +23652,8 @@
   "17e5543f6c3de9e9": "Um projeto usa esta pasta",
   "52f464ebb46b79d5": "Não foi possível verificar quais conversas o usam, então ele foi mantido.",
   "2193a1a91d317e95": "Arquivos que o Git ignora, como .env, também são apagados.",
-  "bbbc0c7cff3d59ef": "Lista worktrees parados há uma semana ou mais para você remover os que não têm alterações sem commit nem commits sem push."
+  "bbbc0c7cff3d59ef": "Lista worktrees parados há uma semana ou mais para você remover os que não têm alterações sem commit nem commits sem push.",
+  "70adbcda44286953": ["Precisam de você · ", ["count"]],
+  "dc78ad5b7e72794a": "Silenciar",
+  "9a726dafca1759f6": "Responder"
 }

@@ -23644,5 +23644,8 @@
   "17e5543f6c3de9e9": "Un proyecto usa esta carpeta",
   "52f464ebb46b79d5": "No se pudo comprobar qué hilos lo usan, así que se conservó.",
   "2193a1a91d317e95": "También se borran los archivos que Git ignora, como .env.",
-  "bbbc0c7cff3d59ef": "Muestra los worktrees inactivos desde hace una semana o más para que puedas quitar los que no tienen cambios sin confirmar ni commits sin enviar."
+  "bbbc0c7cff3d59ef": "Muestra los worktrees inactivos desde hace una semana o más para que puedas quitar los que no tienen cambios sin confirmar ni commits sin enviar.",
+  "70adbcda44286953": ["Te necesitan · ", ["count"]],
+  "dc78ad5b7e72794a": "Silenciar",
+  "9a726dafca1759f6": "Responder"
 }

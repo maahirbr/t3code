@@ -5,7 +5,11 @@ import {
   type AtomCommandResult,
 } from "@t3tools/client-runtime/state/runtime";
 import type { PendingThreadRequests } from "@t3tools/client-runtime/state/thread-requests";
-import { AuthOrchestrationOperateScope, type ProviderApprovalDecision } from "@t3tools/contracts";
+import {
+  AuthOrchestrationOperateScope,
+  type ProviderApprovalDecision,
+  type ScopedThreadRef,
+} from "@t3tools/contracts";
 import { Atom } from "effect/reactivity";
 import { T, useGT } from "gt-react";
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
@@ -15,13 +19,18 @@ import { cn, newMessageId } from "../lib/utils";
 import { useEnvironmentScope } from "../state/session";
 import { environmentThreadDetails, threadEnvironment } from "../state/threads";
 import { useOrchestrationCommand } from "../state/use-orchestration-command";
-import { isTypingTarget, resolveNeedsYouAction, type NeedsYouItem } from "./mochaHome.logic";
+import {
+  isTypingTarget,
+  resolveNeedsYouAction,
+  type NeedsYouItem,
+  type NeedsYouKind,
+} from "./mochaHome.logic";
 import { isMochaKeybindsOpen, matchesKeySpec, useMochaKeybinds } from "./mochaKeybinds";
 import { useMochaLook } from "./mochaLook";
 import { MOCHA_MONO_LABEL } from "./MochaSectionLabel";
 
 // HEX x Sim: Opus green marks the one actionable press on the card.
-const SIM_APPROVE = { backgroundColor: "#14e900", color: "#0a0a0a" } as const;
+export const SIM_APPROVE = { backgroundColor: "#14e900", color: "#0a0a0a" } as const;
 const NO_PENDING_ATOM = Atom.make<PendingThreadRequests | null>(null);
 
 const BUTTON =
@@ -34,8 +43,44 @@ function failureMessage<A, E>(result: AtomCommandResult<A, E>, fallback: string)
 }
 
 /**
+ * What a thread that needs you can do in place, and the approve or decline for one live approval.
+ * Only approvals and questions read the thread's pending requests. Mocha's interrupt toasts share it.
+ */
+export function useNeedsYouApproval(ref: ScopedThreadRef, kind: NeedsYouKind) {
+  const gt = useGT();
+  const pending = useAtomValue(
+    kind === "approval" || kind === "input"
+      ? environmentThreadDetails.pendingRequestsAtom(ref)
+      : NO_PENDING_ATOM,
+  );
+  const action = resolveNeedsYouAction(kind, pending);
+  const canOperate = useEnvironmentScope(ref.environmentId, AuthOrchestrationOperateScope);
+  const respondToApproval = useOrchestrationCommand(threadEnvironment.respondToApproval, {
+    reportFailure: false,
+  });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  /** True once the decision is sent. */
+  const decide = async (decision: ProviderApprovalDecision): Promise<boolean> => {
+    if (action.type !== "approve" || busy || !canOperate) return false;
+    setBusy(true);
+    setError(null);
+    const result = await respondToApproval({
+      environmentId: ref.environmentId,
+      input: { threadId: ref.threadId, requestId: action.approval.requestId, decision },
+    });
+    setError(failureMessage(result, gt`Failed to submit approval decision.`));
+    setBusy(false);
+    return result._tag === "Success";
+  };
+
+  return { action, canOperate, busy, error, decide };
+}
+
+/**
  * The in-place answer for a Needs You card: approve or decline one live approval, or a one-line
- * reply. Only approval and question cards read the thread's pending requests.
+ * reply.
  */
 export function useNeedsYouActions(props: {
   readonly item: NeedsYouItem;
@@ -45,39 +90,24 @@ export function useNeedsYouActions(props: {
   const sim = useMochaLook() === "sim";
   const keybinds = useMochaKeybinds();
   const { thread, kind } = props.item;
-  const ref = { environmentId: thread.environmentId, threadId: thread.threadId };
-  const pending = useAtomValue(
-    kind === "approval" || kind === "input"
-      ? environmentThreadDetails.pendingRequestsAtom(ref)
-      : NO_PENDING_ATOM,
+  const approval = useNeedsYouApproval(
+    { environmentId: thread.environmentId, threadId: thread.threadId },
+    kind,
   );
-  const action = resolveNeedsYouAction(kind, pending);
-  const canOperate = useEnvironmentScope(thread.environmentId, AuthOrchestrationOperateScope);
-  const respondToApproval = useOrchestrationCommand(threadEnvironment.respondToApproval, {
-    reportFailure: false,
-  });
+  const { action, canOperate, decide } = approval;
   const respondToUserInput = useOrchestrationCommand(threadEnvironment.respondToUserInput, {
     reportFailure: false,
   });
   const startTurn = useOrchestrationCommand(threadEnvironment.startTurn, { reportFailure: false });
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [replyBusy, setBusy] = useState(false);
+  const [replyError, setError] = useState<string | null>(null);
   const [replyOpen, setReplyOpen] = useState(false);
   const [draft, setDraft] = useState("");
   const replyRef = useRef<HTMLInputElement>(null);
   const canReply = action.type === "answer" || action.type === "message";
-
-  const decide = async (decision: ProviderApprovalDecision) => {
-    if (action.type !== "approve" || busy || !canOperate) return;
-    setBusy(true);
-    setError(null);
-    const result = await respondToApproval({
-      environmentId: thread.environmentId,
-      input: { threadId: thread.threadId, requestId: action.approval.requestId, decision },
-    });
-    setError(failureMessage(result, gt`Failed to submit approval decision.`));
-    setBusy(false);
-  };
+  // A card either approves or replies, so one busy flag and one error line serve both.
+  const busy = approval.busy || replyBusy;
+  const error = approval.error ?? replyError;
 
   const sendReply = async () => {
     const text = draft.trim();

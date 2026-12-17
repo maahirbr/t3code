@@ -25323,5 +25323,8 @@
   "17e5543f6c3de9e9": "Projekt używa tego folderu",
   "52f464ebb46b79d5": "Nie udało się sprawdzić, które wątki go używają, więc został zachowany.",
   "2193a1a91d317e95": "Pliki ignorowane przez Git, np. .env, też zostaną usunięte.",
-  "bbbc0c7cff3d59ef": "Wyświetla worktree nieużywane od tygodnia lub dłużej, aby można było usunąć te bez niezatwierdzonych zmian i niewypchniętych commitów."
+  "bbbc0c7cff3d59ef": "Wyświetla worktree nieużywane od tygodnia lub dłużej, aby można było usunąć te bez niezatwierdzonych zmian i niewypchniętych commitów.",
+  "70adbcda44286953": ["Potrzebuje Ciebie · ", ["count"]],
+  "dc78ad5b7e72794a": "Wycisz",
+  "9a726dafca1759f6": "Odpowiedz"
 }

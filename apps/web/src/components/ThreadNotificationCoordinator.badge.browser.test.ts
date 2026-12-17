@@ -109,6 +109,8 @@ vi.mock(import("../threadPopoutStore"), async (original) => ({
 
 import { useUiStateStore } from "../uiStateStore";
 import { clearAllThreadMutes, readThreadMute, setThreadMute } from "../mocha/threadMute";
+import { setMochaLook } from "../mocha/mochaLook";
+import { dropMochaInterrupts, readMochaInterrupts } from "../mocha/mochaNotify";
 import { startThreadNotifications } from "./ThreadNotificationCoordinator";
 
 let registry: AtomRegistry.AtomRegistry;
@@ -559,10 +561,11 @@ const completed = (runId: string, second: number, extra: MuteThreadInput = {}) =
     ...extra,
   });
 const muteTitles = () => TestNotification.sent.map(({ title }) => title);
-function muteSetup() {
+function muteSetup(look: "sim" | "t3" = "t3") {
   const app = setup();
   state.mode = "notifications-and-sound";
   clearAllThreadMutes();
+  setMochaLook(look);
   return {
     ...app,
     set: (value: unknown) => state.shells.set("one", value),
@@ -570,10 +573,27 @@ function muteSetup() {
       state.poppedOut = false;
       state.popoutFocused = false;
       clearAllThreadMutes();
+      setMochaLook("sim");
+      dropMochaInterrupts(new Set(readMochaInterrupts().queue.map((item) => item.key)));
       await app[Symbol.asyncDispose]();
     },
   };
 }
+
+describe("mocha-layer notify: Sim tiers", () => {
+  it("an approval queues a Mocha toast; a finished run raises no toast", async () => {
+    await using app = muteSetup("sim");
+    state.inApp = true;
+    focused = true;
+    app.start();
+    app.set(running("run", { approval: "request-1" }));
+    expect(readMochaInterrupts().queue.map((item) => item.ref)).toEqual([muteRef]);
+    app.set(completed("run", 5));
+    expect(readMochaInterrupts().queue).toHaveLength(1);
+    expect(state.toast).not.toHaveBeenCalled();
+    expect(state.sound).toHaveBeenCalledTimes(2);
+  });
+});
 
 describe("mocha-layer mute: levels", () => {
   it("sound: keeps every notification and drops only the cue", async () => {
