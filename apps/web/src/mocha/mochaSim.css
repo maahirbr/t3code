@@ -434,6 +434,12 @@ html.dark[data-mocha-look="sim"] {
   --mocha-settle-rest: rgb(242 242 242 / 92%);
 }
 
+/* mocha-layer: row-x-right
+   The row's discard-draft X sits at the far right of the hover controls, where a close usually is. */
+html[data-mocha-look] [data-sidebar-row] button:has(> .lucide-x) {
+  order: 1;
+}
+
 html[data-mocha-look="sim"] [data-sidebar-row] button:has(> .lucide-check) {
   border-radius: 4px;
   color: var(--mocha-settle-rest);
