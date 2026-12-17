@@ -434,10 +434,49 @@ html.dark[data-mocha-look="sim"] {
   --mocha-settle-rest: rgb(242 242 242 / 92%);
 }
 
-/* mocha-layer: row-x-right
-   The row's discard-draft X sits at the far right of the hover controls, where a close usually is. */
-html[data-mocha-look] [data-sidebar-row] button:has(> .lucide-x) {
-  order: 1;
+/* mocha-layer: tab-x-right
+   Panel tabs keep their icon on the left and show the close X at the right edge on hover, like a
+   browser tab. The X is the close button's ::after, so only it closes; the icon now activates. */
+html[data-mocha-look] [data-active-tab] {
+  padding-right: 1.25rem;
+}
+
+html[data-mocha-look] [data-active-tab] > button:first-child {
+  position: static;
+  pointer-events: none;
+}
+
+html[data-mocha-look] [data-active-tab] > button:first-child > span {
+  display: flex;
+}
+
+html[data-mocha-look] [data-active-tab] > button:first-child > .lucide-x {
+  display: none;
+}
+
+html[data-mocha-look] [data-active-tab] > button:first-child::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 0.25rem;
+  width: 1rem;
+  height: 1rem;
+  margin-top: -0.5rem;
+  border-radius: 3px;
+  background-color: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E")
+    center / 0.75rem no-repeat;
+  opacity: 0;
+  pointer-events: auto;
+}
+
+html[data-mocha-look] [data-active-tab]:hover > button:first-child::after,
+html[data-mocha-look] [data-active-tab] > button:first-child:focus-visible::after {
+  opacity: 0.75;
+}
+
+html[data-mocha-look] [data-active-tab] > button:first-child:hover::after {
+  opacity: 1;
 }
 
 html[data-mocha-look="sim"] [data-sidebar-row] button:has(> .lucide-check) {
