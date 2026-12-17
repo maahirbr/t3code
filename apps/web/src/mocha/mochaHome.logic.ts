@@ -536,7 +536,7 @@ export function approvalPreview(text: string): string {
   return `${space > PREVIEW_MAX * 0.6 ? cut.slice(0, space) : cut}…`;
 }
 
-function canApproveInPlace(approval: ThreadPendingApproval): boolean {
+export function canApproveInPlace(approval: ThreadPendingApproval): boolean {
   if (approval.responseCapability !== "live") return false;
   // Provider-authored choices may not map to a plain approve and decline.
   if (approval.options === undefined) return true;

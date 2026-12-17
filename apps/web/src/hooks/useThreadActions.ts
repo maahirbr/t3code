@@ -1210,6 +1210,7 @@ export function useThreadActions() {
     unsettleThread,
     snoozeThread,
     unsnoozeThread,
+    runUndoPlan,
     pinThread,
     unpinThread,
     confirmAndUnpinThread,

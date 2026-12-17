@@ -20,11 +20,13 @@ export const MOCHA_KEYBIND_DEFAULTS = {
   prev: "k",
   open: "enter",
   approve: "a",
+  batchApprove: "shift+a",
   decline: "d",
   editPlan: "e",
   reply: "r",
   settle: "s",
   mute: "m",
+  undo: "u",
   help: "?",
 } as const;
 
@@ -47,11 +49,13 @@ export const MOCHA_HOME_KEYBINDS = [
   "prev",
   "open",
   "approve",
+  "batchApprove",
   "decline",
   "editPlan",
   "reply",
   "settle",
   "mute",
+  "undo",
   "help",
 ] as const satisfies ReadonlyArray<MochaKeybindId>;
 

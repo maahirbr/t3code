@@ -22,6 +22,7 @@ import { useTurnItemDetail } from "../state/queries";
 import { environmentThreadDetails, threadEnvironment } from "../state/threads";
 import { useOrchestrationCommand } from "../state/use-orchestration-command";
 import { MochaBroadcastText } from "./MochaBroadcastUi";
+import { recordDecision } from "./mochaDecided";
 import { useMochaBroadcastText } from "./mochaBroadcast";
 import {
   approvalFileChanges,
@@ -309,6 +310,13 @@ export function LimitRecoveryButton(props: {
     });
     setError(failureMessage(result, gt`Could not change auto-resume`));
     setBusy(false);
+    if (result._tag === "Success") {
+      recordDecision(props.thread, {
+        kind: "limit",
+        decision: toggle.scheduled ? "off" : "on",
+        undoPlan: { type: "limit", runId: limit.runId, resetAt, autoResume: toggle.scheduled },
+      });
+    }
   };
   return (
     <>
@@ -376,6 +384,9 @@ export function FailedRecovery(props: {
     });
     setError(failureMessage(result, gt`Message not sent.`));
     setBusy(false);
+    if (result._tag === "Success") {
+      recordDecision(ref, { kind: runId === null ? "retry" : "resume", decision: "sent" });
+    }
   };
   return (
     <>

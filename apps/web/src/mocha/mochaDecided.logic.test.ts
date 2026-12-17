@@ -1,0 +1,112 @@
+import { describe, expect, it } from "vite-plus/test";
+
+import {
+  DECIDED_MAX,
+  latestUndoable,
+  markUndone,
+  parseDecided,
+  pushDecided,
+  undoReadiness,
+  type DecidedEntry,
+  type DecidedThreadState,
+} from "./mochaDecided.logic";
+
+const entry = (at: string, overrides: Partial<DecidedEntry> = {}): DecidedEntry => ({
+  at,
+  threadKey: "env:t",
+  kind: "approval",
+  decision: "accept",
+  ...overrides,
+});
+
+const idle: DecidedThreadState = { settled: false, muteLevel: null, limitRecovery: null };
+
+describe("decided log", () => {
+  it("keeps the newest ten, newest first", () => {
+    let log: ReadonlyArray<DecidedEntry> = [];
+    for (let index = 0; index < DECIDED_MAX + 3; index += 1) {
+      log = pushDecided(log, entry(String(index)));
+    }
+    expect(log).toHaveLength(DECIDED_MAX);
+    expect(log[0]!.at).toBe(String(DECIDED_MAX + 2));
+  });
+
+  it("reads back what it wrote and drops anything malformed", () => {
+    const log = [entry("1"), entry("2", { kind: "settle", decision: "settled" })];
+    expect(parseDecided(JSON.stringify(log))).toEqual(log);
+    expect(parseDecided(JSON.stringify([{ at: "1" }, { ...entry("3"), kind: "nope" }]))).toEqual(
+      [],
+    );
+    expect(parseDecided("not json")).toEqual([]);
+    expect(parseDecided(null)).toEqual([]);
+  });
+
+  it("marks an undone entry and drops its plan so it cannot run twice", () => {
+    const settled = entry("1", {
+      kind: "settle",
+      decision: "settled",
+      undoPlan: { type: "thread", plan: [{ action: "unsettle" }] },
+    });
+    const log = markUndone([entry("2"), settled], settled);
+    expect(log[1]).toEqual({
+      at: "1",
+      threadKey: "env:t",
+      kind: "settle",
+      decision: "settled",
+      undone: true,
+    });
+    expect(latestUndoable(log)).toBe(null);
+  });
+
+  it("finds the newest entry that can still be taken back", () => {
+    const mute = entry("2", { kind: "mute", decision: "muted", undoPlan: { type: "unmute" } });
+    expect(latestUndoable([entry("3"), mute, entry("1")])).toBe(mute);
+    expect(latestUndoable([entry("1")])).toBe(null);
+  });
+});
+
+describe("undoReadiness", () => {
+  it("never undoes a sent decision", () => {
+    expect(undoReadiness(entry("1"), idle)).toBe("none");
+  });
+
+  it("undoes only while the thread still shows the decision", () => {
+    const settle = entry("1", {
+      kind: "settle",
+      undoPlan: { type: "thread", plan: [{ action: "unsettle" }] },
+    });
+    expect(undoReadiness(settle, { ...idle, settled: true })).toBe("ready");
+    expect(undoReadiness(settle, idle)).toBe("changed");
+    expect(undoReadiness(settle, null)).toBe("changed");
+
+    const muted = entry("1", { kind: "mute", undoPlan: { type: "unmute" } });
+    expect(undoReadiness(muted, { ...idle, muteLevel: "until-needs-me" })).toBe("ready");
+    expect(undoReadiness(muted, idle)).toBe("changed");
+
+    const unmuted = entry("1", { kind: "mute", undoPlan: { type: "mute", level: "all" } });
+    expect(undoReadiness(unmuted, idle)).toBe("ready");
+    expect(undoReadiness(unmuted, { ...idle, muteLevel: "sound" })).toBe("changed");
+  });
+
+  it("undoes the limit toggle only for the same run and reset, still as it was set", () => {
+    const limit = entry("1", {
+      kind: "limit",
+      decision: "on",
+      undoPlan: {
+        type: "limit",
+        runId: "r1",
+        resetAt: "2026-12-18T12:00:00.000Z",
+        autoResume: false,
+      },
+    });
+    const set = { runId: "r1", resetAt: "2026-12-18T12:00:00.000Z", autoResume: true };
+    expect(undoReadiness(limit, { ...idle, limitRecovery: set })).toBe("ready");
+    expect(undoReadiness(limit, { ...idle, limitRecovery: { ...set, autoResume: false } })).toBe(
+      "changed",
+    );
+    expect(undoReadiness(limit, { ...idle, limitRecovery: { ...set, runId: "r2" } })).toBe(
+      "changed",
+    );
+    expect(undoReadiness(limit, idle)).toBe("changed");
+  });
+});

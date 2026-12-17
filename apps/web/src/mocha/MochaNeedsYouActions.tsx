@@ -19,6 +19,7 @@ import { useEnvironmentScope } from "../state/session";
 import { environmentThreadDetails, threadEnvironment } from "../state/threads";
 import { useOrchestrationCommand } from "../state/use-orchestration-command";
 import { MochaBroadcastText } from "./MochaBroadcastUi";
+import { recordDecision } from "./mochaDecided";
 import {
   digitOf,
   resolveNeedsYouAction,
@@ -88,6 +89,7 @@ export function useNeedsYouApproval(ref: ScopedThreadRef, kind: NeedsYouKind) {
     });
     setError(failureMessage(result, gt`Failed to submit approval decision.`));
     setBusy(false);
+    if (result._tag === "Success") recordDecision(ref, { kind: "approval", decision });
     return result;
   };
 
@@ -154,6 +156,7 @@ export function useNeedsYouActions(props: {
     setError(failureMessage(result, gt`Reply not sent.`));
     setBusy(false);
     if (result._tag === "Success") {
+      recordDecision(ref, { kind: "reply", decision: "sent" });
       setDraft("");
       setReplyOpen(false);
     }

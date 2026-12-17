@@ -1,0 +1,168 @@
+import { parseScopedThreadKey } from "@t3tools/client-runtime/environment";
+import * as ThreadUndo from "@t3tools/client-runtime/state/thread-undo";
+import { RunId } from "@t3tools/contracts";
+import { useGT } from "gt-react";
+
+import { toastManager } from "../components/ui/toast";
+import { useThreadActions } from "../hooks/useThreadActions";
+import { cn } from "../lib/utils";
+import { readThreadShell } from "../state/entities";
+import { threadEnvironment } from "../state/threads";
+import { useOrchestrationCommand } from "../state/use-orchestration-command";
+import { MochaBroadcastText } from "./MochaBroadcastUi";
+import { markDecisionUndone, useDecidedLog } from "./mochaDecided";
+import { undoReadiness, type DecidedEntry } from "./mochaDecided.logic";
+import { formatWaiting, type MochaHomeThread } from "./mochaHome.logic";
+import { MOCHA_MONO_LABEL, MOCHA_SECTION, MochaSectionLabel } from "./MochaSectionLabel";
+import { NEEDS_YOU_BUTTON } from "./needsYouShared";
+import { clearThreadMute, readThreadMute, setThreadMute } from "./threadMute";
+
+/**
+ * Takes a Home decision back. The thread must still show what the decision did; when something
+ * newer moved it, the undo stops so it never fights that change.
+ */
+export function useDecidedUndo() {
+  const gt = useGT();
+  const { runUndoPlan } = useThreadActions();
+  const updateMetadata = useOrchestrationCommand(threadEnvironment.updateMetadata, {
+    reportFailure: false,
+  });
+  return async (entry: DecidedEntry) => {
+    const undo = entry.undoPlan;
+    const ref = parseScopedThreadKey(entry.threadKey);
+    if (undo === undefined || ref === null) return;
+    const shell = readThreadShell(ref);
+    const readiness = undoReadiness(
+      entry,
+      shell === null
+        ? null
+        : {
+            settled: shell.settledAt !== null,
+            muteLevel: readThreadMute(ref),
+            limitRecovery: shell.limitRecovery ?? null,
+          },
+    );
+    if (readiness !== "ready") {
+      toastManager.add({ type: "info", title: gt`Changed since, so nothing was undone` });
+      return;
+    }
+    let ok = true;
+    switch (undo.type) {
+      case "thread": {
+        // The settle toast's own Undo would now replay a stale plan.
+        ThreadUndo.invalidate("settle", entry.threadKey);
+        ok = (await runUndoPlan(ref, undo.plan))._tag === "Success";
+        break;
+      }
+      case "unmute":
+        clearThreadMute(ref);
+        break;
+      case "mute":
+        setThreadMute(ref, undo.level);
+        break;
+      case "limit": {
+        const result = await updateMetadata({
+          environmentId: ref.environmentId,
+          input: {
+            threadId: ref.threadId,
+            limitRecovery: {
+              runId: RunId.make(undo.runId),
+              resetAt: undo.resetAt,
+              autoResume: undo.autoResume,
+            },
+          },
+        });
+        ok = result._tag === "Success";
+        break;
+      }
+    }
+    if (ok) markDecisionUndone(entry);
+    else toastManager.add({ type: "error", title: gt`Could not undo` });
+  };
+}
+
+function useDecidedLabel() {
+  const gt = useGT();
+  return (entry: DecidedEntry): string => {
+    switch (entry.kind) {
+      case "approval":
+        return entry.decision === "decline"
+          ? gt`Declined`
+          : entry.decision === "cancel"
+            ? gt`Cancelled`
+            : entry.decision === "accept"
+              ? gt`Approved`
+              : gt`Approved for longer`;
+      case "answer":
+        return gt`Answered`;
+      case "plan":
+        return entry.decision === "refine" ? gt`Asked for a plan change` : gt`Implemented plan`;
+      case "reply":
+        return gt`Replied`;
+      case "retry":
+        return gt`Asked to retry`;
+      case "resume":
+        return gt`Resumed`;
+      case "settle":
+        return gt`Settled`;
+      case "mute":
+        return entry.decision === "unmuted" ? gt`Unmuted` : gt`Muted`;
+      case "limit":
+        return entry.decision === "off" ? gt`Auto-resume off` : gt`Auto-resume on`;
+    }
+  };
+}
+
+/** The last ten Home decisions. Sent ones are final; settle, mute and auto-resume can go back. */
+export function MochaDecidedLog(props: {
+  readonly threads: ReadonlyArray<MochaHomeThread>;
+  readonly now: number;
+  readonly onUndo: (entry: DecidedEntry) => void;
+}) {
+  const gt = useGT();
+  const log = useDecidedLog();
+  const label = useDecidedLabel();
+  if (log.length === 0) return null;
+  const titles = new Map(props.threads.map((thread) => [thread.key, thread.title]));
+  return (
+    <section aria-labelledby="mocha-decided" className={MOCHA_SECTION}>
+      <MochaSectionLabel id="mocha-decided">{gt`Decided · ${{ count: log.length }}`}</MochaSectionLabel>
+      <ul className="grid grid-cols-[3rem_minmax(0,1fr)_auto_auto] items-baseline gap-x-(--mocha-space-row) gap-y-(--mocha-space-mark)">
+        {log.map((entry) => {
+          const title = titles.get(entry.threadKey);
+          const minutes = Math.max(0, Math.floor((props.now - Date.parse(entry.at)) / 60_000));
+          return (
+            <li key={`${entry.at}:${entry.threadKey}:${entry.kind}`} className="contents">
+              <span className={cn(MOCHA_MONO_LABEL, "text-right")}>{formatWaiting(minutes)}</span>
+              <span className="min-w-0 truncate text-sm text-foreground">
+                {title === undefined ? (
+                  <span className="text-muted-foreground">{gt`A thread no longer listed`}</span>
+                ) : (
+                  <MochaBroadcastText text={title} />
+                )}
+              </span>
+              <span className={MOCHA_MONO_LABEL}>{label(entry)}</span>
+              {entry.undoPlan !== undefined ? (
+                <button
+                  type="button"
+                  onClick={() => props.onUndo(entry)}
+                  className={cn(
+                    MOCHA_MONO_LABEL,
+                    NEEDS_YOU_BUTTON,
+                    "hover:bg-accent hover:text-foreground",
+                  )}
+                >
+                  {gt`Undo`}
+                </button>
+              ) : (
+                <span className={cn(MOCHA_MONO_LABEL, "text-muted-foreground/70")}>
+                  {entry.undone === true ? gt`undone` : gt`sent`}
+                </span>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}

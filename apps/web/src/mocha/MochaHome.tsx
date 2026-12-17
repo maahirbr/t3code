@@ -16,13 +16,19 @@ import { isElectron } from "../env";
 import { useLocalStorage } from "../hooks/useLocalStorage";
 import { useNowMinute } from "../hooks/useNowMinute";
 import { useThreadActions } from "../hooks/useThreadActions";
+import { planThreadUndo } from "@t3tools/client-runtime/state/thread-undo";
+import { readThreadShell } from "../state/entities";
 import { cn } from "../lib/utils";
 import { workspaceAreaProps } from "../lib/workspaceFocus";
 import { environmentPresentations } from "../state/presentation";
 import { MacJobsPanel } from "./MacJobsPanel";
 import { MochaActivity } from "./MochaActivity";
 import { MochaAppDeck } from "./MochaAppDeck";
+import { MochaBatchConfirm, useBatchGroups } from "./MochaBatchApprove";
 import { MochaBroadcastPill, MochaBroadcastText } from "./MochaBroadcastUi";
+import { latestUndoable } from "./mochaDecided.logic";
+import { MochaDecidedLog, useDecidedUndo } from "./MochaDecidedLog";
+import { recordDecision, useDecidedLog } from "./mochaDecided";
 import { MochaDiffPeek } from "./MochaDiffPeek";
 import { setMochaFocus, useMochaFocus } from "./mochaFocus";
 import { MochaGoneQuiet } from "./MochaGoneQuiet";
@@ -508,6 +514,18 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
   const quickLaunch = useRef<QuickLaunchHandle>(null);
   const [rawSelected, setSelected] = useState(0);
   const selected = Math.min(rawSelected, Math.max(0, needsYou.length - 1));
+  const batchGroups = useBatchGroups(needsYou);
+  // A snapshot: approvals leave the live groups as they are sent, the dialog keeps its list.
+  const [batch, setBatch] = useState<(typeof batchGroups)[number] | null>(null);
+  const decided = useDecidedLog();
+  const undoDecision = useDecidedUndo();
+  const openBatch = () => {
+    const key = needsYou[selected]?.thread.key;
+    const group =
+      batchGroups.find((candidate) => candidate.members.some((m) => m.thread.key === key)) ??
+      batchGroups[0];
+    if (group !== undefined) setBatch(group);
+  };
 
   const focusCapture = () => {
     if (shows("vault")) {
@@ -523,10 +541,16 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
     openThread({ environmentId: item.thread.environmentId, threadId: item.thread.threadId });
   const settleItem = (item: { thread: NeedsYouItem["thread"] }) => {
     void (async () => {
-      const result = await settleThread({
-        environmentId: item.thread.environmentId,
-        threadId: item.thread.threadId,
-      });
+      const ref = { environmentId: item.thread.environmentId, threadId: item.thread.threadId };
+      const plan = planThreadUndo("settle", readThreadShell(ref));
+      const result = await settleThread(ref);
+      if (result._tag === "Success") {
+        recordDecision(ref, {
+          kind: "settle",
+          decision: "settled",
+          undoPlan: { type: "thread", plan },
+        });
+      }
       if (result._tag === "Failure" && !isAtomCommandInterrupted(result)) {
         toastManager.add({
           type: "error",
@@ -538,8 +562,14 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
   };
   const toggleMute = (item: NeedsYouItem) => {
     const ref = { environmentId: item.thread.environmentId, threadId: item.thread.threadId };
-    if (item.thread.muteLevel === null) setThreadMute(ref, "until-needs-me");
-    else clearThreadMute(ref);
+    const level = item.thread.muteLevel;
+    if (level === null) {
+      setThreadMute(ref, "until-needs-me");
+      recordDecision(ref, { kind: "mute", decision: "muted", undoPlan: { type: "unmute" } });
+    } else {
+      clearThreadMute(ref);
+      recordDecision(ref, { kind: "mute", decision: "unmuted", undoPlan: { type: "mute", level } });
+    }
   };
 
   const onTriageKey = useEffectEvent((event: KeyboardEvent) => {
@@ -565,6 +595,18 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
       event.preventDefault();
       setMochaFocus(false);
       requestAnimationFrame(() => launchRef.current?.focus());
+      return;
+    }
+    if (is(keybinds.undo)) {
+      const entry = latestUndoable(decided);
+      if (entry === null) return;
+      event.preventDefault();
+      void undoDecision(entry);
+      return;
+    }
+    if (is(keybinds.batchApprove) && batchGroups.length > 0) {
+      event.preventDefault();
+      openBatch();
       return;
     }
     const count = needsYou.length;
@@ -692,6 +734,15 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
                             <MochaSectionLabel id="mocha-needs-you">
                               {gt`Needs you · ${{ count: needsYou.length }}`}
                             </MochaSectionLabel>
+                            {batchGroups.length > 0 ? (
+                              <button
+                                type="button"
+                                className={cn(MOCHA_MONO_LABEL, ACTION, "ml-auto")}
+                                onClick={openBatch}
+                              >
+                                {gt`Approve alike · ${{ count: batchGroups[0]!.members.length }}`}
+                              </button>
+                            ) : null}
                             <NeedsYouSortControl sort={sort} onSort={setSort} />
                           </div>
                           {needsYou.map((item, index) => (
@@ -709,6 +760,14 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
                         </>
                       )}
                     </section>
+                  ) : null}
+
+                  {shows("needs-you") ? (
+                    <MochaDecidedLog
+                      threads={threads}
+                      now={now}
+                      onUndo={(entry) => void undoDecision(entry)}
+                    />
                   ) : null}
 
                   {focus ? (
@@ -784,6 +843,7 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
           </div>
         </div>
       </SidebarInset>
+      <MochaBatchConfirm group={batch} onClose={() => setBatch(null)} />
     </MochaGuidedReviewHost>
   );
 }

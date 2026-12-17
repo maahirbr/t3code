@@ -28,6 +28,7 @@ import { environmentThreadDetails, threadEnvironment } from "../state/threads";
 import { useOrchestrationCommand } from "../state/use-orchestration-command";
 import { MochaBroadcastText } from "./MochaBroadcastUi";
 import { useMochaBroadcastText } from "./mochaBroadcast";
+import { recordDecision } from "./mochaDecided";
 import { activeProposedPlan } from "./mochaDecision.logic";
 import { digitOf, questionOptionValue, type MochaHomeThread } from "./mochaHome.logic";
 import { matchesKeySpec, useMochaKeybinds } from "./mochaKeybinds";
@@ -124,6 +125,7 @@ export function MochaQuestionBody(props: {
     });
     setError(failureMessage(result, gt`Failed to submit user input.`));
     setBusy(false);
+    if (result._tag === "Success") recordDecision(thread, { kind: "answer", decision: "sent" });
   };
 
   useCardKeys(props.selected, (event) => {
@@ -296,7 +298,9 @@ export function MochaPlanBody(props: {
     });
     setError(failureMessage(result, gt`Message not sent.`));
     setBusy(false);
-    return result._tag === "Success";
+    if (result._tag !== "Success") return false;
+    recordDecision(ref, { kind: "plan", decision: mode === "plan" ? "refine" : "implement" });
+    return true;
   };
 
   const implement = () => {

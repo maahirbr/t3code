@@ -59,11 +59,13 @@ const ACTION_LABELS = {
   prev: msg("Previous Needs You card"),
   open: msg("Open selected card"),
   approve: msg("Approve selected card"),
+  batchApprove: msg("Approve the same command in every thread"),
   decline: msg("Decline selected card"),
   editPlan: msg("Edit the plan in the composer"),
   reply: msg("Reply on selected card"),
   settle: msg("Settle selected card"),
   mute: msg("Mute or unmute selected card"),
+  undo: msg("Undo the last decision"),
   help: msg("Show Mocha keybinds"),
 } as const satisfies Record<MochaKeybindId, string>;
 
