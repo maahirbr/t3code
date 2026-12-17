@@ -23580,7 +23580,6 @@
   "07946f71c2865efe": "Alternar modo foco",
   "37adc99070ce5abe": "Desativar modo foco",
   "f1699b124caf26b2": "Ativar modo foco",
-  "70598bf8635b9b30": "O Mocha Home mostra apenas Precisam de você e Em execução.",
   "ee88fc0957ebdee2": "O que mudou",
   "ed559bafa7c89187": "O que falta",
   "18b5ee83865b7633": "Editar nota de conclusão",
@@ -23679,5 +23678,6 @@
   "03e4a0d8739b90a7": "O servidor está offline, então as alterações do turno não podem ser carregadas.",
   "5d694d441e2e556a": "Perguntar ao Jev em rotas incertas do Chat",
   "0ba6e321a3fa6979": "Enquanto estiver ativado, o rascunho digitado e os títulos das threads correspondentes são enviados ao TypeSafe quando você para de digitar.",
-  "2e241beb39b146af": "O Jev escolheu esta rota. A correspondência local era incerta."
+  "2e241beb39b146af": "O Jev escolheu esta rota. A correspondência local era incerta.",
+  "124dbef56e34164c": "Enxuga o Home, limita a barra lateral a este projeto, silencia as outras threads e oculta os pontos de não lido."
 }

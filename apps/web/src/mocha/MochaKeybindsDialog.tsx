@@ -1,4 +1,4 @@
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate, useParams } from "@tanstack/react-router";
 import { msg, T, useGT, useMessages } from "gt-react";
 import { useEffect, useEffectEvent, useState } from "react";
 
@@ -15,6 +15,7 @@ import {
 } from "../components/ui/dialog";
 import { Kbd } from "../components/ui/kbd";
 import { isMacPlatform } from "../lib/utils";
+import { resolveThreadRouteTarget } from "../threadRoutes";
 import {
   closeMochaKeybinds,
   eventToKeySpec,
@@ -35,7 +36,7 @@ import {
   type MochaKeybindId,
 } from "./mochaKeybinds";
 import { toggleMochaBroadcast } from "./mochaBroadcast";
-import { toggleMochaFocus } from "./mochaFocus";
+import { noteMochaFocusThread, toggleMochaFocus } from "./mochaFocus";
 import { toggleMochaLook } from "./mochaLook";
 import { MochaSectionLabel } from "./MochaSectionLabel";
 
@@ -260,6 +261,13 @@ export function MochaKeybindsDialog() {
 export function MochaKeybindsHost() {
   const navigate = useNavigate();
   const bindings = useMochaKeybinds();
+  const route = resolveThreadRouteTarget(useParams({ strict: false }));
+  const openThread = route?.kind === "server" ? route.threadRef : null;
+
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Focus is toggled outside React (keys, palette) and reads the last opened thread from its store.
+  useEffect(() => {
+    noteMochaFocusThread(openThread);
+  }, [openThread]);
 
   const onGlobalKey = useEffectEvent((event: KeyboardEvent) => {
     if (event.defaultPrevented || event.repeat) return;

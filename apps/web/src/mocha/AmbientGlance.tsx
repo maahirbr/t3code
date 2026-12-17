@@ -25,6 +25,7 @@ import {
   useMochaHubRoot,
 } from "../components/skillCandidates/skillCandidates.logic";
 import { MochaActivity } from "./MochaActivity";
+import { useMochaFocus } from "./mochaFocus";
 
 const IDLE_READ_ATOM = Atom.make(AsyncResult.initial<ProjectReadFileResult, never>(false));
 const REFRESH_MS = 60_000;
@@ -118,6 +119,7 @@ export function AmbientGlance() {
   const [githubContents, refreshGithub] = useFeedFile(target, GITHUB_FEED_PATH);
   const [workspaceContents, refreshWorkspace] = useFeedFile(target, WORKSPACE_FEED_PATH);
   const seenAt = useGlanceSeenAt();
+  const focus = useMochaFocus();
   const [now, setNow] = useState(() => Date.now());
   const [arrivedIds, setArrivedIds] = useState<ReadonlySet<string>>(() => new Set());
   const canRead = target !== null;
@@ -141,7 +143,8 @@ export function AmbientGlance() {
     seenAt,
     now,
   });
-  const newCount = snapshot.newIds.size;
+  // Focus mode hides the new-items dot and count; opening the glance still shows everything.
+  const newCount = focus ? 0 : snapshot.newIds.size;
 
   const onOpenChange = (open: boolean) => {
     if (!open) return;

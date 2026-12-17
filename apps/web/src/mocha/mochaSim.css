@@ -362,6 +362,11 @@ html[data-mocha-look="sim"] [data-mocha-quota-header] {
   background: var(--foreground);
 }
 
+/* Focus mode keeps rows quiet: no unread marks pulling the eye to other threads. */
+html[data-mocha-focus] [data-mocha-sim-unread] {
+  display: none;
+}
+
 /* One square per 200ms, only on working rows; steps() keeps it to a few repaints a cycle. */
 [data-mocha-sim-ticker] {
   display: inline-grid;

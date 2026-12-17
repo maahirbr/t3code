@@ -147,9 +147,23 @@ export function useMochaHomePaletteItems(): Array<CommandPaletteActionItem> {
     {
       kind: "action",
       value: "action:mocha-focus",
-      searchTerms: ["focus", "mocha", "home", "needs you", "running", "hide", "quiet"],
+      searchTerms: [
+        "focus",
+        "mocha",
+        "home",
+        "needs you",
+        "tunnel",
+        "dopey",
+        "project",
+        "mute",
+        "quiet",
+      ],
       title: focus ? resolve(msg("Turn off Focus mode")) : resolve(msg("Turn on Focus mode")),
-      description: resolve(msg("Mocha Home shows only Needs you and Running.")),
+      description: resolve(
+        msg(
+          "Trims Home, narrows the sidebar to this project, mutes other threads, and hides unread dots.",
+        ),
+      ),
       descriptionBelow: true,
       icon: <FocusIcon className={ITEM_ICON_CLASS} />,
       run: async () => {

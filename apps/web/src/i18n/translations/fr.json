@@ -23679,7 +23679,6 @@
   "07946f71c2865efe": "Basculer le mode focus",
   "37adc99070ce5abe": "Désactiver le mode focus",
   "f1699b124caf26b2": "Activer le mode focus",
-  "70598bf8635b9b30": "Mocha Home n’affiche que Vous attendent et En cours.",
   "ee88fc0957ebdee2": "Ce qui a changé",
   "ed559bafa7c89187": "Ce qui reste",
   "18b5ee83865b7633": "Modifier la note de clôture",
@@ -23781,5 +23780,6 @@
   "03e4a0d8739b90a7": "Le serveur est hors ligne, les modifications du tour ne peuvent donc pas être chargées.",
   "5d694d441e2e556a": "Demander à Jev pour les routages Chat incertains",
   "0ba6e321a3fa6979": "Tant que c'est activé, le brouillon saisi et les titres des fils correspondants sont envoyés à TypeSafe quand vous faites une pause dans la saisie.",
-  "2e241beb39b146af": "Jev a choisi ce routage. La correspondance locale était incertaine."
+  "2e241beb39b146af": "Jev a choisi ce routage. La correspondance locale était incertaine.",
+  "124dbef56e34164c": "Allège Home, limite la barre latérale à ce projet, met les autres fils en sourdine et masque les points non lus."
 }

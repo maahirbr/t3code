@@ -23409,7 +23409,6 @@
   "07946f71c2865efe": "Växla fokusläge",
   "37adc99070ce5abe": "Stäng av fokusläge",
   "f1699b124caf26b2": "Slå på fokusläge",
-  "70598bf8635b9b30": "Mocha Home visar bara Behöver dig och Körs.",
   "ee88fc0957ebdee2": "Vad som ändrats",
   "ed559bafa7c89187": "Vad som återstår",
   "18b5ee83865b7633": "Redigera avslutsanteckning",
@@ -23511,5 +23510,6 @@
   "03e4a0d8739b90a7": "Servern är offline, så omgångens ändringar kan inte läsas in.",
   "5d694d441e2e556a": "Fråga Jev vid osäker Chat-dirigering",
   "0ba6e321a3fa6979": "Medan det är på skickas det inskrivna utkastet och matchande trådtitlar till TypeSafe när du pausar skrivandet.",
-  "2e241beb39b146af": "Jev valde den här dirigeringen. Den lokala matchningen var osäker."
+  "2e241beb39b146af": "Jev valde den här dirigeringen. Den lokala matchningen var osäker.",
+  "124dbef56e34164c": "Kortar Home, begränsar sidofältet till det här projektet, tystar andra trådar och döljer olästa prickar."
 }

@@ -14,7 +14,7 @@ export const THREAD_MUTE_LEVELS: ReadonlyArray<ThreadMuteLevel> = [
 
 export const THREAD_MUTES_STORAGE_KEY = "mocha:thread-mutes:v1";
 
-interface ThreadMuteEntry {
+export interface ThreadMuteEntry {
   readonly level: ThreadMuteLevel;
   readonly setAt: string;
 }
@@ -107,6 +107,12 @@ export function clearThreadMute(ref: ScopedThreadRef): void {
   if (!(key in current)) return;
   const { [key]: _cleared, ...rest } = current;
   save(rest);
+}
+
+/** Writes a whole mute map at once, for changes that touch many threads. */
+export function replaceThreadMutes(next: ThreadMutes): void {
+  load();
+  save(next);
 }
 
 export function clearAllThreadMutes(): void {

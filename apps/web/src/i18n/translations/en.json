@@ -23272,7 +23272,6 @@
   "07946f71c2865efe": "Toggle Focus mode",
   "37adc99070ce5abe": "Turn off Focus mode",
   "f1699b124caf26b2": "Turn on Focus mode",
-  "70598bf8635b9b30": "Mocha Home shows only Needs you and Running.",
   "ee88fc0957ebdee2": "What changed",
   "ed559bafa7c89187": "What's left",
   "18b5ee83865b7633": "Edit settle note",
@@ -23371,5 +23370,6 @@
   "03e4a0d8739b90a7": "The server is offline, so the turn's changes can't load.",
   "5d694d441e2e556a": "Ask Jev on unsure Chat routes",
   "0ba6e321a3fa6979": "While on, the typed draft and matching thread titles are sent to TypeSafe after you pause typing.",
-  "2e241beb39b146af": "Jev picked this route. The local match was unsure."
+  "2e241beb39b146af": "Jev picked this route. The local match was unsure.",
+  "124dbef56e34164c": "Trims Home, narrows the sidebar to this project, mutes other threads, and hides unread dots."
 }

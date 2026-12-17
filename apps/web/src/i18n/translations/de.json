@@ -23638,7 +23638,6 @@
   "07946f71c2865efe": "Fokusmodus umschalten",
   "37adc99070ce5abe": "Fokusmodus ausschalten",
   "f1699b124caf26b2": "Fokusmodus einschalten",
-  "70598bf8635b9b30": "Mocha Home zeigt nur „Braucht dich“ und „Läuft“.",
   "ee88fc0957ebdee2": "Was sich geändert hat",
   "ed559bafa7c89187": "Was noch offen ist",
   "18b5ee83865b7633": "Abschlussnotiz bearbeiten",
@@ -23739,5 +23738,6 @@
   "03e4a0d8739b90a7": "Der Server ist offline, daher können die Änderungen der Runde nicht geladen werden.",
   "5d694d441e2e556a": "Jev bei unsicherer Chat-Zuordnung fragen",
   "0ba6e321a3fa6979": "Solange aktiv, werden der getippte Entwurf und passende Thread-Titel an TypeSafe gesendet, sobald du mit dem Tippen pausierst.",
-  "2e241beb39b146af": "Jev hat diese Zuordnung gewählt. Der lokale Abgleich war unsicher."
+  "2e241beb39b146af": "Jev hat diese Zuordnung gewählt. Der lokale Abgleich war unsicher.",
+  "124dbef56e34164c": "Kürzt Home, beschränkt die Seitenleiste auf dieses Projekt, schaltet andere Threads stumm und blendet Ungelesen-Punkte aus."
 }
