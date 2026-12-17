@@ -1,9 +1,10 @@
 #!/usr/bin/env node
-// Fork-only (Mocha layer): runs scripts/mocha-jev-route.mjs as the user launchd job
-// com.mocha.jev-route (at login, restarted on exit, log ~/Library/Logs/mocha-jev-route.log). The plist holds
-// no key or env: the helper reads the Keychain item "typesafe" itself.
+// Fork-only (Mocha layer): the launchd job com.mocha.jev-route runs a copy of scripts/mocha-jev-route.mjs
+// in ~/Library/Application Support, never the agent-editable checkout; re-run install after it changes.
+// The plist holds no key or env: the helper reads the Keychain item "typesafe" itself.
 // Usage: node scripts/mocha-jev-route-launchd.mjs install|uninstall|status [--helper|--node <abs>]
 import * as NodeChildProcess from "node:child_process";
+import * as NodeCrypto from "node:crypto";
 import * as NodeFS from "node:fs";
 import * as NodeHttp from "node:http";
 import * as NodeOS from "node:os";
@@ -14,6 +15,8 @@ const LABEL = "com.mocha.jev-route";
 const PORT = 4387;
 const LOG = NodePath.join(NodeOS.homedir(), "Library/Logs/mocha-jev-route.log");
 const PLIST = NodePath.join(NodeOS.homedir(), "Library/LaunchAgents", `${LABEL}.plist`);
+const INSTALL_DIR = NodePath.join(NodeOS.homedir(), "Library/Application Support/mocha/jev-route");
+const INSTALLED_HELPER = NodePath.join(INSTALL_DIR, "mocha-jev-route.mjs");
 const DOMAIN = `gui/${process.getuid()}`;
 
 const [command, ...rest] = process.argv.slice(2);
@@ -50,8 +53,8 @@ function plist() {
 <dict>
   <key>Label</key>${string(LABEL)}
   <key>ProgramArguments</key>
-  <array>${string(node)}${string(helper)}<string>--port</string><string>${PORT}</string></array>
-  <key>WorkingDirectory</key>${string(NodePath.dirname(NodePath.dirname(helper)))}
+  <array>${string(node)}${string(INSTALLED_HELPER)}<string>--port</string><string>${PORT}</string></array>
+  <key>WorkingDirectory</key>${string(INSTALL_DIR)}
   <key>RunAtLoad</key><true/>
   <key>KeepAlive</key><true/>
   <key>StandardOutPath</key>${string(LOG)}
@@ -85,7 +88,7 @@ async function install() {
     }
   }
   const repo = NodePath.dirname(NodePath.dirname(helper));
-  // A linked worktree has a .git file, not a folder; the job breaks when that worktree is removed.
+  // A linked worktree has a .git file, not a folder. Install landed code from the main checkout.
   if (NodeFS.statSync(NodePath.join(repo, ".git"), { throwIfNoEntry: false })?.isFile()) {
     console.error(`refusing ${helper}: ${repo} is a linked git worktree. Use the main checkout.`);
     process.exit(1);
@@ -93,6 +96,14 @@ async function install() {
   if (/[/.](nvm|fnm|volta|asdf|mise)\b/.test(node)) {
     console.warn(`warning: ${node} looks version-managed; a version switch can break the job.`);
   }
+  const source = NodeFS.readFileSync(helper);
+  NodeFS.mkdirSync(INSTALL_DIR, { recursive: true, mode: 0o700 });
+  NodeFS.chmodSync(INSTALL_DIR, 0o700);
+  const staged = `${INSTALLED_HELPER}.${process.pid}.tmp`;
+  NodeFS.writeFileSync(staged, source, { mode: 0o600 });
+  NodeFS.chmodSync(staged, 0o600);
+  NodeFS.renameSync(staged, INSTALLED_HELPER);
+  const sha256 = NodeCrypto.createHash("sha256").update(source).digest("hex");
   bootout();
   NodeFS.mkdirSync(NodePath.dirname(PLIST), { recursive: true });
   NodeFS.writeFileSync(PLIST, plist());
@@ -101,7 +112,9 @@ async function install() {
     console.error(`launchctl bootstrap failed: ${result.stderr.trim()}`);
     process.exit(1);
   }
-  console.log(`installed ${LABEL}: ${node} ${helper}\nplist ${PLIST}\nlog ${LOG}`);
+  console.log(
+    `installed ${LABEL}: ${node} ${INSTALLED_HELPER}\ncopied from ${helper}\nsha256 ${sha256}\nplist ${PLIST}\nlog ${LOG}`,
+  );
   const deadline = Date.now() + 5000;
   let answer = await probe();
   while (answer !== "HTTP 405" && Date.now() < deadline) {
@@ -118,7 +131,8 @@ async function install() {
 function uninstall() {
   bootout();
   NodeFS.rmSync(PLIST, { force: true });
-  console.log(`removed ${LABEL} and ${PLIST}`);
+  NodeFS.rmSync(INSTALL_DIR, { recursive: true, force: true });
+  console.log(`removed ${LABEL}, ${PLIST} and ${INSTALL_DIR}`);
 }
 
 /** GET /route from an allowed origin; a live helper answers 405. */
