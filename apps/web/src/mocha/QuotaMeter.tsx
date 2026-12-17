@@ -111,14 +111,17 @@ export function QuotaMeter() {
   const soonest = pickEarliestForecast(snapshot.details);
 
   return (
-    <div data-mocha-quota="" className="shrink-0 border-t border-border/60 px-2.5 py-2">
+    <div
+      data-mocha-quota=""
+      className="shrink-0 border-t border-border/60 px-(--mocha-space-row) py-(--mocha-space-row)"
+    >
       <Popover onOpenChange={() => setNow(Date.now())}>
         <PopoverTrigger
           aria-label={gt`Model quota details`}
           render={
             <button
               type="button"
-              className="grid w-full cursor-pointer gap-2 rounded-sm px-1 py-0.5 text-left transition-colors duration-200 ease-out hover:bg-accent/50 focus-visible:outline-1 focus-visible:outline-ring"
+              className="grid w-full cursor-pointer gap-(--mocha-space-row) rounded-sm px-(--mocha-space-mark) py-0.5 text-left transition-colors duration-200 ease-out hover:bg-accent/50 focus-visible:outline-1 focus-visible:outline-ring"
             />
           }
         >
@@ -131,9 +134,9 @@ export function QuotaMeter() {
             const win = compactWindow(lane.sublabel);
             const name = win ? `${MODEL_NAMES[lane.model]} ${win}` : MODEL_NAMES[lane.model];
             return (
-              <div key={lane.key} className="grid gap-1">
+              <div key={lane.key} className="grid gap-(--mocha-space-mark)">
                 <div
-                  className={`grid grid-cols-[minmax(0,1fr)_2.5rem_6.25rem] items-baseline gap-x-1.5 whitespace-nowrap ${MONO_LABEL}`}
+                  className={`grid grid-cols-[minmax(0,1fr)_2.5rem_6.25rem] items-baseline gap-x-(--mocha-space-row) whitespace-nowrap ${MONO_LABEL}`}
                 >
                   <span className="truncate">{name}</span>
                   <span className={lane.exhausted ? "text-right text-destructive" : "text-right"}>
@@ -151,10 +154,10 @@ export function QuotaMeter() {
           })}
         </PopoverTrigger>
         <PopoverPopup side="top" align="start" width="md" padding="compact">
-          <div className="grid gap-3">
+          <div className="grid gap-(--mocha-space-body)">
             <div
               data-mocha-quota-header=""
-              className={`flex items-center justify-between gap-2 ${MONO_LABEL}`}
+              className={`flex items-center justify-between gap-(--mocha-space-row) ${MONO_LABEL}`}
             >
               <T>[ Quota ]</T>
               {snapshot.isCustomized ? (
@@ -181,7 +184,7 @@ export function QuotaMeter() {
                     type="button"
                     aria-pressed={row.pinned}
                     onClick={() => togglePinnedQuotaKey(row.key, snapshot.details, shownKeys)}
-                    className="-mx-1 grid cursor-pointer grid-cols-[auto_6.5rem_minmax(0,1fr)_2.5rem_6.25rem] items-center gap-x-2 rounded-sm px-1 py-1 text-left transition-colors duration-200 ease-out hover:bg-accent/50 focus-visible:outline-1 focus-visible:outline-ring"
+                    className="-mx-(--mocha-space-mark) grid cursor-pointer grid-cols-[auto_6.5rem_minmax(0,1fr)_2.5rem_6.25rem] items-center gap-x-(--mocha-space-row) rounded-sm px-(--mocha-space-mark) py-(--mocha-space-mark) text-left transition-colors duration-200 ease-out hover:bg-accent/50 focus-visible:outline-1 focus-visible:outline-ring"
                   >
                     <span
                       aria-hidden
@@ -227,7 +230,7 @@ export function QuotaMeter() {
               })}
             </div>
             {snapshot.noteKind || soonest ? (
-              <div className="grid gap-1 border-t border-border/60 pt-2 font-mono text-2xs leading-3.75 tracking-wide text-muted-foreground">
+              <div className="grid gap-(--mocha-space-mark) border-t border-border/60 pt-(--mocha-space-row) font-mono text-2xs leading-3.75 tracking-wide text-muted-foreground">
                 {snapshot.noteKind ? <QuotaNote kind={snapshot.noteKind} /> : null}
                 {soonest ? (
                   <ForecastSummary

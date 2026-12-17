@@ -16,7 +16,7 @@ import {
   safeExternalUrl,
   WORKSPACE_FEED_PATH,
 } from "./ambientGlance.logic";
-import { MOCHA_MONO_LABEL, MochaSectionLabel } from "./MochaSectionLabel";
+import { MOCHA_MONO_LABEL, MOCHA_SECTION, MochaSectionLabel } from "./MochaSectionLabel";
 
 const MAX_MAIL = 4;
 const LINK =
@@ -54,7 +54,7 @@ export function MochaMailPeek(props: { readonly now: number }) {
 
   if (mail.length === 0 && events.length === 0) {
     return (
-      <section aria-labelledby="mocha-mail" className="grid gap-2">
+      <section aria-labelledby="mocha-mail" className={MOCHA_SECTION}>
         <MochaSectionLabel id="mocha-mail">
           <T>Mail & Next</T>
         </MochaSectionLabel>
@@ -66,12 +66,12 @@ export function MochaMailPeek(props: { readonly now: number }) {
   }
 
   return (
-    <section aria-labelledby="mocha-mail" className="grid gap-2">
+    <section aria-labelledby="mocha-mail" className={MOCHA_SECTION}>
       <MochaSectionLabel id="mocha-mail">
         <T>Mail & Next</T>
       </MochaSectionLabel>
       {mail.length > 0 ? (
-        <ul className="grid gap-1.5">
+        <ul className="grid gap-(--mocha-space-row)">
           {mail.map((item) => {
             const mailUrl = safeExternalUrl(item.url);
             return (
@@ -91,7 +91,7 @@ export function MochaMailPeek(props: { readonly now: number }) {
                 <span
                   className={cn(
                     MOCHA_MONO_LABEL,
-                    "flex items-baseline justify-between gap-2 normal-case",
+                    "flex items-baseline justify-between gap-(--mocha-space-row) normal-case",
                   )}
                 >
                   <span className="min-w-0 truncate">{item.from}</span>
@@ -103,11 +103,11 @@ export function MochaMailPeek(props: { readonly now: number }) {
         </ul>
       ) : null}
       {events.length > 0 ? (
-        <ul className="grid gap-1">
+        <ul className="grid gap-(--mocha-space-row)">
           {events.map((event) => {
             const joinUrl = safeExternalUrl(event.joinUrl);
             return (
-              <li key={event.id} className="flex items-baseline gap-2 text-xs">
+              <li key={event.id} className="flex items-baseline gap-(--mocha-space-row) text-xs">
                 <span className="w-11 shrink-0 font-mono text-2xs tabular-nums text-muted-foreground">
                   {formatGlanceTime(event.startsAt)}
                 </span>

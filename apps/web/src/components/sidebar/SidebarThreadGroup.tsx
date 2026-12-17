@@ -33,6 +33,7 @@ import {
 } from "lucide-react";
 import { cn } from "~/lib/utils";
 import { textDirection } from "~/textDirection";
+import { playSettleTick } from "~/mocha/settleTick"; // mocha-layer: settle-tick
 import {
   animateSidebarLayoutChanges,
   resolveSidebarFolderDot,
@@ -423,7 +424,14 @@ export function SidebarThreadGroup(props: {
               {section === "pinned" ? <T>Unpin group</T> : <T>Pin group</T>}
             </MenuItem>
           ) : null}
-          <MenuItem disabled={!props.canSettle} onClick={props.onSettle}>
+          <MenuItem
+            data-mocha-settle="" // mocha-layer: settle-tick
+            disabled={!props.canSettle}
+            onClick={(event) => {
+              if (!settled) playSettleTick(event.currentTarget); // mocha-layer: settle-tick
+              props.onSettle();
+            }}
+          >
             {settled ? <Undo2Icon /> : <CircleCheckIcon />}
             {settled ? <T>Reopen group</T> : <T>Settle group</T>}
           </MenuItem>

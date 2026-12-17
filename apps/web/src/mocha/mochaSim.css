@@ -4,6 +4,16 @@
    Values: ~/Code/design/taste/hex-sim and wireframes/mocha-layer-v1.html (body.sim).
    No webfont requests: the stacks use locally installed faces, then bundled Inter, then system. */
 
+/* mocha-layer: spacing
+   The one spacing scale. Every Mocha surface picks a role, never a raw number. */
+:root {
+  --mocha-space-mark: 4px; /* a mark and its label */
+  --mocha-space-row: 8px; /* items in a row, rows in a list */
+  --mocha-space-body: 12px; /* a section label to its body, plate padding top and bottom */
+  --mocha-space-plate: 16px; /* plate padding left and right, table columns */
+  --mocha-space-section: 32px; /* section to section, column to column */
+}
+
 html[data-mocha-look="sim"] {
   --font-sans:
     "Inter Tight", "Inter Variable", "Helvetica Neue", -apple-system, BlinkMacSystemFont, sans-serif;
@@ -308,7 +318,7 @@ html[data-mocha-look="sim"] [data-mocha-quota-header] {
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
-  gap: 4px;
+  gap: var(--mocha-space-mark);
   color: var(--mocha-sim-hue);
 }
 
@@ -400,6 +410,81 @@ html[data-mocha-look="sim"] [data-mocha-quota-header] {
   [data-mocha-sim-dot] {
     transition: none;
   }
+}
+
+/* mocha-layer: settle-tick
+   The sidebar settle mark: near-white at rest, green on hover, focus and drop. Green is Sim's one
+   actionable colour. `settleTick.ts` draws the one-shot confirm. */
+html[data-mocha-look="sim"] {
+  --mocha-settle: #15803d;
+  --mocha-settle-rest: var(--foreground);
+}
+
+html.dark[data-mocha-look="sim"] {
+  --mocha-settle: #14e900;
+  --mocha-settle-rest: rgb(242 242 242 / 92%);
+}
+
+html[data-mocha-look="sim"] [data-sidebar-row] button:has(> .lucide-check) {
+  border-radius: 4px;
+  color: var(--mocha-settle-rest);
+  transition:
+    color 120ms var(--mocha-ease),
+    background-color 120ms var(--mocha-ease);
+}
+
+html[data-mocha-look="sim"] [data-sidebar-row] button > .lucide-check {
+  width: 15px;
+  height: 15px;
+  stroke-width: 3;
+}
+
+html[data-mocha-look="sim"]
+  [data-sidebar-row]
+  button:has(> .lucide-check):is(:hover, :focus-visible) {
+  color: var(--mocha-settle);
+  background-color: color-mix(in srgb, var(--mocha-settle) 14%, transparent);
+}
+
+html[data-mocha-look="sim"] [data-sidebar-row] [role="status"]:has(> .lucide-circle-check) {
+  border-color: color-mix(in srgb, var(--mocha-settle) 45%, transparent);
+  background-color: color-mix(in srgb, var(--mocha-settle) 14%, transparent);
+  color: var(--mocha-settle);
+}
+
+html[data-mocha-look="sim"] [data-mocha-settle] > .lucide-circle-check {
+  color: var(--mocha-settle-rest);
+  stroke-width: 2.5;
+}
+
+html[data-mocha-look="sim"] [data-mocha-settle][data-highlighted] > .lucide-circle-check {
+  color: var(--mocha-settle);
+}
+
+[data-mocha-settle-tick] {
+  position: fixed;
+  z-index: 200;
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border-radius: 4px;
+  background-color: color-mix(in srgb, var(--mocha-settle) 22%, var(--background));
+  pointer-events: none;
+}
+
+[data-mocha-settle-tick] svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--mocha-settle);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+[data-mocha-settle-tick] path {
+  stroke-dasharray: 1;
 }
 
 /* mocha-layer: sim-dropdowns

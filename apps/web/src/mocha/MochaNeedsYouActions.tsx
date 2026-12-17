@@ -25,7 +25,7 @@ const SIM_APPROVE = { backgroundColor: "#14e900", color: "#0a0a0a" } as const;
 const NO_PENDING_ATOM = Atom.make<PendingThreadRequests | null>(null);
 
 const BUTTON =
-  "cursor-pointer rounded-(--control-radius) px-2 py-1 outline-none transition-colors duration-200 ease-out focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
+  "cursor-pointer rounded-(--control-radius) px-(--mocha-space-row) py-(--mocha-space-mark) outline-none transition-colors duration-200 ease-out focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
 
 function failureMessage<A, E>(result: AtomCommandResult<A, E>, fallback: string): string | null {
   if (result._tag !== "Failure" || isAtomCommandInterrupted(result)) return null;
@@ -151,7 +151,7 @@ export function useNeedsYouActions(props: {
 
   const errorLine =
     error === null ? null : (
-      <p role="alert" className="mt-1.5 truncate text-xs text-destructive">
+      <p role="alert" className="mt-(--mocha-space-row) truncate text-xs text-destructive">
         {error}
       </p>
     );
@@ -160,8 +160,8 @@ export function useNeedsYouActions(props: {
     return {
       headerButton,
       body: (
-        <div className="mt-2.5">
-          <div className="flex items-center gap-2">
+        <div className="mt-(--mocha-space-body)">
+          <div className="flex items-center gap-(--mocha-space-row)">
             <p className="min-w-0 flex-1 truncate font-mono text-xs text-muted-foreground">
               {action.preview}
             </p>
@@ -201,9 +201,9 @@ export function useNeedsYouActions(props: {
   return {
     headerButton,
     body: (
-      <div className="mt-2.5">
+      <div className="mt-(--mocha-space-body)">
         <form
-          className="flex h-8 items-center gap-2 rounded-(--control-radius) bg-background px-2.5 focus-within:ring-1 focus-within:ring-inset focus-within:ring-ring/70"
+          className="flex h-8 items-center gap-(--mocha-space-row) rounded-(--control-radius) bg-background px-(--mocha-space-body) focus-within:ring-1 focus-within:ring-inset focus-within:ring-ring/70"
           onSubmit={(event) => {
             event.preventDefault();
             void sendReply();

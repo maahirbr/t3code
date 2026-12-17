@@ -18,7 +18,7 @@ export function MochaHomeSidebarLink() {
         to="/mocha"
         data-mocha-home-link=""
         aria-label={count > 0 ? gt`Mocha Home, ${{ count }} need you` : gt`Mocha Home`}
-        className="mb-1 flex h-8 items-center gap-2 rounded-md px-2 text-sm font-medium text-sidebar-muted-foreground outline-none hover:bg-sidebar-row-hover hover:text-sidebar-foreground focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring/70 data-[status=active]:bg-sidebar-row-active data-[status=active]:text-sidebar-foreground"
+        className="mb-(--mocha-space-mark) flex h-8 items-center gap-(--mocha-space-row) rounded-md px-(--mocha-space-row) text-sm font-medium text-sidebar-muted-foreground outline-none hover:bg-sidebar-row-hover hover:text-sidebar-foreground focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring/70 data-[status=active]:bg-sidebar-row-active data-[status=active]:text-sidebar-foreground"
       >
         <HouseIcon aria-hidden className="size-4 shrink-0 text-(--sidebar-icon-color)" />
         <span className="min-w-0 flex-1 truncate">

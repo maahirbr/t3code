@@ -99,7 +99,7 @@ function FeedLink({
 
 function Section({ label, children }: { readonly label: ReactNode; readonly children: ReactNode }) {
   return (
-    <section className="grid gap-1.5">
+    <section className="grid gap-(--mocha-space-row)">
       <div className={MONO_LABEL}>{label}</div>
       {children}
     </section>
@@ -152,14 +152,17 @@ export function AmbientGlance() {
   };
 
   return (
-    <div data-mocha-glance="" className="shrink-0 border-t border-border/60 px-2.5 py-1.5">
+    <div
+      data-mocha-glance=""
+      className="shrink-0 border-t border-border/60 px-(--mocha-space-row) py-(--mocha-space-row)"
+    >
       <Popover onOpenChange={onOpenChange}>
         <PopoverTrigger
           aria-label={gt`Ambient glance`}
           render={
             <button
               type="button"
-              className={`flex w-full cursor-pointer items-center gap-2 rounded-sm px-1 py-0.5 text-left transition-colors duration-200 ease-out hover:bg-accent/50 focus-visible:outline-1 focus-visible:outline-ring ${MONO_LABEL}`}
+              className={`flex w-full cursor-pointer items-center gap-(--mocha-space-row) rounded-sm px-(--mocha-space-mark) py-0.5 text-left transition-colors duration-200 ease-out hover:bg-accent/50 focus-visible:outline-1 focus-visible:outline-ring ${MONO_LABEL}`}
             />
           }
         >
@@ -185,13 +188,16 @@ export function AmbientGlance() {
               </T>
             </p>
           ) : (
-            <div className="grid gap-4">
+            <div className="grid gap-(--mocha-space-plate)">
               {snapshot.pushes.length + snapshot.ci.length > 0 ? (
                 <Section label={<T>[ GitHub ]</T>}>
                   {snapshot.pushes.map((push) => {
                     const arrived = arrivedIds.has(push.id);
                     return (
-                      <div key={push.id} className="flex min-w-0 items-center gap-2">
+                      <div
+                        key={push.id}
+                        className="flex min-w-0 items-center gap-(--mocha-space-row)"
+                      >
                         <span
                           ref={arrived ? arriveTag : undefined}
                           className={TAG}
@@ -217,7 +223,10 @@ export function AmbientGlance() {
                   {snapshot.ci.map((run) => {
                     const failed = run.status === "failed";
                     return (
-                      <div key={run.id} className="flex min-w-0 items-center gap-2">
+                      <div
+                        key={run.id}
+                        className="flex min-w-0 items-center gap-(--mocha-space-row)"
+                      >
                         <span
                           className={`${TAG} ${failed ? "text-destructive" : "text-muted-foreground"}`}
                           style={{
@@ -245,7 +254,9 @@ export function AmbientGlance() {
                       <FeedLink url={mail.url} className="text-xs text-foreground">
                         {mail.subject}
                       </FeedLink>
-                      <div className={`flex items-baseline justify-between gap-2 ${MONO_LABEL}`}>
+                      <div
+                        className={`flex items-baseline justify-between gap-(--mocha-space-row) ${MONO_LABEL}`}
+                      >
                         <span className="min-w-0 truncate">{mail.from}</span>
                         <span className="shrink-0 tabular-nums">{formatGlanceTime(mail.time)}</span>
                       </div>
@@ -256,7 +267,10 @@ export function AmbientGlance() {
               {snapshot.events.length > 0 ? (
                 <Section label={<T>[ Next ]</T>}>
                   {snapshot.events.map((event) => (
-                    <div key={event.id} className="flex min-w-0 items-baseline gap-2">
+                    <div
+                      key={event.id}
+                      className="flex min-w-0 items-baseline gap-(--mocha-space-row)"
+                    >
                       <span className="w-11 shrink-0 font-mono text-2xs leading-3.75 tabular-nums text-muted-foreground">
                         {formatGlanceTime(event.startsAt)}
                       </span>

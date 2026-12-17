@@ -143,6 +143,7 @@ import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { MutedThreadGlyph } from "../../mocha/MutedThreadGlyph"; // mocha-layer: mute
 import { useMochaLook } from "../../mocha/mochaLook"; // mocha-layer: sim-look
 import { SimThreadStatus } from "../../mocha/SimThreadStatus"; // mocha-layer: sim-look
+import { playSettleTick } from "../../mocha/settleTick"; // mocha-layer: settle-tick
 import { useSubagentRowDropdown } from "../../mocha/SubagentThreadPopover"; // mocha-layer: subagents
 import {
   SidebarThreadHostPressureIcon,
@@ -1128,6 +1129,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
   const handleSettleClick = (event: ReactMouseEvent) => {
     event.preventDefault();
     event.stopPropagation();
+    playSettleTick(event.currentTarget); // mocha-layer: settle-tick
     onSettle(threadRef);
   };
   const handleActionPointerDown = (event: ReactPointerEvent) => {

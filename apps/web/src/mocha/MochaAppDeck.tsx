@@ -20,7 +20,12 @@ import {
 } from "./mochaAppDeck.logic";
 import { MochaAppIcon } from "./MochaAppIcon";
 import { useMochaLook } from "./mochaLook";
-import { MOCHA_MONO_LABEL, MochaSectionLabel } from "./MochaSectionLabel";
+import {
+  MOCHA_MONO_LABEL,
+  MOCHA_SECTION,
+  MOCHA_SECTION_HEADER,
+  MochaSectionLabel,
+} from "./MochaSectionLabel";
 
 const QUIET_BUTTON =
   "cursor-pointer rounded-sm outline-none transition-colors duration-200 hover:text-foreground focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring";
@@ -82,12 +87,12 @@ export function MochaAppDeck() {
   };
 
   return (
-    <section aria-labelledby="mocha-launch" className="grid gap-2">
-      <div className="flex items-center justify-between gap-3">
+    <section aria-labelledby="mocha-launch" className={MOCHA_SECTION}>
+      <div className={MOCHA_SECTION_HEADER}>
         <MochaSectionLabel id="mocha-launch">
           <T>Launch</T>
         </MochaSectionLabel>
-        <div className="flex gap-3">
+        <div className="flex gap-(--mocha-space-plate)">
           {editing ? (
             <button
               type="button"
@@ -115,7 +120,7 @@ export function MochaAppDeck() {
       </div>
 
       {tiles.length > 0 ? (
-        <ul className="grid grid-cols-2 gap-1.5">
+        <ul className="grid grid-cols-2 gap-(--mocha-space-row)">
           {tiles.map((tile) => (
             <li key={tile.id} className="relative min-w-0">
               <button
@@ -125,7 +130,7 @@ export function MochaAppDeck() {
                 aria-label={gt`Open ${{ name: tile.label }}`}
                 className={cn(
                   MOCHA_MONO_LABEL,
-                  "flex h-8 w-full min-w-0 cursor-pointer items-center gap-2 rounded border border-border px-2.5 text-left text-foreground outline-none transition-colors duration-200 hover:border-foreground/30 focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring disabled:cursor-default disabled:hover:border-border",
+                  "flex h-8 w-full min-w-0 cursor-pointer items-center gap-(--mocha-space-row) rounded border border-border px-(--mocha-space-body) text-left text-foreground outline-none transition-colors duration-200 hover:border-foreground/30 focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring disabled:cursor-default disabled:hover:border-border",
                   !sim && "bg-card",
                 )}
                 style={sim ? { backgroundColor: "#1b1b1b" } : undefined}
@@ -160,7 +165,7 @@ export function MochaAppDeck() {
 
       {editing ? (
         <form
-          className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)_auto] items-center gap-1.5"
+          className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)_auto] items-center gap-(--mocha-space-row)"
           onSubmit={(event) => {
             event.preventDefault();
             add();

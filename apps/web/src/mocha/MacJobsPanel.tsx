@@ -14,7 +14,7 @@ import { useEnvironmentQuery } from "../state/query";
 import { serverEnvironment } from "../state/server";
 import { formatQuotaReset } from "./quotaMeter.logic";
 import { deriveMacJobsStatus, MAC_HEALTH_PATH, parseMacHealth } from "./macJobs.logic";
-import { MOCHA_MONO_LABEL, MochaSectionLabel } from "./MochaSectionLabel";
+import { MOCHA_MONO_LABEL, MOCHA_SECTION, MochaSectionLabel } from "./MochaSectionLabel";
 
 /** Dark cockpit: aligned `LABEL  value` rows, red only for a real fault or warning. */
 export function MacJobsPanel(props: { readonly now: number }) {
@@ -76,7 +76,7 @@ export function MacJobsPanel(props: { readonly now: number }) {
           .join(" · ");
 
   return (
-    <section aria-labelledby="mocha-mac" className="grid gap-2">
+    <section aria-labelledby="mocha-mac" className={MOCHA_SECTION}>
       <MochaSectionLabel id="mocha-mac">
         <T>System · Health</T>
       </MochaSectionLabel>
@@ -93,7 +93,10 @@ export function MacJobsPanel(props: { readonly now: number }) {
       ) : (
         <dl
           role="status"
-          className={cn(MOCHA_MONO_LABEL, "grid grid-cols-[4.5rem_minmax(0,1fr)] gap-x-3 gap-y-1")}
+          className={cn(
+            MOCHA_MONO_LABEL,
+            "grid grid-cols-[4.5rem_minmax(0,1fr)] gap-x-(--mocha-space-body) gap-y-(--mocha-space-mark)",
+          )}
         >
           {status.diskFreeGb !== null ? (
             <HealthRow label={gt`Disk`} fault={status.diskLow}>
@@ -147,7 +150,7 @@ function HealthRow(props: {
       <dt className="truncate">{props.label}</dt>
       <dd
         className={cn(
-          "flex min-w-0 items-baseline justify-between gap-2 whitespace-nowrap",
+          "flex min-w-0 items-baseline justify-between gap-(--mocha-space-row) whitespace-nowrap",
           props.fault ? "text-destructive" : "text-foreground",
         )}
       >

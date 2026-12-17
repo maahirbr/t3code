@@ -162,7 +162,7 @@ function SubagentRowTrigger(
       <span
         role="img"
         aria-label={runningLabel}
-        className="inline-flex h-4 shrink-0 items-center gap-1 px-1 font-mono text-3xs text-foreground/80 tabular-nums"
+        className="inline-flex h-4 shrink-0 items-center gap-(--mocha-space-mark) px-(--mocha-space-mark) font-mono text-3xs text-foreground/80 tabular-nums"
       >
         <GitForkIcon aria-hidden className="size-3 shrink-0" />
         {props.runningCount}
@@ -185,7 +185,7 @@ function SubagentRowTrigger(
         props.onToggle();
       }}
       className={cn(
-        "inline-flex h-4 shrink-0 cursor-pointer items-center gap-1 rounded-sm px-1 font-mono text-3xs tabular-nums outline-none transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+        "inline-flex h-4 shrink-0 cursor-pointer items-center gap-(--mocha-space-mark) rounded-sm px-(--mocha-space-mark) font-mono text-3xs tabular-nums outline-none transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
         live > 0 || props.open ? "text-foreground/80" : "text-muted-foreground/75",
       )}
     >
@@ -241,7 +241,7 @@ function SubagentRowBranch(props: SubagentRowProps & { id: string }) {
     <div
       id={props.id}
       {...ROW_GUARDS}
-      className="ml-3 flex flex-col gap-0.5 border-l border-border/80 py-1 pl-2.5"
+      className="ml-(--mocha-space-body) flex flex-col gap-0.5 border-l border-border/80 py-(--mocha-space-mark) pl-(--mocha-space-row)"
     >
       {slice.visible.map((child) => {
         const active =
@@ -254,7 +254,7 @@ function SubagentRowBranch(props: SubagentRowProps & { id: string }) {
             aria-current={active ? "page" : undefined}
             onClick={() => openChild(child)}
             className={cn(
-              "grid w-full cursor-pointer grid-cols-[auto_minmax(0,1fr)_2.75rem_3.5rem] items-center gap-x-2 rounded px-1.5 py-1 text-left text-xs outline-none hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+              "grid w-full cursor-pointer grid-cols-[auto_minmax(0,1fr)_2.75rem_3.5rem] items-center gap-x-(--mocha-space-row) rounded px-(--mocha-space-row) py-(--mocha-space-mark) text-left text-xs outline-none hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
               active ? "bg-accent text-foreground" : "text-foreground/85",
             )}
           >
@@ -274,13 +274,13 @@ function SubagentRowBranch(props: SubagentRowProps & { id: string }) {
           type="button"
           aria-expanded={showHidden}
           onClick={() => setShowHidden((value) => !value)}
-          className="w-fit cursor-pointer rounded px-1.5 py-0.5 text-left font-mono text-3xs text-muted-foreground tabular-nums outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+          className="w-fit cursor-pointer rounded px-(--mocha-space-row) py-0.5 text-left font-mono text-3xs text-muted-foreground tabular-nums outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
         >
           {overflowLabel}
         </button>
       )}
       {loadingIdle ? (
-        <p className="px-1.5 font-mono text-3xs text-muted-foreground/75">
+        <p className="px-(--mocha-space-row) font-mono text-3xs text-muted-foreground/75">
           {gt`Loading idle subagents…`}
         </p>
       ) : null}

@@ -337,7 +337,7 @@ export function MochaQuickLaunch(props: {
     <form
       aria-label={gt`Start a thread`}
       className={cn(
-        "flex min-w-0 flex-col gap-1 rounded border border-border px-3 py-2",
+        "flex min-w-0 flex-col gap-(--mocha-space-mark) rounded border border-border px-(--mocha-space-body) py-(--mocha-space-row)",
         !sim && "bg-card",
       )}
       style={sim ? { backgroundColor: "#1b1b1b" } : undefined}
@@ -346,7 +346,7 @@ export function MochaQuickLaunch(props: {
         void launch();
       }}
     >
-      <div className="flex min-w-0 items-center gap-2">
+      <div className="flex min-w-0 items-center gap-(--mocha-space-row)">
         <div className="flex min-w-0 max-w-44 shrink overflow-hidden">
           <Select
             value={selectedEntry?.key ?? ""}
@@ -430,7 +430,7 @@ export function MochaQuickLaunch(props: {
             >
               <SelectValue>
                 {selected ? (
-                  <span className="flex min-w-0 items-center gap-1.5 font-mono text-xs">
+                  <span className="flex min-w-0 items-center gap-(--mocha-space-row) font-mono text-xs">
                     <ModelSquare family={selected.family} />
                     <span className="truncate">{selected.shortLabel}</span>
                   </span>
@@ -442,8 +442,8 @@ export function MochaQuickLaunch(props: {
             <SelectPopup alignItemWithTrigger={false} matchTriggerWidth={false}>
               {options.map((option) => (
                 <SelectItem key={option.key} value={option.key}>
-                  <span className="flex min-w-0 items-center justify-between gap-3 font-mono text-xs">
-                    <span className="inline-flex min-w-0 items-center gap-2">
+                  <span className="flex min-w-0 items-center justify-between gap-(--mocha-space-plate) font-mono text-xs">
+                    <span className="inline-flex min-w-0 items-center gap-(--mocha-space-row)">
                       <ModelSquare family={option.family} />
                       <span className="truncate">{option.menuLabel}</span>
                     </span>
@@ -508,7 +508,7 @@ export function MochaQuickLaunch(props: {
         </button>
       </div>
       {route.mode === "continue" ? (
-        <div className="flex min-w-0 items-center gap-2 whitespace-nowrap px-1">
+        <div className="flex min-w-0 items-center gap-(--mocha-space-row) whitespace-nowrap px-(--mocha-space-mark)">
           {forceNew ? (
             <span className={cn(MOCHA_MONO_LABEL, "shrink-0")}>
               <T>New chat thread</T>

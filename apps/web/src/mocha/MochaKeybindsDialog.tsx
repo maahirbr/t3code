@@ -62,7 +62,8 @@ const GESTURES = [
   [msg("Open in system browser"), msg("Right-click .html link")],
 ] as const;
 
-const ROW = "grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-3 whitespace-nowrap";
+const ROW =
+  "grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-(--mocha-space-body) whitespace-nowrap";
 
 function platformIsMac(): boolean {
   return typeof navigator !== "undefined" && isMacPlatform(navigator.platform);
@@ -162,29 +163,33 @@ function KeybindsContent() {
         </DialogDescription>
       </DialogHeader>
       <DialogPanel>
-        <div className="flex flex-col gap-5">
+        <div className="flex flex-col gap-(--mocha-space-plate)">
           {error === null ? null : (
             <p role="alert" className="text-xs text-destructive">
               {error}
             </p>
           )}
-          <section className="flex flex-col gap-1.5">
+          <section className="flex flex-col gap-(--mocha-space-row)">
             <MochaSectionLabel>
               <T>Global</T>
             </MochaSectionLabel>
-            <ul className="flex flex-col gap-0.5">{MOCHA_GLOBAL_KEYBINDS.map(row)}</ul>
+            <ul className="flex flex-col gap-(--mocha-space-mark)">
+              {MOCHA_GLOBAL_KEYBINDS.map(row)}
+            </ul>
           </section>
-          <section className="flex flex-col gap-1.5">
+          <section className="flex flex-col gap-(--mocha-space-row)">
             <MochaSectionLabel>
               <T>Mocha Home</T>
             </MochaSectionLabel>
-            <ul className="flex flex-col gap-0.5">{MOCHA_HOME_KEYBINDS.map(row)}</ul>
+            <ul className="flex flex-col gap-(--mocha-space-mark)">
+              {MOCHA_HOME_KEYBINDS.map(row)}
+            </ul>
           </section>
-          <section className="flex flex-col gap-1.5">
+          <section className="flex flex-col gap-(--mocha-space-row)">
             <MochaSectionLabel>
               <T>Gestures and T3</T>
             </MochaSectionLabel>
-            <ul className="flex flex-col gap-1.5">
+            <ul className="flex flex-col gap-(--mocha-space-row)">
               {GESTURES.map(([action, gesture]) => (
                 <li key={action} className={ROW}>
                   <span className="min-w-0 truncate text-sm">{resolve(action)}</span>

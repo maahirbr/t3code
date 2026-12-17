@@ -74,11 +74,12 @@ function PlanLayer(props: {
  * the ground colour, so their union reads as one outline. Static: it redraws only on resize.
  */
 export function SimFloorPlan({
-  plan,
+  plan: planOrLayout,
   ground = "var(--background)",
   line = `color-mix(in srgb, #fff 7.5%, ${ground})`,
 }: {
-  readonly plan: SimFloorPlanSpec;
+  /** A function lays the plan out for the measured box, so it can follow the content's edges. */
+  readonly plan: SimFloorPlanSpec | ((w: number, h: number) => SimFloorPlanSpec);
   readonly ground?: string;
   readonly line?: string;
 }) {
@@ -103,6 +104,7 @@ export function SimFloorPlan({
   if (look !== "sim") return null;
   const W = size?.w ?? 0;
   const H = size?.h ?? 0;
+  const plan = typeof planOrLayout === "function" ? planOrLayout(W || 1, H || 1) : planOrLayout;
   const rooms = plan.rooms.map(([x, y, w, h]) => [x * W, y * H, w * W, h * H] as const);
   const paths = plan.paths.map((points) =>
     corridor(points.map(([x, y]) => [x * W, y * H] as const)),

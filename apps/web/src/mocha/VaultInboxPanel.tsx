@@ -11,7 +11,12 @@ import { projectEnvironment } from "../state/projects";
 import { useEnvironmentQuery } from "../state/query";
 import { useEnvironmentScope } from "../state/session";
 import { useAtomCommand } from "../state/use-atom-command";
-import { MOCHA_MONO_LABEL, MochaSectionLabel } from "./MochaSectionLabel";
+import {
+  MOCHA_MONO_LABEL,
+  MOCHA_SECTION,
+  MOCHA_SECTION_HEADER,
+  MochaSectionLabel,
+} from "./MochaSectionLabel";
 import {
   ACTIVE_PRIORITIES_PATH,
   activePrioritiesPreview,
@@ -72,7 +77,7 @@ export function VaultInboxPanel(props: {
 
   if (project === null) {
     return (
-      <section aria-labelledby="mocha-vault" className="grid gap-2">
+      <section aria-labelledby="mocha-vault" className={MOCHA_SECTION}>
         <MochaSectionLabel id="mocha-vault">
           <T>Vault</T>
         </MochaSectionLabel>
@@ -139,12 +144,12 @@ export function VaultInboxPanel(props: {
   const unreadable = !access.isPending && !access.canReadFiles;
 
   return (
-    <section aria-labelledby="mocha-vault" className="grid gap-3">
-      <div className="flex items-center justify-between gap-3">
+    <section aria-labelledby="mocha-vault" className={MOCHA_SECTION}>
+      <div className={MOCHA_SECTION_HEADER}>
         <MochaSectionLabel id="mocha-vault">
           <T>Vault</T>
         </MochaSectionLabel>
-        <div role="tablist" aria-label={gt`Vault peek`} className="flex gap-3">
+        <div role="tablist" aria-label={gt`Vault peek`} className="flex gap-(--mocha-space-plate)">
           {(["priorities", "today", "inbox"] as const).map((value) => (
             <button
               key={value}
@@ -171,7 +176,7 @@ export function VaultInboxPanel(props: {
       </div>
 
       <form
-        className="flex h-8 items-center gap-2 rounded-(--control-radius) bg-card px-2.5 focus-within:ring-1 focus-within:ring-inset focus-within:ring-ring/70"
+        className="flex h-8 items-center gap-(--mocha-space-row) rounded-(--control-radius) bg-card px-(--mocha-space-body) focus-within:ring-1 focus-within:ring-inset focus-within:ring-ring/70"
         onSubmit={(event) => {
           event.preventDefault();
           void submit();
@@ -222,12 +227,12 @@ export function VaultInboxPanel(props: {
               )}
             </p>
           ) : (
-            <div className="grid gap-3">
+            <div className="grid gap-(--mocha-space-body)">
               {withKeys(prioritySections, (section) => section.heading ?? "").map(
                 ({ value: section, key }) => (
-                  <div key={key} className="grid gap-1">
+                  <div key={key} className="grid gap-(--mocha-space-mark)">
                     {section.heading ? <p className={MOCHA_MONO_LABEL}>{section.heading}</p> : null}
-                    <ul className="grid gap-1">
+                    <ul className="grid gap-(--mocha-space-mark)">
                       {withKeys(section.items, (item) => item).map(
                         ({ value: item, key: itemKey }) => (
                           <li
@@ -250,7 +255,7 @@ export function VaultInboxPanel(props: {
               <T>Inbox is empty</T>
             </p>
           ) : (
-            <ul className="grid gap-1.5">
+            <ul className="grid gap-(--mocha-space-row)">
               {withKeys(inboxItems, (item) => item).map(({ value, key }) => (
                 <li key={key} className="line-clamp-2 text-foreground">
                   {value}
@@ -263,11 +268,14 @@ export function VaultInboxPanel(props: {
             {today.isPending ? <T>Loading…</T> : <T>No daily note yet</T>}
           </p>
         ) : (
-          <div className="grid gap-1">
+          <div className="grid gap-(--mocha-space-mark)">
             {withKeys(noteLines, (line) => `${line.kind}:${line.text}`).map(
               ({ value: line, key }) =>
                 line.kind === "heading" ? (
-                  <p key={key} className={cn(MOCHA_MONO_LABEL, "mt-2 first:mt-0")}>
+                  <p
+                    key={key}
+                    className={cn(MOCHA_MONO_LABEL, "mt-(--mocha-space-row) first:mt-0")}
+                  >
                     {line.text}
                   </p>
                 ) : (

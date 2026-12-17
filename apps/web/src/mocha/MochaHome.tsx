@@ -57,44 +57,57 @@ import { setMochaLook, useMochaLook } from "./mochaLook";
 import { MochaMailPeek } from "./MochaMailPeek";
 import { useNeedsYouActions } from "./MochaNeedsYouActions";
 import { MochaQuickLaunch } from "./MochaQuickLaunch";
-import { MOCHA_MONO_LABEL, MochaSectionLabel } from "./MochaSectionLabel";
+import {
+  MOCHA_MONO_LABEL,
+  MOCHA_SECTION,
+  MOCHA_SECTION_HEADER,
+  MochaSectionLabel,
+} from "./MochaSectionLabel";
 import { deriveQuotaMeterSnapshot } from "./quotaMeter.logic";
 import { SimFloorPlan, type SimFloorPlanSpec } from "./SimFloorPlan";
 import { clearThreadMute, setThreadMute } from "./threadMute";
 import { useMochaHomeThreads, useOpenMochaThread } from "./useMochaHomeThreads";
 import { VaultInboxPanel } from "./VaultInboxPanel";
 
-// Section 01 of wireframes/mocha-layer-v1.html.
-const HOME_PLAN: SimFloorPlanSpec = {
-  rooms: [
-    [0.31, 0.02, 0.64, 0.47],
-    [0.37, 0.57, 0.48, 0.39],
-  ],
-  paths: [
-    [
-      [0.6, 0.4],
-      [0.6, 0.62],
+// Home's desk: `max-w-6xl` centred, with the page's side padding and 24px above.
+const DESK_WIDTH = 1152;
+const DESK_PADDING = 24;
+const PLAN_OFFSET = 12;
+const WIDE_GUTTER = 88;
+
+/**
+ * One room drawn 12px outside the desk, with corridors that leave through the gutters. Every line
+ * stays outside the text column at any size; narrow windows keep the room alone.
+ */
+function homePlan(w: number, h: number): SimFloorPlanSpec {
+  const gutter = Math.max(0, (w - DESK_WIDTH) / 2) + DESK_PADDING;
+  const left = gutter - PLAN_OFFSET;
+  const right = w - left;
+  const top = DESK_PADDING - PLAN_OFFSET;
+  const bottom = h - DESK_PADDING;
+  const x = (px: number) => px / w;
+  const y = (px: number) => px / h;
+  const room = [x(left), y(top), x(right - left), y(bottom - top)] as const;
+  if (gutter < WIDE_GUTTER) return { rooms: [room], paths: [] };
+  return {
+    rooms: [room],
+    paths: [
+      [
+        [x(right - 16), 0.3],
+        [1.05, 0.3],
+      ],
+      [
+        [x(left + 16), 0.62],
+        [-0.05, 0.62],
+      ],
     ],
-    [
-      [0.9, 0.44],
-      [0.9, 0.7],
-      [1.05, 0.7],
+    dots: [x(right + 20), 0.42, x(left - 40), 0.4],
+    markers: [
+      [x(left - 28), y(top + 12), "01"],
+      [x(right + 12), y(top + 12), "02"],
     ],
-    [
-      [0.74, 0.1],
-      [0.74, -0.1],
-    ],
-    [
-      [0.5, 0.9],
-      [0.5, 1.1],
-    ],
-  ],
-  dots: [0.9, 0.8, 0.1, 0.2],
-  markers: [
-    [0.33, 0.05, "01"],
-    [0.39, 0.6, "02"],
-  ],
-};
+  };
+}
 
 const HUE_VAR = (hue: string) => ({ "--mocha-home-hue": hue }) as CSSProperties;
 
@@ -102,7 +115,10 @@ const NeedsYouSortSchema = Schema.Literals(["urgent", "newest", "oldest"]);
 const READY_TO_REVIEW_CAP = 5;
 
 const ACTION =
-  "shrink-0 whitespace-nowrap cursor-pointer rounded-(--control-radius) px-2 py-1 outline-none transition-colors duration-200 ease-out hover:bg-accent hover:text-foreground focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring";
+  "shrink-0 whitespace-nowrap cursor-pointer rounded-(--control-radius) px-(--mocha-space-row) py-(--mocha-space-mark) outline-none transition-colors duration-200 ease-out hover:bg-accent hover:text-foreground focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring";
+
+// An action pads its text; pulling it back ends the text on the column edge, like the labels above.
+const FLUSH_END = "-mr-(--mocha-space-row)";
 
 function KindLabel({ kind }: { readonly kind: NeedsYouKind }) {
   switch (kind) {
@@ -149,8 +165,8 @@ function CardFooter(props: {
   const sim = useMochaLook() === "sim";
   if (!sim) {
     return (
-      <div className="mt-2.5 flex gap-4 pb-3 text-xs text-muted-foreground">
-        <span className="flex items-center gap-1.5">
+      <div className="mt-(--mocha-space-body) flex gap-(--mocha-space-plate) pb-(--mocha-space-body) text-xs text-muted-foreground">
+        <span className="flex items-center gap-(--mocha-space-row)">
           <i aria-hidden className="size-1.5 rounded-full" style={{ backgroundColor: props.hue }} />
           {props.left}
         </span>
@@ -159,7 +175,12 @@ function CardFooter(props: {
     );
   }
   return (
-    <div className={cn("relative -mx-3.5 mt-2.5 h-7.5", MOCHA_MONO_LABEL)}>
+    <div
+      className={cn(
+        "relative -mx-(--mocha-space-plate) mt-(--mocha-space-body) h-7.5",
+        MOCHA_MONO_LABEL,
+      )}
+    >
       <svg aria-hidden className="absolute inset-y-0 left-0 h-full w-[202px] overflow-visible">
         <path d="M0 0.5H176C188 0.5 190 9.5 202 9.5" fill="none" stroke="var(--border)" />
         <path d="M0 8.5H164A8 8 0 0 1 172 16.5V30" fill="none" stroke="var(--border)" />
@@ -168,11 +189,13 @@ function CardFooter(props: {
         aria-hidden
         className="absolute top-[9px] right-0 bottom-0 left-[202px] rounded-tr-lg border-t border-r border-border"
       />
-      <span className="absolute top-3.25 left-3.5 flex items-center gap-1.5 whitespace-nowrap">
+      <span className="absolute top-3.25 left-(--mocha-space-plate) flex items-center gap-(--mocha-space-row) whitespace-nowrap">
         <i aria-hidden className="size-1.5 rounded-xs" style={{ backgroundColor: props.hue }} />
         {props.left}
       </span>
-      <span className="absolute top-3.25 right-3.5 left-[214px] truncate">{props.right}</span>
+      <span className="absolute top-3.25 right-(--mocha-space-plate) left-[214px] truncate">
+        {props.right}
+      </span>
     </div>
   );
 }
@@ -196,11 +219,11 @@ function NeedsYouCard(props: {
       data-mocha-home-card=""
       onPointerDown={props.onSelect}
       className={cn(
-        "rounded-(--radius) border bg-card px-3.5 pt-3 transition-[border-color] duration-200",
+        "rounded-(--radius) border bg-card px-(--mocha-space-plate) pt-(--mocha-space-body) transition-[border-color] duration-200",
         props.selected ? "border-foreground/30" : "border-transparent",
       )}
     >
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-(--mocha-space-row)">
         <KindTag kind={kind} hue={hue} />
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm text-foreground">{thread.title}</p>
@@ -255,7 +278,7 @@ function RunningLanes(props: {
 }) {
   const sim = useMochaLook() === "sim";
   return (
-    <ul className="grid grid-cols-[minmax(0,11rem)_minmax(0,1fr)_3.5rem] items-center gap-x-4 gap-y-2.5">
+    <ul className="grid grid-cols-[minmax(0,11rem)_minmax(0,1fr)_3.5rem] items-center gap-x-(--mocha-space-plate) gap-y-(--mocha-space-row)">
       {props.items.map((item) => (
         <li key={item.thread.key} className="contents">
           <button
@@ -314,10 +337,10 @@ function NeedsYouSortControl(props: {
     <div
       role="radiogroup"
       aria-label={gt`Sort Needs you`}
-      className={cn(MOCHA_MONO_LABEL, "flex items-center gap-1.5")}
+      className={cn(MOCHA_MONO_LABEL, "flex items-center gap-(--mocha-space-row)")}
     >
       {NEEDS_YOU_SORTS.map((sort, index) => (
-        <span key={sort} className="flex items-center gap-1.5">
+        <span key={sort} className="flex items-center gap-(--mocha-space-row)">
           {index > 0 ? <span aria-hidden>·</span> : null}
           <button
             type="button"
@@ -348,10 +371,14 @@ function ReadyToReviewRows(props: {
   const hidden = props.items.length - shown.length;
   return (
     <>
-      <ul className="grid grid-cols-[0.5rem_minmax(0,1fr)_auto_3rem_auto_auto] items-center gap-x-3 gap-y-1">
+      <ul className="grid grid-cols-[0.5rem_minmax(0,1fr)_auto_3.5rem_auto_auto] items-baseline gap-x-(--mocha-space-row) gap-y-(--mocha-space-mark)">
         {shown.map((item) => (
           <li key={item.thread.key} className="contents">
-            <i aria-hidden className="size-2 rounded-xs" style={{ backgroundColor: item.hue }} />
+            <i
+              aria-hidden
+              className="size-2 self-center rounded-xs"
+              style={{ backgroundColor: item.hue }}
+            />
             <button
               type="button"
               onClick={() => props.onOpen(item)}
@@ -377,7 +404,7 @@ function ReadyToReviewRows(props: {
               type="button"
               onClick={() => props.onOpen(item)}
               aria-label={gt`Open ${{ title: item.thread.title }}`}
-              className={cn(MOCHA_MONO_LABEL, ACTION)}
+              className={cn(MOCHA_MONO_LABEL, ACTION, FLUSH_END)}
             >
               <T>Open</T>
             </button>
@@ -389,7 +416,7 @@ function ReadyToReviewRows(props: {
           type="button"
           aria-expanded={expanded}
           onClick={() => setExpanded(!expanded)}
-          className={cn(MOCHA_MONO_LABEL, ACTION, "justify-self-start")}
+          className={cn(MOCHA_MONO_LABEL, ACTION, "-ml-(--mocha-space-row) justify-self-start")}
         >
           {expanded ? <T>Show less</T> : gt`+ ${{ count: hidden }} more`}
         </button>
@@ -407,7 +434,10 @@ function ResetReadouts({ now }: { readonly now: number }) {
       {readouts.map((readout) => (
         <span
           key={readout.name}
-          className={cn("flex items-center gap-1.5", readout.exhausted && "text-destructive")}
+          className={cn(
+            "flex items-center gap-(--mocha-space-row)",
+            readout.exhausted && "text-destructive",
+          )}
         >
           <i aria-hidden className="size-1.5 rounded-xs" style={{ backgroundColor: readout.hue }} />
           {readout.exhausted
@@ -533,7 +563,7 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
           <div
             className={cn(
               MOCHA_MONO_LABEL,
-              "hidden min-w-0 items-center gap-4 overflow-hidden whitespace-nowrap md:flex",
+              "hidden min-w-0 items-center gap-(--mocha-space-plate) overflow-hidden whitespace-nowrap md:flex",
             )}
           >
             <span className="text-foreground">{formatClock(now)}</span>
@@ -542,7 +572,10 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
           <div className="min-w-0 flex-1" />
           <div
             data-workspace-titlebar-controls
-            className={cn(MOCHA_MONO_LABEL, "flex items-center gap-1 [-webkit-app-region:no-drag]")}
+            className={cn(
+              MOCHA_MONO_LABEL,
+              "flex items-center gap-(--mocha-space-mark) [-webkit-app-region:no-drag]",
+            )}
           >
             <button type="button" className={ACTION} onClick={() => captureRef.current?.focus()}>
               <T>+ Inbox</T>
@@ -572,20 +605,20 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
 
         <div className="scrollbar-gutter-both min-h-0 flex-1 overflow-y-auto">
           <div className="relative isolate min-h-full">
-            <SimFloorPlan plan={HOME_PLAN} />
-            <div className="mx-auto grid max-w-6xl grid-cols-1 gap-6 px-5 pt-6 pb-12 sm:px-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+            <SimFloorPlan plan={homePlan} />
+            <div className="mx-auto grid max-w-6xl grid-cols-1 gap-(--mocha-space-section) px-6 pt-6 pb-12 xl:grid-cols-[minmax(0,1fr)_340px]">
               <div className="min-w-0 xl:col-span-2">
                 <MochaQuickLaunch inputRef={launchRef} now={now} />
               </div>
-              <div className="grid min-w-0 content-start gap-8">
-                <section aria-labelledby="mocha-needs-you" className="grid gap-2">
+              <div className="grid min-w-0 content-start gap-(--mocha-space-section)">
+                <section aria-labelledby="mocha-needs-you" className={MOCHA_SECTION}>
                   {needsYou.length === 0 ? (
                     <MochaSectionLabel id="mocha-needs-you">
                       {gt`All clear · ${{ count: running.length }} running`}
                     </MochaSectionLabel>
                   ) : (
                     <>
-                      <div className="mb-1 flex items-center justify-between gap-3">
+                      <div className={MOCHA_SECTION_HEADER}>
                         <MochaSectionLabel id="mocha-needs-you">
                           {gt`Needs you · ${{ count: needsYou.length }}`}
                         </MochaSectionLabel>
@@ -606,7 +639,7 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
                   )}
                 </section>
 
-                <section aria-labelledby="mocha-running" className="grid gap-3">
+                <section aria-labelledby="mocha-running" className={MOCHA_SECTION}>
                   <MochaSectionLabel id="mocha-running">
                     {running.length === 0
                       ? gt`Nothing running`
@@ -616,7 +649,7 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
                 </section>
 
                 {readyToReview.length > 0 ? (
-                  <section aria-labelledby="mocha-ready" className="grid gap-2">
+                  <section aria-labelledby="mocha-ready" className={MOCHA_SECTION}>
                     <MochaSectionLabel id="mocha-ready">
                       {gt`Ready to review · ${{ count: readyToReview.length }}`}
                     </MochaSectionLabel>
@@ -628,11 +661,11 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
                   </section>
                 ) : null}
 
-                <section aria-labelledby="mocha-momentum" className="grid gap-2.5">
+                <section aria-labelledby="mocha-momentum" className={MOCHA_SECTION}>
                   <MochaSectionLabel id="mocha-momentum">
                     <T>Momentum · today</T>
                   </MochaSectionLabel>
-                  <div className="flex flex-wrap items-center gap-0.75">
+                  <div className="flex flex-wrap items-center gap-(--mocha-space-mark)">
                     {momentum.squares.map((square) => (
                       <i
                         key={square.key}
@@ -648,14 +681,19 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
                         }
                       />
                     ))}
-                    <span className={cn(MOCHA_MONO_LABEL, momentum.squares.length > 0 && "ml-2.5")}>
+                    <span
+                      className={cn(
+                        MOCHA_MONO_LABEL,
+                        momentum.squares.length > 0 && "ml-(--mocha-space-row)",
+                      )}
+                    >
                       {gt`${{ closed: momentum.closed }} closed · ${{ open: momentum.open }} open`}
                     </span>
                   </div>
                 </section>
               </div>
 
-              <aside className="grid min-w-0 content-start gap-8">
+              <aside className="grid min-w-0 content-start gap-(--mocha-space-section)">
                 <MochaAppDeck />
                 <VaultInboxPanel inputRef={captureRef} now={now} />
                 <MochaMailPeek now={now} />
