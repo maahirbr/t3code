@@ -10,7 +10,6 @@ import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "rea
 
 import { isCommandPaletteOpen } from "../commandPaletteBus";
 import { openSkillCandidates } from "../components/skillCandidates/skillCandidates.logic";
-import { SharedTooltipTrigger } from "../components/ui/shared-tooltip";
 import { SidebarInset } from "../components/ui/sidebar";
 import { toastManager } from "../components/ui/toast";
 import { WorkspacePageHeader } from "../components/WorkspacePageHeader";
@@ -487,20 +486,11 @@ function ResetReadouts({ now }: { readonly now: number }) {
               : gt`${{ name: readout.name }} ${{ percent: readout.usedPercent }}%`}
           </>
         );
-        // A lane with quota left shows one figure; its reset time waits in the tooltip.
-        return readout.exhausted || readout.resetLabel === null ? (
+        // A lane with quota left shows one figure; the sidebar meter carries its reset time.
+        return (
           <span key={readout.name} data-mocha-sensitive="" className={className}>
             {body}
           </span>
-        ) : (
-          <SharedTooltipTrigger
-            key={readout.name}
-            label={readout.resetLabel}
-            side="bottom"
-            render={<span data-mocha-sensitive="" className={className} />}
-          >
-            {body}
-          </SharedTooltipTrigger>
         );
       })}
     </>
@@ -762,7 +752,7 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
               <SimFloorPlan plan={homePlan} />
               <div
                 className={cn(
-                  "mx-auto grid max-w-6xl grid-cols-1 gap-(--mocha-space-section) px-6 pt-6 pb-12",
+                  "mx-auto grid max-w-6xl grid-cols-1 gap-x-8 gap-y-(--mocha-space-section) px-6 pt-6 pb-12",
                   !focus && "xl:grid-cols-[minmax(0,1fr)_340px]",
                 )}
               >

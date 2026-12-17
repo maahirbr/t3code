@@ -1,6 +1,7 @@
 import { T, useGT } from "gt-react";
 import { useState } from "react";
 
+import { SharedTooltipTrigger } from "../components/ui/shared-tooltip";
 import { useLocalStorage } from "../hooks/useLocalStorage";
 import { cn } from "../lib/utils";
 import {
@@ -22,9 +23,10 @@ import {
 } from "./MochaSectionLabel";
 
 const NO_LINKS: Links = [];
-// Quiet until the row is in use; a touch screen has no hover, so there they stay.
-const ROW_ACTION =
-  "opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100";
+// Quiet until the row is in use; a touch screen has no hover, so there they stay. They sit over the
+// row end, so a hidden action takes no width from the label.
+const ROW_ACTIONS =
+  "absolute inset-y-0 right-0 flex items-baseline gap-(--mocha-space-body) bg-linear-to-r from-transparent to-background to-20% pl-8 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100";
 const FIELD =
   "h-8 min-w-0 rounded-(--control-radius) bg-card px-(--mocha-space-body) font-mono text-xs text-foreground outline-none placeholder:text-placeholder focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring/70";
 
@@ -112,38 +114,44 @@ export function MochaLinks() {
       {links.length > 0 ? (
         <ul className="grid grid-cols-1 gap-(--mocha-space-row)">
           {orderLinks(links).map((link) => (
-            <li
-              key={link.url}
-              className="group flex min-w-0 items-baseline gap-(--mocha-space-body)"
-            >
-              <a
-                href={link.url}
-                target="_blank"
-                rel="noreferrer"
-                onClick={() => setLinks((current) => countLinkClick(current, link.url))}
-                className="min-w-0 flex-1 truncate rounded-sm text-sm text-foreground outline-none transition-colors duration-200 hover:text-foreground/80 focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring"
+            <li key={link.url} className="group relative flex min-w-0 items-baseline">
+              <SharedTooltipTrigger
+                label={link.label}
+                render={
+                  <a
+                    href={link.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    onClick={() => setLinks((current) => countLinkClick(current, link.url))}
+                    className="min-w-0 flex-1 truncate rounded-sm text-sm text-foreground outline-none transition-colors duration-200 hover:text-foreground/80 focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring"
+                  />
+                }
               >
                 {link.label}
-              </a>
-              <button
-                type="button"
-                aria-pressed={link.pinned}
-                aria-label={
-                  link.pinned ? gt`Unpin ${{ name: link.label }}` : gt`Pin ${{ name: link.label }}`
-                }
-                onClick={() => setLinks((current) => togglePinnedLink(current, link.url))}
-                className={cn(MOCHA_MONO_LABEL, MOCHA_LINE_ACTION, ROW_ACTION)}
-              >
-                {link.pinned ? <T>Pinned</T> : <T>Pin</T>}
-              </button>
-              <button
-                type="button"
-                aria-label={gt`Remove ${{ name: link.label }}`}
-                onClick={() => setLinks((current) => removeLink(current, link.url))}
-                className={cn(MOCHA_MONO_LABEL, MOCHA_LINE_ACTION, ROW_ACTION)}
-              >
-                <T>Remove</T>
-              </button>
+              </SharedTooltipTrigger>
+              <span className={ROW_ACTIONS}>
+                <button
+                  type="button"
+                  aria-pressed={link.pinned}
+                  aria-label={
+                    link.pinned
+                      ? gt`Unpin ${{ name: link.label }}`
+                      : gt`Pin ${{ name: link.label }}`
+                  }
+                  onClick={() => setLinks((current) => togglePinnedLink(current, link.url))}
+                  className={cn(MOCHA_MONO_LABEL, MOCHA_LINE_ACTION)}
+                >
+                  {link.pinned ? <T>Pinned</T> : <T>Pin</T>}
+                </button>
+                <button
+                  type="button"
+                  aria-label={gt`Remove ${{ name: link.label }}`}
+                  onClick={() => setLinks((current) => removeLink(current, link.url))}
+                  className={cn(MOCHA_MONO_LABEL, MOCHA_LINE_ACTION)}
+                >
+                  <T>Remove</T>
+                </button>
+              </span>
             </li>
           ))}
         </ul>

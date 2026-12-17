@@ -162,17 +162,12 @@ export function MochaSettleNote(props: {
       className={cn("group/reveal grid min-w-0 gap-(--mocha-space-mark)", props.className)}
     >
       {capture}
-      <span className={MOCHA_MONO_LABEL}>
-        <T>Settle note</T>
-      </span>
-      {editing ? (
-        <NoteEditor note={note} onSave={save} onCancel={() => setEditing(false)} />
-      ) : (
-        <>
-          <p className="line-clamp-2 font-mono text-xs text-foreground/85">{changed}</p>
-          {left === "" ? null : (
-            <p className="line-clamp-2 text-xs text-muted-foreground">{left}</p>
-          )}
+      {/* The actions share the label's line, so revealing them adds no row below the note. */}
+      <div className="flex min-w-0 items-baseline justify-between gap-(--mocha-space-row)">
+        <span className={MOCHA_MONO_LABEL}>
+          <T>Settle note</T>
+        </span>
+        {editing ? null : (
           <div className={cn(MOCHA_MONO_LABEL, MOCHA_REVEAL, "flex gap-(--mocha-space-row)")}>
             {reviewed === undefined ? null : (
               <MochaReviewTurnButton
@@ -204,6 +199,16 @@ export function MochaSettleNote(props: {
               <T>Clear</T>
             </button>
           </div>
+        )}
+      </div>
+      {editing ? (
+        <NoteEditor note={note} onSave={save} onCancel={() => setEditing(false)} />
+      ) : (
+        <>
+          <p className="line-clamp-2 font-mono text-xs text-foreground/85">{changed}</p>
+          {left === "" ? null : (
+            <p className="line-clamp-2 text-xs text-muted-foreground">{left}</p>
+          )}
         </>
       )}
     </div>
