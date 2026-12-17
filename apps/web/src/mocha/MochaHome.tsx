@@ -751,7 +751,7 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
                     <MochaPlannerStrip github={github} now={now} />
                   </div>
                 ) : null}
-                <div className="grid min-w-0 content-start gap-(--mocha-space-section)">
+                <div className="grid min-w-0 grid-cols-1 content-start gap-(--mocha-space-section)">
                   {shows("needs-you") ? (
                     <section aria-labelledby="mocha-needs-you" className={MOCHA_SECTION}>
                       {needsYou.length === 0 ? (
@@ -855,7 +855,7 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
                 </div>
 
                 {focus ? null : (
-                  <aside className="grid min-w-0 content-start gap-(--mocha-space-section)">
+                  <aside className="grid min-w-0 grid-cols-1 content-start gap-(--mocha-space-section)">
                     {shows("receipt") ? <MochaWeeklyReceipt github={github} now={now} /> : null}
                     {shows("today") ? <MochaToday now={now} /> : null}
                     <MochaAppDeck />

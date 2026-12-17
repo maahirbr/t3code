@@ -6,8 +6,11 @@ import { useMochaLook } from "./mochaLook";
 export const MOCHA_MONO_LABEL =
   "font-mono text-2xs leading-3.75 tracking-wider uppercase tabular-nums text-muted-foreground";
 
-/** Every Home section: the label, then its body, on the one label-to-body step. */
-export const MOCHA_SECTION = "grid min-w-0 gap-(--mocha-space-body)";
+/**
+ * Every Home section: the label, then its body, on the one label-to-body step. The one column is
+ * `minmax(0,1fr)`, so a nowrap line inside can never widen the section past its column.
+ */
+export const MOCHA_SECTION = "grid min-w-0 grid-cols-1 gap-(--mocha-space-body)";
 
 /** A label row with controls at its right edge. Fixed height, so a control never moves the body. */
 export const MOCHA_SECTION_HEADER =

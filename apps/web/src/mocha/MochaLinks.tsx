@@ -110,9 +110,12 @@ export function MochaLinks() {
         />
       ) : null}
       {links.length > 0 ? (
-        <ul className="grid gap-(--mocha-space-mark)">
+        <ul className="grid grid-cols-1 gap-(--mocha-space-mark)">
           {orderLinks(links).map((link) => (
-            <li key={link.url} className="group flex items-baseline gap-(--mocha-space-body)">
+            <li
+              key={link.url}
+              className="group flex min-w-0 items-baseline gap-(--mocha-space-body)"
+            >
               <a
                 href={link.url}
                 target="_blank"
