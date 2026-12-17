@@ -23558,5 +23558,12 @@
   "39b4070d872d2028": "Adiar",
   "7c40383536c3612b": ["Adiar ", ["title"], " por 7 dias"],
   "c83302e59dd9c71f": "Concluir",
-  "aad5a5d9845ece1b": ["Concluir ", ["title"]]
+  "aad5a5d9845ece1b": ["Concluir ", ["title"]],
+  "e32d96e8385d74de": "Recibo semanal",
+  "f7fee145734d1356": ["Semana passada · ", ["range"]],
+  "712a070c53b68427": "Dispensar o recibo da semana passada",
+  "622df2caac2a5662": [["cost"], " · estimativa de API"],
+  "946196e49bad6204": "Concluídos",
+  "2543655df54b5176": "Ativos",
+  "72d72a452aed7f1d": "Versões"
 }

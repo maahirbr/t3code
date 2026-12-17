@@ -65,6 +65,7 @@ import {
   MochaSectionLabel,
 } from "./MochaSectionLabel";
 import { MochaToday } from "./MochaToday";
+import { MochaWeeklyReceipt } from "./MochaWeeklyReceipt";
 import { deriveQuotaMeterSnapshot } from "./quotaMeter.logic";
 import { SimFloorPlan, type SimFloorPlanSpec } from "./SimFloorPlan";
 import { clearThreadMute, setThreadMute } from "./threadMute";
@@ -655,6 +656,7 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
               </div>
 
               <aside className="grid min-w-0 content-start gap-(--mocha-space-section)">
+                {shows("receipt") ? <MochaWeeklyReceipt github={github} now={now} /> : null}
                 {shows("today") ? <MochaToday now={now} /> : null}
                 <MochaAppDeck />
                 {shows("vault") ? <VaultInboxPanel inputRef={captureRef} now={now} /> : null}

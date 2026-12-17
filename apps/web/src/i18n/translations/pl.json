@@ -25210,5 +25210,12 @@
   "39b4070d872d2028": "Odłóż",
   "7c40383536c3612b": ["Odłóż ", ["title"], " na 7 dni"],
   "c83302e59dd9c71f": "Dokończ",
-  "aad5a5d9845ece1b": ["Dokończ ", ["title"]]
+  "aad5a5d9845ece1b": ["Dokończ ", ["title"]],
+  "e32d96e8385d74de": "Tygodniowe podsumowanie",
+  "f7fee145734d1356": ["Ostatni tydzień · ", ["range"]],
+  "712a070c53b68427": "Ukryj podsumowanie z zeszłego tygodnia",
+  "622df2caac2a5662": [["cost"], " · szacunek API"],
+  "946196e49bad6204": "Dokończone",
+  "2543655df54b5176": "Aktywne",
+  "72d72a452aed7f1d": "Wydania"
 }

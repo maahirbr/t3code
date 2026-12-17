@@ -10,6 +10,7 @@ const SECTIONS = [
   { id: "gone-quiet", label: msg("Gone quiet") },
   { id: "activity", label: msg("Activity grid") },
   { id: "planner", label: msg("Next 14 days") },
+  { id: "receipt", label: msg("Weekly receipt") },
   { id: "today", label: msg("Today") },
   { id: "vault", label: msg("Vault") },
   { id: "links", label: msg("Links") },

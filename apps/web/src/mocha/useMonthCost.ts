@@ -46,5 +46,10 @@ const monthCostAtom = Atom.family((windowKey: string) =>
  */
 export function useMonthCost(now: number): number | null {
   const date = new Date(now);
-  return useAtomValue(monthCostAtom(JSON.stringify(makeWindow(date.getDate(), date))));
+  return useWindowCost(makeWindow(date.getDate(), date));
+}
+
+/** The same estimate for any day window, such as last week's Monday to Sunday. */
+export function useWindowCost(window: UsageSummaryInput): number | null {
+  return useAtomValue(monthCostAtom(JSON.stringify(window)));
 }

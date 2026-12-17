@@ -23616,5 +23616,12 @@
   "39b4070d872d2028": "Zurückstellen",
   "7c40383536c3612b": [["title"], " 7 Tage zurückstellen"],
   "c83302e59dd9c71f": "Erledigen",
-  "aad5a5d9845ece1b": [["title"], " erledigen"]
+  "aad5a5d9845ece1b": [["title"], " erledigen"],
+  "e32d96e8385d74de": "Wochenbeleg",
+  "f7fee145734d1356": ["Letzte Woche · ", ["range"]],
+  "712a070c53b68427": "Beleg der letzten Woche ausblenden",
+  "622df2caac2a5662": [["cost"], " · API-Schätzung"],
+  "946196e49bad6204": "Erledigt",
+  "2543655df54b5176": "Aktiv",
+  "72d72a452aed7f1d": "Releases"
 }
