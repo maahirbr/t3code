@@ -738,7 +738,7 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
               <button
                 type="button"
                 className={ACTION}
-                aria-label={isMochaLook ? gt`Switch to T3 native look` : gt`Switch to Mocha look`}
+                aria-label={isMochaLook ? gt`Switch to T3 look` : gt`Switch to Mocha look`}
                 onClick={() => setMochaLook(isMochaLook ? "t3" : "mocha")}
               >
                 <span className={isMochaLook ? "text-foreground" : undefined}>
