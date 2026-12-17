@@ -1,6 +1,5 @@
 import { useAtomValue } from "@effect/atom-react";
 import { scopedProjectKey } from "@t3tools/client-runtime/environment";
-import type { EnvironmentThread } from "@t3tools/client-runtime/state/models";
 import type { EnvironmentId } from "@t3tools/contracts";
 import { part, plural, T, useGT } from "gt-react";
 import type { CSSProperties } from "react";
@@ -38,10 +37,12 @@ import {
   projectRepoRef,
   type FailedCiSummary,
   type ProjectCard,
+  lastAgentMessage,
   type ProjectCardInput,
   whereItStopped,
 } from "./mochaProjects.logic";
 import { MOCHA_MONO_LABEL, MOCHA_SECTION, MochaSectionLabel } from "./MochaSectionLabel";
+import { MochaSettleNote } from "./MochaSettleNote";
 
 const HUE_VAR = (hue: string) => ({ "--mocha-home-hue": hue }) as CSSProperties;
 const QUIET =
@@ -160,13 +161,6 @@ export function ProjectFailedCi(props: {
   );
 }
 
-function lastAgentMessage(thread: EnvironmentThread | null): string | null {
-  const last = thread?.projection.messages.findLast(
-    (message) => message.role === "assistant" && message.text.trim() !== "",
-  );
-  return last?.text ?? null;
-}
-
 /**
  * What the agent last asked or said. Mounted on idle cards only, because thread rows carry no
  * message text: it opens the thread's own bounded snapshot, as a Needs You card does.
@@ -265,6 +259,7 @@ interface HomeProject extends ProjectCardInput {
 
 function ProjectCardView(props: {
   readonly card: ProjectCard<HomeProject>;
+  readonly threads: ReadonlyArray<MochaHomeThread>;
   readonly now: number;
   readonly onOpen: (thread: MochaHomeThread) => void;
 }) {
@@ -310,6 +305,7 @@ function ProjectCardView(props: {
           {isIdleCard(card, props.now) ? <WhereWasI thread={card.newest} /> : null}
         </button>
       )}
+      <MochaSettleNote projectKey={card.project.key} threads={props.threads} />
       {card.momentum.squares.length > 0 || card.failedCi !== null ? (
         <div className="mt-auto flex min-w-0 items-center justify-between gap-(--mocha-space-body)">
           <TodayCount momentum={card.momentum} />
@@ -362,6 +358,7 @@ export function MochaProjectCards(props: {
             <ProjectCardView
               key={card.project.key}
               card={card}
+              threads={props.threads}
               now={props.now}
               onOpen={props.onOpen}
             />

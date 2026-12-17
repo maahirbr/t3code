@@ -1,3 +1,5 @@
+import type { EnvironmentThread } from "@t3tools/client-runtime/state/models";
+
 import type { GithubFeed, GlanceCi } from "./ambientGlance.logic";
 import {
   deriveMomentum,
@@ -194,6 +196,14 @@ export function whereItStopped(message: string): string | null {
   const question = lines.findLast((line) => ENDS_IN_QUESTION.test(line));
   if (question !== undefined) return question.split(/(?<=[.!?。！？])\s+/).at(-1) ?? question;
   return lines.at(-1) ?? null;
+}
+
+/** The text of the agent's last non-empty message in a loaded thread. */
+export function lastAgentMessage(thread: EnvironmentThread | null): string | null {
+  const last = thread?.projection.messages.findLast(
+    (message) => message.role === "assistant" && message.text.trim() !== "",
+  );
+  return last?.text ?? null;
 }
 
 const RELEASE_WORKFLOW = /release|deploy|publish/i;

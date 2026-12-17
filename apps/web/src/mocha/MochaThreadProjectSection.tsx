@@ -19,6 +19,7 @@ import {
   writeProjectPanelCollapsed,
 } from "./mochaProjects.logic";
 import { MOCHA_MONO_LABEL } from "./MochaSectionLabel";
+import { MochaSettleNote } from "./MochaSettleNote";
 import {
   resolveSimModelHue,
   resolveSimStatusForm,
@@ -88,6 +89,7 @@ function MochaThreadProjectBody(props: {
         />
         <ProjectFailedCi failedCi={failedCi} />
       </div>
+      <MochaSettleNote projectKey={projectKey} threads={threads} className="px-2.5" />
       {peers.length === 0 ? (
         <p className="px-2.5 py-1 text-xs text-muted-foreground">
           <T>No other threads in this project</T>
