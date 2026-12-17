@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Fork-only (Mocha layer): a 127.0.0.1 helper that holds the TypeSafe key (env, else Keychain item
-// "typesafe"; never logged) and answers POST /route for Mocha origins with a thread id or "new".
+// "typesafe"; never logged) and sends only a draft and thread titles to Jev for POST /route.
 // Usage: node scripts/mocha-jev-route.mjs [--port 4387]. Env: MOCHA_JEV_ORIGINS (extra origins),
 // MOCHA_JEV_USAGE_LOG ("" turns it off), MOCHA_JEV_API_URL (a fake API for tests).
 import * as NodeChildProcess from "node:child_process";
@@ -24,11 +24,11 @@ const UPSTREAM_TIMEOUT_MS = 1800;
 const BODY_LIMIT = 16 * 1024;
 const PROMPT_LIMIT = 1000;
 const TITLE_LIMIT = 200;
-const LAST_LIMIT = 500;
 const MAX_THREADS = 6;
 const RATE_LIMIT = 30;
 const RATE_WINDOW_MS = 60_000;
-const ID_PATTERN = /^[A-Za-z0-9_-]{1,128}$/;
+// Ids only key a local map and never reach Jev, so any printable ASCII is safe.
+const ID_PATTERN = /^[\x21-\x7e]{1,128}$/;
 const HOSTS = new Set([`127.0.0.1:${PORT}`, `localhost:${PORT}`]);
 // Desktop app (production and dev) and the local `t3` web server on its default port.
 const ORIGINS = new Set([
@@ -87,14 +87,14 @@ function validate(body) {
   const clean = [];
   for (const thread of threads) {
     if (typeof thread !== "object" || thread === null) return { error: "thread" };
-    const { id, title, last = "" } = thread;
+    const { id, title } = thread;
     if (typeof id !== "string" || !ID_PATTERN.test(id) || seen.has(id)) return { error: "id" };
     if (typeof title !== "string" || title.length > TITLE_LIMIT) return { error: "title" };
-    if (typeof last !== "string" || last.length > LAST_LIMIT) return { error: "last" };
     seen.add(id);
-    clean.push({ id, title, last });
+    // A client clip can split a surrogate pair; the upstream JSON must stay valid UTF-16.
+    clean.push({ id, title: title.toWellFormed() });
   }
-  return { value: { prompt, threads: clean } };
+  return { value: { prompt: prompt.toWellFormed(), threads: clean } };
 }
 
 function usdPerMtok() {
@@ -120,9 +120,7 @@ async function askJev({ prompt, threads }) {
   const criteria = Object.fromEntries(
     threads.map((thread, index) => [
       `thread_${index + 1}`,
-      thread.last
-        ? `The conversation titled "${thread.title}". Its last reply: "${thread.last}"`
-        : `The conversation titled "${thread.title}".`,
+      `The conversation titled "${thread.title}".`,
     ]),
   );
   criteria.new_thread = "None of these: the message starts a topic no open conversation covers.";
@@ -146,6 +144,7 @@ async function askJev({ prompt, threads }) {
           },
         },
       }),
+      redirect: "error",
       signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
     });
   } catch (error) {
@@ -202,14 +201,20 @@ function send(res, status, body, origin) {
   res.writeHead(status, headers).end(JSON.stringify(body));
 }
 
-const server = NodeHttp.createServer((req, res) => {
+function handle(req, res) {
   // A rebinding page reaches 127.0.0.1 under its own host name; only these two are ours.
   if (!HOSTS.has(String(req.headers.host ?? ""))) return send(res, 421, { error: "host" });
-  const origin = String(req.headers.origin ?? "");
+  const isRoute = req.url === "/route";
+  // The packaged desktop app strips Origin from its main-window requests
+  // (apps/desktop/src/window/RemoteRequestHeaders.ts). A browser always sends Origin on a
+  // cross-origin POST and its preflight, so a web page cannot omit it to pass as the app.
+  const desktopWithoutOrigin =
+    req.headers.origin === undefined &&
+    isRoute &&
+    (req.method === "POST" || req.method === "OPTIONS");
+  const origin = desktopWithoutOrigin ? "t3code://app" : String(req.headers.origin ?? "");
   if (!ORIGINS.has(origin)) return send(res, 403, { error: "origin" });
-  if (new URL(req.url ?? "/", "http://x").pathname !== "/route") {
-    return send(res, 404, { error: "path" }, origin);
-  }
+  if (!isRoute) return send(res, 404, { error: "path" }, origin);
   if (req.method === "OPTIONS") {
     res
       .writeHead(204, {
@@ -232,33 +237,66 @@ const server = NodeHttp.createServer((req, res) => {
 
   let size = 0;
   const chunks = [];
-  req.on("data", (chunk) => {
-    size += chunk.length;
-    if (size > BODY_LIMIT) {
-      send(res, 413, { error: "size" }, origin);
-      req.destroy();
-      return;
-    }
-    chunks.push(chunk);
-  });
-  req.on("end", () => {
-    if (res.headersSent) return;
-    let parsed;
-    try {
-      parsed = JSON.parse(Buffer.concat(chunks).toString("utf8"));
-    } catch {
-      return send(res, 400, { error: "json" }, origin);
-    }
-    const checked = validate(parsed);
-    if (checked.error) return send(res, 400, { error: checked.error }, origin);
-    askJev(checked.value).then(
-      (result) => send(res, result.status, result.body, origin),
-      () => send(res, 500, { error: "internal" }, origin),
-    );
-  });
-});
+  req.on("error", () => {});
+  req.on(
+    "data",
+    guard(res, (chunk) => {
+      size += chunk.length;
+      if (size > BODY_LIMIT) {
+        send(res, 413, { error: "size" }, origin);
+        req.destroy();
+        return;
+      }
+      chunks.push(chunk);
+    }),
+  );
+  req.on(
+    "end",
+    guard(res, () => {
+      if (res.headersSent) return;
+      let parsed;
+      try {
+        parsed = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+      } catch {
+        return send(res, 400, { error: "json" }, origin);
+      }
+      const checked = validate(parsed);
+      if (checked.error) return send(res, 400, { error: checked.error }, origin);
+      askJev(checked.value).then(
+        guard(res, (result) => send(res, result.status, result.body, origin)),
+        guard(res, () => send(res, 500, { error: "internal" }, origin)),
+      );
+    }),
+  );
+}
 
+/** Runs `fn`, and answers 500 instead of letting a thrown error end the process. */
+function guard(res, fn) {
+  return (...callArgs) => {
+    try {
+      fn(...callArgs);
+    } catch {
+      console.error("mocha-jev-route: request failed");
+      try {
+        if (!res.headersSent) send(res, 500, { error: "internal" });
+        else res.destroy();
+      } catch {}
+    }
+  };
+}
+
+const server = NodeHttp.createServer(
+  // Slow or stalled clients are cut off after 5 s; the check runs every second.
+  { requestTimeout: 5000, headersTimeout: 5000, connectionsCheckingInterval: 1000 },
+  (req, res) => guard(res, handle)(req, res),
+);
+server.on("clientError", (_error, socket) => socket.destroy());
+
+const startupKey = apiKey();
 server.listen(PORT, "127.0.0.1", () => {
   const source = process.env.TYPESAFE_API_KEY ? "env" : "Keychain item 'typesafe'";
-  console.error(`mocha-jev-route: http://127.0.0.1:${PORT}/route, ${MODEL}, key from ${source}`);
+  const state = startupKey ? "found" : "missing, answering 503";
+  console.error(
+    `mocha-jev-route: http://127.0.0.1:${PORT}/route, ${MODEL}, key from ${source}: ${state}`,
+  );
 });
