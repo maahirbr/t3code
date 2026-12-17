@@ -23671,5 +23671,12 @@
   "5d694d441e2e556a": "Preguntar a Jev en rutas de Chat dudosas",
   "0ba6e321a3fa6979": "Mientras esté activo, el borrador escrito y los títulos de hilos coincidentes se envían a TypeSafe cuando dejas de escribir.",
   "2e241beb39b146af": "Jev eligió esta ruta. La coincidencia local no era segura.",
-  "124dbef56e34164c": "Recorta Home, limita la barra lateral a este proyecto, silencia los demás hilos y oculta los puntos de no leído."
+  "124dbef56e34164c": "Recorta Home, limita la barra lateral a este proyecto, silencia los demás hilos y oculta los puntos de no leído.",
+  "6051da140d56f1d5": ["Choca con T3: ", ["action"]],
+  "9bbf8290bc362377": "Controles de Mocha",
+  "33296d40cee68f4d": "Transmisión",
+  "5ac29aa29ef0c494": "Enfoque",
+  "20321cc579b2cc31": "Modo enfoque",
+  "8a661ae51896a816": "Jev",
+  "8a38f645ddd67d89": "Teclas"
 }

@@ -25350,5 +25350,12 @@
   "5d694d441e2e556a": "Pytaj Jev przy niepewnym kierowaniu w Chat",
   "0ba6e321a3fa6979": "Gdy ta opcja jest włączona, wpisany szkic i pasujące tytuły wątków są wysyłane do TypeSafe, gdy przerwiesz pisanie.",
   "2e241beb39b146af": "Jev wybrał ten kierunek. Lokalne dopasowanie było niepewne.",
-  "124dbef56e34164c": "Przycina Home, zawęża pasek boczny do tego projektu, wycisza pozostałe wątki i ukrywa kropki nieprzeczytanych."
+  "124dbef56e34164c": "Przycina Home, zawęża pasek boczny do tego projektu, wycisza pozostałe wątki i ukrywa kropki nieprzeczytanych.",
+  "6051da140d56f1d5": ["Koliduje z T3: ", ["action"]],
+  "9bbf8290bc362377": "Sterowanie Mocha",
+  "33296d40cee68f4d": "Transmisja",
+  "5ac29aa29ef0c494": "Skupienie",
+  "20321cc579b2cc31": "Tryb skupienia",
+  "8a661ae51896a816": "Jev",
+  "8a38f645ddd67d89": "Klawisze"
 }

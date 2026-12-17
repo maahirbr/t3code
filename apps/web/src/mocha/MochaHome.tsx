@@ -26,6 +26,7 @@ import { MochaBroadcastPill, MochaBroadcastText } from "./MochaBroadcastUi";
 import { MochaDiffPeek } from "./MochaDiffPeek";
 import { setMochaFocus, useMochaFocus } from "./mochaFocus";
 import { MochaGoneQuiet } from "./MochaGoneQuiet";
+import { MochaHomeControls } from "./MochaHomeControls";
 import {
   deriveNeedsYou,
   deriveReadyToReview,
@@ -613,9 +614,6 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
               <button type="button" className={ACTION} onClick={openSkillCandidates}>
                 <T>Skills</T>
               </button>
-              <button type="button" className={ACTION} onClick={openMochaKeybinds}>
-                <T>Keys</T>
-              </button>
               <button
                 type="button"
                 className={ACTION}
@@ -632,6 +630,7 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
               </button>
             </div>
           </WorkspacePageHeader>
+          <MochaHomeControls />
 
           <div className="scrollbar-gutter-both min-h-0 flex-1 overflow-y-auto">
             <div className="relative isolate min-h-full">

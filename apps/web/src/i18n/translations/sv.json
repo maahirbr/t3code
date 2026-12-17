@@ -23511,5 +23511,12 @@
   "5d694d441e2e556a": "Fråga Jev vid osäker Chat-dirigering",
   "0ba6e321a3fa6979": "Medan det är på skickas det inskrivna utkastet och matchande trådtitlar till TypeSafe när du pausar skrivandet.",
   "2e241beb39b146af": "Jev valde den här dirigeringen. Den lokala matchningen var osäker.",
-  "124dbef56e34164c": "Kortar Home, begränsar sidofältet till det här projektet, tystar andra trådar och döljer olästa prickar."
+  "124dbef56e34164c": "Kortar Home, begränsar sidofältet till det här projektet, tystar andra trådar och döljer olästa prickar.",
+  "6051da140d56f1d5": ["Krockar med T3: ", ["action"]],
+  "9bbf8290bc362377": "Mocha-kontroller",
+  "33296d40cee68f4d": "Sändning",
+  "5ac29aa29ef0c494": "Fokus",
+  "20321cc579b2cc31": "Fokusläge",
+  "8a661ae51896a816": "Jev",
+  "8a38f645ddd67d89": "Tangenter"
 }

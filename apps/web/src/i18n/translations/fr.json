@@ -23781,5 +23781,12 @@
   "5d694d441e2e556a": "Demander à Jev pour les routages Chat incertains",
   "0ba6e321a3fa6979": "Tant que c'est activé, le brouillon saisi et les titres des fils correspondants sont envoyés à TypeSafe quand vous faites une pause dans la saisie.",
   "2e241beb39b146af": "Jev a choisi ce routage. La correspondance locale était incertaine.",
-  "124dbef56e34164c": "Allège Home, limite la barre latérale à ce projet, met les autres fils en sourdine et masque les points non lus."
+  "124dbef56e34164c": "Allège Home, limite la barre latérale à ce projet, met les autres fils en sourdine et masque les points non lus.",
+  "6051da140d56f1d5": ["Entre en conflit avec T3 : ", ["action"]],
+  "9bbf8290bc362377": "Commandes Mocha",
+  "33296d40cee68f4d": "Diffusion",
+  "5ac29aa29ef0c494": "Focus",
+  "20321cc579b2cc31": "Mode focus",
+  "8a661ae51896a816": "Jev",
+  "8a38f645ddd67d89": "Touches"
 }

@@ -23679,5 +23679,12 @@
   "5d694d441e2e556a": "Perguntar ao Jev em rotas incertas do Chat",
   "0ba6e321a3fa6979": "Enquanto estiver ativado, o rascunho digitado e os títulos das threads correspondentes são enviados ao TypeSafe quando você para de digitar.",
   "2e241beb39b146af": "O Jev escolheu esta rota. A correspondência local era incerta.",
-  "124dbef56e34164c": "Enxuga o Home, limita a barra lateral a este projeto, silencia as outras threads e oculta os pontos de não lido."
+  "124dbef56e34164c": "Enxuga o Home, limita a barra lateral a este projeto, silencia as outras threads e oculta os pontos de não lido.",
+  "6051da140d56f1d5": ["Conflita com o T3: ", ["action"]],
+  "9bbf8290bc362377": "Controles do Mocha",
+  "33296d40cee68f4d": "Transmissão",
+  "5ac29aa29ef0c494": "Foco",
+  "20321cc579b2cc31": "Modo foco",
+  "8a661ae51896a816": "Jev",
+  "8a38f645ddd67d89": "Teclas"
 }

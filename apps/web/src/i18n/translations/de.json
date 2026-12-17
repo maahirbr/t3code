@@ -23739,5 +23739,12 @@
   "5d694d441e2e556a": "Jev bei unsicherer Chat-Zuordnung fragen",
   "0ba6e321a3fa6979": "Solange aktiv, werden der getippte Entwurf und passende Thread-Titel an TypeSafe gesendet, sobald du mit dem Tippen pausierst.",
   "2e241beb39b146af": "Jev hat diese Zuordnung gewählt. Der lokale Abgleich war unsicher.",
-  "124dbef56e34164c": "Kürzt Home, beschränkt die Seitenleiste auf dieses Projekt, schaltet andere Threads stumm und blendet Ungelesen-Punkte aus."
+  "124dbef56e34164c": "Kürzt Home, beschränkt die Seitenleiste auf dieses Projekt, schaltet andere Threads stumm und blendet Ungelesen-Punkte aus.",
+  "6051da140d56f1d5": ["Kollidiert mit T3: ", ["action"]],
+  "9bbf8290bc362377": "Mocha-Steuerung",
+  "33296d40cee68f4d": "Übertragung",
+  "5ac29aa29ef0c494": "Fokus",
+  "20321cc579b2cc31": "Fokusmodus",
+  "8a661ae51896a816": "Jev",
+  "8a38f645ddd67d89": "Tasten"
 }

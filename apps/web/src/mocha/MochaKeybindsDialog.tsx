@@ -1,8 +1,10 @@
+import { useAtomValue } from "@effect/atom-react";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { msg, T, useGT, useMessages } from "gt-react";
 import { useEffect, useEffectEvent, useState } from "react";
 
 import { isCommandPaletteOpen } from "../commandPaletteBus";
+import { commandLabel } from "../components/settings/KeybindingsSettings.logic";
 import { Button } from "../components/ui/button";
 import {
   Dialog,
@@ -15,6 +17,7 @@ import {
 } from "../components/ui/dialog";
 import { Kbd } from "../components/ui/kbd";
 import { isMacPlatform } from "../lib/utils";
+import { primaryServerKeybindingsAtom } from "../state/server";
 import { resolveThreadRouteTarget } from "../threadRoutes";
 import {
   closeMochaKeybinds,
@@ -36,6 +39,7 @@ import {
   type MochaKeybindId,
 } from "./mochaKeybinds";
 import { toggleMochaBroadcast } from "./mochaBroadcast";
+import { findT3KeybindClash } from "./mochaKeybindClash.logic";
 import { noteMochaFocusThread, toggleMochaFocus } from "./mochaFocus";
 import { toggleMochaLook } from "./mochaLook";
 import { MochaSectionLabel } from "./MochaSectionLabel";
@@ -79,7 +83,14 @@ function KeybindsContent() {
   const resolve = useMessages();
   const navigate = useNavigate();
   const bindings = useMochaKeybinds();
+  const t3Keybindings = useAtomValue(primaryServerKeybindingsAtom);
   const isMac = platformIsMac();
+  const t3Clash = (id: MochaKeybindId, spec: string) => {
+    const command = findT3KeybindClash(spec, keybindScope(id), t3Keybindings, isMac);
+    return command === null
+      ? null
+      : gt`Clashes with T3: ${{ action: commandLabel(command, resolve) }}`;
+  };
   const [recording, setRecording] = useState<MochaKeybindId | null>(null);
   const [error, setError] = useState<string | null>(null);
   const anyCustom = [...MOCHA_GLOBAL_KEYBINDS, ...MOCHA_HOME_KEYBINDS].some((id) =>
@@ -111,6 +122,11 @@ function KeybindsContent() {
       setError(gt`Already used by ${{ action: resolve(ACTION_LABELS[conflict]) }}`);
       return;
     }
+    const clash = t3Clash(recording, spec);
+    if (clash !== null) {
+      setError(clash);
+      return;
+    }
     setMochaKeybind(recording, spec);
     setRecording(null);
     setError(null);
@@ -127,9 +143,15 @@ function KeybindsContent() {
     const custom = isCustomKeybind(bindings, id);
     const label = resolve(ACTION_LABELS[id]);
     const active = recording === id;
+    const clash = t3Clash(id, bindings[id]);
     return (
       <li key={id} className={ROW}>
-        <span className="min-w-0 truncate text-sm">{label}</span>
+        <span className="flex min-w-0 flex-col">
+          <span className="truncate text-sm">{label}</span>
+          {clash === null ? null : (
+            <span className="truncate text-xs text-destructive">{clash}</span>
+          )}
+        </span>
         <Button
           variant="ghost"
           size="xs"
@@ -183,9 +205,7 @@ function KeybindsContent() {
             </ul>
           </section>
           <section className="flex flex-col gap-(--mocha-space-row)">
-            <MochaSectionLabel>
-              <T>Mocha Home</T>
-            </MochaSectionLabel>
+            <MochaSectionLabel>{gt`Home`}</MochaSectionLabel>
             <ul className="flex flex-col gap-(--mocha-space-mark)">
               {MOCHA_HOME_KEYBINDS.map(row)}
             </ul>

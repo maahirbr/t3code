@@ -23371,5 +23371,12 @@
   "5d694d441e2e556a": "Ask Jev on unsure Chat routes",
   "0ba6e321a3fa6979": "While on, the typed draft and matching thread titles are sent to TypeSafe after you pause typing.",
   "2e241beb39b146af": "Jev picked this route. The local match was unsure.",
-  "124dbef56e34164c": "Trims Home, narrows the sidebar to this project, mutes other threads, and hides unread dots."
+  "124dbef56e34164c": "Trims Home, narrows the sidebar to this project, mutes other threads, and hides unread dots.",
+  "6051da140d56f1d5": ["Clashes with T3: ", ["action"]],
+  "9bbf8290bc362377": "Mocha controls",
+  "33296d40cee68f4d": "Broadcast",
+  "5ac29aa29ef0c494": "Focus",
+  "20321cc579b2cc31": "Focus mode",
+  "8a661ae51896a816": "Jev",
+  "8a38f645ddd67d89": "Keys"
 }
