@@ -17,6 +17,8 @@ export interface UsageRecord {
   readonly model: string;
   readonly rateModel?: string;
   readonly sessionId: string;
+  /** Folder the agent ran in, when the transcript records one. */
+  readonly projectPath?: string;
   readonly totals: UsageTokenTotals;
   /** The part of `totals.cacheCreationTokens` written with a 1-hour TTL. */
   readonly cacheCreation1hTokens?: number;
@@ -54,6 +56,18 @@ export function parseTimestampMs(value: unknown): number | null {
   if (typeof value !== "string") return null;
   const parsed = Date.parse(value);
   return Number.isNaN(parsed) ? null : parsed;
+}
+
+const projectPaths = new Map<string, string>();
+const PROJECT_PATH_INTERN_LIMIT = 10_000;
+
+/** Every record of a session repeats its folder; one shared string keeps cached scans small. */
+export function readProjectPath(value: unknown): string | undefined {
+  if (typeof value !== "string" || value.trim().length === 0) return undefined;
+  const known = projectPaths.get(value);
+  if (known !== undefined) return known;
+  if (projectPaths.size < PROJECT_PATH_INTERN_LIMIT) projectPaths.set(value, value);
+  return value;
 }
 
 export type SelectedFields = { readonly [key: string]: true | SelectedFields };

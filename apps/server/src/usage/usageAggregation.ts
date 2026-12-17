@@ -49,6 +49,11 @@ function makeDayFormatter(timeZone: string): (timestampMs: number) => string | n
 }
 
 const MAX_DATE_MS = 8_640_000_000_000_000;
+/**
+ * Most folders a split summary names. One heavy month measured 276 folders (mostly worktrees) and
+ * 7x the buckets; the top 100 held 95% of cost. The rest stay in buckets without a folder.
+ */
+export const MAX_PROJECT_FOLDERS = 100;
 const QUARTER_HOUR_MS = 15 * 60 * 1000;
 const HOUR_MS = 60 * 60 * 1000;
 
@@ -79,6 +84,7 @@ export interface AggregateOptions {
   readonly resolution?: UsageResolution;
   readonly sinceTimeMs?: number;
   readonly untilTimeMs?: number;
+  readonly splitByProject?: boolean;
 }
 
 export function usageTimestampFilter(
@@ -160,6 +166,7 @@ export interface PreAggregatedDayBucket {
   readonly day: UsageDay;
   readonly provider: UsageRecord["provider"];
   readonly model: string;
+  readonly projectPath?: string;
   readonly totals: UsageTokenTotals;
   readonly costUsd: number;
   readonly cacheSavingsUsd: number;
@@ -200,6 +207,7 @@ export function preAggregateFileRecords(
       readonly day: UsageDay;
       readonly provider: UsageRecord["provider"];
       readonly model: string;
+      readonly projectPath: string | undefined;
       readonly bucket: MutableBucket;
     }
   >();
@@ -222,27 +230,15 @@ export function preAggregateFileRecords(
           ? { ...rest, model: aliasedModel }
           : { ...rest, model: aliasedModel, rateModel };
     }
-    const key = `${day}\u0000${record.provider}\u0000${record.model}`;
+    const key = `${day}\u0000${record.provider}\u0000${record.model}\u0000${record.projectPath ?? ""}`;
     let entry = buckets.get(key);
     if (entry === undefined) {
       entry = {
         day: day as UsageDay,
         provider: record.provider,
         model: record.model,
-        bucket: {
-          totals: { ...EMPTY_TOTALS },
-          costUsd: 0,
-          cacheSavingsUsd: 0,
-          categoryCostUsd: null,
-          fastCostUsd: 0,
-          ultrafastCostUsd: 0,
-          speedPremiumUsd: 0,
-          records: 0,
-          unpricedRecords: 0,
-          unpricedTokens: 0,
-          providerReportedRecords: 0,
-          sessions: new Set<string>(),
-        },
+        projectPath: record.projectPath,
+        bucket: emptyBucket(),
       };
       buckets.set(key, entry);
     }
@@ -250,11 +246,12 @@ export function preAggregateFileRecords(
     if (record.sessionId.length > 0) entry.bucket.sessions.add(record.sessionId);
   }
   const result: PreAggregatedDayBucket[] = [];
-  for (const { day, provider, model, bucket } of buckets.values()) {
+  for (const { day, provider, model, projectPath, bucket } of buckets.values()) {
     result.push({
       day,
       provider,
       model,
+      ...(projectPath === undefined ? {} : { projectPath }),
       totals: { ...bucket.totals },
       costUsd: bucket.costUsd,
       cacheSavingsUsd: bucket.cacheSavingsUsd,
@@ -270,6 +267,61 @@ export function preAggregateFileRecords(
     });
   }
   return { buckets: result, rawDays: [...rawDays] };
+}
+
+function emptyBucket(): MutableBucket {
+  return {
+    totals: { ...EMPTY_TOTALS },
+    costUsd: 0,
+    cacheSavingsUsd: 0,
+    categoryCostUsd: null,
+    fastCostUsd: 0,
+    ultrafastCostUsd: 0,
+    speedPremiumUsd: 0,
+    records: 0,
+    unpricedRecords: 0,
+    unpricedTokens: 0,
+    providerReportedRecords: 0,
+    sessions: new Set<string>(),
+  };
+}
+
+function addCategoryCost(
+  sum: UsageCategoryCost | null,
+  add: UsageCategoryCost | null,
+): UsageCategoryCost | null {
+  if (add === null) return sum;
+  if (sum === null) return add;
+  return {
+    input: sum.input + add.input,
+    cacheRead: sum.cacheRead + add.cacheRead,
+    cacheWrite: sum.cacheWrite + add.cacheWrite,
+    output: sum.output + add.output,
+  };
+}
+
+/** Adds a bucket's sums into another; sessions are unioned, so shared ones count once. */
+function mergeBucketInto(
+  target: MutableBucket,
+  source: Omit<MutableBucket, "sessions"> & { readonly sessions: Iterable<string> },
+): void {
+  const totals = target.totals;
+  totals.uncachedInputTokens += source.totals.uncachedInputTokens;
+  totals.cachedInputTokens += source.totals.cachedInputTokens;
+  totals.cacheCreationTokens += source.totals.cacheCreationTokens;
+  totals.outputTokens += source.totals.outputTokens;
+  totals.reasoningTokens += source.totals.reasoningTokens;
+  target.costUsd += source.costUsd;
+  target.categoryCostUsd = addCategoryCost(target.categoryCostUsd, source.categoryCostUsd);
+  target.fastCostUsd += source.fastCostUsd;
+  target.ultrafastCostUsd += source.ultrafastCostUsd;
+  target.speedPremiumUsd += source.speedPremiumUsd;
+  target.cacheSavingsUsd += source.cacheSavingsUsd;
+  target.records += source.records;
+  target.unpricedRecords += source.unpricedRecords;
+  target.unpricedTokens += source.unpricedTokens;
+  target.providerReportedRecords += source.providerReportedRecords;
+  for (const sessionId of source.sessions) target.sessions.add(sessionId);
 }
 
 export function makeUsageDayFormatter(timeZone: string): (timestampMs: number) => string | null {
@@ -291,19 +343,7 @@ function accumulateRecord(
   totals.outputTokens += record.totals.outputTokens;
   totals.reasoningTokens += record.totals.reasoningTokens;
   bucket.costUsd += priced.costUsd;
-  if (priced.categoryCostUsd !== null) {
-    const sum = bucket.categoryCostUsd;
-    const add = priced.categoryCostUsd;
-    bucket.categoryCostUsd =
-      sum === null
-        ? add
-        : {
-            input: sum.input + add.input,
-            cacheRead: sum.cacheRead + add.cacheRead,
-            cacheWrite: sum.cacheWrite + add.cacheWrite,
-            output: sum.output + add.output,
-          };
-  }
+  bucket.categoryCostUsd = addCategoryCost(bucket.categoryCostUsd, priced.categoryCostUsd);
   if (record.speed === "fast") bucket.fastCostUsd += priced.costUsd;
   if (record.speed === "ultrafast") bucket.ultrafastCostUsd += priced.costUsd;
   bucket.speedPremiumUsd += priced.speedPremiumUsd;
@@ -406,9 +446,19 @@ interface Contribution {
   readonly bucket: MutableBucket | null;
 }
 
+interface BucketCell {
+  readonly day: string;
+  readonly hourStart: string;
+  readonly provider: string;
+  readonly model: string;
+  readonly source: string;
+  readonly project: string;
+  readonly bucket: MutableBucket;
+}
+
 /** Deduplicates across the whole scan; Claude copies records into resumed/forked transcripts. */
 export class UsageAggregator {
-  readonly #buckets = new Map<string, MutableBucket>();
+  readonly #buckets = new Map<string, BucketCell>();
   readonly #seen = new Map<string, Contribution>();
   readonly #toDay: (timestampMs: number) => string | null;
   readonly #hourlyWindow: { readonly sinceTimeMs: number; readonly untilTimeMs: number } | null;
@@ -419,6 +469,7 @@ export class UsageAggregator {
     readonly provider: string;
     readonly model: string;
     readonly source: string;
+    readonly project: string;
     readonly bucket: MutableBucket;
   } | null = null;
   #duplicatesDropped = 0;
@@ -457,7 +508,7 @@ export class UsageAggregator {
       }
     }
 
-    const bucket = this.#placeInWindow(record, sourcePath ?? "");
+    const bucket = this.#placeInWindow(record, sourcePath ?? "", this.#projectOf(record));
     if (record.dedupeKey !== null) this.#seen.set(record.dedupeKey, { record, bucket });
     if (bucket === null) {
       this.#outOfWindow += 1;
@@ -477,40 +528,23 @@ export class UsageAggregator {
     ) {
       return false;
     }
-    const bucket = this.#bucketFor(entry.day, -1, entry.provider, entry.model, sourcePath ?? "");
-    const totals = bucket.totals;
-    totals.uncachedInputTokens += entry.totals.uncachedInputTokens;
-    totals.cachedInputTokens += entry.totals.cachedInputTokens;
-    totals.cacheCreationTokens += entry.totals.cacheCreationTokens;
-    totals.outputTokens += entry.totals.outputTokens;
-    totals.reasoningTokens += entry.totals.reasoningTokens;
-    bucket.costUsd += entry.costUsd;
-    if (entry.categoryCostUsd !== null) {
-      const sum = bucket.categoryCostUsd;
-      const add = entry.categoryCostUsd;
-      bucket.categoryCostUsd =
-        sum === null
-          ? add
-          : {
-              input: sum.input + add.input,
-              cacheRead: sum.cacheRead + add.cacheRead,
-              cacheWrite: sum.cacheWrite + add.cacheWrite,
-              output: sum.output + add.output,
-            };
-    }
-    bucket.fastCostUsd += entry.fastCostUsd;
-    bucket.ultrafastCostUsd += entry.ultrafastCostUsd;
-    bucket.speedPremiumUsd += entry.speedPremiumUsd;
-    bucket.cacheSavingsUsd += entry.cacheSavingsUsd;
-    bucket.records += entry.records;
-    bucket.unpricedRecords += entry.unpricedRecords;
-    bucket.unpricedTokens += entry.unpricedTokens;
-    bucket.providerReportedRecords += entry.providerReportedRecords;
-    for (const sessionId of entry.sessionIds) bucket.sessions.add(sessionId);
+    const bucket = this.#bucketFor(
+      entry.day,
+      -1,
+      entry.provider,
+      entry.model,
+      sourcePath ?? "",
+      this.#projectOf(entry),
+    );
+    mergeBucketInto(bucket, { ...entry, sessions: entry.sessionIds });
     return true;
   }
 
-  #placeInWindow(record: UsageRecord, source: string): MutableBucket | null {
+  #projectOf(entry: { readonly projectPath?: string }): string {
+    return this.#options.splitByProject === true ? (entry.projectPath ?? "") : "";
+  }
+
+  #placeInWindow(record: UsageRecord, source: string, project: string): MutableBucket | null {
     if (
       this.#hourlyWindow !== null &&
       (record.timestampMs < this.#hourlyWindow.sinceTimeMs ||
@@ -532,7 +566,7 @@ export class UsageAggregator {
       this.#hourlyWindow === null
         ? -1
         : Math.floor((record.timestampMs - this.#hourlyWindow.sinceTimeMs) / HOUR_MS);
-    return this.#bucketFor(day, hourIndex, record.provider, record.model, source);
+    return this.#bucketFor(day, hourIndex, record.provider, record.model, source, project);
   }
 
   #accumulate(bucket: MutableBucket, record: UsageRecord): void {
@@ -558,6 +592,7 @@ export class UsageAggregator {
     provider: string,
     model: string,
     source: string,
+    project: string,
   ): MutableBucket {
     const last = this.#lastBucket;
     if (
@@ -566,34 +601,59 @@ export class UsageAggregator {
       last.hourIndex === hourIndex &&
       last.provider === provider &&
       last.model === model &&
-      last.source === source
+      last.source === source &&
+      last.project === project
     ) {
       return last.bucket;
     }
     const window = this.#hourlyWindow;
     const hourStart =
       window === null ? "" : new Date(window.sinceTimeMs + hourIndex * HOUR_MS).toISOString();
-    const key = `${day}\u0000${hourStart}\u0000${provider}\u0000${model}\u0000${source}`;
-    let bucket = this.#buckets.get(key);
-    if (bucket === undefined) {
-      bucket = {
-        totals: { ...EMPTY_TOTALS },
-        costUsd: 0,
-        cacheSavingsUsd: 0,
-        categoryCostUsd: null,
-        fastCostUsd: 0,
-        ultrafastCostUsd: 0,
-        speedPremiumUsd: 0,
-        records: 0,
-        unpricedRecords: 0,
-        unpricedTokens: 0,
-        providerReportedRecords: 0,
-        sessions: new Set<string>(),
-      };
-      this.#buckets.set(key, bucket);
-    }
-    this.#lastBucket = { day, hourIndex, provider, model, source, bucket };
+    const bucket = this.#cell(day, hourStart, provider, model, source, project);
+    this.#lastBucket = { day, hourIndex, provider, model, source, project, bucket };
     return bucket;
+  }
+
+  #cell(
+    day: string,
+    hourStart: string,
+    provider: string,
+    model: string,
+    source: string,
+    project: string,
+  ): MutableBucket {
+    const key = `${day}\u0000${hourStart}\u0000${provider}\u0000${model}\u0000${source}\u0000${project}`;
+    let cell = this.#buckets.get(key);
+    if (cell === undefined) {
+      cell = { day, hourStart, provider, model, source, project, bucket: emptyBucket() };
+      this.#buckets.set(key, cell);
+    }
+    return cell.bucket;
+  }
+
+  /** Folds every folder past the costliest `MAX_PROJECT_FOLDERS` into its folderless cell. */
+  #capProjectFolders(): void {
+    const costByProject = new Map<string, number>();
+    for (const { project, bucket } of this.#buckets.values()) {
+      if (project === "") continue;
+      costByProject.set(project, (costByProject.get(project) ?? 0) + bucket.costUsd);
+    }
+    if (costByProject.size <= MAX_PROJECT_FOLDERS) return;
+    const kept = new Set(
+      [...costByProject]
+        .sort(([a, aCost], [b, bCost]) => bCost - aCost || (a < b ? -1 : a > b ? 1 : 0))
+        .slice(0, MAX_PROJECT_FOLDERS)
+        .map(([project]) => project),
+    );
+    for (const [key, cell] of this.#buckets) {
+      if (cell.project === "" || kept.has(cell.project)) continue;
+      this.#buckets.delete(key);
+      mergeBucketInto(
+        this.#cell(cell.day, cell.hourStart, cell.provider, cell.model, cell.source, ""),
+        cell.bucket,
+      );
+    }
+    this.#lastBucket = null;
   }
 
   finish(): AggregateResult {
@@ -601,13 +661,17 @@ export class UsageAggregator {
       if (bucket !== null) this.#accumulate(bucket, record);
     }
     this.#seen.clear();
+    if (this.#options.splitByProject === true) this.#capProjectFolders();
     const buckets: UsageBucket[] = [];
-    for (const [key, bucket] of this.#buckets) {
-      const [day = "", hourStart = "", provider = ""] = key.split("\u0000", 3);
-      const modelStart = day.length + hourStart.length + provider.length + 3;
-      const sourceSeparator = key.lastIndexOf("\u0000");
-      const model = key.slice(modelStart, sourceSeparator);
-      const sourcePath = key.slice(sourceSeparator + 1);
+    for (const {
+      day,
+      hourStart,
+      provider,
+      model,
+      source,
+      project,
+      bucket,
+    } of this.#buckets.values()) {
       const category = bucket.categoryCostUsd;
       const fastCostUsd = roundUsd(bucket.fastCostUsd);
       const ultrafastCostUsd = roundUsd(bucket.ultrafastCostUsd);
@@ -617,7 +681,8 @@ export class UsageAggregator {
         ...(hourStart === "" ? {} : { hourStart }),
         provider: provider as UsageBucket["provider"],
         model,
-        ...(sourcePath === "" ? {} : { sourcePath }),
+        ...(source === "" ? {} : { sourcePath: source }),
+        ...(project === "" ? {} : { projectPath: project }),
         totals: { ...bucket.totals },
         costUsd: bucket.costUsd,
         cacheSavingsUsd: bucket.cacheSavingsUsd,
@@ -646,7 +711,8 @@ export class UsageAggregator {
         a.day.localeCompare(b.day) ||
         (a.hourStart ?? "").localeCompare(b.hourStart ?? "") ||
         a.provider.localeCompare(b.provider) ||
-        a.model.localeCompare(b.model),
+        a.model.localeCompare(b.model) ||
+        (a.projectPath ?? "").localeCompare(b.projectPath ?? ""),
     );
 
     return {

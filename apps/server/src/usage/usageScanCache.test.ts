@@ -60,15 +60,16 @@ function cacheWith(entries: readonly [string, number, readonly UsageRecord[]][])
 }
 
 describe("scan cache round trip", () => {
-  it("restores cached history unchanged except for Claude local placeholders", () => {
+  it("restores cached history and project folders unchanged except for Claude local placeholders", () => {
     const original = cacheWith([
       [
         "/a.jsonl",
         100,
         [
-          record(),
+          record({ projectPath: "/work/app" }),
           record({
             dedupeKey: "msg_2:",
+            projectPath: "/work/app-worktree",
             model: "claude-opus-5-5",
             speed: "fast",
             cacheCreation1hTokens: 8,
@@ -144,6 +145,7 @@ describe("scan cache round trip", () => {
           provider: "codex",
           model: "gpt-6-astra",
           rateModel: "gpt-6",
+          projectPath: "/work/api",
           dedupeKey: null,
           speed: "ultrafast",
         }),
@@ -155,7 +157,7 @@ describe("scan cache round trip", () => {
 
     original.set("/a.jsonl", {
       ...original.get("/a.jsonl")!,
-      tailRecords: [record({ dedupeKey: "msg_tail:" })],
+      tailRecords: [record({ dedupeKey: "msg_tail:", projectPath: "/work/app" })],
     });
     const claude = original.get("/a.jsonl")!;
     const cached = new Map(original);
@@ -240,15 +242,12 @@ describe("scan cache round trip", () => {
       };
 
       const restored = decodeScanCache(JSON.parse(JSON.stringify(legacy)), TEST_FORMAT_MAP);
-      expect(restored.get("/gone.jsonl")).toEqual(
-        version >= 13
-          ? original.get("/gone.jsonl")
-          : {
-              ...original.get("/gone.jsonl"),
-              size: -1,
-              position: { resumeOffset: 0, guardLength: 0, guardHash: 0, state: null },
-            },
-      );
+      // Before v19 no entry saved project folders, so Claude, Codex and Pi entries all re-parse.
+      expect(restored.get("/gone.jsonl")).toEqual({
+        ...original.get("/gone.jsonl"),
+        size: -1,
+        position: { resumeOffset: 0, guardLength: 0, guardHash: 0, state: null },
+      });
       expect(restored.get("/gone-codex.jsonl")).toEqual({
         ...original.get("/gone-codex.jsonl"),
         size: -1,
@@ -259,15 +258,11 @@ describe("scan cache round trip", () => {
         size: -1,
         position: { resumeOffset: 0, guardLength: 0, guardHash: 0, state: null },
       });
-      expect(restored.get("/gone-pi.jsonl")).toEqual(
-        version >= 6
-          ? original.get("/gone-pi.jsonl")
-          : {
-              ...original.get("/gone-pi.jsonl"),
-              size: -1,
-              position: { resumeOffset: 0, guardLength: 0, guardHash: 0, state: null },
-            },
-      );
+      expect(restored.get("/gone-pi.jsonl")).toEqual({
+        ...original.get("/gone-pi.jsonl"),
+        size: -1,
+        position: { resumeOffset: 0, guardLength: 0, guardHash: 0, state: null },
+      });
     },
   );
 
@@ -295,9 +290,10 @@ describe("scan cache round trip", () => {
       size: -1,
       position: { resumeOffset: 0, guardLength: 0, guardHash: 0, state: null },
     });
-    // Served while unchanged, but its state predates the latest snapshot time, so it cannot resume.
+    // Re-parsed too: entries before v19 saved no project folders.
     expect(restored.get("/clean-codex.jsonl")).toEqual({
       ...codex([]),
+      size: -1,
       position: { resumeOffset: 0, guardLength: 0, guardHash: 0, state: null },
     });
     // The migrated entries persist without a state and load again under the current version.

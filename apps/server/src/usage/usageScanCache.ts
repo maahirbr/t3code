@@ -10,7 +10,7 @@ import { CLAUDE_SYNTHETIC_MODEL } from "../provider/Drivers/claudeUsage.ts";
 import { mergeUsageCopies } from "./usageAggregation.ts";
 import { GUARD_LENGTH, type TranscriptParsePosition } from "./usageTranscriptReader.ts";
 
-const USAGE_SCAN_CACHE_VERSION = 18 as const;
+const USAGE_SCAN_CACHE_VERSION = 19 as const;
 const SPEED_COMPATIBLE_SINCE_VERSION = 4;
 
 /**
@@ -18,8 +18,9 @@ const SPEED_COMPATIBLE_SINCE_VERSION = 4;
  * replace it, dropping saved usage for deleted transcripts. Separate files keep
  * the newer one; older files are removed once it is saved.
  */
-export const SCAN_CACHE_FILE_NAME = "usage-scan-cache-v18.json";
+export const SCAN_CACHE_FILE_NAME = "usage-scan-cache-v19.json";
 export const LEGACY_SCAN_CACHE_FILE_NAMES = [
+  "usage-scan-cache-v18.json",
   "usage-scan-cache-v17.json",
   "usage-scan-cache-v16.json",
   "usage-scan-cache-v15.json",
@@ -76,6 +77,9 @@ interface SerializedFile {
   readonly p: UsageProviderKind;
   readonly r: readonly SerializedRecord[];
   readonly t: readonly SerializedRecord[];
+  /** Project runs of `r` and `t`: flat [first record index, project index or -1] pairs. */
+  readonly pr?: readonly number[];
+  readonly pt?: readonly number[];
   readonly mr: number;
   readonly mt?: readonly number[];
   readonly fi?: string;
@@ -89,18 +93,43 @@ interface SerializedCache {
   readonly version: number;
   readonly models: readonly string[];
   readonly sessions: readonly string[];
+  readonly projects?: readonly string[];
   readonly files: Readonly<Record<string, SerializedFile>>;
 }
 
 interface InternTables {
   readonly models: string[];
   readonly sessions: string[];
+  readonly projects: string[];
   readonly modelIndex: Map<string, number>;
   readonly sessionIndex: Map<string, number>;
+  readonly projectIndex: Map<string, number>;
 }
 
 function makeInternTables(): InternTables {
-  return { models: [], sessions: [], modelIndex: new Map(), sessionIndex: new Map() };
+  return {
+    models: [],
+    sessions: [],
+    projects: [],
+    modelIndex: new Map(),
+    sessionIndex: new Map(),
+    projectIndex: new Map(),
+  };
+}
+
+// A session keeps one folder for thousands of records, so runs beat a per-record column.
+function projectRuns(records: readonly UsageRecord[], tables: InternTables): number[] | undefined {
+  const runs: number[] = [];
+  let current: string | undefined;
+  for (const [index, record] of records.entries()) {
+    if (index > 0 && record.projectPath === current) continue;
+    current = record.projectPath;
+    runs.push(
+      index,
+      current === undefined ? -1 : intern(tables.projects, tables.projectIndex, current),
+    );
+  }
+  return runs.length === 0 || (runs.length === 2 && runs[1] === -1) ? undefined : runs;
 }
 
 function intern(table: string[], index: Map<string, number>, value: string): number {
@@ -140,12 +169,16 @@ function serializeFile(entry: CachedFile, tables: InternTables): SerializedFile 
           ? ([record.unresolvedServiceTierTurnId] as const)
           : ([] as const)),
   ];
+  const recordProjects = projectRuns(entry.records, tables);
+  const tailProjects = projectRuns(entry.tailRecords, tables);
   return {
     s: entry.size,
     m: entry.mtimeMs,
     p: entry.provider,
     r: entry.records.map(serializeRecord),
     t: entry.tailRecords.map(serializeRecord),
+    ...(recordProjects === undefined ? {} : { pr: recordProjects }),
+    ...(tailProjects === undefined ? {} : { pt: tailProjects }),
     mr: entry.malformedRecords.length,
     ...(entry.malformedRecords.length === 0 ? {} : { mt: entry.malformedRecords }),
     ...(entry.position.fileId === undefined ? {} : { fi: entry.position.fileId }),
@@ -173,6 +206,7 @@ export function makeScanCacheWriter(): (
       version: USAGE_SCAN_CACHE_VERSION,
       models: tables.models,
       sessions: tables.sessions,
+      projects: tables.projects,
     });
     yield `},${tail.slice(1)}`;
   }
@@ -208,17 +242,28 @@ export function decodeScanCache(
   if (!root.sessions.every((value) => typeof value === "string")) return cache;
   const models = root.models as readonly string[];
   const sessions = root.sessions as readonly string[];
+  // Project folders only attribute cost, so a damaged table loses attribution, not usage.
+  const projects = isRecordArray(root.projects) ? root.projects : [];
 
   // Reject entire corrupt entries; partial survivors would appear warm and hide usage until the file changes.
   const decodeRecords = (
     rows: readonly unknown[],
     provider: UsageProviderKind,
+    runs: unknown,
   ): UsageRecord[] | null => {
     const records: UsageRecord[] = [];
+    const projectRuns = isRecordArray(runs) ? runs : [];
+    let nextRun = 0;
+    let projectPath: string | undefined;
     const isClaude = provider === "claude";
     const isLegacyGrok = provider === "grok" && version < 17;
     const supportsUnresolvedTier = version >= 7;
     for (let i = 0; i < rows.length; i++) {
+      while (nextRun + 1 < projectRuns.length && projectRuns[nextRun] === i) {
+        const project = projects[projectRuns[nextRun + 1] as number];
+        projectPath = typeof project === "string" && project.length > 0 ? project : undefined;
+        nextRun += 2;
+      }
       const row = rows[i];
       if (!Array.isArray(row) || row.length < 11) return null;
       const timestampMs = row[0];
@@ -277,6 +322,7 @@ export function decodeScanCache(
         model: string;
         rateModel?: string;
         sessionId: string;
+        projectPath?: string;
         totals: {
           uncachedInputTokens: number;
           cachedInputTokens: number;
@@ -315,6 +361,7 @@ export function decodeScanCache(
               : dedupeKey,
       };
       if (rateModel !== undefined) record.rateModel = rateModel;
+      if (projectPath !== undefined) record.projectPath = projectPath;
       if (cacheCreation1h > 0) record.cacheCreation1hTokens = cacheCreation1h;
       if (calls > 1) record.modelCalls = calls;
       if (supportsUnresolvedTier && unresolvedServiceTierTurnId != null) {
@@ -365,8 +412,10 @@ export function decodeScanCache(
     }
     // Keep history for deleted rollouts, but re-parse incompatible reducer state:
     // v13 1h cache writes, v14 Codex ledgers, v15 rewound Codex counters,
-    // v17 time-keyed Grok turns, v18 Grok modelCalls for per-call context tiers.
+    // v17 time-keyed Grok turns, v18 Grok modelCalls for per-call context tiers, v19 project
+    // folders, which only a re-parse can add.
     const legacy =
+      ((entry.p === "claude" || entry.p === "codex" || entry.p === "pi") && version < 19) ||
       (entry.p === "claude" && version < 13) ||
       (entry.p === "grok" && version < 18) ||
       (format.state !== undefined &&
@@ -381,8 +430,8 @@ export function decodeScanCache(
     const resumable = !legacy && !undated && !(entry.p === "codex" && version < 16);
 
     const provider = entry.p;
-    const records = decodeRecords(entry.r, provider);
-    const tailRecords = decodeRecords(entry.t, provider);
+    const records = decodeRecords(entry.r, provider, entry.pr);
+    const tailRecords = decodeRecords(entry.t, provider, entry.pt);
     if (records === null || tailRecords === null) continue;
 
     cache.set(path, {

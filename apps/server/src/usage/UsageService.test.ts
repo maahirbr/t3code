@@ -82,12 +82,14 @@ function claudeLine(
   outputTokens: number,
   model = "claude-fable-5",
   sessionId = "session-1",
+  cwd?: string,
 ): string {
   return `${JSON.stringify({
     type: "assistant",
     timestamp: "2026-08-01T10:00:00Z",
     requestId: `req_${id}`,
     sessionId,
+    ...(cwd === undefined ? {} : { cwd }),
     message: {
       id: `msg_${id}`,
       model,
@@ -1968,6 +1970,44 @@ describe("UsageService", () => {
     }),
   );
 
+  it.effect("splits buckets by project folder only for reads that ask", () =>
+    Effect.gen(function* () {
+      const { transcript, settings, home } = yield* setup;
+      yield* Effect.promise(() =>
+        NodeFSP.writeFile(
+          transcript,
+          claudeLine(1, 3, "claude-fable-5", "s1", "/work/app") +
+            claudeLine(2, 5, "claude-fable-5", "s1", "/work/api") +
+            claudeLine(3, 7),
+        ),
+      );
+      const cells = (summary: UsageSummary) =>
+        summary.buckets.map((bucket) => [bucket.projectPath, bucket.totals.outputTokens]);
+      const SPLIT = { ...WINDOW, splitByProject: true };
+
+      yield* Effect.gen(function* () {
+        const service = yield* UsageService.make;
+        // Concurrent reads: the in-flight key must keep split and whole scans apart.
+        const [whole, split] = yield* Effect.all(
+          [service.readSummary(WINDOW), service.readSummary(SPLIT)],
+          { concurrency: "unbounded" },
+        );
+        assert.deepStrictEqual(cells(whole), [[undefined, 15]]);
+        assert.deepStrictEqual(cells(split), [
+          [undefined, 7],
+          ["/work/api", 5],
+          ["/work/app", 3],
+        ]);
+        assert.notStrictEqual(split.revision, whole.revision);
+        // A rescan reads the saved file through its cached rollup and keeps the folders.
+        assert.deepStrictEqual(cells(yield* service.readSummary(SPLIT)), cells(split));
+      }).pipe(
+        Effect.scoped,
+        Effect.provide(layerService({ prefix: "usage-service-project-split", home, settings })),
+      );
+    }),
+  );
+
   it.effect("reprices unchanged transcripts when custom prices are added, edited, or removed", () =>
     Effect.gen(function* () {
       const { transcript, settings, home } = yield* setup;
@@ -2296,7 +2336,7 @@ describe("UsageService", () => {
             60 + 20 * (version === 4 ? 1 : 2),
           );
           yield* upgraded.awaitPersisted;
-          assert.strictEqual(SCAN_CACHE_FILE_NAME, "usage-scan-cache-v18.json");
+          assert.strictEqual(SCAN_CACHE_FILE_NAME, "usage-scan-cache-v19.json");
           assert.deepStrictEqual(
             (yield* Effect.promise(() => NodeFSP.readdir(stateDir)))
               .filter((name) => name.startsWith("usage-scan-cache"))

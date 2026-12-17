@@ -1,6 +1,11 @@
 import { describe, expect, it } from "@effect/vitest";
 
-import { resolveModelAliases, UsageAggregator } from "./usageAggregation.ts";
+import {
+  MAX_PROJECT_FOLDERS,
+  preAggregateFileRecords,
+  resolveModelAliases,
+  UsageAggregator,
+} from "./usageAggregation.ts";
 import type { RateTable } from "./usagePricing.ts";
 import type { UsageRecord } from "@t3tools/provider-core/server/usage";
 
@@ -192,5 +197,73 @@ describe("UsageAggregator", () => {
     expect(result.buckets[0]?.records).toBe(2);
     expect(result.buckets[0]?.costUsd).toBeCloseTo(0.00925, 9);
     expect(result.buckets[0]?.unpricedRecords).toBe(0);
+  });
+
+  it("splits buckets by project folder only when asked", () => {
+    const records = [
+      record({ projectPath: "/work/app" }),
+      record({ projectPath: "/work/app", dedupeKey: "msg:1" }),
+      // A keyed copy in another folder stays with its first copy's folder.
+      record({ projectPath: "/work/api", dedupeKey: "msg:1" }),
+      record({ projectPath: "/work/api", speed: "fast" }),
+      record(),
+    ];
+    const window = { timeZone: "UTC", sinceDay: "2026-08-01", untilDay: "2026-08-31", rates };
+    const split = new UsageAggregator({ ...window, splitByProject: true });
+    for (const item of records) split.add(item);
+    const unsplit = new UsageAggregator(window);
+    for (const item of records) unsplit.add(item);
+    const splitBuckets = split.finish().buckets;
+
+    expect(splitBuckets.map((bucket) => [bucket.projectPath, bucket.records])).toEqual([
+      [undefined, 1],
+      ["/work/api", 1],
+      ["/work/app", 2],
+    ]);
+    const [whole] = unsplit.finish().buckets;
+    expect(whole?.projectPath).toBeUndefined();
+    expect(whole?.records).toBe(4);
+    expect(splitBuckets.reduce((sum, bucket) => sum + bucket.costUsd, 0)).toBeCloseTo(
+      whole?.costUsd ?? 0,
+      9,
+    );
+
+    // Cached file rollups keep folders, so a split read of a saved file matches a fresh parse.
+    const fromRollup = new UsageAggregator({ ...window, splitByProject: true });
+    for (const bucket of preAggregateFileRecords(records.slice(3), window).buckets) {
+      fromRollup.addPreAggregated(bucket);
+    }
+    expect(fromRollup.finish().buckets.map((bucket) => bucket.projectPath)).toEqual([
+      undefined,
+      "/work/api",
+    ]);
+  });
+
+  it("folds the cheapest folders past the cap into the folderless bucket", () => {
+    const aggregator = new UsageAggregator({
+      timeZone: "UTC",
+      sinceDay: "2026-08-01",
+      untilDay: "2026-08-31",
+      rates,
+      splitByProject: true,
+    });
+    aggregator.add(record({ sessionId: "no-folder" }));
+    for (let index = 0; index <= MAX_PROJECT_FOLDERS; index += 1) {
+      // Folder 0 is the cheapest: every other folder spends at fast rates.
+      aggregator.add(
+        record({
+          projectPath: `/work/p${index}`,
+          sessionId: `s${index}`,
+          speed: index === 0 ? "standard" : "fast",
+        }),
+      );
+    }
+    const buckets = aggregator.finish().buckets;
+
+    expect(buckets).toHaveLength(MAX_PROJECT_FOLDERS + 1);
+    expect(buckets.some((bucket) => bucket.projectPath === "/work/p0")).toBe(false);
+    const folderless = buckets.find((bucket) => bucket.projectPath === undefined);
+    expect(folderless?.records).toBe(2);
+    expect(folderless?.sessions).toBe(2);
   });
 });

@@ -72,6 +72,13 @@ describe("parseCodexLine", () => {
     expect(record?.totals.uncachedInputTokens).toBe(19239 - 11008);
     expect(record?.totals.cachedInputTokens).toBe(11008);
     expect(record?.totals.reasoningTokens).toBe(116);
+    expect(record?.projectPath).toBeUndefined();
+
+    parseCodexLine(
+      JSON.stringify({ type: "turn_context", payload: { model: "gpt-5.6-sol", cwd: "/work/app" } }),
+      state,
+    );
+    expect(parseCodexLine(tokenCount(10, 0, 5, 0), state)?.projectPath).toBe("/work/app");
   });
 
   it("skips a repeated token_count so deltas are not double counted", () => {

@@ -988,6 +988,7 @@ export const make = Effect.gen(function* () {
       input.untilDay,
       input.resolution ?? "day",
       input.modelFilter ?? null,
+      input.splitByProject === true,
       persistedSummarySettings(settings),
     ]);
 
@@ -1586,6 +1587,7 @@ export const make = Effect.gen(function* () {
       input.sinceTime ?? null,
       input.untilTime ?? null,
       input.modelFilter ?? null,
+      input.splitByProject === true,
       settings,
       ratesVer,
       cacheVer,
@@ -1948,6 +1950,7 @@ export const make = Effect.gen(function* () {
       modelAliases,
       rateModel: rateModelResolver,
       ...(input.modelFilter === undefined ? {} : { modelFilter: input.modelFilter }),
+      ...(input.splitByProject === true ? { splitByProject: true } : {}),
     });
 
     let resolvedAny = false;
@@ -2343,6 +2346,7 @@ export const make = Effect.gen(function* () {
       input.awaitRefresh === true,
       provisional,
       input.modelFilter ?? null,
+      input.splitByProject === true,
       !provisional ? (input.maxStaleMs ?? 0) : 0,
     ]);
 
@@ -2405,6 +2409,7 @@ function computeUsageSummaryRevision(input: UsageSummaryInput, buckets: unknown)
         input.sinceTime ?? null,
         input.untilTime ?? null,
         input.modelFilter ?? null,
+        input.splitByProject === true,
         buckets,
       ]),
     )
