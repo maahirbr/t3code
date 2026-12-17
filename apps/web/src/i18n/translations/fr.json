@@ -23620,5 +23620,11 @@
   "3e0778571e290ba5": "E-mail",
   "6353ec3be983d7a6": [["cost"], " ce mois-ci · estimation API"],
   "d323114342266537": "Calendrier pas encore synchronisé",
-  "fd823f5cf1525108": "Rien au programme"
+  "fd823f5cf1525108": "Rien au programme",
+  "8681f315f46cca9a": "Seuls les liens https peuvent être ajoutés",
+  "e1a4ec40128f236a": "Ce lien est déjà présent",
+  "4ab997bb72055edd": "Adresse du lien",
+  "99754788d4ad1101": "Nom du lien",
+  "0b054de69d7c2b0f": "Liens",
+  "888970bd34c8d4af": "Ajouter un lien"
 }

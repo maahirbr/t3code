@@ -23513,5 +23513,11 @@
   "3e0778571e290ba5": "Correo",
   "6353ec3be983d7a6": [["cost"], " este mes · estimación de API"],
   "d323114342266537": "Calendario aún sin sincronizar",
-  "fd823f5cf1525108": "Nada programado"
+  "fd823f5cf1525108": "Nada programado",
+  "8681f315f46cca9a": "Solo se pueden añadir enlaces https",
+  "e1a4ec40128f236a": "Ese enlace ya está aquí",
+  "4ab997bb72055edd": "Dirección del enlace",
+  "99754788d4ad1101": "Nombre del enlace",
+  "0b054de69d7c2b0f": "Enlaces",
+  "888970bd34c8d4af": "Añadir enlace"
 }

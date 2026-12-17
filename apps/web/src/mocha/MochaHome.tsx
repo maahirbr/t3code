@@ -45,6 +45,7 @@ import {
   openMochaKeybinds,
   useMochaKeybinds,
 } from "./mochaKeybinds";
+import { MochaLinks } from "./MochaLinks";
 import { setMochaLook, useMochaLook } from "./mochaLook";
 import { MochaMailPeek } from "./MochaMailPeek";
 import { useNeedsYouActions } from "./MochaNeedsYouActions";
@@ -618,6 +619,7 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
                 <MochaToday now={now} />
                 <MochaAppDeck />
                 <VaultInboxPanel inputRef={captureRef} now={now} />
+                <MochaLinks />
                 <MochaMailPeek />
                 <MacJobsPanel now={now} />
               </aside>

@@ -23213,5 +23213,11 @@
   "3e0778571e290ba5": "Mail",
   "6353ec3be983d7a6": [["cost"], " this month · API estimate"],
   "d323114342266537": "Calendar not synced yet",
-  "fd823f5cf1525108": "Nothing scheduled"
+  "fd823f5cf1525108": "Nothing scheduled",
+  "8681f315f46cca9a": "Only https links can be added",
+  "e1a4ec40128f236a": "That link is already here",
+  "4ab997bb72055edd": "Link address",
+  "99754788d4ad1101": "Link name",
+  "0b054de69d7c2b0f": "Links",
+  "888970bd34c8d4af": "Add link"
 }
