@@ -23394,5 +23394,9 @@
   "622df2caac2a5662": [["cost"], " · API-uppskattning"],
   "946196e49bad6204": "Klara",
   "2543655df54b5176": "Aktiva",
-  "72d72a452aed7f1d": "Releaser"
+  "72d72a452aed7f1d": "Releaser",
+  "444398220400fc03": ["+ ", ["count"], " till · +", ["additions"], " −", ["deletions"]],
+  "d0b5927276750f3c": ["+", ["additions"], " −", ["deletions"]],
+  "4d3c877626327ff1": "Inga filändringar i senaste omgången",
+  "e2fb20ffcf133b45": "Ändrade filer"
 }

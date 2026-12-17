@@ -25217,5 +25217,9 @@
   "622df2caac2a5662": [["cost"], " · szacunek API"],
   "946196e49bad6204": "Dokończone",
   "2543655df54b5176": "Aktywne",
-  "72d72a452aed7f1d": "Wydania"
+  "72d72a452aed7f1d": "Wydania",
+  "444398220400fc03": ["+ ", ["count"], " więcej · +", ["additions"], " −", ["deletions"]],
+  "d0b5927276750f3c": ["+", ["additions"], " −", ["deletions"]],
+  "4d3c877626327ff1": "Brak zmian w plikach w ostatniej turze",
+  "e2fb20ffcf133b45": "Zmienione pliki"
 }

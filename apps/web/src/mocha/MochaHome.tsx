@@ -23,6 +23,7 @@ import { MacJobsPanel } from "./MacJobsPanel";
 import { MochaActivity } from "./MochaActivity";
 import { MochaAppDeck } from "./MochaAppDeck";
 import { MochaBroadcastPill, MochaBroadcastText } from "./MochaBroadcastUi";
+import { MochaDiffPeek } from "./MochaDiffPeek";
 import { MochaGoneQuiet } from "./MochaGoneQuiet";
 import {
   deriveNeedsYou,
@@ -261,6 +262,9 @@ function NeedsYouCard(props: {
         </button>
       </div>
       {actions.body}
+      <MochaDiffPeek
+        threadRef={{ environmentId: thread.environmentId, threadId: thread.threadId }}
+      />
       <CardFooter
         hue={hue}
         left={gt`Waiting ${{ time: formatWaiting(waitingMinutes) }}`}

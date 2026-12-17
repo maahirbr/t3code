@@ -23257,5 +23257,9 @@
   "622df2caac2a5662": [["cost"], " · API estimate"],
   "946196e49bad6204": "Settled",
   "2543655df54b5176": "Active",
-  "72d72a452aed7f1d": "Releases"
+  "72d72a452aed7f1d": "Releases",
+  "444398220400fc03": ["+ ", ["count"], " more · +", ["additions"], " −", ["deletions"]],
+  "d0b5927276750f3c": ["+", ["additions"], " −", ["deletions"]],
+  "4d3c877626327ff1": "No file changes in the last turn",
+  "e2fb20ffcf133b45": "Changed files"
 }
