@@ -86,8 +86,8 @@ describe("mergeUsage", () => {
     const shared = { provider: "claude" as const, hostId: "mac", homePath: "/home/theo/.claude" };
     const merged = mergeUsage(
       [
-        environment("env-a", summary([bucket()], [shared])),
-        environment("env-b", summary([bucket()], [shared])),
+        environment("env-a", summary([bucket({ projectPath: "/work/app" })], [shared])),
+        environment("env-b", summary([bucket({ projectPath: "/work/app" })], [shared])),
       ],
       USAGE_CONTRACT_VERSION,
     );
@@ -97,6 +97,7 @@ describe("mergeUsage", () => {
     expect(merged.sessions).toBe(1);
     expect(merged.duplicateSources).toHaveLength(1);
     expect(merged.contributingEnvironments).toEqual(["env-a"]);
+    expect(merged.projectFolders).toEqual([{ projectPath: "/work/app", costUsd: 10 }]);
   });
 
   it("drops only the duplicated provider, keeping the environment's other one", () => {
@@ -120,6 +121,8 @@ describe("mergeUsage", () => {
     );
 
     expect(merged.costUsd).toBe(14);
+    // Stock servers send no projectPath, so Mocha hides the breakdown.
+    expect(merged.projectFolders).toEqual([]);
     expect(merged.providers.map((provider) => provider.provider).sort()).toEqual([
       "claude",
       "codex",

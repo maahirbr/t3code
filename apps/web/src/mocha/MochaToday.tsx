@@ -1,10 +1,16 @@
 import { Link } from "@tanstack/react-router";
+import { scopedProjectKey } from "@t3tools/client-runtime/environment";
+import type { ProjectFolderCost } from "@t3tools/shared/usageMerge";
 import { formatUsd } from "@t3tools/shared/usageFormat";
 import { T, useGT } from "gt-react";
+import { useState } from "react";
 
 import { cn } from "../lib/utils";
+import { useProjects, useThreadShells } from "../state/entities";
 import { formatGlanceTime, safeExternalUrl, type GlanceEvent } from "./ambientGlance.logic";
+import { MochaBroadcastText } from "./MochaBroadcastUi";
 import { deriveAgenda, feedMoment } from "./mochaPlanner.logic";
+import { deriveProjectCostBreakdown } from "./projectCost.logic";
 import {
   MOCHA_LINE_ACTION,
   MOCHA_MONO_LABEL,
@@ -55,21 +61,91 @@ function EventRow(props: {
   );
 }
 
+const QUIET_ACTION =
+  "rounded-sm outline-none transition-colors duration-200 hover:text-foreground focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring";
+
+const percent = new Intl.NumberFormat(undefined, { style: "percent", maximumFractionDigits: 0 });
+
+/** Mounted only while open, so Home reads projects and thread worktrees only when asked. */
+function ProjectCostList({ folders }: { readonly folders: readonly ProjectFolderCost[] }) {
+  const gt = useGT();
+  const projects = useProjects();
+  const shells = useThreadShells();
+  const breakdown = deriveProjectCostBreakdown({
+    folders,
+    projects: projects.map((project) => ({
+      key: scopedProjectKey({ environmentId: project.environmentId, projectId: project.id }),
+      title: project.title,
+      workspaceRoot: project.workspaceRoot,
+    })),
+    worktrees: shells.flatMap((shell) =>
+      shell.worktreePath === null
+        ? []
+        : [
+            {
+              projectKey: scopedProjectKey({
+                environmentId: shell.environmentId,
+                projectId: shell.projectId,
+              }),
+              path: shell.worktreePath,
+            },
+          ],
+    ),
+  });
+  if (breakdown === null) return null;
+  const rows = [
+    ...breakdown.rows.map((row) => ({ ...row, masked: true })),
+    ...(breakdown.other === null
+      ? []
+      : [
+          {
+            key: "other",
+            label: gt({ context: "projects outside the five costliest" })`Other`,
+            ...breakdown.other,
+            masked: false,
+          },
+        ]),
+  ];
+  return (
+    <ul className="grid w-full max-w-sm grid-cols-[minmax(0,1fr)_auto_auto] gap-x-(--mocha-space-row) font-mono text-xs tabular-nums">
+      {rows.map((row) => (
+        <li key={row.key} className="contents">
+          <span className="min-w-0 truncate text-foreground">
+            {row.masked ? <MochaBroadcastText text={row.label} /> : row.label}
+          </span>
+          <span data-mocha-sensitive="" className="text-right text-muted-foreground">
+            {formatUsd(row.costUsd)}
+          </span>
+          <span className="text-right text-muted-foreground">{percent.format(row.share)}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function MoneyLine({ now }: { readonly now: number }) {
   const gt = useGT();
-  const cost = useMonthCost(now);
-  if (cost === null) return null;
+  const [open, setOpen] = useState(false);
+  const month = useMonthCost(now);
+  if (month === null) return null;
   return (
-    <Link
-      to="/usage"
-      data-mocha-sensitive=""
-      className={cn(
-        MOCHA_MONO_LABEL,
-        "justify-self-start rounded-sm outline-none transition-colors duration-200 hover:text-foreground focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring",
-      )}
-    >
-      {gt`${{ cost: formatUsd(cost) }} this month · API estimate`}
-    </Link>
+    <div className="grid justify-items-start gap-(--mocha-space-mark)">
+      <Link to="/usage" data-mocha-sensitive="" className={cn(MOCHA_MONO_LABEL, QUIET_ACTION)}>
+        {gt`${{ cost: formatUsd(month.costUsd) }} this month · API estimate`}
+      </Link>
+      {month.projectFolders.length > 0 ? (
+        <button
+          type="button"
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+          className={cn(MOCHA_MONO_LABEL, QUIET_ACTION, "cursor-pointer")}
+        >
+          <span aria-hidden>{open ? "▾ " : "▸ "}</span>
+          <T>Cost by project</T>
+        </button>
+      ) : null}
+      {open ? <ProjectCostList folders={month.projectFolders} /> : null}
+    </div>
   );
 }
 

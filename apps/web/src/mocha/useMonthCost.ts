@@ -6,7 +6,11 @@ import {
   type UsageSummaryInput,
 } from "@t3tools/contracts";
 import { makeWindow } from "@t3tools/shared/usageFormat";
-import { mergeUsage, type EnvironmentUsage } from "@t3tools/shared/usageMerge";
+import {
+  mergeUsage,
+  type EnvironmentUsage,
+  type ProjectFolderCost,
+} from "@t3tools/shared/usageMerge";
 import { AsyncResult, Atom } from "effect/reactivity";
 
 import { environmentPresentations } from "../state/presentation";
@@ -16,8 +20,14 @@ import { environmentSession, sessionHasScope } from "../state/session";
 // Home opens far more often than the Usage page, so it settles for an hour-old transcript scan.
 const MAX_STALE_MS = 60 * 60_000;
 
+export interface WindowCost {
+  readonly costUsd: number;
+  /** Empty unless the window was read split by project and a server named a folder. */
+  readonly projectFolders: readonly ProjectFolderCost[];
+}
+
 const windowCostAtom = Atom.family((windowKey: string) =>
-  Atom.make((get): number | null => {
+  Atom.make((get): WindowCost | null => {
     const window = JSON.parse(windowKey) as UsageSummaryInput;
     const answered: EnvironmentUsage[] = [];
     for (const [environmentId, presentation] of get(environmentPresentations.presentationsAtom)) {
@@ -35,21 +45,23 @@ const windowCostAtom = Atom.family((windowKey: string) =>
       if (summary === null) continue;
       answered.push({ environmentId, label: presentation.entry.target.label, summary });
     }
-    const cost = mergeUsage(answered, USAGE_CONTRACT_VERSION).costUsd;
-    return cost > 0 ? cost : null;
+    const { costUsd, projectFolders } = mergeUsage(answered, USAGE_CONTRACT_VERSION);
+    return costUsd > 0 ? { costUsd, projectFolders } : null;
   }).pipe(Atom.withLabel(`mocha:window-cost:${windowKey}`)),
 );
 
 /**
- * This month's model usage in USD at API prices, as T3's Usage page estimates it. Not a bill: a
- * subscription costs the same whatever this says. Null while unknown or when nothing was priced.
+ * This month's model usage in USD at API prices, as T3's Usage page estimates it, with the cost
+ * of each folder agents ran in. Not a bill: a subscription costs the same whatever this says.
+ * Null while unknown or when nothing was priced.
  */
-export function useMonthCost(now: number): number | null {
+export function useMonthCost(now: number): WindowCost | null {
   const date = new Date(now);
-  return useWindowCost(makeWindow(date.getDate(), date));
+  const window = { ...makeWindow(date.getDate(), date), splitByProject: true };
+  return useAtomValue(windowCostAtom(JSON.stringify(window)));
 }
 
 /** The same estimate for any day window, such as last week's Monday to Sunday. */
 export function useWindowCost(window: UsageSummaryInput): number | null {
-  return useAtomValue(windowCostAtom(JSON.stringify(window)));
+  return useAtomValue(windowCostAtom(JSON.stringify(window)))?.costUsd ?? null;
 }

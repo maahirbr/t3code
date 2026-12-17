@@ -86,6 +86,12 @@ export interface UsageContractMismatch {
   readonly contractVersion: number;
 }
 
+/** Cost of one folder agents ran in; `projectPath` null holds usage with no folder. */
+export interface ProjectFolderCost {
+  readonly projectPath: string | null;
+  readonly costUsd: number;
+}
+
 export interface MergedUsage {
   readonly costUsd: number;
   readonly uncachedInputTokens: number;
@@ -100,6 +106,8 @@ export interface MergedUsage {
   readonly models: readonly ModelTotals[];
   readonly daily: readonly DailyTotals[];
   readonly hourly: readonly HourlyTotals[];
+  /** Costliest first; empty unless a summary was read with `splitByProject` and named a folder. */
+  readonly projectFolders: readonly ProjectFolderCost[];
   readonly costQuality: CostQuality;
   readonly categoryCost: CategoryCost;
   readonly speedCost: SpeedCost;
@@ -319,6 +327,7 @@ const EMPTY_MERGED: MergedUsage = {
   models: [],
   daily: [],
   hourly: [],
+  projectFolders: [],
   costQuality: {
     providerReportedShare: 0,
     modelPricedShare: 0,
@@ -417,6 +426,8 @@ export function mergeUsage(
       byProvider: Map<UsageProviderKind, { costUsd: number; totalTokens: number }>;
     }
   >();
+  const folderCosts = new Map<string | null, number>();
+  let namesFolders = false;
   const contributingEnvironments: EnvironmentId[] = [];
 
   for (const environment of current) {
@@ -446,6 +457,9 @@ export function mergeUsage(
       const tokens = bucketTokens(bucket);
 
       costUsd += bucket.costUsd;
+      const folder = bucket.projectPath ?? null;
+      if (folder !== null) namesFolders = true;
+      folderCosts.set(folder, (folderCosts.get(folder) ?? 0) + bucket.costUsd);
       cacheSavingsUsd += bucket.cacheSavingsUsd;
       uncachedInputTokens += bucket.totals.uncachedInputTokens;
       cachedInputTokens += bucket.totals.cachedInputTokens;
@@ -601,6 +615,11 @@ export function mergeUsage(
     models,
     daily,
     hourly,
+    projectFolders: namesFolders
+      ? [...folderCosts]
+          .map(([projectPath, folderCost]) => ({ projectPath, costUsd: folderCost }))
+          .sort((a, b) => b.costUsd - a.costUsd)
+      : [],
     costQuality: {
       providerReportedShare: records === 0 ? 0 : providerReportedRecords / records,
       unpricedShare: records === 0 ? 0 : unpricedRecords / records,
