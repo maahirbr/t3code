@@ -72,7 +72,6 @@ export interface FileContextMenuCapabilities {
 
 function buildFileContextMenuItems(input: {
   readonly hasAbsolutePath: boolean;
-  readonly isHtmlFile: boolean;
   readonly capabilities: FileContextMenuCapabilities;
   readonly editorIcons: ReadonlyMap<EditorId, string>;
   readonly resolve: MessageResolver;
@@ -80,19 +79,11 @@ function buildFileContextMenuItems(input: {
   if (!input.hasAbsolutePath) return [];
   const items: ContextMenuItem<FileContextMenuAction>[] = [];
   if (input.capabilities.canOpenDefault) {
-    // mocha-layer: html-browser
-    items.push(
-      input.isHtmlFile
-        ? {
-            id: "open",
-            label: input.resolve(msg("Open in system browser")),
-          }
-        : {
-            id: "open",
-            label: input.resolve(msg({ context: "verb, opens a file" })`Open`),
-            icon: "pencil",
-          },
-    );
+    items.push({
+      id: "open",
+      label: input.resolve(msg({ context: "verb, opens a file" })`Open`),
+      icon: "pencil",
+    });
   }
   if (input.capabilities.revealLabel !== undefined) {
     items.push({
@@ -210,10 +201,8 @@ export function useFileContextMenu(environmentId: EnvironmentId | null) {
     source?: ContextMenuSource,
   ): Promise<void> => {
     const api = readLocalApi();
-    const isHtmlFile = target.isDirectory !== true && /\.html?$/i.test(target.filePath);
     const items = buildFileContextMenuItems({
       hasAbsolutePath: resolveFileContextMenuAbsolutePath(target) !== null,
-      isHtmlFile,
       capabilities,
       editorIcons,
       resolve,
@@ -228,7 +217,6 @@ export function useFileContextMenu(environmentId: EnvironmentId | null) {
     buildItems: (target: FileContextMenuTarget) =>
       buildFileContextMenuItems({
         hasAbsolutePath: resolveFileContextMenuAbsolutePath(target) !== null,
-        isHtmlFile: target.isDirectory !== true && /\.html?$/i.test(target.filePath),
         capabilities,
         editorIcons,
         resolve,

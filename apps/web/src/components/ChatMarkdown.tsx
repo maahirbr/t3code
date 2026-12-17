@@ -1102,13 +1102,6 @@ function useChatMarkdownState(
       isClientHost &&
       canOperateHost &&
       availableEditors.includes("file-manager");
-    // mocha-layer: html-browser
-    const canOpenHtmlInSystemBrowser =
-      environmentId !== null &&
-      /\.html?$/i.test(fileLinkMeta.filePath) &&
-      isClientHost &&
-      canOperateHost &&
-      availableEditors.includes("file-manager");
     const mediaPath = mediaSource ?? fileLinkMeta.filePath;
     const canPreviewMedia =
       mediaMimeTypeFromExtension(
@@ -1191,16 +1184,6 @@ function useChatMarkdownState(
         onOpenInBrowser={
           canPreviewFiles && isBrowserPreviewFile(fileLinkMeta.filePath)
             ? () => openMarkdownFileInPreview(fileLinkMeta.filePath)
-            : undefined
-        }
-        // mocha-layer: html-browser
-        onOpenInSystemBrowser={
-          canOpenHtmlInSystemBrowser
-            ? async () =>
-                openInEditor({
-                  environmentId,
-                  input: { cwd: (await resolveHostPath()).absolutePath, editor: "file-manager" },
-                })
             : undefined
         }
       >

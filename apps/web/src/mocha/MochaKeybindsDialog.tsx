@@ -74,7 +74,6 @@ const GESTURES = [
   [msg("Brand and wordmark picker"), msg("Right-click or Alt-click Paw")],
   [msg("Thread mute menu"), msg("Right-click thread")],
   [msg("Inline subagent branch"), msg("Click subagent count")],
-  [msg("Open in system browser"), msg("Right-click .html link")],
 ] as const;
 
 const ROW =
