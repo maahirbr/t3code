@@ -23293,5 +23293,12 @@
         "other": ["längsta svit ", ["count"], " dagar"]
       }
     ]
-  ]
+  ],
+  "d95855c349d15cb6": [
+    ["count", "plural", { "one": [["count"], " tråd"], "other": [["count"], " trådar"] }]
+  ],
+  "d545cbd528f0f096": "mest andra modeller",
+  "bd29ce39f9ad3c64": "Aktivitetsrutnät",
+  "7ca9c9a15764489d": "GitHub",
+  "3a38d8a4f875951a": "Agenter"
 }

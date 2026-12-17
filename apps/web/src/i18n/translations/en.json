@@ -23156,5 +23156,12 @@
         "other": ["longest streak ", ["count"], " days"]
       }
     ]
-  ]
+  ],
+  "d95855c349d15cb6": [
+    ["count", "plural", { "one": [["count"], " thread"], "other": [["count"], " threads"] }]
+  ],
+  "d545cbd528f0f096": "mostly other models",
+  "bd29ce39f9ad3c64": "Activity grid",
+  "7ca9c9a15764489d": "GitHub",
+  "3a38d8a4f875951a": "Agents"
 }

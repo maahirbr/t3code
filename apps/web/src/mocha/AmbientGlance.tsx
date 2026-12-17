@@ -292,11 +292,13 @@ export function AmbientGlance() {
                   ))}
                 </Section>
               ) : null}
-              <MochaActivity
-                id="mocha-glance-activity"
-                contributions={snapshot.contributions}
-                compact
-              />
+              {snapshot.contributions ? (
+                <MochaActivity
+                  id="mocha-glance-activity"
+                  contributions={snapshot.contributions}
+                  compact
+                />
+              ) : null}
             </div>
           )}
         </PopoverPopup>

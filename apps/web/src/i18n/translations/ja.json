@@ -22398,5 +22398,10 @@
   ],
   "a29147111fc8ab3b": "実行を表示",
   "3fbd0a40726af0c2": [["count", "plural", { "other": [["count"], " 件のコントリビューション"] }]],
-  "5c1e7f74e7007b71": [["count", "plural", { "other": ["最長連続 ", ["count"], " 日"] }]]
+  "5c1e7f74e7007b71": [["count", "plural", { "other": ["最長連続 ", ["count"], " 日"] }]],
+  "d95855c349d15cb6": [["count", "plural", { "other": [["count"], " 件のスレッド"] }]],
+  "d545cbd528f0f096": "主にその他のモデル",
+  "bd29ce39f9ad3c64": "アクティビティグリッド",
+  "7ca9c9a15764489d": "GitHub",
+  "3a38d8a4f875951a": "エージェント"
 }

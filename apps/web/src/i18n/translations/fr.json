@@ -23563,5 +23563,12 @@
         "other": ["plus longue série : ", ["count"], " jours"]
       }
     ]
-  ]
+  ],
+  "d95855c349d15cb6": [
+    ["count", "plural", { "one": [["count"], " fil"], "other": [["count"], " fils"] }]
+  ],
+  "d545cbd528f0f096": "surtout d’autres modèles",
+  "bd29ce39f9ad3c64": "Grille d’activité",
+  "7ca9c9a15764489d": "GitHub",
+  "3a38d8a4f875951a": "Agents"
 }

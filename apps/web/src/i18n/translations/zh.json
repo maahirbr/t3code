@@ -21852,5 +21852,10 @@
   "afc4eddf6acf9806": [["count", "plural", { "other": [["count"], " 个活跃项目"] }]],
   "a29147111fc8ab3b": "查看运行",
   "3fbd0a40726af0c2": [["count", "plural", { "other": [["count"], " 次贡献"] }]],
-  "5c1e7f74e7007b71": [["count", "plural", { "other": ["最长连续 ", ["count"], " 天"] }]]
+  "5c1e7f74e7007b71": [["count", "plural", { "other": ["最长连续 ", ["count"], " 天"] }]],
+  "d95855c349d15cb6": [["count", "plural", { "other": [["count"], " 个线程"] }]],
+  "d545cbd528f0f096": "主要是其他模型",
+  "bd29ce39f9ad3c64": "活动网格",
+  "7ca9c9a15764489d": "GitHub",
+  "3a38d8a4f875951a": "智能体"
 }
