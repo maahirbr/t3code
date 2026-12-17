@@ -51,7 +51,8 @@ import { MochaMailPeek } from "./MochaMailPeek";
 import { useNeedsYouActions } from "./MochaNeedsYouActions";
 import { MochaPlannerStrip } from "./MochaPlannerStrip";
 import { MochaProjectCards, MochaReleaseBanner, useGithubFeed } from "./MochaProjects";
-import { MochaQuickLaunch } from "./MochaQuickLaunch";
+import { MochaQuickLaunch, type QuickLaunchHandle } from "./MochaQuickLaunch";
+import { MochaScratch } from "./MochaScratch";
 import {
   MOCHA_MONO_LABEL,
   MOCHA_SECTION,
@@ -418,7 +419,8 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
   const github = useGithubFeed();
   const openThread = useOpenMochaThread();
   const captureRef = useRef<HTMLInputElement>(null);
-  const launchRef = useRef<HTMLInputElement>(null);
+  const launchRef = useRef<HTMLTextAreaElement>(null);
+  const quickLaunch = useRef<QuickLaunchHandle>(null);
   const [rawSelected, setSelected] = useState(0);
   const selected = Math.min(rawSelected, Math.max(0, needsYou.length - 1));
 
@@ -558,7 +560,7 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
             <div className="mx-auto grid max-w-6xl grid-cols-1 gap-(--mocha-space-section) px-6 pt-6 pb-12 xl:grid-cols-[minmax(0,1fr)_340px]">
               <div className="grid min-w-0 gap-(--mocha-space-body) xl:col-span-2">
                 <MochaReleaseBanner github={github} now={now} />
-                <MochaQuickLaunch inputRef={launchRef} now={now} />
+                <MochaQuickLaunch ref={quickLaunch} inputRef={launchRef} now={now} />
               </div>
               <div className="min-w-0 xl:col-span-2">
                 <MochaPlannerStrip github={github} now={now} />
@@ -620,6 +622,7 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
                 <MochaAppDeck />
                 <VaultInboxPanel inputRef={captureRef} now={now} />
                 <MochaLinks />
+                <MochaScratch onSendToChat={(text) => quickLaunch.current?.draftForChat(text)} />
                 <MochaMailPeek />
                 <MacJobsPanel now={now} />
               </aside>

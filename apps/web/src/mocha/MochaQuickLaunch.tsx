@@ -16,7 +16,7 @@ import { useNavigate } from "@tanstack/react-router";
 import * as Schema from "effect/Schema";
 import { T, useGT, Var } from "gt-react";
 import { ChevronDownIcon } from "lucide-react";
-import { useState, type RefObject } from "react";
+import { useImperativeHandle, useState, type Ref, type RefObject } from "react";
 import { flushSync } from "react-dom";
 
 import { Menu, MenuItem, MenuPopup, MenuTrigger } from "../components/ui/menu";
@@ -108,9 +108,15 @@ function ModelSquare({ family }: { readonly family: SimModelFamily }) {
   );
 }
 
+export interface QuickLaunchHandle {
+  /** Selects Chat and puts the text in the prompt, after anything already typed. Sends nothing. */
+  readonly draftForChat: (text: string) => void;
+}
+
 /** One line above the Home grid: project, model, prompt, Enter. Starts the thread and opens it. */
 export function MochaQuickLaunch(props: {
-  readonly inputRef: RefObject<HTMLInputElement | null>;
+  readonly ref?: Ref<QuickLaunchHandle>;
+  readonly inputRef: RefObject<HTMLTextAreaElement | null>;
   readonly now: number;
 }) {
   const gt = useGT();
@@ -427,6 +433,22 @@ export function MochaQuickLaunch(props: {
     setPickedModel(modelKey(task.modelSelection.instanceId, task.modelSelection.model));
   };
 
+  const selectProject = (key: string) => {
+    setStoredProjectKey(key);
+    setPickedModel(null);
+    setForceNew(false);
+  };
+
+  const chatEntry = pinnedEntries[0] ?? scratchEntry;
+  useImperativeHandle(props.ref, () => ({
+    draftForChat: (text) => {
+      if (chatEntry !== null && !isChatSelected) selectProject(chatEntry.key);
+      setPrompt((current) => (current.trim() === "" ? text : `${current.trimEnd()}\n${text}`));
+      setError(null);
+      props.inputRef.current?.focus();
+    },
+  }));
+
   const switchModel = (key: string) => {
     setPickedModel(key);
     // The pressed button can leave with the warning.
@@ -453,9 +475,7 @@ export function MochaQuickLaunch(props: {
             disabled={selectableEntries.length === 0}
             onValueChange={(nextKey) => {
               if (!nextKey) return;
-              setStoredProjectKey(nextKey);
-              setPickedModel(null);
-              setForceNew(false);
+              selectProject(nextKey);
             }}
           >
             <SelectTrigger
@@ -576,9 +596,10 @@ export function MochaQuickLaunch(props: {
           </span>
         ) : null}
         <span aria-hidden className="h-4 w-px shrink-0 bg-border" />
-        <input
+        <textarea
           ref={props.inputRef}
           value={prompt}
+          rows={1}
           disabled={launching}
           onChange={(event) => {
             setPrompt(event.currentTarget.value);
@@ -586,10 +607,14 @@ export function MochaQuickLaunch(props: {
           }}
           onKeyDown={(event) => {
             if (event.key === "Escape") event.currentTarget.blur();
+            // Enter launches, as in the one-line field this was; Shift+Enter adds a line.
+            if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return;
+            event.preventDefault();
+            event.currentTarget.form?.requestSubmit();
           }}
           placeholder={gt`Start a thread…`}
           aria-label={gt`Prompt`}
-          className="h-7 min-w-24 flex-1 bg-transparent px-1.5 font-mono text-xs text-foreground outline-none placeholder:text-placeholder"
+          className="field-sizing-content max-h-32 min-h-7 min-w-24 flex-1 resize-none bg-transparent px-1.5 py-1.5 font-mono text-xs text-foreground outline-none placeholder:text-placeholder"
         />
         {error !== null ? (
           <span role="alert" className="min-w-0 max-w-48 shrink truncate text-xs text-destructive">
