@@ -23533,5 +23533,15 @@
   "b67dfd6af7548dc9": "Fijado",
   "fcd18ba31337476d": "Borrador",
   "db046871e24073f1": "Hoy",
-  "9a8936901e32e81d": "Vault"
+  "9a8936901e32e81d": "Vault",
+  "444d99c2f9b667ce": "El modo de transmisión está activado. Haz clic para desactivarlo.",
+  "4db899dd3f73bc84": "Mocha",
+  "f36f71e0425ba2db": "Mocha",
+  "a81738c75c1f0847": "Modo de transmisión",
+  "6ce52e1c13af787a": "Oculta correos, direcciones IP, claves de API y rutas personales en mensajes del chat, y difumina correo, nombres de equipo y cifras de cuota o facturación. No cubre la salida de terminal ni los diffs.",
+  "4c2f24babd6315e1": "TRANSMISIÓN",
+  "ff0ae71e3c6e0b51": "Alternar modo de transmisión",
+  "74fb963dfb47fc97": "Desactivar modo de transmisión",
+  "0940915a5082f799": "Activar modo de transmisión",
+  "59b86622edacd1ed": "Oculta correos, IPs, claves y rutas; difumina correo, hosts y cuota. No cubre salida de terminal ni diffs."
 }

@@ -106,7 +106,10 @@ export function EnvironmentRow({
         kind={kind}
         className={cn("size-4 text-muted-foreground", dimmed && "opacity-60")}
       />
-      <div className={cn("min-w-0", dimmed && "opacity-60")}>
+      <div
+        data-mocha-sensitive="" // mocha-layer: broadcast
+        className={cn("min-w-0", dimmed && "opacity-60")}
+      >
         <p className="truncate text-sm font-medium text-foreground">{label}</p>
         <div className="truncate text-xs text-muted-foreground">{subtitle}</div>
         {below}

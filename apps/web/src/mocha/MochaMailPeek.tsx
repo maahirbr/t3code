@@ -40,6 +40,7 @@ export function MochaMailPeek() {
             <li key={item.id} className="grid text-xs">
               {mailUrl ? (
                 <a
+                  data-mocha-sensitive=""
                   href={mailUrl}
                   target="_blank"
                   rel="noreferrer"
@@ -48,7 +49,9 @@ export function MochaMailPeek() {
                   {item.subject}
                 </a>
               ) : (
-                <span className="truncate text-foreground">{item.subject}</span>
+                <span data-mocha-sensitive="" className="truncate text-foreground">
+                  {item.subject}
+                </span>
               )}
               <span
                 className={cn(
@@ -56,7 +59,9 @@ export function MochaMailPeek() {
                   "flex items-baseline justify-between gap-(--mocha-space-row) normal-case",
                 )}
               >
-                <span className="min-w-0 truncate">{item.from}</span>
+                <span data-mocha-sensitive="" className="min-w-0 truncate">
+                  {item.from}
+                </span>
                 <span className="shrink-0 tabular-nums">{formatGlanceTime(item.time)}</span>
               </span>
             </li>

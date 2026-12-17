@@ -23541,5 +23541,15 @@
   "b67dfd6af7548dc9": "Fixado",
   "fcd18ba31337476d": "Rascunho",
   "db046871e24073f1": "Hoje",
-  "9a8936901e32e81d": "Vault"
+  "9a8936901e32e81d": "Vault",
+  "444d99c2f9b667ce": "O modo de transmissão está ativado. Clique para desativar.",
+  "4db899dd3f73bc84": "Mocha",
+  "f36f71e0425ba2db": "Mocha",
+  "a81738c75c1f0847": "Modo de transmissão",
+  "6ce52e1c13af787a": "Oculta e-mails, endereços IP, chaves de API e caminhos pessoais nas mensagens do chat e desfoca e-mails, nomes de máquinas e números de cota ou cobrança. Saída do terminal e diffs não são cobertos.",
+  "4c2f24babd6315e1": "TRANSMISSÃO",
+  "ff0ae71e3c6e0b51": "Alternar modo de transmissão",
+  "74fb963dfb47fc97": "Desativar modo de transmissão",
+  "0940915a5082f799": "Ativar modo de transmissão",
+  "59b86622edacd1ed": "Oculta e-mails, IPs, chaves e caminhos; desfoca e-mails, hosts e cotas. Saída do terminal e diffs não são cobertos."
 }

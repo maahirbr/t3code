@@ -703,6 +703,7 @@ function UsageOverview({
         <div className="flex min-w-0 flex-col gap-5">
           <div className="flex flex-col gap-1">
             <p
+              data-mocha-sensitive="" // mocha-layer: broadcast
               className={cn(
                 "text-4xl font-semibold text-foreground tabular-nums",
                 figureClass(loadingPartial),
@@ -790,6 +791,7 @@ function UsageOverview({
                     </span>
                   </dt>
                   <dd
+                    data-mocha-sensitive="" // mocha-layer: broadcast
                     className={cn(
                       "shrink-0 text-sm font-medium text-foreground tabular-nums",
                       figureClass(providerLoading),
@@ -1090,6 +1092,7 @@ function UsageOverview({
                         </td>
                       ))}
                       <td
+                        data-mocha-sensitive="" // mocha-layer: broadcast
                         className={cn(
                           "py-2 pl-4 text-right text-foreground tabular-nums",
                           figureClass(loadingPartial),
@@ -1098,6 +1101,7 @@ function UsageOverview({
                         {formatUsd(period.costUsd, locale)}
                       </td>
                       <td
+                        data-mocha-sensitive="" // mocha-layer: broadcast
                         className={cn(
                           "py-2 pr-2 pl-4 text-right text-muted-foreground tabular-nums",
                           figureClass(loadingPartial),

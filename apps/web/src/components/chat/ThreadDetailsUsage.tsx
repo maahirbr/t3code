@@ -451,6 +451,7 @@ export function UsageRow({
           </span>
         ) : null}
         <span
+          data-mocha-sensitive={opensUsage ? "" : undefined} // mocha-layer: broadcast
           className={cn(
             // Text-only rows span the bar column so they never widen the shared value column.
             "text-end font-medium whitespace-nowrap tabular-nums",

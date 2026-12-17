@@ -1,4 +1,5 @@
 import { m } from "../i18n/messages";
+import { withMochaBroadcastText } from "../mocha/MochaBroadcastUi"; // mocha-layer: broadcast
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { msg, T, useGT, useMessages } from "gt-react";
 import { resolvePathLinkTarget } from "@t3tools/shared/fileLinks";
@@ -2433,4 +2434,4 @@ function ChatMarkdown({
   );
 }
 
-export default memo(ChatMarkdown);
+export default memo(withMochaBroadcastText(ChatMarkdown)); // mocha-layer: broadcast

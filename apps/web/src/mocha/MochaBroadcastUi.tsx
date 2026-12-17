@@ -1,0 +1,81 @@
+import { T, useGT } from "gt-react";
+import { memo, type ComponentType } from "react";
+
+import { SettingsRow, SettingsSection } from "../components/settings/settingsLayout";
+import { Kbd } from "../components/ui/kbd";
+import { SharedTooltipTrigger } from "../components/ui/shared-tooltip";
+import { Switch } from "../components/ui/switch";
+import { cn, isMacPlatform } from "../lib/utils";
+import { setMochaBroadcast, useMochaBroadcast, useMochaBroadcastText } from "./mochaBroadcast";
+import { formatKeySpec, useMochaKeybinds } from "./mochaKeybinds";
+import { useMochaLook } from "./mochaLook";
+
+/** Wraps a markdown component so Broadcast mode masks secrets per text without touching it when off. */
+export function withMochaBroadcastText<P extends { readonly text: string }>(
+  Component: ComponentType<P>,
+) {
+  function MochaBroadcastText(props: P) {
+    const text = useMochaBroadcastText(props.text);
+    return <Component {...props} text={text} />;
+  }
+  return memo(MochaBroadcastText);
+}
+
+/** Persistent header pill while Broadcast is on so screen-share masking is never left on by surprise. */
+export function MochaBroadcastPill() {
+  const gt = useGT();
+  const broadcast = useMochaBroadcast();
+  const sim = useMochaLook() === "sim";
+  if (!broadcast) return null;
+
+  return (
+    <SharedTooltipTrigger
+      label={gt`Broadcast mode is on. Click to turn off.`}
+      side="bottom"
+      render={
+        <button
+          type="button"
+          data-mocha-broadcast-pill=""
+          onClick={() => setMochaBroadcast(false)}
+          aria-label={gt`Broadcast mode is on. Click to turn off.`}
+          className={cn(
+            "inline-flex shrink-0 cursor-pointer items-center gap-1.5 font-mono text-2xs leading-3.75 font-medium tracking-wider uppercase whitespace-nowrap outline-none transition-opacity duration-150 hover:opacity-85 focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring [-webkit-app-region:no-drag]",
+            sim
+              ? "rounded-xs bg-destructive px-1.5 py-0.5 text-primary-foreground"
+              : "rounded-full bg-destructive px-2 py-0.5 text-white",
+          )}
+        />
+      }
+    >
+      <i aria-hidden className={cn("size-1.5 bg-current", sim ? "rounded-none" : "rounded-full")} />
+      <T>BROADCAST</T>
+    </SharedTooltipTrigger>
+  );
+}
+
+/** Settings section for toggling Broadcast mode with its keybind hint and v1 coverage note. */
+export function MochaBroadcastSettings() {
+  const gt = useGT();
+  const broadcast = useMochaBroadcast();
+  const bindings = useMochaKeybinds();
+  const isMac = typeof navigator !== "undefined" && isMacPlatform(navigator.platform);
+
+  return (
+    <SettingsSection id="mocha-broadcast" title={gt`Mocha`}>
+      <SettingsRow
+        title={gt`Broadcast mode`}
+        description={gt`Masks emails, IP addresses, API keys, and home paths in chat messages, and blurs mail, machine names, and quota or billing numbers. Terminal output and diffs are not covered.`}
+        control={
+          <div className="flex items-center gap-2.5">
+            <Kbd variant="outline">{formatKeySpec(bindings.toggleBroadcast, isMac)}</Kbd>
+            <Switch
+              checked={broadcast}
+              onCheckedChange={(checked) => setMochaBroadcast(Boolean(checked))}
+              aria-label={gt`Broadcast mode`}
+            />
+          </div>
+        }
+      />
+    </SettingsSection>
+  );
+}

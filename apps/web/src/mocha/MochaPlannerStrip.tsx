@@ -89,7 +89,9 @@ function PlannerCell({ day, today }: { readonly day: PlannerDay; readonly today:
               lines.map((line) => (
                 <span key={line.id} className="flex gap-(--mocha-space-row)">
                   <span className="shrink-0 tabular-nums text-muted-foreground">{line.time}</span>
-                  <span className="min-w-0">{line.text}</span>
+                  <span data-mocha-sensitive="" className="min-w-0">
+                    {line.text}
+                  </span>
                 </span>
               ))
             )}

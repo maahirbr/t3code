@@ -1,6 +1,14 @@
 import { useNavigate } from "@tanstack/react-router";
 import { msg, useMessages } from "gt-react";
-import { HouseIcon, KeyboardIcon, NotebookPenIcon, PinIcon, PinOffIcon } from "lucide-react";
+import {
+  EyeIcon,
+  EyeOffIcon,
+  HouseIcon,
+  KeyboardIcon,
+  NotebookPenIcon,
+  PinIcon,
+  PinOffIcon,
+} from "lucide-react";
 
 import { ITEM_ICON_CLASS, type CommandPaletteActionItem } from "../components/CommandPalette.logic";
 import {
@@ -11,6 +19,7 @@ import {
   useMochaHubRoot,
 } from "../components/skillCandidates/skillCandidates.logic";
 import { useProjects } from "../state/entities";
+import { toggleMochaBroadcast, useMochaBroadcast } from "./mochaBroadcast";
 import { openMochaKeybinds } from "./mochaKeybinds";
 
 /** Jump to Mocha Home, straight into its vault quick capture, or open Mocha keybinds. */
@@ -19,6 +28,7 @@ export function useMochaHomePaletteItems(): Array<CommandPaletteActionItem> {
   const navigate = useNavigate();
   const projects = useProjects();
   const pinnedHub = useMochaHubRoot();
+  const broadcast = useMochaBroadcast();
 
   const hubActions: Array<CommandPaletteActionItem> = projects
     .filter(
@@ -85,6 +95,38 @@ export function useMochaHomePaletteItems(): Array<CommandPaletteActionItem> {
       icon: <KeyboardIcon className={ITEM_ICON_CLASS} />,
       run: async () => {
         openMochaKeybinds();
+      },
+    },
+    {
+      kind: "action",
+      value: "action:mocha-broadcast",
+      searchTerms: [
+        "broadcast",
+        "privacy",
+        "redact",
+        "blur",
+        "hide",
+        "screen share",
+        "screenshot",
+        "sensitive",
+        "mocha",
+      ],
+      title: broadcast
+        ? resolve(msg("Turn off Broadcast mode"))
+        : resolve(msg("Turn on Broadcast mode")),
+      description: resolve(
+        msg(
+          "Masks emails, IPs, keys, and paths; blurs mail, hosts, and quota. Terminal output and diffs are not covered.",
+        ),
+      ),
+      descriptionBelow: true,
+      icon: broadcast ? (
+        <EyeIcon className={ITEM_ICON_CLASS} />
+      ) : (
+        <EyeOffIcon className={ITEM_ICON_CLASS} />
+      ),
+      run: async () => {
+        toggleMochaBroadcast();
       },
     },
     ...hubActions,

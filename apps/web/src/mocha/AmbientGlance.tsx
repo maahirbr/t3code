@@ -251,7 +251,7 @@ export function AmbientGlance() {
               {snapshot.mail.length > 0 ? (
                 <Section label={<T>[ Mail ]</T>}>
                   {snapshot.mail.map((mail) => (
-                    <div key={mail.id} className="grid min-w-0">
+                    <div key={mail.id} data-mocha-sensitive="" className="grid min-w-0">
                       <FeedLink url={mail.url} className="text-xs text-foreground">
                         {mail.subject}
                       </FeedLink>
@@ -275,7 +275,10 @@ export function AmbientGlance() {
                       <span className="w-11 shrink-0 font-mono text-2xs leading-3.75 tabular-nums text-muted-foreground">
                         {formatGlanceTime(event.startsAt)}
                       </span>
-                      <span className="min-w-0 flex-1 truncate text-xs text-foreground">
+                      <span
+                        data-mocha-sensitive=""
+                        className="min-w-0 flex-1 truncate text-xs text-foreground"
+                      >
                         {event.title}
                       </span>
                       {event.joinUrl ? (

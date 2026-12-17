@@ -23599,5 +23599,15 @@
   "b67dfd6af7548dc9": "Angeheftet",
   "fcd18ba31337476d": "Notizen",
   "db046871e24073f1": "Heute",
-  "9a8936901e32e81d": "Vault"
+  "9a8936901e32e81d": "Vault",
+  "444d99c2f9b667ce": "Übertragungsmodus ist aktiv. Zum Ausschalten klicken.",
+  "4db899dd3f73bc84": "Mocha",
+  "f36f71e0425ba2db": "Mocha",
+  "a81738c75c1f0847": "Übertragungsmodus",
+  "6ce52e1c13af787a": "Maskiert E-Mails, IP-Adressen, API-Schlüssel und Home-Pfade in Chat-Nachrichten und macht E-Mails, Maschinennamen sowie Kontingent- und Abrechnungszahlen unkenntlich. Terminalausgaben und Diffs werden nicht abgedeckt.",
+  "4c2f24babd6315e1": "SENDUNG",
+  "ff0ae71e3c6e0b51": "Übertragungsmodus umschalten",
+  "74fb963dfb47fc97": "Übertragungsmodus ausschalten",
+  "0940915a5082f799": "Übertragungsmodus einschalten",
+  "59b86622edacd1ed": "Maskiert E-Mails, IPs, Schlüssel und Pfade; macht E-Mails, Hosts und Kontingente unkenntlich. Terminalausgaben und Diffs sind nicht abgedeckt."
 }

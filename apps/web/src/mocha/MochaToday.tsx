@@ -33,6 +33,7 @@ function EventRow(props: {
           .join(" · ")}
       </span>
       <span
+        data-mocha-sensitive=""
         className={cn(
           "min-w-0 flex-1 truncate",
           props.past ? "text-muted-foreground" : "text-foreground",
@@ -61,6 +62,7 @@ function MoneyLine({ now }: { readonly now: number }) {
   return (
     <Link
       to="/usage"
+      data-mocha-sensitive=""
       className={cn(
         MOCHA_MONO_LABEL,
         "justify-self-start rounded-sm outline-none transition-colors duration-200 hover:text-foreground focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring",

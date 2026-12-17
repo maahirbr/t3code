@@ -75,7 +75,11 @@ function ForecastSummary({
   readonly gap: string;
 }) {
   const gt = useGT();
-  return <span>{gt`${{ name }} runs out ~${{ time }}, ${{ gap }} before reset`}</span>;
+  return (
+    <span data-mocha-sensitive="">
+      {gt`${{ name }} runs out ~${{ time }}, ${{ gap }} before reset`}
+    </span>
+  );
 }
 
 export function QuotaMeter() {
@@ -118,10 +122,15 @@ export function QuotaMeter() {
                   className={`grid grid-cols-[minmax(0,1fr)_2.5rem_6.25rem] items-baseline gap-x-(--mocha-space-row) whitespace-nowrap ${MONO_LABEL}`}
                 >
                   <span className="truncate">{name}</span>
-                  <span className={lane.exhausted ? "text-right text-destructive" : "text-right"}>
+                  <span
+                    data-mocha-sensitive=""
+                    className={lane.exhausted ? "text-right text-destructive" : "text-right"}
+                  >
                     {lane.exhausted ? gt`out` : `${lane.usedPercent}%`}
                   </span>
-                  <span className="text-right">{lane.resetLabel ?? "-"}</span>
+                  <span data-mocha-sensitive="" className="text-right">
+                    {lane.resetLabel ?? "-"}
+                  </span>
                 </div>
                 <QuotaLaneBar
                   color={lane.color}
@@ -188,6 +197,7 @@ export function QuotaMeter() {
                       />
                     </div>
                     <span
+                      data-mocha-sensitive=""
                       className={
                         row.exhausted
                           ? "whitespace-nowrap text-right font-mono text-2xs leading-3.75 tabular-nums text-destructive"
@@ -196,11 +206,17 @@ export function QuotaMeter() {
                     >
                       {row.exhausted ? gt`out` : `${row.usedPercent}%`}
                     </span>
-                    <span className="whitespace-nowrap text-right font-mono text-2xs leading-3.75 tabular-nums text-muted-foreground">
+                    <span
+                      data-mocha-sensitive=""
+                      className="whitespace-nowrap text-right font-mono text-2xs leading-3.75 tabular-nums text-muted-foreground"
+                    >
                       {row.resetLabel ?? "-"}
                     </span>
                     {row.exhaustsAt !== null ? (
-                      <span className="col-span-3 col-start-3 whitespace-nowrap text-right font-mono text-2xs leading-3.75 tabular-nums text-destructive">
+                      <span
+                        data-mocha-sensitive=""
+                        className="col-span-3 col-start-3 whitespace-nowrap text-right font-mono text-2xs leading-3.75 tabular-nums text-destructive"
+                      >
                         {`→ 100% ${formatForecastTime(row.exhaustsAt, now)}`}
                       </span>
                     ) : null}

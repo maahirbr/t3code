@@ -34,6 +34,7 @@ import {
   useMochaKeybindsOpen,
   type MochaKeybindId,
 } from "./mochaKeybinds";
+import { toggleMochaBroadcast } from "./mochaBroadcast";
 import { toggleMochaLook } from "./mochaLook";
 import { MochaSectionLabel } from "./MochaSectionLabel";
 
@@ -41,6 +42,7 @@ const ACTION_LABELS = {
   openHome: msg("Open Mocha Home"),
   quickCapture: msg("Quick capture to Obsidian Inbox"),
   toggleLook: msg("Switch Mocha / T3 look"),
+  toggleBroadcast: msg("Toggle Broadcast mode"),
   openKeybinds: msg("Open Mocha keybinds"),
   launch: msg("Focus Quick Launch"),
   capture: msg("Focus Obsidian Capture"),
@@ -272,6 +274,9 @@ export function MochaKeybindsHost() {
     } else if (matchesKeySpec(event, bindings.toggleLook, isMac)) {
       event.preventDefault();
       toggleMochaLook();
+    } else if (matchesKeySpec(event, bindings.toggleBroadcast, isMac)) {
+      event.preventDefault();
+      toggleMochaBroadcast();
     } else if (matchesKeySpec(event, bindings.openKeybinds, isMac)) {
       event.preventDefault();
       openMochaKeybinds();

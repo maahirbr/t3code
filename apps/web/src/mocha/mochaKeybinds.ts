@@ -11,6 +11,7 @@ export const MOCHA_KEYBIND_DEFAULTS = {
   openHome: "mod+alt+h",
   quickCapture: "mod+alt+c",
   toggleLook: "mod+alt+l",
+  toggleBroadcast: "mod+alt+shift+b",
   openKeybinds: "mod+alt+k",
   launch: "n",
   capture: "/",
@@ -31,6 +32,7 @@ export const MOCHA_GLOBAL_KEYBINDS = [
   "openHome",
   "quickCapture",
   "toggleLook",
+  "toggleBroadcast",
   "openKeybinds",
 ] as const satisfies ReadonlyArray<MochaKeybindId>;
 

@@ -1043,3 +1043,18 @@ html.dark[data-mocha-look="t3"]
   overflow-wrap: anywhere;
   line-height: 1.35;
 }
+
+/* mocha-layer: broadcast
+   Blur marked sensitive slots and Fleet host/usage readouts while Broadcast mode is on. */
+html[data-mocha-broadcast] [data-mocha-sensitive],
+html[data-mocha-broadcast] #t3-fleet .hub strong,
+html[data-mocha-broadcast] #t3-fleet .host-title strong,
+html[data-mocha-broadcast] #t3-fleet .host-detail small,
+html[data-mocha-broadcast] #t3-fleet .usage-total strong,
+html[data-mocha-broadcast] #t3-fleet .usage-row > b,
+html[data-mocha-broadcast] #t3-fleet .usage-row > span:last-child,
+html[data-mocha-broadcast] #t3-fleet .week-row > span,
+html[data-mocha-broadcast] #t3-fleet .week-row strong {
+  filter: blur(6px);
+  user-select: none;
+}

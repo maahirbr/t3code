@@ -388,7 +388,12 @@ function SidebarThreadTooltip({
               kind={environmentMachine}
               className="size-3 shrink-0 stroke-muted-foreground"
             />
-            <div className="min-w-0 truncate text-foreground/75">{environmentLabel}</div>
+            <div
+              data-mocha-sensitive="" // mocha-layer: broadcast
+              className="min-w-0 truncate text-foreground/75"
+            >
+              {environmentLabel}
+            </div>
           </div>
         ) : null}
         {thread.branch ? (
@@ -1591,7 +1596,12 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
             )}
           >
             {environmentIcon}
-            <span className="min-w-0 truncate">{props.environmentLabel}</span>
+            <span
+              data-mocha-sensitive="" // mocha-layer: broadcast
+              className="min-w-0 truncate"
+            >
+              {props.environmentLabel}
+            </span>
           </span>
         );
       case "branch":

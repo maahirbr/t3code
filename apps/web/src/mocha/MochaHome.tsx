@@ -22,6 +22,7 @@ import { environmentPresentations } from "../state/presentation";
 import { MacJobsPanel } from "./MacJobsPanel";
 import { MochaActivity } from "./MochaActivity";
 import { MochaAppDeck } from "./MochaAppDeck";
+import { MochaBroadcastPill } from "./MochaBroadcastUi";
 import {
   deriveNeedsYou,
   deriveReadyToReview,
@@ -385,6 +386,7 @@ function ResetReadouts({ now }: { readonly now: number }) {
       {readouts.map((readout) => (
         <span
           key={readout.name}
+          data-mocha-sensitive=""
           className={cn(
             "flex items-center gap-(--mocha-space-row)",
             readout.exhausted && "text-destructive",
@@ -524,6 +526,7 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
           <h1 className={sim ? cn(MOCHA_MONO_LABEL, "text-foreground") : "text-sm font-medium"}>
             {sim ? gt`[ Mocha // Home ]` : <T>Mocha Home</T>}
           </h1>
+          <MochaBroadcastPill />
           <div
             className={cn(
               MOCHA_MONO_LABEL,
