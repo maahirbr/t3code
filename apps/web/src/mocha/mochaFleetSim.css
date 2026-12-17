@@ -649,6 +649,10 @@ html[data-mocha-look="sim"] #t3-fleet .load-meter b {
   color: var(--fg);
   font-family: var(--sim-mono);
 }
+#t3-fleet .load-meter.missing b {
+  min-width: 3ch;
+  text-align: center;
+}
 html[data-mocha-look="sim"] #t3-fleet :is(.load-meter .track, .week-track, .distribution) {
   background: var(--line);
 }
