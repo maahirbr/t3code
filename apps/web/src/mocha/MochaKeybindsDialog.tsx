@@ -157,9 +157,9 @@ function KeybindsContent() {
     return (
       <li key={id} className={ROW}>
         <span className="flex min-w-0 flex-col">
-          <span className="truncate text-sm">{label}</span>
+          <span className="text-sm whitespace-normal">{label}</span>
           {clash === null ? null : (
-            <span className="truncate text-xs text-destructive">{clash}</span>
+            <span className="text-xs whitespace-normal text-destructive">{clash}</span>
           )}
         </span>
         <Button
@@ -210,13 +210,13 @@ function KeybindsContent() {
             <MochaSectionLabel>
               <T>Global</T>
             </MochaSectionLabel>
-            <ul className="flex flex-col gap-(--mocha-space-mark)">
+            <ul className="flex flex-col gap-(--mocha-space-row)">
               {MOCHA_GLOBAL_KEYBINDS.map(row)}
             </ul>
           </section>
           <section className="flex flex-col gap-(--mocha-space-row)">
             <MochaSectionLabel>{gt`Home`}</MochaSectionLabel>
-            <ul className="flex flex-col gap-(--mocha-space-mark)">
+            <ul className="flex flex-col gap-(--mocha-space-row)">
               {MOCHA_HOME_KEYBINDS.map(row)}
             </ul>
           </section>
