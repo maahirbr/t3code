@@ -130,7 +130,11 @@ export interface QuickLaunchHandle {
 }
 
 /** One line above the Home grid: project, model, prompt, Enter. Starts the thread and opens it. */
-export function MochaQuickLaunch(props: {
+export function MochaQuickLaunch({
+  ref,
+  inputRef,
+  now,
+}: {
   readonly ref?: Ref<QuickLaunchHandle>;
   readonly inputRef: RefObject<HTMLTextAreaElement | null>;
   readonly now: number;
@@ -143,7 +147,7 @@ export function MochaQuickLaunch(props: {
   const threadShells = useQuietThreadShells();
   const configs = useAtomValue(environmentServerConfigsAtom);
   const presentations = useAtomValue(environmentPresentations.presentationsWithProvidersAtom);
-  const readouts = deriveResetReadouts(deriveQuotaMeterSnapshot(presentations, props.now).lanes);
+  const readouts = deriveResetReadouts(deriveQuotaMeterSnapshot(presentations, now).lanes);
   const [storedProjectKey, setStoredProjectKey] = useLocalStorage(
     LAUNCH_PROJECT_STORAGE_KEY,
     null,
@@ -307,7 +311,7 @@ export function MochaQuickLaunch(props: {
           menuLabel: `${entry.displayName} · ${shortName}`,
           badge,
           isLegacy: model.isLegacy === true,
-          limits: launchLimits(entry.snapshot, model.slug, props.now),
+          limits: launchLimits(entry.snapshot, model.slug, now),
         };
       }),
     );
@@ -328,21 +332,21 @@ export function MochaQuickLaunch(props: {
   // Older servers reject one-time schedules.
   const resetAt =
     selected !== null && config?.environment.capabilities.oneTimeSchedules === true
-      ? launchResetAt(selected.limits, props.now)
+      ? launchResetAt(selected.limits, now)
       : null;
-  const resetLabel = formatQuotaReset(resetAt, props.now);
-  const warning = selected === null ? null : launchWarning(selected.limits, props.now);
+  const resetLabel = formatQuotaReset(resetAt, now);
+  const warning = selected === null ? null : launchWarning(selected.limits, now);
   const cheaper =
-    selected === null || warning === null ? null : pickCheaperModel(selected, options, props.now);
+    selected === null || warning === null ? null : pickCheaperModel(selected, options, now);
   const warningText = (() => {
     if (warning === null) return null;
     const { name: limit, usedPercent: percent, exhaustsAt } = warning;
-    const time = formatQuotaReset(warning.resetsAt, props.now);
+    const time = formatQuotaReset(warning.resetsAt, now);
     if (time === null) return gt`${{ limit }} ${{ percent }}% used`;
     if (percent >= WARN_USED_PERCENT || exhaustsAt === null) {
       return gt`${{ limit }} ${{ percent }}% · resets ${{ time }}`;
     }
-    const out = formatForecastTime(exhaustsAt, props.now);
+    const out = formatForecastTime(exhaustsAt, now);
     return gt`${{ limit }} ${{ percent }}% · runs out ~${{ out }} · resets ${{ time }}`;
   })();
 
@@ -470,7 +474,7 @@ export function MochaQuickLaunch(props: {
     });
     // The prompt takes focus only once it is enabled again.
     flushSync(() => setLaunching(false));
-    props.inputRef.current?.focus();
+    inputRef.current?.focus();
     if (result._tag === "Failure") {
       if (!isAtomCommandInterrupted(result)) {
         const failure = squashAtomCommandFailure(result);
@@ -484,7 +488,7 @@ export function MochaQuickLaunch(props: {
 
   /** Cancelling gives the launch back, unless a new prompt is already being written. */
   const restoreCancelled = (environmentId: EnvironmentId, task: QueuedLaunch) => {
-    props.inputRef.current?.focus();
+    inputRef.current?.focus();
     if (prompt.trim() !== "") return;
     setPrompt(task.prompt);
     setStoredProjectKey(scopedProjectKey({ environmentId, projectId: task.projectId }));
@@ -498,19 +502,19 @@ export function MochaQuickLaunch(props: {
   };
 
   const chatEntry = pinnedEntries[0] ?? scratchEntry;
-  useImperativeHandle(props.ref, () => ({
+  useImperativeHandle(ref, () => ({
     draftForChat: (text) => {
       if (chatEntry !== null && !isChatSelected) selectProject(chatEntry.key);
       setPrompt((current) => (current.trim() === "" ? text : `${current.trimEnd()}\n${text}`));
       setError(null);
-      props.inputRef.current?.focus();
+      inputRef.current?.focus();
     },
   }));
 
   const switchModel = (key: string) => {
     setPickedModel(key);
     // The pressed button can leave with the warning.
-    props.inputRef.current?.focus();
+    inputRef.current?.focus();
   };
 
   return (
@@ -655,7 +659,7 @@ export function MochaQuickLaunch(props: {
         ) : null}
         <span aria-hidden className="h-4 w-px shrink-0 bg-border" />
         <textarea
-          ref={props.inputRef}
+          ref={inputRef}
           value={prompt}
           rows={1}
           disabled={launching}
@@ -820,7 +824,7 @@ export function MochaQuickLaunch(props: {
         <MochaQueuedLaunches
           key={project.environmentId}
           environmentId={project.environmentId}
-          now={props.now}
+          now={now}
           canOperate={canOperate}
           onCancelled={(task) => restoreCancelled(project.environmentId, task)}
           onError={setError}

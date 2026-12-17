@@ -44,7 +44,10 @@ function withKeys<V>(values: ReadonlyArray<V>, base: (value: V) => string) {
 type CaptureState = "idle" | "saving" | "captured" | "failed";
 
 /** Obsidian quick capture into Quick Log, plus a peek at today's note and the inbox. */
-export function VaultInboxPanel(props: {
+export function VaultInboxPanel({
+  inputRef,
+  now,
+}: {
   readonly inputRef: Ref<HTMLInputElement>;
   /** Epoch ms from Home's minute tick. */
   readonly now: number;
@@ -61,7 +64,7 @@ export function VaultInboxPanel(props: {
   const writeFile = useAtomCommand(projectEnvironment.writeFile, { reportFailure: false });
 
   // Follows Home's minute tick, so the note turns over at local midnight.
-  const todayPath = dailyNotePath(new Date(props.now));
+  const todayPath = dailyNotePath(new Date(now));
   const readAtom = (relativePath: string) =>
     project && canRead
       ? projectEnvironment.readFile({
@@ -183,7 +186,7 @@ export function VaultInboxPanel(props: {
         }}
       >
         <input
-          ref={props.inputRef}
+          ref={inputRef}
           value={draft}
           disabled={!canWrite || unreadable}
           onChange={(event) => {

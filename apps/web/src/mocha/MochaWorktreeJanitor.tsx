@@ -493,7 +493,8 @@ function JanitorContent(props: { readonly onRemovingChange: (removing: boolean) 
     const nextRows = new Map(rows.map((row) => [row.key, row]));
     const errors = new Map<string, string>();
     let removed = 0;
-    try {
+    // React Compiler cannot lower try/finally, so the cleanup rides the promise instead.
+    const removeEach = async () => {
       for (const row of selectedRows) {
         if (row.reduced !== null) {
           const worktree = row.reduced;
@@ -589,14 +590,15 @@ function JanitorContent(props: { readonly onRemovingChange: (removing: boolean) 
           errors.set(row.key, failureReason(result));
         }
       }
-    } finally {
+    };
+    await removeEach().finally(() => {
       setRows(sortJanitorRows([...nextRows.values()]));
       setSelected(new Set());
       setRowErrors(errors);
       setRemovedCount(removed);
       setPhase("list");
       props.onRemovingChange(false);
-    }
+    });
   };
 
   const removable = rows.filter((row) => row.keepReasons.length === 0);

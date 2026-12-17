@@ -76,13 +76,14 @@ function PlanLayer(props: {
 export function SimFloorPlan({
   plan: planOrLayout,
   ground = "var(--background)",
-  line = `color-mix(in srgb, #fff 7.5%, ${ground})`,
+  line: lineColor,
 }: {
   /** A function lays the plan out for the measured box, so it can follow the content's edges. */
   readonly plan: SimFloorPlanSpec | ((w: number, h: number) => SimFloorPlanSpec);
   readonly ground?: string;
   readonly line?: string;
 }) {
+  const line = lineColor ?? `color-mix(in srgb, #fff 7.5%, ${ground})`;
   const look = useMochaLook();
   const hostRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
