@@ -266,16 +266,18 @@ export function MochaQuickLaunch(props: {
   const currentJev =
     jevEnabled && jevAnswer !== null && jevAnswer.key === jevKey ? jevAnswer : null;
   const localRoute = routeFromScores(scored);
+  // A hand pick holds only while the draft still matches that thread; a replaced draft drops it.
+  const matchingThreads = scored.filter((entry) => entry.score > 0).map((entry) => entry.thread);
   const { target, offered, byJev } = resolveChatTarget(
     mergeJevRoute(localRoute, currentJev?.answer ?? null, jevThreads),
     chosen,
-    chatThreads,
+    matchingThreads,
   );
   // What the row showed before Jev answered, for an Enter pressed as it changed.
   const beforeJev = resolveChatTarget(
     mergeJevRoute(localRoute, null, jevThreads),
     chosen,
-    chatThreads,
+    matchingThreads,
   );
   const routeTitle = useMochaBroadcastText(target?.title ?? "");
   const offeredTitle = useMochaBroadcastText(offered?.title ?? "");
@@ -659,6 +661,7 @@ export function MochaQuickLaunch(props: {
           disabled={launching}
           onChange={(event) => {
             setPrompt(event.currentTarget.value);
+            if (event.currentTarget.value.trim() === "") setChosen(null);
             setError(null);
           }}
           onKeyDown={(event) => {
@@ -806,7 +809,7 @@ export function MochaQuickLaunch(props: {
           </button>
         </div>
       ) : null}
-      {askJev && project !== null ? (
+      {askJev && currentJev === null && project !== null ? (
         <MochaJevRouteProbe
           prompt={prompt}
           candidates={jevThreads}
