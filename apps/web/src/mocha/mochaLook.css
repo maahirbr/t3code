@@ -219,10 +219,6 @@ html.dark[data-mocha-look="mocha"] [data-right-panel-tabbar] {
   border-bottom: 1px solid rgb(255 255 255 / 9%);
 }
 
-html.dark[data-mocha-look="mocha"] [data-right-panel-surface-content] {
-  border-inline-start: 1px solid rgb(255 255 255 / 9%);
-}
-
 /* A faint 28px machined grid under the chat; message and code surfaces stay opaque above it. */
 html.dark[data-mocha-look="mocha"] [data-chat-canvas] {
   background-color: #151515;
@@ -1055,6 +1051,244 @@ html[data-mocha-look="t3"]
 html.dark[data-mocha-look="t3"]
   [data-slot="context-chip"][data-chip-shape="inline"][data-state="unresolved"] {
   --mocha-chip-accent: #b8b8b8;
+}
+
+/* mocha-layer: tool-panes
+   Browser, terminal, diff, files, pull requests and subagents share one chrome: a 40px bar on a
+   hairline, 4px corners, mono for addresses and counts, and `[ LABEL ]` over each group. */
+html[data-mocha-look="mocha"] [data-surface-subheader] {
+  height: 40px;
+  min-height: 40px;
+  margin-bottom: 0;
+  padding-inline: var(--mocha-space-body);
+  border-bottom: 1px solid var(--border);
+}
+
+/* Faded secondary text drops under 4.5:1 on these grounds, so it stays at the plain muted tone. */
+html[data-mocha-look="mocha"]
+  :is([data-right-panel-surface-content], [data-thread-terminal-drawer])
+  :is([class^="text-muted-foreground/"], [class*=" text-muted-foreground/"]):not(
+    :hover,
+    [data-popup-open],
+    [data-chat-canvas] *
+  ) {
+  color: var(--muted-foreground);
+}
+
+html[data-mocha-look="mocha"]
+  :is(
+    [data-preview-view] h2,
+    [data-surface-launcher-keys] h3,
+    [data-right-panel-surface-content] h2.text-xs.font-medium.text-muted-foreground
+  ) {
+  color: var(--muted-foreground);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 15px;
+  letter-spacing: 0.06em;
+  text-align: start;
+  text-transform: uppercase;
+}
+
+html[data-mocha-look="mocha"]
+  :is(
+    [data-preview-view] h2,
+    [data-surface-launcher-keys] h3,
+    [data-right-panel-surface-content] h2.text-xs.font-medium.text-muted-foreground
+  )::before {
+  content: "[ " / "";
+}
+
+html[data-mocha-look="mocha"]
+  :is(
+    [data-preview-view] h2,
+    [data-surface-launcher-keys] h3,
+    [data-right-panel-surface-content] h2.text-xs.font-medium.text-muted-foreground
+  )::after {
+  content: " ]" / "";
+}
+
+html[data-mocha-look="mocha"] [data-surface-launcher-keys] h3 {
+  padding-inline: 10px;
+}
+
+/* Browser: the address is the one filled field in the bar. */
+html[data-mocha-look="mocha"] [data-surface-subheader] [data-slot="input-group"] {
+  border-radius: 4px;
+  background-color: var(--card);
+}
+
+html[data-mocha-look="mocha"]
+  [data-surface-subheader]
+  [data-slot="input-group"]:has(input:focus-visible) {
+  box-shadow: inset 0 0 0 1px var(--mocha-line-strong);
+}
+
+html[data-mocha-look="mocha"] [data-surface-subheader] [data-slot="input-group"] input {
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+html[data-mocha-look="mocha"]
+  [data-surface-subheader]
+  [data-slot="input-group"]
+  input::placeholder {
+  color: var(--muted-foreground);
+}
+
+html[data-mocha-look="mocha"] .preview-loading-progress {
+  height: 1px;
+  border-radius: 0;
+  box-shadow: none !important;
+}
+
+html[data-mocha-look="mocha"] [data-server-browser-surface] > :first-child {
+  padding: var(--mocha-space-row) var(--mocha-space-body);
+}
+
+html[data-mocha-look="mocha"] [data-browser-device-toolbar] {
+  background-color: var(--background);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* The control strip floats over the start of this list, so the list starts below it. */
+html[data-mocha-look="mocha"] [data-preview-view] .scrollbar-gutter-both:has(h2) {
+  padding-block: 64px var(--mocha-space-section);
+}
+
+html[data-mocha-look="mocha"] [data-preview-view] div:has(> h2) > svg {
+  display: none;
+}
+
+html[data-mocha-look="mocha"] [data-preview-view] div:has(> h2) + .rounded-xl {
+  border-color: var(--border);
+  border-radius: 4px;
+}
+
+html[data-mocha-look="mocha"]
+  [data-preview-view]
+  div:has(> h2)
+  + .rounded-xl
+  .text-xs.text-muted-foreground {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-mocha-look="mocha"] [data-preview-view] .rounded-xl + p {
+  padding-inline: 0;
+}
+
+html[data-mocha-look="mocha"] [data-preview-view] [data-slot="empty-media"] > [aria-hidden] {
+  display: none;
+}
+
+html[data-mocha-look="mocha"] [data-preview-view] [data-slot="empty-title"] {
+  font-size: 15px;
+  line-height: 20px;
+}
+
+/* Page errors keep their words and actions; the display-size heading and icon step down. */
+html[data-mocha-look="mocha"] [data-preview-view] h1 {
+  margin-bottom: var(--mocha-space-row);
+  font-size: 18px;
+  line-height: 24px;
+}
+
+html[data-mocha-look="mocha"] [data-preview-view] div:has(> h1) > svg {
+  width: 28px;
+  height: 28px;
+  margin-bottom: var(--mocha-space-plate);
+}
+
+html[data-mocha-look="mocha"] [data-preview-view] div:has(> h1) > .rounded-lg {
+  border-radius: 4px;
+  background-color: var(--card);
+}
+
+html[data-mocha-look="mocha"] [data-preview-view] div:has(> h1) > .uppercase {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+
+/* Terminal: air around the grid. The padding sits outside the canvas, so cells still measure true. */
+html[data-mocha-look="mocha"]
+  [data-thread-terminal-drawer]
+  [data-mocha-broadcast-cover]:not([data-mocha-broadcast-cover="content"]) {
+  padding: var(--mocha-space-row) var(--mocha-space-row) var(--mocha-space-mark)
+    var(--mocha-space-body);
+}
+
+html[data-mocha-look="mocha"] [data-thread-terminal-drawer] {
+  border-color: var(--border);
+}
+
+html[data-mocha-look="mocha"]
+  [data-thread-terminal-drawer]
+  .pointer-events-auto.inline-flex.shadow-xs {
+  border-color: var(--border);
+  border-radius: 4px;
+  background-color: var(--card);
+  box-shadow: none;
+}
+
+html[data-mocha-look="mocha"]
+  [data-thread-terminal-drawer]
+  .pointer-events-auto.inline-flex.shadow-xs
+  > .w-px {
+  display: none;
+}
+
+html[data-mocha-look="mocha"] [data-thread-terminal-drawer] aside {
+  border-width: 0 0 0 1px;
+  border-color: var(--border);
+  background-color: transparent;
+}
+
+html[data-mocha-look="mocha"] [data-thread-terminal-drawer] aside > :first-child {
+  height: 32px;
+  border-color: var(--border);
+}
+
+html[data-mocha-look="mocha"] [data-thread-terminal-drawer] aside > :first-child button {
+  padding-inline: var(--mocha-space-row);
+  border-width: 0;
+}
+
+html[data-mocha-look="mocha"] [data-thread-terminal-drawer] aside .text-2xs {
+  font-family: var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* A group heading is a label here; only the open terminal's own row carries the plate. */
+html[data-mocha-look="mocha"] [data-thread-terminal-drawer] aside .text-2xs:not(:hover) {
+  background-color: transparent;
+  color: var(--muted-foreground);
+}
+
+/* Files: the code sits on the pane's own ground, so a short file has no cut-off plate under it. */
+html.dark[data-mocha-look="mocha"] .file-preview-virtualizer {
+  --code-background: var(--background);
+}
+
+/* Pull request: the crumbs get the same 40px bar as the other panes. */
+html[data-mocha-look="mocha"] [class~="@container/pr-header"] {
+  padding-top: 6px;
+  border-color: var(--border);
+}
+
+html[data-mocha-look="mocha"] [data-right-panel-surface-content] footer.text-2xs {
+  padding: var(--mocha-space-row) var(--mocha-space-body);
+  border-color: var(--border);
+  font-family: var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
 }
 
 /* mocha-layer: git-card
