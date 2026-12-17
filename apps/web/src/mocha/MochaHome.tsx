@@ -24,6 +24,7 @@ import { MochaActivity } from "./MochaActivity";
 import { MochaAppDeck } from "./MochaAppDeck";
 import { MochaBroadcastPill, MochaBroadcastText } from "./MochaBroadcastUi";
 import { MochaDiffPeek } from "./MochaDiffPeek";
+import { setMochaFocus, useMochaFocus } from "./mochaFocus";
 import { MochaGoneQuiet } from "./MochaGoneQuiet";
 import {
   deriveNeedsYou,
@@ -48,13 +49,13 @@ import {
   openMochaKeybinds,
   useMochaKeybinds,
 } from "./mochaKeybinds";
-import { MochaSectionsMenu, useHomeSections } from "./MochaHomeSections";
+import { type HomeSection, MochaSectionsMenu, useHomeSections } from "./MochaHomeSections";
 import { MochaLinks } from "./MochaLinks";
 import { setMochaLook, useMochaLook } from "./mochaLook";
 import { MochaMailPeek } from "./MochaMailPeek";
 import { useNeedsYouActions } from "./MochaNeedsYouActions";
 import { MochaPlannerStrip } from "./MochaPlannerStrip";
-import { MochaProjectCards, MochaReleaseBanner, useGithubFeed } from "./MochaProjects";
+import { MochaProjectCards, MochaReleaseBanner, RunLanes, useGithubFeed } from "./MochaProjects";
 import { MochaQuickLaunch, type QuickLaunchHandle } from "./MochaQuickLaunch";
 import { MochaScratch } from "./MochaScratch";
 import {
@@ -409,6 +410,27 @@ function ResetReadouts({ now }: { readonly now: number }) {
   );
 }
 
+/** Header pill while Focus mode trims Home; a click brings the full view back. */
+function MochaFocusPill() {
+  const gt = useGT();
+  const sim = useMochaLook() === "sim";
+  return (
+    <button
+      type="button"
+      data-mocha-focus-pill=""
+      onClick={() => setMochaFocus(false)}
+      aria-label={gt`Focus mode is on. Click to turn off.`}
+      className={cn(
+        "inline-flex shrink-0 cursor-pointer items-center gap-1.5 bg-foreground font-mono text-2xs leading-3.75 font-medium tracking-wider whitespace-nowrap text-background uppercase outline-none transition-opacity duration-150 hover:opacity-85 focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring [-webkit-app-region:no-drag]",
+        sim ? "rounded-xs px-1.5 py-0.5" : "rounded-full px-2 py-0.5",
+      )}
+    >
+      <i aria-hidden className={cn("size-1.5 bg-current", sim ? "rounded-none" : "rounded-full")} />
+      <T>FOCUS</T>
+    </button>
+  );
+}
+
 /** `/mocha`: what needs you first, then what runs, then today's count, with the vault beside it. */
 export function MochaHome({ capture }: { readonly capture: boolean }) {
   const gt = useGT();
@@ -421,7 +443,10 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
   const threads = useMochaHomeThreads();
   const [sort, setSort] = useLocalStorage(NEEDS_YOU_SORT_STORAGE_KEY, "urgent", NeedsYouSortSchema);
   const sections = useHomeSections();
-  const { shows } = sections;
+  const focus = useMochaFocus();
+  // Focus mode mounts Needs you and Running alone, whatever Sections says.
+  const shows = (section: HomeSection) =>
+    focus ? section === "needs-you" : sections.shows(section);
   const needsYou = shows("needs-you") ? deriveNeedsYou(threads, now, sort) : [];
   const readyToReview = deriveReadyToReview(threads, now);
   const { settleThread } = useThreadActions();
@@ -440,6 +465,7 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
       return;
     }
     // Asking for the capture field brings a hidden Vault back; focus waits for it to mount.
+    setMochaFocus(false);
     sections.setShown("vault", true);
     requestAnimationFrame(() => captureRef.current?.focus());
   };
@@ -482,7 +508,8 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
     }
     if (is(keybinds.launch)) {
       event.preventDefault();
-      launchRef.current?.focus();
+      setMochaFocus(false);
+      requestAnimationFrame(() => launchRef.current?.focus());
       return;
     }
     const count = needsYou.length;
@@ -532,6 +559,7 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
             {sim ? gt`[ Mocha // Home ]` : <T>Mocha Home</T>}
           </h1>
           <MochaBroadcastPill />
+          {focus ? <MochaFocusPill /> : null}
           <div
             className={cn(
               MOCHA_MONO_LABEL,
@@ -579,11 +607,18 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
         <div className="scrollbar-gutter-both min-h-0 flex-1 overflow-y-auto">
           <div className="relative isolate min-h-full">
             <SimFloorPlan plan={homePlan} />
-            <div className="mx-auto grid max-w-6xl grid-cols-1 gap-(--mocha-space-section) px-6 pt-6 pb-12 xl:grid-cols-[minmax(0,1fr)_340px]">
-              <div className="grid min-w-0 gap-(--mocha-space-body) xl:col-span-2">
-                <MochaReleaseBanner github={github} now={now} />
-                <MochaQuickLaunch ref={quickLaunch} inputRef={launchRef} now={now} />
-              </div>
+            <div
+              className={cn(
+                "mx-auto grid max-w-6xl grid-cols-1 gap-(--mocha-space-section) px-6 pt-6 pb-12",
+                !focus && "xl:grid-cols-[minmax(0,1fr)_340px]",
+              )}
+            >
+              {focus ? null : (
+                <div className="grid min-w-0 gap-(--mocha-space-body) xl:col-span-2">
+                  <MochaReleaseBanner github={github} now={now} />
+                  <MochaQuickLaunch ref={quickLaunch} inputRef={launchRef} now={now} />
+                </div>
+              )}
               {shows("planner") ? (
                 <div className="min-w-0 xl:col-span-2">
                   <MochaPlannerStrip github={github} now={now} />
@@ -620,6 +655,19 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
                   </section>
                 ) : null}
 
+                {focus ? (
+                  <section aria-labelledby="mocha-running" className={MOCHA_SECTION}>
+                    <MochaSectionLabel id="mocha-running">
+                      {running.length === 0
+                        ? gt`Nothing running`
+                        : gt`Running · ${{ count: running.length }}`}
+                    </MochaSectionLabel>
+                    {running.length > 0 ? (
+                      <RunLanes items={running} onOpen={(thread) => openItem({ thread })} />
+                    ) : null}
+                  </section>
+                ) : null}
+
                 {shows("projects") ? (
                   <MochaProjectCards
                     threads={threads}
@@ -629,7 +677,7 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
                   />
                 ) : null}
 
-                {readyToReview.length > 0 ? (
+                {readyToReview.length > 0 && !focus ? (
                   <section aria-labelledby="mocha-ready" className={MOCHA_SECTION}>
                     <MochaSectionLabel id="mocha-ready">
                       {gt`Ready to review · ${{ count: readyToReview.length }}`}
@@ -659,18 +707,22 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
                 ) : null}
               </div>
 
-              <aside className="grid min-w-0 content-start gap-(--mocha-space-section)">
-                {shows("receipt") ? <MochaWeeklyReceipt github={github} now={now} /> : null}
-                {shows("today") ? <MochaToday now={now} /> : null}
-                <MochaAppDeck />
-                {shows("vault") ? <VaultInboxPanel inputRef={captureRef} now={now} /> : null}
-                {shows("links") ? <MochaLinks /> : null}
-                {shows("scratch") ? (
-                  <MochaScratch onSendToChat={(text) => quickLaunch.current?.draftForChat(text)} />
-                ) : null}
-                {shows("mail") ? <MochaMailPeek /> : null}
-                <MacJobsPanel now={now} />
-              </aside>
+              {focus ? null : (
+                <aside className="grid min-w-0 content-start gap-(--mocha-space-section)">
+                  {shows("receipt") ? <MochaWeeklyReceipt github={github} now={now} /> : null}
+                  {shows("today") ? <MochaToday now={now} /> : null}
+                  <MochaAppDeck />
+                  {shows("vault") ? <VaultInboxPanel inputRef={captureRef} now={now} /> : null}
+                  {shows("links") ? <MochaLinks /> : null}
+                  {shows("scratch") ? (
+                    <MochaScratch
+                      onSendToChat={(text) => quickLaunch.current?.draftForChat(text)}
+                    />
+                  ) : null}
+                  {shows("mail") ? <MochaMailPeek /> : null}
+                  <MacJobsPanel now={now} />
+                </aside>
+              )}
             </div>
           </div>
         </div>

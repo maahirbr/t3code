@@ -23398,5 +23398,13 @@
   "444398220400fc03": ["+ ", ["count"], " till · +", ["additions"], " −", ["deletions"]],
   "d0b5927276750f3c": ["+", ["additions"], " −", ["deletions"]],
   "4d3c877626327ff1": "Inga filändringar i senaste omgången",
-  "e2fb20ffcf133b45": "Ändrade filer"
+  "e2fb20ffcf133b45": "Ändrade filer",
+  "84eb85d53acc39b7": "Fokusläge är på. Klicka för att stänga av.",
+  "fca621ce75cd82ea": "Inget körs",
+  "6719e8754ea6493a": ["Körs · ", ["count"]],
+  "89655d6216729d6d": "FOKUS",
+  "07946f71c2865efe": "Växla fokusläge",
+  "37adc99070ce5abe": "Stäng av fokusläge",
+  "f1699b124caf26b2": "Slå på fokusläge",
+  "70598bf8635b9b30": "Mocha Home visar bara Behöver dig och Körs."
 }

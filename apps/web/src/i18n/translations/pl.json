@@ -25221,5 +25221,13 @@
   "444398220400fc03": ["+ ", ["count"], " więcej · +", ["additions"], " −", ["deletions"]],
   "d0b5927276750f3c": ["+", ["additions"], " −", ["deletions"]],
   "4d3c877626327ff1": "Brak zmian w plikach w ostatniej turze",
-  "e2fb20ffcf133b45": "Zmienione pliki"
+  "e2fb20ffcf133b45": "Zmienione pliki",
+  "84eb85d53acc39b7": "Tryb skupienia jest włączony. Kliknij, aby wyłączyć.",
+  "fca621ce75cd82ea": "Nic nie działa",
+  "6719e8754ea6493a": ["Działa · ", ["count"]],
+  "89655d6216729d6d": "SKUPIENIE",
+  "07946f71c2865efe": "Przełącz tryb skupienia",
+  "37adc99070ce5abe": "Wyłącz tryb skupienia",
+  "f1699b124caf26b2": "Włącz tryb skupienia",
+  "70598bf8635b9b30": "Mocha Home pokazuje tylko Potrzebuje Ciebie i Działa."
 }

@@ -790,3 +790,29 @@ html[data-mocha-broadcast] #t3-fleet .week-row strong {
   filter: blur(6px);
   user-select: none;
 }
+
+/* NEEDS YOU chip after the Fleet title, in both looks: the one rule not gated on Sim.
+   MochaHomeSidebarLink sets the attribute and the translated label while threads wait. */
+html[data-mocha-needs-you] #t3-fleet header > strong::after {
+  content: var(--mocha-needs-you);
+  display: inline-block;
+  margin-left: 10px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  vertical-align: 3px;
+  background: #ffd200;
+  color: #0a0a0a;
+  font:
+    600 10px/14px ui-monospace,
+    "SF Mono",
+    Menlo,
+    monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+html[data-mocha-look="sim"][data-mocha-needs-you] #t3-fleet header > strong::after {
+  border-radius: 2px;
+  background: var(--sim-attention);
+  color: var(--sim-ink);
+  font-family: var(--sim-mono);
+}

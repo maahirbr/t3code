@@ -23261,5 +23261,13 @@
   "444398220400fc03": ["+ ", ["count"], " more · +", ["additions"], " −", ["deletions"]],
   "d0b5927276750f3c": ["+", ["additions"], " −", ["deletions"]],
   "4d3c877626327ff1": "No file changes in the last turn",
-  "e2fb20ffcf133b45": "Changed files"
+  "e2fb20ffcf133b45": "Changed files",
+  "84eb85d53acc39b7": "Focus mode is on. Click to turn off.",
+  "fca621ce75cd82ea": "Nothing running",
+  "6719e8754ea6493a": ["Running · ", ["count"]],
+  "89655d6216729d6d": "FOCUS",
+  "07946f71c2865efe": "Toggle Focus mode",
+  "37adc99070ce5abe": "Turn off Focus mode",
+  "f1699b124caf26b2": "Turn on Focus mode",
+  "70598bf8635b9b30": "Mocha Home shows only Needs you and Running."
 }

@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { T, useGT } from "gt-react";
 import { HouseIcon } from "lucide-react";
+import { useEffect } from "react";
 
 import { cn } from "../lib/utils";
 import { MochaBroadcastPill } from "./MochaBroadcastUi";
@@ -8,10 +9,24 @@ import { countNeedsYou } from "./mochaHome.logic";
 import { MochaKeybindsHost } from "./MochaKeybindsDialog";
 import { useMochaHomeThreads } from "./useMochaHomeThreads";
 
+function applyFleetChip(label: string | null) {
+  const root = document.documentElement;
+  if (label === null) {
+    delete root.dataset.mochaNeedsYou;
+    root.style.removeProperty("--mocha-needs-you");
+  } else {
+    root.dataset.mochaNeedsYou = "";
+    root.style.setProperty("--mocha-needs-you", JSON.stringify(label));
+  }
+}
+
 /** Top sidebar row: Mocha Home, with the live count of threads waiting on you. Also hosts Mocha's keybinds. */
 export function MochaHomeSidebarLink() {
   const gt = useGT();
   const count = countNeedsYou(useMochaHomeThreads());
+  const fleetChip = count > 0 ? gt`Needs you · ${{ count }}` : null;
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Fleet is a separate script on this page; mochaFleetSim.css draws its NEEDS YOU chip from these root properties.
+  useEffect(() => applyFleetChip(fleetChip), [fleetChip]);
   return (
     <>
       <MochaKeybindsHost />

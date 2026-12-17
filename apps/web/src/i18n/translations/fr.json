@@ -23668,5 +23668,13 @@
   "444398220400fc03": ["+ ", ["count"], " de plus · +", ["additions"], " −", ["deletions"]],
   "d0b5927276750f3c": ["+", ["additions"], " −", ["deletions"]],
   "4d3c877626327ff1": "Aucun fichier modifié au dernier tour",
-  "e2fb20ffcf133b45": "Fichiers modifiés"
+  "e2fb20ffcf133b45": "Fichiers modifiés",
+  "84eb85d53acc39b7": "Le mode focus est activé. Cliquez pour le désactiver.",
+  "fca621ce75cd82ea": "Rien en cours",
+  "6719e8754ea6493a": ["En cours · ", ["count"]],
+  "89655d6216729d6d": "FOCUS",
+  "07946f71c2865efe": "Basculer le mode focus",
+  "37adc99070ce5abe": "Désactiver le mode focus",
+  "f1699b124caf26b2": "Activer le mode focus",
+  "70598bf8635b9b30": "Mocha Home n’affiche que Vous attendent et En cours."
 }

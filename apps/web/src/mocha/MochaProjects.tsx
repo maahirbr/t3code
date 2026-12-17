@@ -186,7 +186,7 @@ function WhereWasI({ thread }: { readonly thread: MochaHomeThread }) {
   );
 }
 
-function RunLanes(props: {
+export function RunLanes(props: {
   readonly items: ReadonlyArray<RunningItem>;
   readonly onOpen: (thread: MochaHomeThread) => void;
 }) {

@@ -3,6 +3,7 @@ import { msg, useMessages } from "gt-react";
 import {
   EyeIcon,
   EyeOffIcon,
+  FocusIcon,
   HouseIcon,
   KeyboardIcon,
   NotebookPenIcon,
@@ -20,6 +21,7 @@ import {
 } from "../components/skillCandidates/skillCandidates.logic";
 import { useProjects } from "../state/entities";
 import { toggleMochaBroadcast, useMochaBroadcast } from "./mochaBroadcast";
+import { toggleMochaFocus, useMochaFocus } from "./mochaFocus";
 import { openMochaKeybinds } from "./mochaKeybinds";
 
 /** Jump to Mocha Home, straight into its vault quick capture, or open Mocha keybinds. */
@@ -29,6 +31,7 @@ export function useMochaHomePaletteItems(): Array<CommandPaletteActionItem> {
   const projects = useProjects();
   const pinnedHub = useMochaHubRoot();
   const broadcast = useMochaBroadcast();
+  const focus = useMochaFocus();
 
   const hubActions: Array<CommandPaletteActionItem> = projects
     .filter(
@@ -127,6 +130,18 @@ export function useMochaHomePaletteItems(): Array<CommandPaletteActionItem> {
       ),
       run: async () => {
         toggleMochaBroadcast();
+      },
+    },
+    {
+      kind: "action",
+      value: "action:mocha-focus",
+      searchTerms: ["focus", "mocha", "home", "needs you", "running", "hide", "quiet"],
+      title: focus ? resolve(msg("Turn off Focus mode")) : resolve(msg("Turn on Focus mode")),
+      description: resolve(msg("Mocha Home shows only Needs you and Running.")),
+      descriptionBelow: true,
+      icon: <FocusIcon className={ITEM_ICON_CLASS} />,
+      run: async () => {
+        toggleMochaFocus();
       },
     },
     ...hubActions,
