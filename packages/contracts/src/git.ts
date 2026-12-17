@@ -3,6 +3,7 @@ import * as Schema from "effect/Schema";
 import {
   GitRefName,
   ForwardCompatibleOptional,
+  IsoDateTime,
   NonBlankString,
   NonNegativeInt,
   PositiveInt,
@@ -190,6 +191,30 @@ export const VcsRemoveWorktreeInput = Schema.Struct({
   force: Schema.optional(Schema.Boolean),
 });
 export type VcsRemoveWorktreeInput = typeof VcsRemoveWorktreeInput.Type;
+
+export const VcsListWorktreesInput = Schema.Struct({
+  cwd: NonBlankString,
+});
+export type VcsListWorktreesInput = typeof VcsListWorktreesInput.Type;
+
+/** Null fields are unknown: Git could not answer for that worktree. */
+export const VcsListedWorktree = Schema.Struct({
+  path: Schema.String,
+  isMain: Schema.Boolean,
+  branch: Schema.NullOr(Schema.String),
+  headCommit: Schema.NullOr(Schema.String),
+  /** The newest change to the worktree's HEAD or its reflog: the last checkout, commit or reset. */
+  lastModifiedAt: Schema.NullOr(IsoDateTime),
+  dirty: Schema.NullOr(Schema.Boolean),
+  /** Commits on HEAD that no remote branch holds. */
+  aheadCount: Schema.NullOr(NonNegativeInt),
+});
+export type VcsListedWorktree = typeof VcsListedWorktree.Type;
+
+export const VcsListWorktreesResult = Schema.Struct({
+  worktrees: Schema.Array(VcsListedWorktree),
+});
+export type VcsListWorktreesResult = typeof VcsListWorktreesResult.Type;
 
 export const VcsCreateRefInput = Schema.Struct({
   cwd: NonBlankString,

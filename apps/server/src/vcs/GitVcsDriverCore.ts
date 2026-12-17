@@ -40,6 +40,7 @@ import {
   type ReviewDiffPreviewSource,
   trimAsciiWhitespace,
   type VcsCreateWorktreeInput,
+  type VcsListedWorktree,
   type VcsRef,
 } from "@t3tools/contracts";
 import { createLegacyTextEncodingDetector } from "@t3tools/shared/filePreview";
@@ -10145,6 +10146,101 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
     return valid.map(({ worktree }) => worktree);
   });
 
+  // One worktree's reads run inside listWorktrees' span; a failed read leaves its field unknown.
+  const readOptionalGit = Effect.fnUntraced(function* (
+    operation: string,
+    cwd: string,
+    args: readonly string[],
+    options: ExecuteGitOptions = {},
+  ) {
+    const result = yield* executeGit(operation, cwd, args, {
+      ...options,
+      allowNonZeroExit: true,
+      timeoutMs: 15_000,
+    }).pipe(Effect.orElseSucceed(() => null));
+    return result?.exitCode === 0 ? result : null;
+  });
+
+  const describeWorktree = Effect.fnUntraced(function* (worktreePath: string) {
+    const dirs = yield* readOptionalGit("GitVcsDriver.listWorktrees.gitDir", worktreePath, [
+      "rev-parse",
+      "--absolute-git-dir",
+      "--git-common-dir",
+    ]);
+    const [gitDir, commonDir] = dirs?.stdout.split("\n") ?? [];
+    // The index is no idle signal: any `git status` may rewrite it. The reflog moves only on
+    // commit, checkout and reset; edits show up as dirty instead.
+    const mtimes = gitDir
+      ? yield* Effect.forEach(["HEAD", "logs/HEAD"], (name) =>
+          fileSystem.stat(path.join(gitDir, name)).pipe(
+            Effect.map((info) => Option.getOrNull(info.mtime)?.getTime() ?? null),
+            Effect.orElseSucceed(() => null),
+          ),
+        )
+      : [];
+    const newest = Math.max(...mtimes.filter((mtime) => mtime !== null));
+    const realPathOrSelf = (target: string) =>
+      fileSystem.realPath(target).pipe(Effect.orElseSucceed(() => target));
+    const isMain =
+      gitDir !== undefined &&
+      commonDir !== undefined &&
+      (yield* realPathOrSelf(gitDir)) ===
+        (yield* realPathOrSelf(path.resolve(worktreePath, commonDir)));
+
+    const status = yield* readOptionalGit(
+      "GitVcsDriver.listWorktrees.status",
+      worktreePath,
+      [
+        "--no-optional-locks",
+        "status",
+        "--porcelain=v2",
+        "--branch",
+        "-z",
+        "--untracked-files=normal",
+      ],
+      // Any change record makes it dirty, so reading the first few is enough.
+      { maxOutputBytes: 64 * 1024, appendTruncationMarker: true, stopAtOutputLimit: true },
+    );
+    const records = status?.stdout.split("\0").filter((record) => record.length > 0) ?? [];
+    const header = (name: string) =>
+      records
+        .find((record) => record.startsWith(`# branch.${name} `))
+        ?.slice(`# branch.${name} `.length);
+    const oid = header("oid");
+    const head = header("head");
+
+    const ahead = yield* readOptionalGit("GitVcsDriver.listWorktrees.ahead", worktreePath, [
+      "rev-list",
+      "--count",
+      "HEAD",
+      "--not",
+      "--remotes",
+    ]);
+    const aheadCount = ahead === null ? Number.NaN : Number.parseInt(ahead.stdout.trim(), 10);
+
+    return {
+      path: worktreePath,
+      isMain,
+      branch: head === undefined || head === "(detached)" ? null : head,
+      headCommit: oid === undefined || oid === "(initial)" ? null : oid,
+      lastModifiedAt: Number.isFinite(newest)
+        ? DateTime.formatIso(DateTime.makeUnsafe(newest))
+        : null,
+      dirty:
+        status === null
+          ? null
+          : status.stdoutTruncated || records.some((record) => !record.startsWith("# ")),
+      aheadCount: Number.isSafeInteger(aheadCount) && aheadCount >= 0 ? aheadCount : null,
+    } satisfies VcsListedWorktree;
+  });
+
+  const listWorktrees: GitVcsDriver.GitVcsDriver["Service"]["listWorktrees"] = Effect.fn(
+    "GitVcsDriver.listWorktrees",
+  )(function* (cwd) {
+    const paths = yield* listWorktreePaths(cwd);
+    return yield* Effect.forEach(paths, describeWorktree, { concurrency: 4 });
+  });
+
   const withListRefsInvalidation = <A, E>(
     cwd: string,
     effect: Effect.Effect<A, E>,
@@ -10310,5 +10406,6 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
     }),
     listLocalBranchNames,
     listWorktreePaths,
+    listWorktrees,
   });
 });

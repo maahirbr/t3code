@@ -7920,6 +7920,69 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
         }),
     );
 
+    it.effect("lists worktrees with what a cleanup must check, ignoring index refreshes", () =>
+      Effect.gen(function* () {
+        const cwd = yield* makeTmpDir();
+        const { initialBranch } = yield* initRepoWithCommit(cwd);
+        yield* git(cwd, ["update-ref", `refs/remotes/origin/${initialBranch}`, "HEAD"]);
+        const pathService = yield* Path.Path;
+        const worktreesDir = yield* makeTmpDir("git-worktrees-");
+        const driver = yield* GitVcsDriver.GitVcsDriver;
+        const cleanPath = pathService.join(worktreesDir, "clean");
+        const busyPath = pathService.join(worktreesDir, "busy");
+        for (const [worktreePath, branch] of [
+          [cleanPath, "feature/clean"],
+          [busyPath, "feature/busy"],
+        ] as const) {
+          yield* driver.createWorktree({
+            cwd,
+            path: worktreePath,
+            refName: initialBranch,
+            newRefName: branch,
+          });
+        }
+        yield* writeTextFile(busyPath, "done.txt", "done\n");
+        yield* git(busyPath, ["add", "done.txt"]);
+        yield* git(busyPath, ["commit", "-m", "unpushed"]);
+        yield* writeTextFile(busyPath, "draft.txt", "draft\n");
+        const stale = "2026-01-01T00:00:00.000Z";
+        const staleSeconds = Date.parse(stale) / 1000;
+        const cleanGitDir = yield* git(cleanPath, ["rev-parse", "--absolute-git-dir"]);
+        for (const name of ["HEAD", "logs/HEAD"]) {
+          NodeFS.utimesSync(pathService.join(cleanGitDir, name), staleSeconds, staleSeconds);
+        }
+        // T3's own status polling rewrites the index of every worktree it shows.
+        const polledSeconds = Date.parse("2026-06-01T00:00:00.000Z") / 1000;
+        NodeFS.utimesSync(pathService.join(cleanGitDir, "index"), polledSeconds, polledSeconds);
+
+        const listed = yield* driver.listWorktrees(cwd);
+        const byPath = new Map(
+          listed.map((entry) => [NodeFS.realpathSync.native(entry.path), entry]),
+        );
+
+        assert.deepInclude(byPath.get(cwd), {
+          isMain: true,
+          branch: initialBranch,
+          dirty: false,
+          aheadCount: 0,
+        });
+        assert.deepInclude(byPath.get(cleanPath), {
+          isMain: false,
+          branch: "feature/clean",
+          headCommit: yield* git(cwd, ["rev-parse", "HEAD"]),
+          lastModifiedAt: stale,
+          dirty: false,
+          aheadCount: 0,
+        });
+        assert.deepInclude(byPath.get(busyPath), {
+          isMain: false,
+          branch: "feature/busy",
+          dirty: true,
+          aheadCount: 1,
+        });
+      }),
+    );
+
     it.effect("keeps the junctions of a worktree that git refuses to remove", () =>
       Effect.gen(function* () {
         const cwd = yield* makeTmpDir();
