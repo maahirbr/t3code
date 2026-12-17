@@ -25090,5 +25090,29 @@
       }
     ]
   ],
-  "a29147111fc8ab3b": "Zobacz przebieg"
+  "a29147111fc8ab3b": "Zobacz przebieg",
+  "3fbd0a40726af0c2": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " kontrybucja"],
+        "few": [["count"], " kontrybucje"],
+        "many": [["count"], " kontrybucji"],
+        "other": [["count"], " kontrybucji"]
+      }
+    ]
+  ],
+  "5c1e7f74e7007b71": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["najdłuższa seria ", ["count"], " dzień"],
+        "few": ["najdłuższa seria ", ["count"], " dni"],
+        "many": ["najdłuższa seria ", ["count"], " dni"],
+        "other": ["najdłuższa seria ", ["count"], " dnia"]
+      }
+    ]
+  ]
 }

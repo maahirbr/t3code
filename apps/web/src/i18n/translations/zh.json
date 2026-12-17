@@ -21850,5 +21850,7 @@
   "df96c4da55cd2f4c": [["workflow"], " 失败"],
   "84e33e49a50f4818": "没有活跃项目",
   "afc4eddf6acf9806": [["count", "plural", { "other": [["count"], " 个活跃项目"] }]],
-  "a29147111fc8ab3b": "查看运行"
+  "a29147111fc8ab3b": "查看运行",
+  "3fbd0a40726af0c2": [["count", "plural", { "other": [["count"], " 次贡献"] }]],
+  "5c1e7f74e7007b71": [["count", "plural", { "other": ["最长连续 ", ["count"], " 天"] }]]
 }

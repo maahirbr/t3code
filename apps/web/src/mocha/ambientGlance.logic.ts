@@ -39,6 +39,16 @@ const Release = Schema.Struct({
 });
 export type GlanceRelease = typeof Release.Type;
 
+const ContributionDay = Schema.Struct({
+  date: Schema.String.check(Schema.isPattern(/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/)),
+  count: Schema.Number,
+});
+
+export interface GithubContributions {
+  readonly login: string;
+  readonly days: readonly (typeof ContributionDay.Type)[];
+}
+
 const Mail = Schema.Struct({
   id: Schema.String,
   subject: Schema.String,
@@ -61,6 +71,8 @@ export interface GithubFeed {
   readonly pushes: readonly GlancePush[];
   readonly ci: readonly GlanceCi[];
   readonly releases: readonly GlanceRelease[];
+  /** The account's contribution calendar; null when the feed writer left it out. */
+  readonly contributions: GithubContributions | null;
 }
 
 export interface WorkspaceFeed {
@@ -74,6 +86,7 @@ const decoders = {
   release: Schema.decodeUnknownOption(Release),
   mail: Schema.decodeUnknownOption(Mail),
   event: Schema.decodeUnknownOption(CalendarEvent),
+  contributionDay: Schema.decodeUnknownOption(ContributionDay),
 };
 
 function parseObject(contents: string | null): Record<string, unknown> | null {
@@ -116,6 +129,13 @@ function withSafeUrlField<
   return copy as T;
 }
 
+function parseContributions(value: unknown): GithubContributions | null {
+  if (typeof value !== "object" || value === null) return null;
+  const { login, days } = value as Record<string, unknown>;
+  const valid = decodeList(days, decoders.contributionDay);
+  return typeof login === "string" && valid.length > 0 ? { login, days: valid } : null;
+}
+
 /** Null when the file is missing, empty or not a JSON object. */
 export function parseGithubFeed(contents: string | null): GithubFeed | null {
   const raw = parseObject(contents);
@@ -126,6 +146,7 @@ export function parseGithubFeed(contents: string | null): GithubFeed | null {
     releases: decodeList(raw.releases, decoders.release).map((item) =>
       withSafeUrlField(item, "url"),
     ),
+    contributions: parseContributions(raw.contributions),
   };
 }
 
@@ -185,6 +206,7 @@ export interface GlanceSnapshot {
   /** Pushes, CI runs and dated mail newer than the last time the popover opened. */
   readonly newIds: ReadonlySet<string>;
   readonly meetingSoon: string | null;
+  readonly contributions: GithubContributions | null;
   readonly isEmpty: boolean;
 }
 
@@ -228,7 +250,9 @@ export function deriveGlanceSnapshot(input: {
     events,
     newIds,
     meetingSoon: nextMeetingSoon(workspace?.events ?? [], now),
-    isEmpty: pushes.length + ci.length + mail.length + events.length === 0,
+    contributions: github?.contributions ?? null,
+    isEmpty:
+      pushes.length + ci.length + mail.length + events.length === 0 && !github?.contributions,
   };
 }
 

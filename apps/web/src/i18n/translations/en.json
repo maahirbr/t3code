@@ -23139,5 +23139,22 @@
       { "one": [["count"], " active project"], "other": [["count"], " active projects"] }
     ]
   ],
-  "a29147111fc8ab3b": "View run"
+  "a29147111fc8ab3b": "View run",
+  "3fbd0a40726af0c2": [
+    [
+      "count",
+      "plural",
+      { "one": [["count"], " contribution"], "other": [["count"], " contributions"] }
+    ]
+  ],
+  "5c1e7f74e7007b71": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["longest streak ", ["count"], " day"],
+        "other": ["longest streak ", ["count"], " days"]
+      }
+    ]
+  ]
 }

@@ -24,6 +24,7 @@ import {
   findMochaProject,
   useMochaHubRoot,
 } from "../components/skillCandidates/skillCandidates.logic";
+import { MochaActivity } from "./MochaActivity";
 
 const IDLE_READ_ATOM = Atom.make(AsyncResult.initial<ProjectReadFileResult, never>(false));
 const REFRESH_MS = 60_000;
@@ -291,6 +292,11 @@ export function AmbientGlance() {
                   ))}
                 </Section>
               ) : null}
+              <MochaActivity
+                id="mocha-glance-activity"
+                contributions={snapshot.contributions}
+                compact
+              />
             </div>
           )}
         </PopoverPopup>

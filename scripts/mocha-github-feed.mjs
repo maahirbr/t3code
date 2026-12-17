@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Writes the Mocha ambient glance GitHub feed (state/github-feed.json) from `gh api`.
-// Usage: node scripts/mocha-github-feed.mjs [--dry-run] [--out <path>] [--hours <n>]
+// Usage: node scripts/mocha-github-feed.mjs [--dry-run] [--out <path>] [--hours <n>] [--login <name>]
 // Push colour comes from a `Co-Authored-By: Claude <Model>` trailer or a model name in the
 // head commit message; pushes without one stay neutral.
 import * as NodeChildProcess from "node:child_process";
@@ -22,18 +22,72 @@ const OUT = NodePath.resolve(
 const HOURS = Number(option("--hours", "24"));
 const MAX_PUSHES = 10;
 const MAX_RUNS_PER_REPO = 2;
+const CALENDAR_MAX_AGE_MS = 3_600_000;
+const CALENDAR_QUERY = `query($login: String!) {
+  user(login: $login) {
+    login
+    contributionsCollection {
+      contributionCalendar {
+        totalContributions
+        weeks { contributionDays { date contributionCount } }
+      }
+    }
+  }
+}`;
 const MODELS = ["fable", "opus", "sonnet", "neon"];
 
-function gh(path) {
-  const out = NodeChildProcess.execFileSync(
-    "gh",
-    ["api", "-H", "Accept: application/vnd.github+json", path],
-    {
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "pipe"],
-    },
-  );
+function ghApi(...apiArgs) {
+  const out = NodeChildProcess.execFileSync("gh", ["api", ...apiArgs], {
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "pipe"],
+  });
   return JSON.parse(out);
+}
+
+const gh = (path) => ghApi("-H", "Accept: application/vnd.github+json", path);
+
+function readCachedCalendar() {
+  try {
+    return JSON.parse(NodeFS.readFileSync(OUT, "utf8")).contributions;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * The account's last year of contributions, read at most once an hour and kept in the feed file
+ * between. A failed read keeps the cached calendar.
+ */
+function contributionsOf(account) {
+  const stored = readCachedCalendar();
+  const cached = stored?.login?.toLowerCase() === account.toLowerCase() ? stored : undefined;
+  if (cached && Date.now() - Date.parse(cached.updatedAt) < CALENDAR_MAX_AGE_MS) return cached;
+  try {
+    const { user } = ghApi(
+      "graphql",
+      "-f",
+      `query=${CALENDAR_QUERY}`,
+      "-f",
+      `login=${account}`,
+    ).data;
+    const calendar = user.contributionsCollection.contributionCalendar;
+    return {
+      login: user.login,
+      updatedAt: new Date().toISOString(),
+      total: calendar.totalContributions,
+      // Glance reads this file every minute, so quiet days are left out. The newest day always
+      // stays, because the grid ends on it.
+      days: calendar.weeks
+        .flatMap((week) => week.contributionDays)
+        .map((day) => ({ date: day.date, count: day.contributionCount }))
+        .filter((day, index, all) => day.count > 0 || index === all.length - 1),
+    };
+  } catch (error) {
+    console.error(
+      `Contribution calendar for ${account} failed: ${error.stderr?.trim() || error.message}`,
+    );
+    return cached;
+  }
 }
 
 function modelOf(message) {
@@ -112,7 +166,16 @@ for (const repo of new Set(pushes.map((push) => push.repo))) {
   }
 }
 
-const feed = { updatedAt: new Date().toISOString(), pushes, ci };
+// The calendar's account is not always the signed-in one: `--login` or MOCHA_GITHUB_LOGIN picks it.
+const contributions = contributionsOf(
+  option("--login", process.env.MOCHA_GITHUB_LOGIN || undefined) ?? login,
+);
+const feed = {
+  updatedAt: new Date().toISOString(),
+  pushes,
+  ci,
+  ...(contributions ? { contributions } : {}),
+};
 const json = `${JSON.stringify(feed, null, 2)}\n`;
 
 if (DRY_RUN) {

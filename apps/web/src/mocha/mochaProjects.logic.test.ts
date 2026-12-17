@@ -60,7 +60,12 @@ const ci = (overrides: Partial<GlanceCi>): GlanceCi => ({
   ts: minutesAgo(10),
   ...overrides,
 });
-const feed = (...runs: GlanceCi[]): GithubFeed => ({ pushes: [], ci: runs, releases: [] });
+const feed = (...runs: GlanceCi[]): GithubFeed => ({
+  pushes: [],
+  ci: runs,
+  releases: [],
+  contributions: null,
+});
 
 describe("matching a project to feed repos", () => {
   it("reads owner/repo from ssh and https remotes, and nothing from a local path", () => {

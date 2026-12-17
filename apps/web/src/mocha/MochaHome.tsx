@@ -20,6 +20,7 @@ import { cn } from "../lib/utils";
 import { workspaceAreaProps } from "../lib/workspaceFocus";
 import { environmentPresentations } from "../state/presentation";
 import { MacJobsPanel } from "./MacJobsPanel";
+import { MochaActivity } from "./MochaActivity";
 import { MochaAppDeck } from "./MochaAppDeck";
 import {
   deriveNeedsYou,
@@ -604,6 +605,8 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
                     />
                   </section>
                 ) : null}
+
+                <MochaActivity id="mocha-activity" contributions={github?.contributions ?? null} />
               </div>
 
               <aside className="grid min-w-0 content-start gap-(--mocha-space-section)">

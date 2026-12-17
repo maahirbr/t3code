@@ -23509,5 +23509,18 @@
       { "one": [["count"], " aktives Projekt"], "other": [["count"], " aktive Projekte"] }
     ]
   ],
-  "a29147111fc8ab3b": "Lauf ansehen"
+  "a29147111fc8ab3b": "Lauf ansehen",
+  "3fbd0a40726af0c2": [
+    ["count", "plural", { "one": [["count"], " Beitrag"], "other": [["count"], " Beiträge"] }]
+  ],
+  "5c1e7f74e7007b71": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["längste Serie ", ["count"], " Tag"],
+        "other": ["längste Serie ", ["count"], " Tage"]
+      }
+    ]
+  ]
 }

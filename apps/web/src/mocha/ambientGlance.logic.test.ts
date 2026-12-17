@@ -46,6 +46,22 @@ describe("feed parsing", () => {
     expect(feed?.releases).toEqual([]);
   });
 
+  it("reads the contribution calendar, and hides it without an account or a valid day", () => {
+    const contributions = (value: unknown) =>
+      parseGithubFeed(JSON.stringify({ contributions: value }))?.contributions;
+    const day = { date: "2026-12-17", count: 1 };
+    expect(
+      contributions({
+        login: "maahirbr",
+        total: 1,
+        days: [day, { date: "2026-13-01", count: 1 }, { date: "2026-12-16" }],
+      }),
+    ).toEqual({ login: "maahirbr", days: [day] });
+    expect(contributions({ login: "maahirbr", days: [] })).toBeNull();
+    expect(contributions({ days: [day] })).toBeNull();
+    expect(contributions(undefined)).toBeNull();
+  });
+
   it("reads releases and strips their non-https URLs", () => {
     const feed = parseGithubFeed(
       JSON.stringify({

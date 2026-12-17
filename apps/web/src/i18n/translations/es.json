@@ -23439,5 +23439,22 @@
       { "one": [["count"], " proyecto activo"], "other": [["count"], " proyectos activos"] }
     ]
   ],
-  "a29147111fc8ab3b": "Ver ejecución"
+  "a29147111fc8ab3b": "Ver ejecución",
+  "3fbd0a40726af0c2": [
+    [
+      "count",
+      "plural",
+      { "one": [["count"], " contribución"], "other": [["count"], " contribuciones"] }
+    ]
+  ],
+  "5c1e7f74e7007b71": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["racha más larga: ", ["count"], " día"],
+        "other": ["racha más larga: ", ["count"], " días"]
+      }
+    ]
+  ]
 }

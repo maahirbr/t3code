@@ -23447,5 +23447,22 @@
       { "one": [["count"], " projeto ativo"], "other": [["count"], " projetos ativos"] }
     ]
   ],
-  "a29147111fc8ab3b": "Ver execução"
+  "a29147111fc8ab3b": "Ver execução",
+  "3fbd0a40726af0c2": [
+    [
+      "count",
+      "plural",
+      { "one": [["count"], " contribuição"], "other": [["count"], " contribuições"] }
+    ]
+  ],
+  "5c1e7f74e7007b71": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["maior sequência: ", ["count"], " dia"],
+        "other": ["maior sequência: ", ["count"], " dias"]
+      }
+    ]
+  ]
 }

@@ -22396,5 +22396,7 @@
   "afc4eddf6acf9806": [
     ["count", "plural", { "other": [["count"], " 件のアクティブなプロジェクト"] }]
   ],
-  "a29147111fc8ab3b": "実行を表示"
+  "a29147111fc8ab3b": "実行を表示",
+  "3fbd0a40726af0c2": [["count", "plural", { "other": [["count"], " 件のコントリビューション"] }]],
+  "5c1e7f74e7007b71": [["count", "plural", { "other": ["最長連続 ", ["count"], " 日"] }]]
 }

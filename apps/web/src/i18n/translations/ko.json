@@ -22227,5 +22227,7 @@
   "df96c4da55cd2f4c": [["workflow"], " 실패"],
   "84e33e49a50f4818": "활성 프로젝트 없음",
   "afc4eddf6acf9806": [["count", "plural", { "other": [["count"], "개 활성 프로젝트"] }]],
-  "a29147111fc8ab3b": "실행 보기"
+  "a29147111fc8ab3b": "실행 보기",
+  "3fbd0a40726af0c2": [["count", "plural", { "other": ["기여 ", ["count"], "회"] }]],
+  "5c1e7f74e7007b71": [["count", "plural", { "other": ["최장 연속 ", ["count"], "일"] }]]
 }

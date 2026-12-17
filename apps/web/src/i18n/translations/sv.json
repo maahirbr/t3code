@@ -23280,5 +23280,18 @@
       { "one": [["count"], " aktivt projekt"], "other": [["count"], " aktiva projekt"] }
     ]
   ],
-  "a29147111fc8ab3b": "Visa körning"
+  "a29147111fc8ab3b": "Visa körning",
+  "3fbd0a40726af0c2": [
+    ["count", "plural", { "one": [["count"], " bidrag"], "other": [["count"], " bidrag"] }]
+  ],
+  "5c1e7f74e7007b71": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["längsta svit ", ["count"], " dag"],
+        "other": ["längsta svit ", ["count"], " dagar"]
+      }
+    ]
+  ]
 }
