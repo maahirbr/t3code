@@ -9,6 +9,8 @@ import {
 
 /** scripts/mocha-jev-route.mjs listens here, on this machine only; remote clients reach nothing. */
 export const JEV_HELPER_URL = "http://127.0.0.1:4387/route";
+/** Off unless the owner turns on "Ask Jev on unsure Chat routes" in Settings > Mocha. */
+export const JEV_ROUTE_SETTING_STORAGE_KEY = "mocha:jev-chat-route:v1";
 /** Two keywords, or a keyword and a topic: the local matcher is sure enough on its own. */
 export const JEV_CLEAR_SCORE = 6.5;
 export const JEV_MAX_CANDIDATES = 4;
@@ -20,8 +22,9 @@ export const JEV_DEBOUNCE_MS = 700;
 export const JEV_RETRY_AFTER_MS = 60_000;
 export const JEV_PROMPT_LIMIT = 1000;
 export const JEV_TITLE_LIMIT = 200;
-export const JEV_LAST_MESSAGE_LIMIT = 500;
 export const JEV_NEW = "new";
+/** An Enter this soon after Jev changes the route still goes where the row pointed before. */
+export const JEV_STEADY_MS = 300;
 
 /**
  * A local pick that is right often but not surely: a single keyword or topic hit, or a tie at the
@@ -36,20 +39,38 @@ export function isBorderlineChatRoute(
   return scored[1]?.score === best.score;
 }
 
-/** The threads Jev chooses between: the best local scores, then the most recent. */
+/**
+ * The threads Jev chooses between: the best local scores, then the most recent. A thread with no
+ * local match is never sent, so its title stays on this machine.
+ */
 export function jevCandidates<T extends ChatRouteCandidate>(
   scored: ReadonlyArray<ScoredChatCandidate<T>>,
 ): ReadonlyArray<T> {
-  return scored.slice(0, JEV_MAX_CANDIDATES).map((entry) => entry.thread);
+  return scored
+    .filter((entry) => entry.score > 0)
+    .slice(0, JEV_MAX_CANDIDATES)
+    .map((entry) => entry.thread);
 }
 
+/**
+ * Jev is asked only with the owner's setting on, for an unsure local route the user has not
+ * already overridden, outside Broadcast, and from a client that can reach the local helper.
+ */
+export function shouldAskJev(input: {
+  readonly enabled: boolean;
+  readonly broadcast: boolean;
+  readonly chosen: string | null;
+  readonly scored: ReadonlyArray<ScoredChatCandidate<ChatRouteCandidate>>;
+  readonly location: { readonly protocol: string; readonly hostname: string };
+}): boolean {
+  if (!input.enabled || input.broadcast || input.chosen !== null) return false;
+  return isBorderlineChatRoute(input.scored) && canAskJevFrom(input.location);
+}
+
+/** The draft and thread titles: all the helper receives. */
 export interface JevRouteRequest {
   readonly prompt: string;
-  readonly threads: ReadonlyArray<{
-    readonly id: string;
-    readonly title: string;
-    readonly last: string;
-  }>;
+  readonly threads: ReadonlyArray<{ readonly id: string; readonly title: string }>;
 }
 
 const clip = (text: string, limit: number) => text.trim().slice(0, limit);
@@ -58,21 +79,22 @@ const clip = (text: string, limit: number) => text.trim().slice(0, limit);
 export function jevRouteRequest(
   prompt: string,
   threads: ReadonlyArray<ChatRouteCandidate>,
-  lastMessages: ReadonlyMap<string, string | null>,
 ): JevRouteRequest {
   return {
     prompt: clip(prompt, JEV_PROMPT_LIMIT),
     threads: threads.map((thread) => ({
       id: thread.threadId,
       title: clip(thread.title, JEV_TITLE_LIMIT),
-      last: clip(lastMessages.get(thread.threadId) ?? "", JEV_LAST_MESSAGE_LIMIT),
     })),
   };
 }
 
 /** One key per prompt and candidate set: an answer counts only for the request it was asked for. */
 export function jevRequestKey(prompt: string, threads: ReadonlyArray<ChatRouteCandidate>): string {
-  return JSON.stringify([clip(prompt, JEV_PROMPT_LIMIT), threads.map((thread) => thread.threadId)]);
+  return JSON.stringify([
+    clip(prompt, JEV_PROMPT_LIMIT),
+    threads.map((thread) => thread.threadId).toSorted(),
+  ]);
 }
 
 /**
@@ -130,4 +152,33 @@ export function mergeJevRoute<T extends ChatRouteCandidate>(
   }
   const picked = candidates.find((candidate) => candidate.threadId === answer.pick);
   return picked === undefined ? keepLocal : { thread: picked, byJev: true, declined: null };
+}
+
+export interface ChatRouteTarget<T extends ChatRouteCandidate> {
+  /** The thread Enter continues; null starts a new one. */
+  readonly target: T | null;
+  /** The other way the route row offers; null offers a new thread. */
+  readonly offered: T | null;
+  readonly byJev: boolean;
+}
+
+/**
+ * Applies the user's pick from the route row. A thread they chose wins over the local matcher and
+ * Jev while it is still an open candidate; "new" always wins. A stale pick is ignored.
+ */
+export function resolveChatTarget<T extends ChatRouteCandidate>(
+  plan: ChatRoutePlan<T>,
+  chosen: string | null,
+  candidates: ReadonlyArray<T>,
+): ChatRouteTarget<T> {
+  if (chosen === JEV_NEW) {
+    return { target: null, offered: plan.thread ?? plan.declined, byJev: false };
+  }
+  const picked = chosen === null ? undefined : candidates.find((c) => c.threadId === chosen);
+  if (picked !== undefined) return { target: picked, offered: null, byJev: false };
+  return {
+    target: plan.thread,
+    offered: plan.thread === null ? plan.declined : null,
+    byJev: plan.byJev,
+  };
 }

@@ -54,11 +54,14 @@ import {
   scoreChatCandidates,
 } from "./chatAutoRoute.logic";
 import {
-  canAskJevFrom,
-  isBorderlineChatRoute,
+  JEV_NEW,
+  JEV_ROUTE_SETTING_STORAGE_KEY,
+  JEV_STEADY_MS,
   jevCandidates,
   jevRequestKey,
   mergeJevRoute,
+  resolveChatTarget,
+  shouldAskJev,
   type JevAnswer,
 } from "./chatJevRoute.logic";
 import { MochaJevRouteProbe } from "./MochaJevRoute";
@@ -91,6 +94,8 @@ import { useMochaBroadcast, useMochaBroadcastText } from "./mochaBroadcast";
 
 export const LAUNCH_PROJECT_STORAGE_KEY = "mocha:home-launch-project:v1";
 const ProjectKeySchema = Schema.NullOr(Schema.String);
+
+const currentTimeMs = () => Date.now();
 
 const modelKey = (instanceId: string, model: string) => `${instanceId}\u0000${model}`;
 
@@ -153,7 +158,9 @@ export function MochaQuickLaunch(props: {
   const [jevAnswer, setJevAnswer] = useState<{
     readonly key: string;
     readonly answer: JevAnswer | null;
+    readonly at: number;
   } | null>(null);
+  const [jevEnabled] = useLocalStorage(JEV_ROUTE_SETTING_STORAGE_KEY, false, Schema.Boolean);
   const broadcast = useMochaBroadcast();
   const startTurn = useOrchestrationCommand(threadEnvironment.startTurn, { reportFailure: false });
   const upsertTask = useOrchestrationCommand(serverEnvironment.upsertScheduledTask, {
@@ -245,27 +252,31 @@ export function MochaQuickLaunch(props: {
   const scored =
     isChatSelected && prompt.trim().length >= 3 ? scoreChatCandidates(prompt, chatThreads) : [];
   const jevThreads = jevCandidates(scored);
-  // Broadcast never sends a prompt to Jev.
   const askJev =
     project !== null &&
-    !broadcast &&
-    isBorderlineChatRoute(scored) &&
-    canAskJevFrom(window.location);
-  const jevKey = askJev ? jevRequestKey(prompt, jevThreads) : null;
-  const plan = mergeJevRoute(
-    routeFromScores(scored),
-    jevAnswer !== null && jevAnswer.key === jevKey ? jevAnswer.answer : null,
-    jevThreads,
+    shouldAskJev({
+      enabled: jevEnabled,
+      broadcast,
+      chosen,
+      scored,
+      location: window.location,
+    });
+  // Kept after the user picks a route themselves, so the eval log still records Jev's pick.
+  const jevKey = jevRequestKey(prompt, jevThreads);
+  const currentJev =
+    jevEnabled && jevAnswer !== null && jevAnswer.key === jevKey ? jevAnswer : null;
+  const localRoute = routeFromScores(scored);
+  const { target, offered, byJev } = resolveChatTarget(
+    mergeJevRoute(localRoute, currentJev?.answer ?? null, jevThreads),
+    chosen,
+    chatThreads,
   );
-  // The route row offers one other way: a new thread, or the local pick Jev turned down.
-  const other = plan.thread === null ? plan.declined : null;
-  const pickedOther =
-    (plan.thread !== null || other !== null) &&
-    chosen !== null &&
-    chosen === (other?.threadId ?? "new");
-  const target = pickedOther ? other : plan.thread;
-  const offered = pickedOther ? plan.thread : other;
-  const byJev = plan.byJev && !pickedOther;
+  // What the row showed before Jev answered, for an Enter pressed as it changed.
+  const beforeJev = resolveChatTarget(
+    mergeJevRoute(localRoute, null, jevThreads),
+    chosen,
+    chatThreads,
+  );
   const routeTitle = useMochaBroadcastText(target?.title ?? "");
   const offeredTitle = useMochaBroadcastText(offered?.title ?? "");
   const canOperate = useEnvironmentScope(
@@ -340,7 +351,10 @@ export function MochaQuickLaunch(props: {
     setLaunching(true);
     setError(null);
     const createdAt = new Date().toISOString();
-    const routed = isChatSelected ? target : null;
+    const steady = currentJev !== null && currentTimeMs() - currentJev.at < JEV_STEADY_MS;
+    const route = steady ? beforeJev : { target, offered, byJev };
+    const jevLog = currentJev?.answer ?? null;
+    const routed = isChatSelected ? route.target : null;
     if (routed !== null) {
       const result = await startTurn({
         environmentId: project.environmentId,
@@ -366,7 +380,8 @@ export function MochaQuickLaunch(props: {
         matchedThreadId: routed.threadId,
         matchedTitle: routed.title,
         outcome: "routed",
-        byJev,
+        byJev: route.byJev,
+        jev: jevLog,
       });
       setPrompt("");
       setChosen(null);
@@ -413,10 +428,11 @@ export function MochaQuickLaunch(props: {
     if (isChatSelected) {
       recordChatRouteDecision({
         prompt: text,
-        matchedThreadId: offered?.threadId ?? null,
-        matchedTitle: offered?.title ?? null,
-        outcome: offered !== null ? "overridden-to-new" : "new",
-        byJev,
+        matchedThreadId: route.offered?.threadId ?? null,
+        matchedTitle: route.offered?.title ?? null,
+        outcome: route.offered !== null ? "overridden-to-new" : "new",
+        byJev: route.byJev,
+        jev: jevLog,
       });
     }
     setPrompt("");
@@ -736,7 +752,7 @@ export function MochaQuickLaunch(props: {
           ) : null}
         </div>
       ) : null}
-      {plan.thread !== null || other !== null ? (
+      {target !== null || offered !== null ? (
         <div className="flex min-w-0 items-center gap-(--mocha-space-row) whitespace-nowrap px-(--mocha-space-mark)">
           {target === null ? (
             <span className={cn(MOCHA_MONO_LABEL, "shrink-0")}>
@@ -764,7 +780,8 @@ export function MochaQuickLaunch(props: {
                   />
                 }
               >
-                <T>Jev</T>
+                {/* oxlint-disable-next-line t3code/no-untranslated-copy -- product name */}
+                {"Jev"}
               </TooltipTrigger>
               <TooltipPopup side="top">
                 <T>Jev picked this route. The local match was unsure.</T>
@@ -773,7 +790,7 @@ export function MochaQuickLaunch(props: {
           ) : null}
           <button
             type="button"
-            onClick={() => setChosen(offered?.threadId ?? "new")}
+            onClick={() => setChosen(offered?.threadId ?? JEV_NEW)}
             className={cn(
               MOCHA_MONO_LABEL,
               "ml-auto shrink-0 cursor-pointer outline-none transition-colors duration-200 hover:text-foreground focus-visible:text-foreground",
@@ -791,10 +808,9 @@ export function MochaQuickLaunch(props: {
       ) : null}
       {askJev && project !== null ? (
         <MochaJevRouteProbe
-          environmentId={project.environmentId}
           prompt={prompt}
           candidates={jevThreads}
-          onAnswer={(key, answer) => setJevAnswer({ key, answer })}
+          onAnswer={(key, answer) => setJevAnswer({ key, answer, at: Date.now() })}
         />
       ) : null}
       {project !== null ? (

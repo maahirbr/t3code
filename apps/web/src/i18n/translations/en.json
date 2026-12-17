@@ -23368,5 +23368,8 @@
   "ce767f7d5332dc6d": "The patch was cut off at its size limit, so this review is incomplete.",
   "0c0cb1733ea9e9ed": [["count"], " held for the next message. Open the thread"],
   "8b276c8eecc61ac3": [["count"], " held"],
-  "03e4a0d8739b90a7": "The server is offline, so the turn's changes can't load."
+  "03e4a0d8739b90a7": "The server is offline, so the turn's changes can't load.",
+  "5d694d441e2e556a": "Ask Jev on unsure Chat routes",
+  "0ba6e321a3fa6979": "While on, the typed draft and matching thread titles are sent to TypeSafe after you pause typing.",
+  "2e241beb39b146af": "Jev picked this route. The local match was unsure."
 }

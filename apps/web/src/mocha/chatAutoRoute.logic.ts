@@ -206,6 +206,8 @@ export interface ChatRouteLogEntry {
   readonly outcome: ChatRouteOutcome;
   /** Set when Jev made the pick the launch started from. */
   readonly byJev?: true;
+  /** Jev's answer for this prompt, kept even when it was unsure or the user went another way. */
+  readonly jev?: { readonly pick: string; readonly p: number };
 }
 
 type RouteLogStorage = Pick<Storage, "getItem" | "setItem">;
@@ -238,6 +240,7 @@ export function recordChatRouteDecision(
     readonly matchedTitle: string | null;
     readonly outcome: ChatRouteOutcome;
     readonly byJev?: boolean;
+    readonly jev?: { readonly pick: string; readonly p: number } | null;
   },
   options: { readonly storage?: RouteLogStorage | null; readonly now?: Date } = {},
 ): void {
@@ -253,6 +256,7 @@ export function recordChatRouteDecision(
         matchedTitle: entry.matchedTitle,
         outcome: entry.outcome,
         ...(entry.byJev ? { byJev: true as const } : {}),
+        ...(entry.jev ? { jev: { pick: entry.jev.pick, p: entry.jev.p } } : {}),
       },
     ];
     storage.setItem(

@@ -1,3 +1,4 @@
+import * as Schema from "effect/Schema";
 import { T, useGT } from "gt-react";
 import { memo, type ComponentType } from "react";
 
@@ -6,7 +7,9 @@ import { Button } from "../components/ui/button";
 import { Kbd } from "../components/ui/kbd";
 import { SharedTooltipTrigger } from "../components/ui/shared-tooltip";
 import { Switch } from "../components/ui/switch";
+import { useLocalStorage } from "../hooks/useLocalStorage";
 import { cn, isMacPlatform } from "../lib/utils";
+import { JEV_ROUTE_SETTING_STORAGE_KEY } from "./chatJevRoute.logic";
 import { setMochaBroadcast, useMochaBroadcast, useMochaBroadcastText } from "./mochaBroadcast";
 import { formatKeySpec, useMochaKeybinds } from "./mochaKeybinds";
 import { useMochaLook } from "./mochaLook";
@@ -65,6 +68,7 @@ export function MochaBroadcastSettings() {
   const gt = useGT();
   const broadcast = useMochaBroadcast();
   const bindings = useMochaKeybinds();
+  const [askJev, setAskJev] = useLocalStorage(JEV_ROUTE_SETTING_STORAGE_KEY, false, Schema.Boolean);
   const isMac = typeof navigator !== "undefined" && isMacPlatform(navigator.platform);
 
   return (
@@ -81,6 +85,17 @@ export function MochaBroadcastSettings() {
               aria-label={gt`Broadcast mode`}
             />
           </div>
+        }
+      />
+      <SettingsRow
+        title={gt`Ask Jev on unsure Chat routes`}
+        description={gt`While on, the typed draft and matching thread titles are sent to TypeSafe after you pause typing.`}
+        control={
+          <Switch
+            checked={askJev}
+            onCheckedChange={(checked) => setAskJev(Boolean(checked))}
+            aria-label={gt`Ask Jev on unsure Chat routes`}
+          />
         }
       />
       <SettingsRow

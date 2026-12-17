@@ -155,7 +155,13 @@ describe("recordChatRouteDecision", () => {
       { storage, now },
     );
     recordChatRouteDecision(
-      { prompt: "hello", matchedThreadId: null, matchedTitle: null, outcome: "new" },
+      {
+        prompt: "hello",
+        matchedThreadId: null,
+        matchedTitle: null,
+        outcome: "new",
+        jev: { pick: "t1", p: 0.4 },
+      },
       { storage, now },
     );
     const log = readChatRouteLog(storage);
@@ -168,6 +174,7 @@ describe("recordChatRouteDecision", () => {
       outcome: "routed",
     });
     expect(log[1]?.outcome).toBe("new");
+    expect(log[1]?.jev).toEqual({ pick: "t1", p: 0.4 });
   });
 
   it("keeps only the newest entries past the cap", () => {

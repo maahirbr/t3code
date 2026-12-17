@@ -25347,5 +25347,8 @@
   "ce767f7d5332dc6d": "Patch został ucięty na limicie rozmiaru, więc ten przegląd jest niepełny.",
   "0c0cb1733ea9e9ed": ["Wstrzymane do następnej wiadomości: ", ["count"], ". Otwórz wątek"],
   "8b276c8eecc61ac3": ["Wstrzymane: ", ["count"]],
-  "03e4a0d8739b90a7": "Serwer jest offline, więc nie można wczytać zmian z tej tury."
+  "03e4a0d8739b90a7": "Serwer jest offline, więc nie można wczytać zmian z tej tury.",
+  "5d694d441e2e556a": "Pytaj Jev przy niepewnym kierowaniu w Chat",
+  "0ba6e321a3fa6979": "Gdy ta opcja jest włączona, wpisany szkic i pasujące tytuły wątków są wysyłane do TypeSafe, gdy przerwiesz pisanie.",
+  "2e241beb39b146af": "Jev wybrał ten kierunek. Lokalne dopasowanie było niepewne."
 }

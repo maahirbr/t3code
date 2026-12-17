@@ -23736,5 +23736,8 @@
   "ce767f7d5332dc6d": "Der Patch wurde an seiner Größengrenze abgeschnitten, daher ist diese Prüfung unvollständig.",
   "0c0cb1733ea9e9ed": [["count"], " für die nächste Nachricht vorgemerkt. Thread öffnen"],
   "8b276c8eecc61ac3": [["count"], " vorgemerkt"],
-  "03e4a0d8739b90a7": "Der Server ist offline, daher können die Änderungen der Runde nicht geladen werden."
+  "03e4a0d8739b90a7": "Der Server ist offline, daher können die Änderungen der Runde nicht geladen werden.",
+  "5d694d441e2e556a": "Jev bei unsicherer Chat-Zuordnung fragen",
+  "0ba6e321a3fa6979": "Solange aktiv, werden der getippte Entwurf und passende Thread-Titel an TypeSafe gesendet, sobald du mit dem Tippen pausierst.",
+  "2e241beb39b146af": "Jev hat diese Zuordnung gewählt. Der lokale Abgleich war unsicher."
 }

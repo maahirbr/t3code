@@ -4,14 +4,16 @@ import { routeFromScores, scoreChatCandidates } from "./chatAutoRoute.logic";
 import {
   canAskJevFrom,
   isBorderlineChatRoute,
-  JEV_LAST_MESSAGE_LIMIT,
   JEV_MAX_CANDIDATES,
   JEV_NEW,
+  JEV_TITLE_LIMIT,
   jevCandidates,
   jevRequestKey,
   jevRouteRequest,
   mergeJevRoute,
   parseJevAnswer,
+  resolveChatTarget,
+  shouldAskJev,
 } from "./chatJevRoute.logic";
 
 const thread = (threadId: string, title: string, updatedAt = "2026-12-01T00:00:00.000Z") => ({
@@ -57,29 +59,51 @@ describe("isBorderlineChatRoute", () => {
 describe("jevCandidates", () => {
   it("keeps the best scores first and caps the list", () => {
     const many = Array.from({ length: 6 }, (_, index) =>
-      thread(`t${index}`, `Topic ${index}`, `2026-12-0${index + 1}T00:00:00.000Z`),
+      thread(`t${index}`, `Game night ${index}`, `2026-12-0${index + 1}T00:00:00.000Z`),
     );
     const picked = jevCandidates(scoreChatCandidates("celtics game", [...many, threads[0]!]));
     expect(picked).toHaveLength(JEV_MAX_CANDIDATES);
-    expect(picked[0]?.threadId).toBe("t-nba");
-    expect(picked[1]?.threadId).toBe("t5");
+    expect(picked[0]?.threadId).toBe("t5");
+  });
+
+  it("never sends a thread the local matcher gave no score", () => {
+    const picked = jevCandidates(scoreChatCandidates("who are the best guards", threads));
+    expect(picked.map((candidate) => candidate.threadId)).toEqual(["t-nba"]);
+  });
+});
+
+describe("shouldAskJev", () => {
+  const scored = scoreChatCandidates("who are the best guards", threads);
+  const desktop = { protocol: "t3code:", hostname: "app" };
+  const base = { enabled: true, broadcast: false, chosen: null, scored, location: desktop };
+
+  it("asks on a borderline route with the setting on", () => {
+    expect(shouldAskJev(base)).toBe(true);
+  });
+
+  it("never asks with the setting off, in Broadcast, or after the user picked a route", () => {
+    expect(shouldAskJev({ ...base, enabled: false })).toBe(false);
+    expect(shouldAskJev({ ...base, broadcast: true })).toBe(false);
+    expect(shouldAskJev({ ...base, chosen: "t-mix" })).toBe(false);
+    expect(shouldAskJev({ ...base, chosen: JEV_NEW })).toBe(false);
+  });
+
+  it("never asks from a client that cannot reach the helper", () => {
+    expect(
+      shouldAskJev({ ...base, location: { protocol: "https:", hostname: "app.t3.codes" } }),
+    ).toBe(false);
   });
 });
 
 describe("jevRouteRequest", () => {
-  it("clips text and fills a missing last message with an empty string", () => {
-    const request = jevRouteRequest(
-      "  celtics?  ",
-      threads.slice(0, 2),
-      new Map([["t-nba", "x".repeat(JEV_LAST_MESSAGE_LIMIT + 50)]]),
-    );
+  it("sends only the clipped draft and titles", () => {
+    const request = jevRouteRequest("  celtics?  ", [
+      thread("t-nba", "x".repeat(JEV_TITLE_LIMIT + 50)),
+      threads[1]!,
+    ]);
     expect(request.prompt).toBe("celtics?");
-    expect(request.threads[0]?.last).toHaveLength(JEV_LAST_MESSAGE_LIMIT);
-    expect(request.threads[1]).toEqual({
-      id: "t-quantum",
-      title: "Quantum entanglement basics",
-      last: "",
-    });
+    expect(request.threads[0]?.title).toHaveLength(JEV_TITLE_LIMIT);
+    expect(request.threads[1]).toEqual({ id: "t-quantum", title: "Quantum entanglement basics" });
   });
 });
 
@@ -88,6 +112,10 @@ describe("jevRequestKey", () => {
     expect(jevRequestKey(" celtics ", threads)).toBe(jevRequestKey("celtics", threads));
     expect(jevRequestKey("celtics", threads)).not.toBe(jevRequestKey("lakers", threads));
     expect(jevRequestKey("celtics", threads)).not.toBe(jevRequestKey("celtics", threads.slice(1)));
+  });
+
+  it("does not depend on the order of the threads", () => {
+    expect(jevRequestKey("celtics", threads)).toBe(jevRequestKey("celtics", threads.toReversed()));
   });
 });
 
@@ -142,7 +170,7 @@ describe("mergeJevRoute", () => {
   });
 
   it("takes a sure pick of another candidate", () => {
-    expect(mergeJevRoute(local, { pick: "t-mix", p: 0.8 }, candidates)).toEqual({
+    expect(mergeJevRoute(local, { pick: "t-mix", p: 0.8 }, threads)).toEqual({
       thread: threads[2],
       byJev: true,
       declined: null,
@@ -159,6 +187,7 @@ describe("mergeJevRoute", () => {
 
   it("ignores a pick outside the candidates", () => {
     expect(mergeJevRoute(local, { pick: "t-gone", p: 0.95 }, candidates).byJev).toBe(false);
+    expect(mergeJevRoute(local, { pick: "t-mix", p: 0.95 }, candidates).byJev).toBe(false);
   });
 
   it("keeps a local new thread when Jev also says new", () => {
@@ -167,5 +196,44 @@ describe("mergeJevRoute", () => {
       byJev: false,
       declined: null,
     });
+  });
+});
+
+describe("resolveChatTarget", () => {
+  const scored = scoreChatCandidates("who are the best guards", threads);
+  const local = routeFromScores(scored);
+  const candidates = jevCandidates(scored);
+  const jevPicksNew = mergeJevRoute(local, { pick: JEV_NEW, p: 0.9 }, candidates);
+
+  it("follows the plan with no pick", () => {
+    expect(resolveChatTarget(jevPicksNew, null, threads)).toEqual({
+      target: null,
+      offered: threads[0],
+      byJev: true,
+    });
+  });
+
+  it("keeps a thread the user chose, whatever Jev says later", () => {
+    const jevPicksMix = mergeJevRoute(local, { pick: "t-mix", p: 0.9 }, threads);
+    expect(resolveChatTarget(jevPicksMix, "t-quantum", threads)).toEqual({
+      target: threads[1],
+      offered: null,
+      byJev: false,
+    });
+    expect(resolveChatTarget(jevPicksNew, "t-quantum", threads).target).toBe(threads[1]);
+  });
+
+  it("keeps a new thread the user chose and offers the plan's thread back", () => {
+    const plan = mergeJevRoute(local, null, candidates);
+    expect(resolveChatTarget(plan, JEV_NEW, threads)).toEqual({
+      target: null,
+      offered: threads[0],
+      byJev: false,
+    });
+  });
+
+  it("ignores a pick that is no longer an open thread", () => {
+    const plan = mergeJevRoute(local, null, candidates);
+    expect(resolveChatTarget(plan, "t-gone", threads).target).toBe(threads[0]);
   });
 });

@@ -23778,5 +23778,8 @@
   "ce767f7d5332dc6d": "Le patch a été coupé à sa taille limite, cette relecture est donc incomplète.",
   "0c0cb1733ea9e9ed": [["count"], " en attente pour le prochain message. Ouvrir le fil"],
   "8b276c8eecc61ac3": [["count"], " en attente"],
-  "03e4a0d8739b90a7": "Le serveur est hors ligne, les modifications du tour ne peuvent donc pas être chargées."
+  "03e4a0d8739b90a7": "Le serveur est hors ligne, les modifications du tour ne peuvent donc pas être chargées.",
+  "5d694d441e2e556a": "Demander à Jev pour les routages Chat incertains",
+  "0ba6e321a3fa6979": "Tant que c'est activé, le brouillon saisi et les titres des fils correspondants sont envoyés à TypeSafe quand vous faites une pause dans la saisie.",
+  "2e241beb39b146af": "Jev a choisi ce routage. La correspondance locale était incertaine."
 }

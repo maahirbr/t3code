@@ -23508,5 +23508,8 @@
   "ce767f7d5332dc6d": "Patchen kapades vid sin storleksgräns, så den här granskningen är ofullständig.",
   "0c0cb1733ea9e9ed": [["count"], " väntar på nästa meddelande. Öppna tråden"],
   "8b276c8eecc61ac3": [["count"], " väntar"],
-  "03e4a0d8739b90a7": "Servern är offline, så omgångens ändringar kan inte läsas in."
+  "03e4a0d8739b90a7": "Servern är offline, så omgångens ändringar kan inte läsas in.",
+  "5d694d441e2e556a": "Fråga Jev vid osäker Chat-dirigering",
+  "0ba6e321a3fa6979": "Medan det är på skickas det inskrivna utkastet och matchande trådtitlar till TypeSafe när du pausar skrivandet.",
+  "2e241beb39b146af": "Jev valde den här dirigeringen. Den lokala matchningen var osäker."
 }
