@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { derivePlannerDays, PLANNER_DAYS } from "./mochaPlanner.logic";
+import { deriveAgenda, derivePlannerDays, PLANNER_DAYS } from "./mochaPlanner.logic";
 
 const NOW = new Date(2026, 11, 17, 21, 0).getTime();
 const at = (day: number, hour: number) => new Date(2026, 11, day, hour);
@@ -44,5 +44,37 @@ describe("derivePlannerDays", () => {
       key: "2026-12-25",
       entries: [{ at: null }],
     });
+  });
+});
+
+describe("deriveAgenda", () => {
+  const timed = (id: string, start: Date, end?: Date) => ({
+    ...event(id, start.toISOString()),
+    ...(end ? { endsAt: end.toISOString() } : {}),
+  });
+
+  it("lists today and holds back the next day's event while today has something left", () => {
+    const running = timed("running", at(17, 20), at(17, 22));
+    const agenda = deriveAgenda(
+      [timed("tomorrow", at(18, 9)), running, timed("morning", at(17, 9), at(17, 10))],
+      NOW,
+    );
+    expect(agenda.today.map((row) => [row.event.id, row.past])).toEqual([
+      ["morning", true],
+      ["running", false],
+    ]);
+    expect(agenda.next).toBeNull();
+  });
+
+  it("names the next event once today is done", () => {
+    const agenda = deriveAgenda(
+      [timed("later", at(20, 9)), timed("tomorrow", at(18, 9)), timed("morning", at(17, 9))],
+      NOW,
+    );
+    expect(agenda.next?.event.id).toBe("tomorrow");
+  });
+
+  it("does not call an all-day event past", () => {
+    expect(deriveAgenda([event("holiday", "2026-12-17")], NOW).today[0]?.past).toBe(false);
   });
 });

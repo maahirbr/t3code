@@ -87,3 +87,36 @@ export function derivePlannerDays(input: {
     entries: day.entries.toSorted((a, b) => (a.at ?? 0) - (b.at ?? 0) || a.id.localeCompare(b.id)),
   }));
 }
+
+export interface Agenda {
+  /** Today's events in order; `past` once they have ended. */
+  readonly today: ReadonlyArray<{ readonly event: GlanceEvent; readonly past: boolean }>;
+  /** The first event after today, only when nothing is left today. */
+  readonly next: { readonly event: GlanceEvent; readonly start: number } | null;
+}
+
+const ONE_HOUR = 60 * 60_000;
+
+export function deriveAgenda(events: ReadonlyArray<GlanceEvent>, now: number): Agenda {
+  const today = localDay(now);
+  const rows = events
+    .flatMap((event) => {
+      const moment = feedMoment(event.startsAt);
+      if (moment === null) return [];
+      // A bare date parsed with a local time is local midnight.
+      const start = moment.at ?? Date.parse(`${moment.day}T00:00`);
+      const end = event.endsAt === undefined ? null : feedMoment(event.endsAt);
+      const endAt = moment.at === null ? null : (end?.at ?? moment.at + ONE_HOUR);
+      return [{ event, day: moment.day, start, past: endAt !== null && endAt <= now }];
+    })
+    .toSorted((a, b) => a.start - b.start || a.event.id.localeCompare(b.event.id));
+  const todays = rows.filter((row) => row.day === today);
+  const upcoming = rows.find((row) => row.day > today);
+  return {
+    today: todays.map(({ event, past }) => ({ event, past })),
+    next:
+      upcoming && todays.every((row) => row.past)
+        ? { event: upcoming.event, start: upcoming.start }
+        : null,
+  };
+}
