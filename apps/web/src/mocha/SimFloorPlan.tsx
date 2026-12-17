@@ -15,7 +15,7 @@ export interface SimFloorPlanSpec {
   readonly markers?: ReadonlyArray<readonly [number, number, string]>;
 }
 
-// From wireframes/mocha-layer-v1.html: 32px corridors, room radius 16, bend inner radius 12.
+// 32px corridors, room radius 16, bend inner radius 12.
 const CW = 32;
 const RR = 16;
 const RI = 12;

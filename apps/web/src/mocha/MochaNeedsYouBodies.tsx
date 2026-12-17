@@ -332,7 +332,6 @@ export function MochaPlanBody(props: {
     const store = useComposerDraftStore.getState();
     const current = store.getComposerDraft(ref)?.prompt ?? "";
     const text = `${PLAN_IMPLEMENTATION_PROMPT_PREFIX}${plan.markdown}`;
-    // Keep what was already typed: the plan goes after it.
     store.setPrompt(ref, current.trim() === "" ? text : `${current}\n\n${text}`);
     // The plan goes out as an implementation, so the composer leaves plan mode.
     store.setInteractionMode(ref, "default");

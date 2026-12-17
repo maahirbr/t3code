@@ -31,7 +31,7 @@ const TAG =
 const ROW_LINK =
   "min-w-0 truncate rounded-sm transition-colors duration-200 ease-out hover:text-foreground focus-visible:outline-1 focus-visible:outline-ring";
 
-// Arrival lockup (taste rule 6): the tag pops, then its label wipes in. Runs once per mount.
+// Arrival lockup: the tag pops, then its label wipes in. Runs once per mount.
 const ARRIVAL = { duration: 250, easing: "cubic-bezier(.23,1,.32,1)", fill: "backwards" } as const;
 const prefersReducedMotion = () =>
   typeof window === "undefined" || window.matchMedia("(prefers-reduced-motion: reduce)").matches;

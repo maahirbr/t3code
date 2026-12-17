@@ -661,7 +661,7 @@ export function MochaQuickLaunch({
           }}
           onKeyDown={(event) => {
             if (event.key === "Escape") event.currentTarget.blur();
-            // Enter launches, as in the one-line field this was; Shift+Enter adds a line.
+            // Enter launches; Shift+Enter adds a line.
             if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return;
             event.preventDefault();
             event.currentTarget.form?.requestSubmit();
