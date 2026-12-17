@@ -542,6 +542,108 @@ html.dark[data-mocha-look="sim"]
   color: #f2f2f2;
 }
 
+html.dark[data-mocha-look="sim"] [data-slot="menu-item"][data-variant="destructive"] {
+  color: #f2423c;
+}
+
+html.dark[data-mocha-look="sim"]
+  [data-slot="menu-item"][data-variant="destructive"][data-highlighted] {
+  background-color: rgb(242 66 60 / 14%);
+  color: #f2423c;
+}
+
+html.dark[data-mocha-look="sim"] [data-slot="menu-separator"] {
+  margin-block: 6px;
+  background-color: rgb(255 255 255 / 16%);
+}
+
+/* mocha-layer: sim-context-menu
+   Style the DOM context menu in the Mocha look: flat plate, quiet highlight, red destructive
+   rows and clearer group separators. Inline styles in contextMenuFallback.ts require !important. */
+html.dark[data-mocha-look="sim"] [data-context-menu="true"] {
+  --popover: #181818;
+  --dropdown-glass-surface: #181818;
+  --accent: #262626;
+  --accent-foreground: #f2f2f2;
+  --destructive: #f2423c;
+  --destructive-foreground: #f2423c;
+  background-color: #181818 !important;
+  border: 1px solid var(--mocha-line-strong) !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+html[data-mocha-look="sim"]:not(.dark) [data-context-menu="true"] {
+  border-radius: 6px !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+html[data-mocha-look="sim"] [data-context-menu="true"] button[role^="menuitem"] {
+  border-radius: 4px !important;
+}
+
+html.dark[data-mocha-look="sim"]
+  [data-context-menu="true"]
+  button[role^="menuitem"]:not(:disabled):not(.text-destructive-foreground):is(:hover, :focus) {
+  background: #262626 !important;
+  color: #f2f2f2 !important;
+}
+
+html[data-mocha-look="sim"]:not(.dark)
+  [data-context-menu="true"]
+  button[role^="menuitem"]:not(:disabled):not(.text-destructive-foreground):is(:hover, :focus) {
+  background: color-mix(in srgb, var(--foreground) 8%, transparent) !important;
+  color: var(--foreground) !important;
+}
+
+html.dark[data-mocha-look="sim"]
+  [data-context-menu="true"]
+  button[role^="menuitem"].text-destructive-foreground {
+  color: #f2423c !important;
+}
+
+html.dark[data-mocha-look="sim"]
+  [data-context-menu="true"]
+  button[role^="menuitem"].text-destructive-foreground:not(:disabled):is(:hover, :focus) {
+  background: rgb(242 66 60 / 14%) !important;
+  color: #f2423c !important;
+}
+
+html[data-mocha-look="sim"]:not(.dark)
+  [data-context-menu="true"]
+  button[role^="menuitem"].text-destructive-foreground {
+  color: var(--destructive) !important;
+}
+
+html[data-mocha-look="sim"]:not(.dark)
+  [data-context-menu="true"]
+  button[role^="menuitem"].text-destructive-foreground:not(:disabled):is(:hover, :focus) {
+  background: color-mix(in srgb, var(--destructive) 12%, transparent) !important;
+  color: var(--destructive) !important;
+}
+
+html.dark[data-mocha-look="sim"] [data-context-menu="true"] [data-context-menu-separator="true"] {
+  margin: 6px 4px !important;
+  background: rgb(255 255 255 / 16%) !important;
+}
+
+html[data-mocha-look="sim"]:not(.dark)
+  [data-context-menu="true"]
+  [data-context-menu-separator="true"] {
+  margin: 6px 4px !important;
+  background: color-mix(in srgb, var(--foreground) 16%, transparent) !important;
+}
+
+html[data-mocha-look="sim"] [data-context-menu="true"] button[role^="menuitem"] > span.ms-auto {
+  font-family: var(--font-mono) !important;
+  font-size: 11px !important;
+  letter-spacing: 0.04em !important;
+}
+
 html[data-mocha-look="sim"]
   :is(
     [data-slot="select-group-label"],
