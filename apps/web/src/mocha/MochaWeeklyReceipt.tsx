@@ -103,7 +103,7 @@ function Receipt(props: {
       </div>
       <dl
         data-mocha-sensitive=""
-        className="grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-(--mocha-space-plate) gap-y-(--mocha-space-mark)"
+        className="grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-(--mocha-space-plate) gap-y-(--mocha-space-row)"
       >
         {receipt.settled !== null ? <Row label={<T>Settled</T>}>{settled}</Row> : null}
         {receipt.models !== null && receipt.models.length > 0 ? (

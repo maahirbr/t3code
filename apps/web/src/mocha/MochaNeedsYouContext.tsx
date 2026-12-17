@@ -242,7 +242,7 @@ export function ApprovalContext(props: {
   };
 
   return (
-    <div className="mt-(--mocha-space-body) grid gap-(--mocha-space-mark)">
+    <div className="mt-(--mocha-space-body) grid gap-(--mocha-space-row)">
       <ContextRow label={gt`Exact`}>
         {appName ? (
           <p className="truncate text-foreground">

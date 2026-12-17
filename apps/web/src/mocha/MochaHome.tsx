@@ -10,6 +10,7 @@ import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "rea
 
 import { isCommandPaletteOpen } from "../commandPaletteBus";
 import { openSkillCandidates } from "../components/skillCandidates/skillCandidates.logic";
+import { SharedTooltipTrigger } from "../components/ui/shared-tooltip";
 import { SidebarInset } from "../components/ui/sidebar";
 import { toastManager } from "../components/ui/toast";
 import { WorkspacePageHeader } from "../components/WorkspacePageHeader";
@@ -77,6 +78,7 @@ import {
   MOCHA_FLUSH_END as FLUSH_END,
   MOCHA_MONO_LABEL,
   MOCHA_SECTION,
+  MOCHA_REVEAL,
   MOCHA_SECTION_HEADER,
   MochaSectionLabel,
 } from "./MochaSectionLabel";
@@ -265,7 +267,7 @@ function NeedsYouCard(props: {
       data-mocha-home-card=""
       onClick={props.onSelect}
       className={cn(
-        "min-w-0 rounded-(--radius) border bg-card px-(--mocha-space-plate) pt-(--mocha-space-body) transition-[border-color] duration-200",
+        "group/reveal min-w-0 rounded-(--radius) border bg-card px-(--mocha-space-plate) pt-(--mocha-space-plate) transition-[border-color] duration-200",
         props.selected ? "border-foreground/30" : "border-transparent",
       )}
     >
@@ -286,24 +288,32 @@ function NeedsYouCard(props: {
           ) : null}
         </div>
         {actions.headerButton}
-        <button
-          type="button"
-          onClick={props.onSettle}
-          aria-keyshortcuts="s"
-          aria-label={gt`Settle`}
-          className={cn(MOCHA_MONO_LABEL, ACTION)}
+        {/* A muted card keeps Muted in view: it is state, not only an action. */}
+        <span
+          className={cn(
+            "flex items-center gap-(--mocha-space-mark)",
+            !props.selected && !muted && MOCHA_REVEAL,
+          )}
         >
-          <T>Settle</T>
-        </button>
-        <button
-          type="button"
-          onClick={props.onToggleMute}
-          aria-pressed={muted}
-          aria-label={muted ? gt`Unmute` : gt`Mute until it needs me`}
-          className={cn(MOCHA_MONO_LABEL, ACTION)}
-        >
-          {muted ? <T>Muted</T> : <T>Mute</T>}
-        </button>
+          <button
+            type="button"
+            onClick={props.onSettle}
+            aria-keyshortcuts="s"
+            aria-label={gt`Settle`}
+            className={cn(MOCHA_MONO_LABEL, ACTION)}
+          >
+            <T>Settle</T>
+          </button>
+          <button
+            type="button"
+            onClick={props.onToggleMute}
+            aria-pressed={muted}
+            aria-label={muted ? gt`Unmute` : gt`Mute until it needs me`}
+            className={cn(MOCHA_MONO_LABEL, ACTION)}
+          >
+            {muted ? <T>Muted</T> : <T>Mute</T>}
+          </button>
+        </span>
         <button
           type="button"
           onClick={props.onOpen}
@@ -382,7 +392,7 @@ function ReadyToReviewRows(props: {
   const hidden = props.items.length - shown.length;
   return (
     <>
-      <ul className="grid grid-cols-[0.5rem_minmax(0,1fr)_auto_3.5rem_auto_auto_auto] items-baseline gap-x-(--mocha-space-row) gap-y-(--mocha-space-mark)">
+      <ul className="grid grid-cols-[0.5rem_minmax(0,1fr)_auto_3.5rem_auto_auto_auto] items-baseline gap-x-(--mocha-space-row) gap-y-(--mocha-space-row)">
         {shown.map((item) => (
           <li key={item.thread.key} className="contents">
             <i
@@ -460,23 +470,39 @@ function ResetReadouts({ now }: { readonly now: number }) {
   const readouts = deriveResetReadouts(deriveQuotaMeterSnapshot(presentations, now).lanes);
   return (
     <>
-      {readouts.map((readout) => (
-        <span
-          key={readout.name}
-          data-mocha-sensitive=""
-          className={cn(
-            "flex items-center gap-(--mocha-space-row)",
-            readout.exhausted && "text-destructive",
-          )}
-        >
-          <i aria-hidden className="size-1.5 rounded-xs" style={{ backgroundColor: readout.hue }} />
-          {readout.exhausted
-            ? gt`${{ name: readout.name }} out · ${{ reset: readout.resetLabel ?? "" }}`
-            : readout.resetLabel
-              ? gt`${{ name: readout.name }} ${{ percent: readout.usedPercent }}% · ${{ reset: readout.resetLabel }}`
+      {readouts.map((readout) => {
+        const className = cn(
+          "flex items-center gap-(--mocha-space-row)",
+          readout.exhausted && "text-destructive",
+        );
+        const body = (
+          <>
+            <i
+              aria-hidden
+              className="size-1.5 rounded-xs"
+              style={{ backgroundColor: readout.hue }}
+            />
+            {readout.exhausted
+              ? gt`${{ name: readout.name }} out · ${{ reset: readout.resetLabel ?? "" }}`
               : gt`${{ name: readout.name }} ${{ percent: readout.usedPercent }}%`}
-        </span>
-      ))}
+          </>
+        );
+        // A lane with quota left shows one figure; its reset time waits in the tooltip.
+        return readout.exhausted || readout.resetLabel === null ? (
+          <span key={readout.name} data-mocha-sensitive="" className={className}>
+            {body}
+          </span>
+        ) : (
+          <SharedTooltipTrigger
+            key={readout.name}
+            label={readout.resetLabel}
+            side="bottom"
+            render={<span data-mocha-sensitive="" className={className} />}
+          >
+            {body}
+          </SharedTooltipTrigger>
+        );
+      })}
     </>
   );
 }
@@ -775,20 +801,22 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
                             ) : null}
                             <NeedsYouSortControl sort={sort} onSort={setSort} />
                           </div>
-                          {needsYou.map((item, index) => (
-                            <NeedsYouCard
-                              key={item.thread.key}
-                              item={item}
-                              now={now}
-                              selected={index === selected}
-                              onSelect={() => {
-                                if (index !== selected) select(index);
-                              }}
-                              onOpen={() => openItem(item)}
-                              onSettle={() => settleItem(item)}
-                              onToggleMute={() => toggleMute(item)}
-                            />
-                          ))}
+                          <div className="grid grid-cols-1 gap-(--mocha-space-plate)">
+                            {needsYou.map((item, index) => (
+                              <NeedsYouCard
+                                key={item.thread.key}
+                                item={item}
+                                now={now}
+                                selected={index === selected}
+                                onSelect={() => {
+                                  if (index !== selected) select(index);
+                                }}
+                                onOpen={() => openItem(item)}
+                                onSettle={() => settleItem(item)}
+                                onToggleMute={() => toggleMute(item)}
+                              />
+                            ))}
+                          </div>
                         </>
                       )}
                     </section>

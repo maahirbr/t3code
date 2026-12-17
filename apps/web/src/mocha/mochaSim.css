@@ -11,7 +11,7 @@
   --mocha-space-row: 8px; /* items in a row, rows in a list */
   --mocha-space-body: 12px; /* a section label to its body, plate padding top and bottom */
   --mocha-space-plate: 16px; /* plate padding left and right, table columns */
-  --mocha-space-section: 32px; /* section to section, column to column */
+  --mocha-space-section: 48px; /* section to section, column to column */
 }
 
 html[data-mocha-look="sim"] {

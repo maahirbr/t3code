@@ -128,7 +128,7 @@ export function MochaDecidedLog(props: {
   return (
     <section aria-labelledby="mocha-decided" className={MOCHA_SECTION}>
       <MochaSectionLabel id="mocha-decided">{gt`Decided · ${{ count: log.length }}`}</MochaSectionLabel>
-      <ul className="grid grid-cols-[3rem_minmax(0,1fr)_auto_auto] items-baseline gap-x-(--mocha-space-row) gap-y-(--mocha-space-mark)">
+      <ul className="grid grid-cols-[3rem_minmax(0,1fr)_auto_auto] items-baseline gap-x-(--mocha-space-row) gap-y-(--mocha-space-row)">
         {log.map((entry) => {
           const title = titles.get(entry.threadKey);
           const minutes = Math.max(0, Math.floor((props.now - Date.parse(entry.at)) / 60_000));

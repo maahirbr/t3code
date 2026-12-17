@@ -45,7 +45,7 @@ function Control(props: {
       )}
       {props.label}
       {props.hint === null ? null : (
-        <span aria-hidden className="hidden opacity-60 lg:inline">
+        <span aria-hidden className="hidden opacity-60 2xl:inline">
           {props.hint}
         </span>
       )}

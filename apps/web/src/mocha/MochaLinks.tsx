@@ -110,7 +110,7 @@ export function MochaLinks() {
         />
       ) : null}
       {links.length > 0 ? (
-        <ul className="grid grid-cols-1 gap-(--mocha-space-mark)">
+        <ul className="grid grid-cols-1 gap-(--mocha-space-row)">
           {orderLinks(links).map((link) => (
             <li
               key={link.url}

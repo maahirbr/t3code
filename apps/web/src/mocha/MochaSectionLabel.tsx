@@ -20,6 +20,13 @@ export const MOCHA_SECTION_HEADER =
 export const MOCHA_ACTION =
   "shrink-0 whitespace-nowrap cursor-pointer rounded-(--control-radius) px-(--mocha-space-row) py-(--mocha-space-mark) outline-none transition-colors duration-200 ease-out hover:bg-accent hover:text-foreground focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring";
 
+/**
+ * Secondary actions wait for the pointer or focus on hover devices; touch screens always show them.
+ * The parent names its group `group/reveal`. Focus inside the group shows them, so Tab reaches each.
+ */
+export const MOCHA_REVEAL =
+  "transition-opacity duration-150 pointer-fine:opacity-0 pointer-fine:group-hover/reveal:opacity-100 pointer-fine:group-focus-within/reveal:opacity-100";
+
 // An action pads its text; pulling it back ends the text on the column edge, like the labels above.
 export const MOCHA_FLUSH_END = "-mr-(--mocha-space-row)";
 
@@ -37,10 +44,7 @@ export function MochaSectionLabel(props: {
   return (
     <h2
       id={props.id}
-      className={cn(
-        sim ? MOCHA_MONO_LABEL : "text-xs font-medium text-muted-foreground",
-        props.className,
-      )}
+      className={cn(sim ? MOCHA_MONO_LABEL : "text-xs text-muted-foreground", props.className)}
     >
       {sim ? "[ " : null}
       {props.children}
