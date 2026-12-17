@@ -45,6 +45,7 @@ import {
   openMochaKeybinds,
   useMochaKeybinds,
 } from "./mochaKeybinds";
+import { MochaSectionsMenu, useHomeSections } from "./MochaHomeSections";
 import { MochaLinks } from "./MochaLinks";
 import { setMochaLook, useMochaLook } from "./mochaLook";
 import { MochaMailPeek } from "./MochaMailPeek";
@@ -412,7 +413,9 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
   const now = Date.parse(`${nowMinute}:00Z`);
   const threads = useMochaHomeThreads();
   const [sort, setSort] = useLocalStorage(NEEDS_YOU_SORT_STORAGE_KEY, "urgent", NeedsYouSortSchema);
-  const needsYou = deriveNeedsYou(threads, now, sort);
+  const sections = useHomeSections();
+  const { shows } = sections;
+  const needsYou = shows("needs-you") ? deriveNeedsYou(threads, now, sort) : [];
   const readyToReview = deriveReadyToReview(threads, now);
   const { settleThread } = useThreadActions();
   const running = deriveRunning(threads, now);
@@ -424,6 +427,15 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
   const [rawSelected, setSelected] = useState(0);
   const selected = Math.min(rawSelected, Math.max(0, needsYou.length - 1));
 
+  const focusCapture = () => {
+    if (shows("vault")) {
+      captureRef.current?.focus();
+      return;
+    }
+    // Asking for the capture field brings a hidden Vault back; focus waits for it to mount.
+    sections.setShown("vault", true);
+    requestAnimationFrame(() => captureRef.current?.focus());
+  };
   const openItem = (item: { thread: NeedsYouItem["thread"] }) =>
     openThread({ environmentId: item.thread.environmentId, threadId: item.thread.threadId });
   const settleItem = (item: { thread: NeedsYouItem["thread"] }) => {
@@ -458,7 +470,7 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
     }
     if (is(keybinds.capture)) {
       event.preventDefault();
-      captureRef.current?.focus();
+      focusCapture();
       return;
     }
     if (is(keybinds.launch)) {
@@ -494,10 +506,11 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
     return () => window.removeEventListener("keydown", onTriageKey);
   }, []);
 
+  const onCaptureRequest = useEffectEvent(focusCapture);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- `?capture` is a one-shot request to focus the capture field; the param is dropped once it lands.
   useEffect(() => {
     if (!capture) return;
-    captureRef.current?.focus();
+    onCaptureRequest();
     void navigate({ to: "/mocha", search: {}, replace: true });
   }, [capture, navigate]);
 
@@ -528,9 +541,10 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
               "flex items-center gap-(--mocha-space-mark) [-webkit-app-region:no-drag]",
             )}
           >
-            <button type="button" className={ACTION} onClick={() => captureRef.current?.focus()}>
+            <button type="button" className={ACTION} onClick={focusCapture}>
               <T>+ Inbox</T>
             </button>
+            <MochaSectionsMenu sections={sections} className={ACTION} />
             <button type="button" className={ACTION} onClick={openSkillCandidates}>
               <T>Skills</T>
             </button>
@@ -562,44 +576,50 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
                 <MochaReleaseBanner github={github} now={now} />
                 <MochaQuickLaunch ref={quickLaunch} inputRef={launchRef} now={now} />
               </div>
-              <div className="min-w-0 xl:col-span-2">
-                <MochaPlannerStrip github={github} now={now} />
-              </div>
+              {shows("planner") ? (
+                <div className="min-w-0 xl:col-span-2">
+                  <MochaPlannerStrip github={github} now={now} />
+                </div>
+              ) : null}
               <div className="grid min-w-0 content-start gap-(--mocha-space-section)">
-                <section aria-labelledby="mocha-needs-you" className={MOCHA_SECTION}>
-                  {needsYou.length === 0 ? (
-                    <MochaSectionLabel id="mocha-needs-you">
-                      {gt`All clear · ${{ count: running.length }} running`}
-                    </MochaSectionLabel>
-                  ) : (
-                    <>
-                      <div className={MOCHA_SECTION_HEADER}>
-                        <MochaSectionLabel id="mocha-needs-you">
-                          {gt`Needs you · ${{ count: needsYou.length }}`}
-                        </MochaSectionLabel>
-                        <NeedsYouSortControl sort={sort} onSort={setSort} />
-                      </div>
-                      {needsYou.map((item, index) => (
-                        <NeedsYouCard
-                          key={item.thread.key}
-                          item={item}
-                          selected={index === selected}
-                          onSelect={() => setSelected(index)}
-                          onOpen={() => openItem(item)}
-                          onSettle={() => settleItem(item)}
-                          onToggleMute={() => toggleMute(item)}
-                        />
-                      ))}
-                    </>
-                  )}
-                </section>
+                {shows("needs-you") ? (
+                  <section aria-labelledby="mocha-needs-you" className={MOCHA_SECTION}>
+                    {needsYou.length === 0 ? (
+                      <MochaSectionLabel id="mocha-needs-you">
+                        {gt`All clear · ${{ count: running.length }} running`}
+                      </MochaSectionLabel>
+                    ) : (
+                      <>
+                        <div className={MOCHA_SECTION_HEADER}>
+                          <MochaSectionLabel id="mocha-needs-you">
+                            {gt`Needs you · ${{ count: needsYou.length }}`}
+                          </MochaSectionLabel>
+                          <NeedsYouSortControl sort={sort} onSort={setSort} />
+                        </div>
+                        {needsYou.map((item, index) => (
+                          <NeedsYouCard
+                            key={item.thread.key}
+                            item={item}
+                            selected={index === selected}
+                            onSelect={() => setSelected(index)}
+                            onOpen={() => openItem(item)}
+                            onSettle={() => settleItem(item)}
+                            onToggleMute={() => toggleMute(item)}
+                          />
+                        ))}
+                      </>
+                    )}
+                  </section>
+                ) : null}
 
-                <MochaProjectCards
-                  threads={threads}
-                  github={github}
-                  now={now}
-                  onOpen={(thread) => openItem({ thread })}
-                />
+                {shows("projects") ? (
+                  <MochaProjectCards
+                    threads={threads}
+                    github={github}
+                    now={now}
+                    onOpen={(thread) => openItem({ thread })}
+                  />
+                ) : null}
 
                 {readyToReview.length > 0 ? (
                   <section aria-labelledby="mocha-ready" className={MOCHA_SECTION}>
@@ -614,16 +634,23 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
                   </section>
                 ) : null}
 
-                <MochaActivity id="mocha-activity" contributions={github?.contributions ?? null} />
+                {shows("activity") ? (
+                  <MochaActivity
+                    id="mocha-activity"
+                    contributions={github?.contributions ?? null}
+                  />
+                ) : null}
               </div>
 
               <aside className="grid min-w-0 content-start gap-(--mocha-space-section)">
-                <MochaToday now={now} />
+                {shows("today") ? <MochaToday now={now} /> : null}
                 <MochaAppDeck />
-                <VaultInboxPanel inputRef={captureRef} now={now} />
-                <MochaLinks />
-                <MochaScratch onSendToChat={(text) => quickLaunch.current?.draftForChat(text)} />
-                <MochaMailPeek />
+                {shows("vault") ? <VaultInboxPanel inputRef={captureRef} now={now} /> : null}
+                {shows("links") ? <MochaLinks /> : null}
+                {shows("scratch") ? (
+                  <MochaScratch onSendToChat={(text) => quickLaunch.current?.draftForChat(text)} />
+                ) : null}
+                {shows("mail") ? <MochaMailPeek /> : null}
                 <MacJobsPanel now={now} />
               </aside>
             </div>
