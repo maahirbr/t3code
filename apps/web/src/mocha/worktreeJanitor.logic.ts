@@ -2,7 +2,12 @@ import {
   threadFollowsConnection,
   type EnvironmentThreadShell,
 } from "@t3tools/client-runtime/state/models";
-import type { EnvironmentId, VcsListedWorktree } from "@t3tools/contracts";
+import type {
+  EnvironmentId,
+  VcsListedWorktree,
+  VcsRef,
+  VcsRefreshStatusResponse,
+} from "@t3tools/contracts";
 
 /** A worktree untouched this long is offered for cleanup. */
 export const WORKTREE_STALE_AFTER_DAYS = 7;
@@ -17,7 +22,8 @@ export type WorktreeKeepReason =
   | "recently-used"
   | "task-folder"
   | "project-root"
-  | "no-permission";
+  | "no-permission"
+  | "idle-unknown";
 
 export interface JanitorAttachedThread {
   readonly id: string;
@@ -84,7 +90,11 @@ export interface StaleWorktree {
   readonly idleDays: number;
 }
 
-export interface JanitorRow extends StaleWorktree {
+export interface JanitorRow extends Omit<StaleWorktree, "idleDays"> {
+  /** Null when nothing says when the worktree was last used. */
+  readonly idleDays: number | null;
+  /** Read without `vcs.listWorktrees`, from refs, status and threads. */
+  readonly reduced: boolean;
   readonly attachedThreads: ReadonlyArray<JanitorAttachedThread>;
   /** Empty when the worktree may be removed. */
   readonly keepReasons: ReadonlyArray<WorktreeKeepReason>;
@@ -185,14 +195,15 @@ export function toJanitorRow(stale: StaleWorktree, check: JanitorCheck): Janitor
   return {
     ...stale,
     idleDays,
+    reduced: false,
     attachedThreads: check.attachedThreads,
     keepReasons: idleDays >= WORKTREE_STALE_AFTER_DAYS ? reasons : [...reasons, "recently-used"],
   };
 }
 
-/** A scanned row worth showing: idle a week or more, threads included. */
+/** A scanned row worth showing: idle a week or more, threads included, or idle for an unknown time. */
 export function isStaleJanitorRow(row: JanitorRow): boolean {
-  return row.idleDays >= WORKTREE_STALE_AFTER_DAYS;
+  return row.idleDays === null || row.idleDays >= WORKTREE_STALE_AFTER_DAYS;
 }
 
 /** Removable rows first, then kept ones; each group oldest first. */
@@ -200,7 +211,7 @@ export function sortJanitorRows(rows: ReadonlyArray<JanitorRow>): ReadonlyArray<
   return rows.toSorted(
     (left, right) =>
       Number(left.keepReasons.length > 0) - Number(right.keepReasons.length > 0) ||
-      right.idleDays - left.idleDays,
+      (right.idleDays ?? -1) - (left.idleDays ?? -1),
   );
 }
 
@@ -218,5 +229,152 @@ export function recheckJanitorRow(
   check: JanitorCheck,
 ): JanitorRow | null {
   const fresh = freshWorktrees.find((worktree) => worktree.path === row.worktree.path);
-  return fresh === undefined ? null : toJanitorRow({ ...row, worktree: fresh }, check);
+  // toJanitorRow recomputes idle days from the fresh listing.
+  return fresh === undefined
+    ? null
+    : toJanitorRow({ ...row, worktree: fresh, idleDays: row.idleDays ?? 0 }, check);
+}
+
+/** How many worktree status reads run at once on a server without `vcs.listWorktrees`. */
+export const REDUCED_STATUS_CONCURRENCY = 4;
+
+/** The defect a server sends for an RPC method it does not have, as `squashAtomCommandFailure` gives it. */
+export function isMissingRpcMethod(failure: unknown, method: string): boolean {
+  const text = failure instanceof Error ? failure.message : failure;
+  return text === `Unknown request tag: ${method}`;
+}
+
+export interface RefWorktree {
+  readonly path: string;
+  readonly branch: string;
+}
+
+/**
+ * Linked worktrees as `vcs.listRefs` names them: local branches checked out somewhere other than
+ * the listed folder's own checkout. A worktree on a detached HEAD has no branch, so it is missing.
+ */
+export function worktreesFromRefs(
+  refs: ReadonlyArray<Pick<VcsRef, "name" | "isRemote" | "current" | "worktreePath">>,
+): ReadonlyArray<RefWorktree> {
+  const byPath = new Map<string, RefWorktree>();
+  for (const ref of refs) {
+    if (ref.isRemote === true || ref.current || ref.worktreePath === null) continue;
+    if (!byPath.has(ref.worktreePath)) {
+      byPath.set(ref.worktreePath, { path: ref.worktreePath, branch: ref.name });
+    }
+  }
+  return [...byPath.values()];
+}
+
+/**
+ * Days since the newest activity of the attached threads. Null when no thread is attached or any
+ * thread's activity is unknown, since that thread may have been used yesterday.
+ */
+export function threadIdleDays(
+  attachedThreads: ReadonlyArray<JanitorAttachedThread>,
+  nowMs: number,
+): number | null {
+  if (attachedThreads.length === 0) return null;
+  const days = attachedThreads.map((thread) => daysSince(thread.lastActivityAt, nowMs));
+  const known = days.filter((value) => value !== null);
+  return known.length === days.length ? Math.min(...known) : null;
+}
+
+export interface ReducedWorktreeStatus {
+  readonly dirty: boolean;
+  readonly hasUpstream: boolean;
+  /** Commits ahead of the upstream branch. */
+  readonly aheadCount: number;
+}
+
+/** A `vcs.refreshStatus` answer for a worktree; null when it says nothing usable. */
+export function reducedWorktreeStatus(
+  response: VcsRefreshStatusResponse,
+): ReducedWorktreeStatus | null {
+  if ("omitted" in response || !response.isRepo) return null;
+  return {
+    dirty: response.hasWorkingTreeChanges,
+    hasUpstream: response.hasUpstream,
+    aheadCount: response.aheadCount,
+  };
+}
+
+/** What a server without `vcs.listWorktrees` says about one worktree. Null is unknown or unread. */
+export interface ReducedWorktreeFacts extends RefWorktree {
+  readonly status: ReducedWorktreeStatus | null;
+  readonly inTaskFolder: boolean | null;
+}
+
+export interface ReducedJanitorTarget {
+  readonly environmentId: EnvironmentId;
+  readonly cwd: string;
+  readonly projectName: string;
+  readonly canRemove: boolean;
+}
+
+const STATUS_REASONS: ReadonlySet<WorktreeKeepReason> = new Set([
+  "status-unknown",
+  "push-state-unknown",
+]);
+
+/**
+ * A row read without `vcs.listWorktrees`. Idle time comes from attached threads only. A branch
+ * with no upstream counts as unpushed-unknown. A row of unknown idle time is kept, and its status
+ * is not read, so missing status is not listed as a reason there.
+ */
+export function toReducedJanitorRow(
+  target: ReducedJanitorTarget,
+  facts: ReducedWorktreeFacts,
+  check: JanitorCheck,
+): JanitorRow {
+  const { status } = facts;
+  const worktree: VcsListedWorktree = {
+    path: facts.path,
+    isMain: false,
+    branch: facts.branch,
+    headCommit: null,
+    lastModifiedAt: null,
+    dirty: status === null ? null : status.dirty,
+    aheadCount: status === null || !status.hasUpstream ? null : status.aheadCount,
+    ...(facts.inTaskFolder === null ? {} : { inTaskFolder: facts.inTaskFolder }),
+  };
+  const idleDays = threadIdleDays(check.attachedThreads, check.nowMs);
+  const reasons = worktreeKeepReasons(worktree, check, target.canRemove);
+  const keepReasons: ReadonlyArray<WorktreeKeepReason> =
+    idleDays === null
+      ? [
+          "idle-unknown",
+          ...reasons.filter((reason) => status !== null || !STATUS_REASONS.has(reason)),
+        ]
+      : idleDays < WORKTREE_STALE_AFTER_DAYS
+        ? [...reasons, "recently-used"]
+        : reasons;
+  return {
+    key: janitorWorktreeKey(target.environmentId, facts.path),
+    environmentId: target.environmentId,
+    cwd: target.cwd,
+    projectName: target.projectName,
+    canRemove: target.canRemove,
+    worktree,
+    idleDays,
+    reduced: true,
+    attachedThreads: check.attachedThreads,
+    keepReasons,
+  };
+}
+
+/** Runs `run` over `items` with at most `limit` calls in flight; results keep the input order. */
+export async function mapWithLimit<T, R>(
+  items: ReadonlyArray<T>,
+  limit: number,
+  run: (item: T) => Promise<R>,
+): Promise<ReadonlyArray<R>> {
+  const results: R[] = Array.from({ length: items.length });
+  // One shared iterator: each worker takes the next item when it finishes its last.
+  const queue = items.entries();
+  const worker = async () => {
+    for (const [index, item] of queue) results[index] = await run(item);
+  };
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+  return results;
 }

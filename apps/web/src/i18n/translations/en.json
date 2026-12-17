@@ -23287,6 +23287,10 @@
   "e6aba58f90821082": "A thread is running in it",
   "c99dfa8833a59ef2": "Used since the scan",
   "504a26f8e511eddc": "This connection cannot remove worktrees",
+  "c072b430beb96eb0": "No thread shows when it was last used",
+  "ee2f6ee5d4c45e86": "Idle time unknown",
+  "6595b7f5763af6ff": "This server does not report full worktree details, so fewer worktrees are offered.",
+  "cd0acdcb065894ee": "Worktrees on a detached HEAD are not listed.",
   "ecdff8c9679c921a": ["Remove ", ["path"]],
   "d0e6678d6f18a75d": [
     [

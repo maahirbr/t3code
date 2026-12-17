@@ -23653,6 +23653,10 @@
   "e6aba58f90821082": "Darin läuft ein Thread",
   "c99dfa8833a59ef2": "Seit dem Scan benutzt",
   "504a26f8e511eddc": "Diese Verbindung kann keine Worktrees entfernen",
+  "c072b430beb96eb0": "Kein Thread zeigt, wann er zuletzt benutzt wurde",
+  "ee2f6ee5d4c45e86": "Ungenutzt seit unbekannter Zeit",
+  "6595b7f5763af6ff": "Dieser Server liefert keine vollständigen Worktree-Details, daher werden weniger Worktrees angeboten.",
+  "cd0acdcb065894ee": "Worktrees mit losgelöstem HEAD werden nicht aufgeführt.",
   "ecdff8c9679c921a": [["path"], " entfernen"],
   "d0e6678d6f18a75d": [
     [

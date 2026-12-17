@@ -23587,6 +23587,10 @@
   "e6aba58f90821082": "Hay un hilo en ejecución en él",
   "c99dfa8833a59ef2": "Usado desde el análisis",
   "504a26f8e511eddc": "Esta conexión no puede quitar worktrees",
+  "c072b430beb96eb0": "Ningún hilo indica cuándo se usó por última vez",
+  "ee2f6ee5d4c45e86": "Tiempo inactivo desconocido",
+  "6595b7f5763af6ff": "Este servidor no informa todos los detalles de los worktrees, así que se ofrecen menos.",
+  "cd0acdcb065894ee": "No se muestran los worktrees con HEAD separado.",
   "ecdff8c9679c921a": ["Quitar ", ["path"]],
   "d0e6678d6f18a75d": [
     [

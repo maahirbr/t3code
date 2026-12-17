@@ -23595,6 +23595,10 @@
   "e6aba58f90821082": "Há uma thread em execução nele",
   "c99dfa8833a59ef2": "Usado desde a verificação",
   "504a26f8e511eddc": "Esta conexão não pode remover worktrees",
+  "c072b430beb96eb0": "Nenhuma thread mostra quando ele foi usado pela última vez",
+  "ee2f6ee5d4c45e86": "Tempo parado desconhecido",
+  "6595b7f5763af6ff": "Este servidor não informa todos os detalhes dos worktrees, então menos worktrees são oferecidos.",
+  "cd0acdcb065894ee": "Worktrees com HEAD desanexado não são listados.",
   "ecdff8c9679c921a": ["Remover ", ["path"]],
   "d0e6678d6f18a75d": [
     [

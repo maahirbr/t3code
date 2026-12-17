@@ -1,7 +1,13 @@
 import { scopedProjectKey } from "@t3tools/client-runtime/environment";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
-import { AuthSourceControlWriteScope, type EnvironmentId, type ThreadId } from "@t3tools/contracts";
+import {
+  AuthSourceControlWriteScope,
+  WS_METHODS,
+  type EnvironmentId,
+  type ThreadId,
+  type VcsRef,
+} from "@t3tools/contracts";
 import { msg, part, plural, T, useGT, useMessages } from "gt-react";
 import { useEffect, useEffectEvent, useState } from "react";
 
@@ -25,6 +31,7 @@ import {
 } from "../components/ui/select";
 import { m } from "../i18n/messages";
 import { readThreadShell, useProjects, useThreadShells } from "../state/entities";
+import { filesystemEnvironment } from "../state/filesystem";
 import { orchestrationEnvironment } from "../state/orchestration";
 import { readEnvironmentScope } from "../state/session";
 import { useAtomCommand } from "../state/use-atom-command";
@@ -34,20 +41,32 @@ import { MochaSectionLabel } from "./MochaSectionLabel";
 import {
   collectStaleWorktrees,
   defaultSelectedKeys,
+  isMissingRpcMethod,
   isStaleJanitorRow,
   janitorAttachedThread,
+  janitorWorktreeKey,
+  mapWithLimit,
   recheckJanitorRow,
+  REDUCED_STATUS_CONCURRENCY,
+  reducedWorktreeStatus,
   sortJanitorRows,
+  threadIdleDays,
   toJanitorRow,
+  toReducedJanitorRow,
   WORKTREE_STALE_AFTER_DAYS,
+  worktreesFromRefs,
   type JanitorCheck,
   type JanitorListing,
   type JanitorRow,
+  type ReducedJanitorTarget,
+  type RefWorktree,
   type WorktreeKeepReason,
 } from "./worktreeJanitor.logic";
 import { closeWorktreeJanitor, useWorktreeJanitorOpen } from "./worktreeJanitorOpen";
 
 const ALL_PROJECTS = "all";
+const REF_PAGE_SIZE = 200;
+const MAX_REF_PAGES = 25;
 const currentTimeMs = () => Date.now();
 
 const KEEP_REASON_LABELS = {
@@ -60,6 +79,7 @@ const KEEP_REASON_LABELS = {
   "task-folder": msg("Part of a thread's task folder"),
   "project-root": msg("A project uses this folder"),
   "no-permission": msg("This connection cannot remove worktrees"),
+  "idle-unknown": msg("No thread shows when it was last used"),
 } as const satisfies Record<WorktreeKeepReason, string>;
 
 interface JanitorTarget {
@@ -128,13 +148,15 @@ function JanitorRowView(props: {
         )}
       </div>
       <span className="font-mono text-2xs tabular-nums text-muted-foreground">
-        {gt`${plural(
-          { count: row.idleDays },
-          {
-            one: part`Idle ${{ count: row.idleDays }} day`,
-            other: part`Idle ${{ count: row.idleDays }} days`,
-          },
-        )}`}
+        {row.idleDays === null
+          ? gt`Idle time unknown`
+          : gt`${plural(
+              { count: row.idleDays },
+              {
+                one: part`Idle ${{ count: row.idleDays }} day`,
+                other: part`Idle ${{ count: row.idleDays }} days`,
+              },
+            )}`}
       </span>
     </li>
   );
@@ -146,7 +168,13 @@ function JanitorContent(props: { readonly onRemovingChange: (removing: boolean) 
   const shells = useThreadShells();
   const listWorktrees = useAtomCommand(vcsEnvironment.listWorktrees, { reportFailure: false });
   const removeWorktree = useAtomCommand(vcsEnvironment.removeWorktree, { reportFailure: false });
+  const readRefs = useAtomCommand(vcsEnvironment.readRefs, { reportFailure: false });
+  const refreshStatus = useAtomCommand(vcsEnvironment.refreshStatus, { reportFailure: false });
   const loadThreadIds = useAtomQueryRunner(orchestrationEnvironment.worktreeThreadIds, {
+    reportFailure: false,
+    refresh: true,
+  });
+  const loadTaskFolder = useAtomQueryRunner(filesystemEnvironment.taskFolder, {
     reportFailure: false,
     refresh: true,
   });
@@ -158,6 +186,7 @@ function JanitorContent(props: { readonly onRemovingChange: (removing: boolean) 
   const [scanErrors, setScanErrors] = useState<ReadonlyArray<string>>([]);
   const [rowErrors, setRowErrors] = useState<ReadonlyMap<string, string>>(new Map());
   const [removedCount, setRemovedCount] = useState(0);
+  const [reducedScan, setReducedScan] = useState(false);
 
   const targets: JanitorTarget[] = [];
   const seenTargets = new Set<string>();
@@ -189,21 +218,105 @@ function JanitorContent(props: { readonly onRemovingChange: (removing: boolean) 
     nowMs: currentTimeMs(),
   });
 
+  const failureReason = (result: Parameters<typeof squashAtomCommandFailure>[0]) =>
+    thrownErrorMessage(squashAtomCommandFailure(result), m) ?? gt`Unknown error`;
+
+  // Servers without `vcs.listWorktrees` name linked worktrees only through the branches they hold.
+  const readRefWorktrees = async (
+    target: JanitorTarget,
+  ): Promise<ReadonlyArray<RefWorktree> | string> => {
+    const refs: VcsRef[] = [];
+    let cursor: number | null = null;
+    for (let page = 0; page < MAX_REF_PAGES; page += 1) {
+      const result = await readRefs({
+        environmentId: target.environmentId,
+        input: {
+          cwd: target.cwd,
+          refKind: "local",
+          limit: REF_PAGE_SIZE,
+          ...(cursor === null ? { refresh: true } : { cursor }),
+        },
+      });
+      if (result._tag !== "Success") return failureReason(result);
+      refs.push(...result.value.refs);
+      cursor = result.value.nextCursor;
+      if (cursor === null) break;
+    }
+    return worktreesFromRefs(refs);
+  };
+
+  /**
+   * A reduced row from fresh reads. Status is read only for a row idle a week or more by its
+   * threads: any other row is kept or hidden whatever its status says.
+   */
+  const readReducedRow = async (
+    target: ReducedJanitorTarget,
+    worktree: RefWorktree,
+    threadIds: ReadonlyArray<ThreadId>,
+  ): Promise<JanitorRow> => {
+    const check = checkFor(target.environmentId, threadIds);
+    const idleDays = threadIdleDays(check.attachedThreads, check.nowMs);
+    if (idleDays !== null && idleDays < WORKTREE_STALE_AFTER_DAYS) {
+      return toReducedJanitorRow(target, { ...worktree, status: null, inTaskFolder: null }, check);
+    }
+    const [status, inTaskFolder] = await Promise.all([
+      idleDays === null
+        ? null
+        : refreshStatus({
+            environmentId: target.environmentId,
+            input: { cwd: worktree.path },
+          }).then((result) =>
+            result._tag === "Success" ? reducedWorktreeStatus(result.value) : null,
+          ),
+      loadTaskFolder({
+        environmentId: target.environmentId,
+        input: { worktreePath: worktree.path },
+      }).then((result) => (result._tag === "Success" ? result.value.taskFolder !== null : null)),
+    ]);
+    return toReducedJanitorRow(target, { ...worktree, status, inTaskFolder }, check);
+  };
+
   const scan = async (nextScope: string) => {
     const scanned = targets.filter(
       (target) => nextScope === ALL_PROJECTS || target.key === nextScope,
     );
     const errors: string[] = [];
     const listings: JanitorListing[] = [];
+    const reducedListings: Array<{
+      readonly target: ReducedJanitorTarget;
+      readonly worktrees: ReadonlyArray<RefWorktree>;
+    }> = [];
     await Promise.all(
       scanned.map(async (target) => {
         const result = await listWorktrees({
           environmentId: target.environmentId,
           input: { cwd: target.cwd },
         });
+        const canRemove = readEnvironmentScope(target.environmentId, AuthSourceControlWriteScope);
+        if (
+          result._tag !== "Success" &&
+          isMissingRpcMethod(squashAtomCommandFailure(result), WS_METHODS.vcsListWorktrees)
+        ) {
+          const worktrees = await readRefWorktrees(target);
+          if (typeof worktrees === "string") {
+            errors.push(
+              gt`Could not list worktrees for ${{ project: target.name }}: ${{ reason: worktrees }}`,
+            );
+            return;
+          }
+          reducedListings.push({
+            target: {
+              environmentId: target.environmentId,
+              cwd: target.cwd,
+              projectName: target.name,
+              canRemove,
+            },
+            worktrees,
+          });
+          return;
+        }
         if (result._tag !== "Success") {
-          const reason =
-            thrownErrorMessage(squashAtomCommandFailure(result), m) ?? gt`Unknown error`;
+          const reason = failureReason(result);
           errors.push(gt`Could not list worktrees for ${{ project: target.name }}: ${{ reason }}`);
           return;
         }
@@ -211,7 +324,7 @@ function JanitorContent(props: { readonly onRemovingChange: (removing: boolean) 
           environmentId: target.environmentId,
           cwd: target.cwd,
           projectName: target.name,
-          canRemove: readEnvironmentScope(target.environmentId, AuthSourceControlWriteScope),
+          canRemove,
           worktrees: result.value.worktrees,
         });
       }),
@@ -238,7 +351,35 @@ function JanitorContent(props: { readonly onRemovingChange: (removing: boolean) 
         return toJanitorRow(entry, checkFor(environmentId, threadIds));
       }),
     );
-    const scannedRows = sortJanitorRows(built.filter(isStaleJanitorRow));
+    // Projects that share a repository list the same worktrees; each is read once.
+    const reducedEntries = new Map<
+      string,
+      { readonly target: ReducedJanitorTarget; readonly worktree: RefWorktree }
+    >();
+    for (const { target, worktrees } of reducedListings) {
+      for (const worktree of worktrees) {
+        const key = janitorWorktreeKey(target.environmentId, worktree.path);
+        if (!reducedEntries.has(key)) reducedEntries.set(key, { target, worktree });
+      }
+    }
+    const reducedRows = await mapWithLimit(
+      [...reducedEntries.values()],
+      REDUCED_STATUS_CONCURRENCY,
+      async ({ target, worktree }) => {
+        const result = await loadThreadIds({
+          environmentId: target.environmentId,
+          input: { worktreePath: worktree.path },
+        });
+        // Idle time comes only from threads here, so a failed lookup leaves it unknown.
+        return readReducedRow(
+          target,
+          worktree,
+          result._tag === "Success" ? result.value.threadIds : [],
+        );
+      },
+    );
+    const scannedRows = sortJanitorRows([...built, ...reducedRows].filter(isStaleJanitorRow));
+    setReducedScan(reducedListings.length > 0);
     setScanErrors(errors);
     setRows(scannedRows);
     setSelected(defaultSelectedKeys(scannedRows));
@@ -264,6 +405,37 @@ function JanitorContent(props: { readonly onRemovingChange: (removing: boolean) 
     let removed = 0;
     try {
       for (const row of selectedRows) {
+        if (row.reduced) {
+          const occupants = await loadThreadIds({
+            environmentId: row.environmentId,
+            input: { worktreePath: row.worktree.path },
+          });
+          if (occupants._tag !== "Success") {
+            errors.set(row.key, gt`Could not check which threads use it, so it was kept.`);
+            continue;
+          }
+          // The same reads as the scan, fresh: any change or unknown since then keeps it.
+          const rechecked = await readReducedRow(
+            row,
+            { path: row.worktree.path, branch: row.worktree.branch ?? "" },
+            occupants.value.threadIds,
+          );
+          if (rechecked.keepReasons.length > 0) {
+            nextRows.set(row.key, rechecked);
+            continue;
+          }
+          const result = await removeWorktree({
+            environmentId: row.environmentId,
+            input: { cwd: row.cwd, path: row.worktree.path },
+          });
+          if (result._tag === "Success") {
+            nextRows.delete(row.key);
+            removed += 1;
+          } else {
+            errors.set(row.key, failureReason(result));
+          }
+          continue;
+        }
         // Each row is read again right before it goes: a commit made since the scan, even on a
         // detached HEAD, must keep it.
         const listed = await listWorktrees({
@@ -303,10 +475,7 @@ function JanitorContent(props: { readonly onRemovingChange: (removing: boolean) 
           nextRows.delete(row.key);
           removed += 1;
         } else {
-          errors.set(
-            row.key,
-            thrownErrorMessage(squashAtomCommandFailure(result), m) ?? gt`Unknown error`,
-          );
+          errors.set(row.key, failureReason(result));
         }
       }
     } finally {
@@ -434,6 +603,14 @@ function JanitorContent(props: { readonly onRemovingChange: (removing: boolean) 
               ))}
             </SelectPopup>
           </Select>
+          {reducedScan ? (
+            <p className="text-xs text-muted-foreground">
+              <T>
+                This server does not report full worktree details, so fewer worktrees are offered.
+              </T>{" "}
+              <T>Worktrees on a detached HEAD are not listed.</T>
+            </p>
+          ) : null}
           {scanErrors.map((error) => (
             <p key={error} role="alert" className="text-xs text-destructive">
               {error}

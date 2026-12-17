@@ -25247,6 +25247,10 @@
   "e6aba58f90821082": "Działa w nim wątek",
   "c99dfa8833a59ef2": "Używany od czasu skanowania",
   "504a26f8e511eddc": "To połączenie nie może usuwać worktree",
+  "c072b430beb96eb0": "Żaden wątek nie pokazuje, kiedy był ostatnio używany",
+  "ee2f6ee5d4c45e86": "Czas bezczynności nieznany",
+  "6595b7f5763af6ff": "Ten serwer nie podaje pełnych informacji o worktree, więc proponowanych jest mniej worktree.",
+  "cd0acdcb065894ee": "Worktree z odłączonym HEAD nie są wyświetlane.",
   "ecdff8c9679c921a": ["Usuń ", ["path"]],
   "d0e6678d6f18a75d": [
     [

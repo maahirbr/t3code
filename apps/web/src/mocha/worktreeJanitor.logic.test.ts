@@ -4,15 +4,22 @@ import { describe, expect, it } from "vite-plus/test";
 import {
   collectStaleWorktrees,
   defaultSelectedKeys,
+  isMissingRpcMethod,
   isStaleJanitorRow,
   janitorAttachedThread,
+  mapWithLimit,
   recheckJanitorRow,
+  reducedWorktreeStatus,
   sortJanitorRows,
+  threadIdleDays,
   toJanitorRow,
+  toReducedJanitorRow,
   worktreeKeepReasons,
+  worktreesFromRefs,
   type JanitorAttachedThread,
   type JanitorCheck,
   type JanitorListing,
+  type ReducedWorktreeFacts,
 } from "./worktreeJanitor.logic";
 
 const DAY = 86_400_000;
@@ -208,5 +215,148 @@ describe("recheckJanitorRow", () => {
 
   it("still removes an untouched worktree", () => {
     expect(recheckJanitorRow(row, [worktree()], check())?.keepReasons).toEqual([]);
+  });
+});
+
+describe("reduced mode", () => {
+  const target = { environmentId: ENV, cwd: "/repo", projectName: "repo", canRemove: true };
+  const facts = (overrides: Partial<ReducedWorktreeFacts> = {}): ReducedWorktreeFacts => ({
+    path: "/repo/.worktrees/old",
+    branch: "feature/old",
+    status: { dirty: false, hasUpstream: true, aheadCount: 0 },
+    inTaskFolder: false,
+    ...overrides,
+  });
+  const reasonsFor = (overrides: Partial<ReducedWorktreeFacts>, threads = [thread()]) =>
+    toReducedJanitorRow(target, facts(overrides), check({ attachedThreads: threads })).keepReasons;
+
+  it("detects only the defect for the missing method", () => {
+    expect(
+      isMissingRpcMethod(new Error("Unknown request tag: vcs.listWorktrees"), "vcs.listWorktrees"),
+    ).toBe(true);
+    expect(isMissingRpcMethod("Unknown request tag: vcs.listWorktrees", "vcs.listWorktrees")).toBe(
+      true,
+    );
+    expect(
+      isMissingRpcMethod(new Error("Unknown request tag: vcs.listRefs"), "vcs.listWorktrees"),
+    ).toBe(false);
+    expect(isMissingRpcMethod(new Error("git worktree list failed"), "vcs.listWorktrees")).toBe(
+      false,
+    );
+    expect(isMissingRpcMethod(null, "vcs.listWorktrees")).toBe(false);
+  });
+
+  it("lists other checkouts of local branches once, never the folder's own or a remote", () => {
+    expect(
+      worktreesFromRefs([
+        { name: "main", current: true, worktreePath: "/repo" },
+        { name: "feature/a", current: false, worktreePath: "/wt/a" },
+        { name: "feature/a-copy", current: false, worktreePath: "/wt/a" },
+        { name: "feature/b", current: false, worktreePath: null },
+        { name: "origin/c", isRemote: true, current: false, worktreePath: "/wt/c" },
+      ]),
+    ).toEqual([{ path: "/wt/a", branch: "feature/a" }]);
+  });
+
+  it("takes idle time from threads, unknown when none or any thread is unknown", () => {
+    expect(threadIdleDays([], NOW)).toBeNull();
+    expect(threadIdleDays([thread({ lastActivityAt: daysAgo(9) })], NOW)).toBe(9);
+    expect(
+      threadIdleDays(
+        [thread({ lastActivityAt: daysAgo(9) }), thread({ lastActivityAt: daysAgo(12) })],
+        NOW,
+      ),
+    ).toBe(9);
+    expect(
+      threadIdleDays(
+        [thread({ lastActivityAt: daysAgo(30) }), thread({ lastActivityAt: null })],
+        NOW,
+      ),
+    ).toBeNull();
+  });
+
+  it("reads a status answer, and nothing from an omitted or non-repository one", () => {
+    expect(reducedWorktreeStatus({ omitted: true })).toBeNull();
+    const status = {
+      isRepo: true,
+      hasPrimaryRemote: true,
+      isDefaultRef: false,
+      refName: "feature/old",
+      hasWorkingTreeChanges: true,
+      workingTree: { files: [], insertions: 0, deletions: 0 },
+      hasUpstream: true,
+      aheadCount: 2,
+      behindCount: 0,
+      pr: null,
+    };
+    expect(reducedWorktreeStatus(status)).toEqual({
+      dirty: true,
+      hasUpstream: true,
+      aheadCount: 2,
+    });
+    expect(reducedWorktreeStatus({ ...status, isRepo: false })).toBeNull();
+  });
+
+  it("offers a clean, pushed worktree whose threads are idle a week", () => {
+    const row = toReducedJanitorRow(target, facts(), check({ attachedThreads: [thread()] }));
+    expect([row.idleDays, row.keepReasons, row.reduced]).toEqual([30, [], true]);
+    expect(defaultSelectedKeys([row])).toEqual(new Set([row.key]));
+  });
+
+  it("keeps whatever is unknown", () => {
+    expect(reasonsFor({ status: null })).toEqual(["status-unknown", "push-state-unknown"]);
+    expect(reasonsFor({ status: { dirty: false, hasUpstream: false, aheadCount: 0 } })).toEqual([
+      "push-state-unknown",
+    ]);
+    expect(reasonsFor({ inTaskFolder: null })).toEqual(["task-folder"]);
+    expect(reasonsFor({}, [thread({ lastActivityAt: null })])).toEqual(["idle-unknown"]);
+    expect(reasonsFor({}, [])).toEqual(["idle-unknown"]);
+  });
+
+  it("never preselects a worktree of unknown idle time, but still shows it", () => {
+    const row = toReducedJanitorRow(target, facts({ status: null }), check());
+    expect([row.idleDays, row.keepReasons, isStaleJanitorRow(row)]).toEqual([
+      null,
+      ["idle-unknown"],
+      true,
+    ]);
+    expect(defaultSelectedKeys([row]).size).toBe(0);
+  });
+
+  it("keeps dirty, unpushed, task-folder and running worktrees", () => {
+    expect(reasonsFor({ status: { dirty: true, hasUpstream: true, aheadCount: 1 } })).toEqual([
+      "dirty",
+      "unpushed",
+    ]);
+    expect(reasonsFor({ inTaskFolder: true })).toEqual(["task-folder"]);
+    expect(reasonsFor({}, [thread({ running: true })])).toEqual(["running-thread"]);
+    expect(reasonsFor({}, [thread({ lastActivityAt: daysAgo(2) })])).toEqual(["recently-used"]);
+  });
+
+  it("sorts unknown idle time after known among kept rows", () => {
+    const known = toReducedJanitorRow(
+      target,
+      facts({ path: "/wt/known", status: null }),
+      check({ attachedThreads: [thread()] }),
+    );
+    const unknown = toReducedJanitorRow(target, facts({ path: "/wt/unknown" }), check());
+    expect(sortJanitorRows([unknown, known]).map((row) => row.worktree.path)).toEqual([
+      "/wt/known",
+      "/wt/unknown",
+    ]);
+  });
+
+  it("runs at most the limit at once and keeps the input order", async () => {
+    let inFlight = 0;
+    let most = 0;
+    const results = await mapWithLimit([1, 2, 3, 4, 5, 6, 7], 4, async (value) => {
+      inFlight += 1;
+      most = Math.max(most, inFlight);
+      await Promise.resolve();
+      await Promise.resolve();
+      inFlight -= 1;
+      return value * 10;
+    });
+    expect([results, most]).toEqual([[10, 20, 30, 40, 50, 60, 70], 4]);
   });
 });
