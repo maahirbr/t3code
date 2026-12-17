@@ -28,11 +28,11 @@ import {
   type MochaInterrupt,
 } from "./mochaNotify.logic";
 import { MOCHA_ACTION, MOCHA_MONO_LABEL } from "./MochaSectionLabel";
-import { SIM_APPROVE, useNeedsYouApproval } from "./MochaNeedsYouActions";
+import { useNeedsYouApproval } from "./MochaNeedsYouActions";
 import { resolveSimModelHue } from "./simThreadStatus.logic";
 import { setThreadMute } from "./threadMute";
 import { useMochaHomeThreads } from "./useMochaHomeThreads";
-import { CARD_ARM_MS } from "./needsYouShared";
+import { CARD_ARM_MS, SIM_APPROVE } from "./needsYouShared";
 
 const CARD =
   "relative block w-full min-w-0 rounded-(--control-radius) border border-border border-l-3 border-l-(--mocha-notify-hue) bg-popover px-(--mocha-space-body) py-(--mocha-space-row) text-start text-popover-foreground shadow-lg";

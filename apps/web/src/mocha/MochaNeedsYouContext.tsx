@@ -33,9 +33,13 @@ import {
 } from "./mochaDecision.logic";
 import type { MochaHomeThread, NeedsYouKind } from "./mochaHome.logic";
 import { MOCHA_MONO_LABEL } from "./MochaSectionLabel";
-import { failureMessage, NEEDS_YOU_BUTTON } from "./needsYouShared";
+import {
+  failureMessage,
+  NEEDS_YOU_FIELD,
+  NEEDS_YOU_INPUT,
+  NEEDS_YOU_QUIET,
+} from "./needsYouShared";
 
-const QUIET = cn(MOCHA_MONO_LABEL, NEEDS_YOU_BUTTON, "hover:bg-accent hover:text-foreground");
 // Agent-facing, so it stays English.
 const RETRY_PROMPT = "The last step failed. Please retry it.";
 
@@ -150,7 +154,12 @@ function FileChangeExact(props: {
         {props.item.deletions !== undefined ? (
           <span className="text-destructive">−{props.item.deletions}</span>
         ) : null}
-        <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className={QUIET}>
+        <button
+          type="button"
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+          className={NEEDS_YOU_QUIET}
+        >
           {open ? gt`Hide patch` : gt`Show patch`}
         </button>
       </div>
@@ -270,7 +279,7 @@ export function ApprovalContext(props: {
       {props.approval.supportsFeedback === true ? (
         reasonOpen ? (
           <form
-            className="flex h-8 items-center gap-(--mocha-space-row) rounded-(--control-radius) bg-background px-(--mocha-space-body) focus-within:ring-1 focus-within:ring-inset focus-within:ring-ring/70"
+            className={NEEDS_YOU_FIELD}
             onSubmit={(event) => {
               event.preventDefault();
               void sendReason();
@@ -288,7 +297,7 @@ export function ApprovalContext(props: {
               }}
               placeholder={gt`Why not? The agent reads this…`}
               aria-label={gt`Reason for declining`}
-              className="min-w-0 flex-1 bg-transparent font-mono text-xs text-foreground outline-none placeholder:text-placeholder"
+              className={NEEDS_YOU_INPUT}
             />
             <span className={cn(MOCHA_MONO_LABEL, "shrink-0")}>{busy ? gt`Sending` : "↵"}</span>
           </form>
@@ -298,7 +307,7 @@ export function ApprovalContext(props: {
               type="button"
               disabled={!props.canOperate}
               onClick={() => setReasonOpen(true)}
-              className={cn(QUIET, "-ml-(--mocha-space-row)")}
+              className={cn(NEEDS_YOU_QUIET, "-ml-(--mocha-space-row)")}
             >
               {gt`Decline with reason`}
             </button>
@@ -351,7 +360,7 @@ export function LimitRecoveryButton(props: {
         type="button"
         disabled={busy || !props.canOperate}
         onClick={() => void flip()}
-        className={QUIET}
+        className={NEEDS_YOU_QUIET}
       >
         {busy
           ? gt`Saving...`
@@ -421,7 +430,7 @@ export function FailedRecovery(props: {
         type="button"
         disabled={busy || !props.canOperate}
         onClick={() => void send()}
-        className={QUIET}
+        className={NEEDS_YOU_QUIET}
       >
         {busy ? gt`Sending` : runId === null ? gt`Ask to retry · sends a message` : gt`Resume`}
       </button>

@@ -6,6 +6,8 @@ import {
 import { useEffect, useEffectEvent, useRef } from "react";
 
 import { isCommandPaletteOpen } from "../commandPaletteBus";
+import { cn } from "../lib/utils";
+import { MOCHA_MONO_LABEL } from "./MochaSectionLabel";
 import { isTypingTarget } from "./mochaHome.logic";
 import { isMochaKeybindsOpen } from "./mochaKeybinds";
 
@@ -14,6 +16,16 @@ export const SIM_APPROVE = { backgroundColor: "#14e900", color: "#0a0a0a" } as c
 
 export const NEEDS_YOU_BUTTON =
   "cursor-pointer rounded-(--control-radius) px-(--mocha-space-row) py-(--mocha-space-mark) outline-none transition-colors duration-200 ease-out focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
+
+export const NEEDS_YOU_QUIET = cn(
+  MOCHA_MONO_LABEL,
+  NEEDS_YOU_BUTTON,
+  "hover:bg-accent hover:text-foreground",
+);
+export const NEEDS_YOU_FIELD =
+  "flex h-8 items-center gap-(--mocha-space-row) rounded-(--control-radius) bg-background px-(--mocha-space-body) focus-within:ring-1 focus-within:ring-inset focus-within:ring-ring/70";
+export const NEEDS_YOU_INPUT =
+  "min-w-0 flex-1 bg-transparent font-mono text-xs text-foreground outline-none placeholder:text-placeholder";
 
 export function failureMessage<A, E>(
   result: AtomCommandResult<A, E>,

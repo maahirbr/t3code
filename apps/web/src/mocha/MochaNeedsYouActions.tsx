@@ -28,15 +28,18 @@ import {
 } from "./mochaHome.logic";
 import { matchesKeySpec, useMochaKeybinds } from "./mochaKeybinds";
 import { useMochaLook } from "./mochaLook";
-import { MochaPlanBody, MochaQuestionBody } from "./MochaNeedsYouBodies";
+import { ErrorLine, MochaPlanBody, MochaQuestionBody } from "./MochaNeedsYouBodies";
 import { ApprovalContext, FailedRecovery, LimitRecoveryButton } from "./MochaNeedsYouContext";
 import { MOCHA_MONO_LABEL } from "./MochaSectionLabel";
-import { failureMessage, NEEDS_YOU_BUTTON, SIM_APPROVE, useCardKeys } from "./needsYouShared";
+import {
+  failureMessage,
+  NEEDS_YOU_BUTTON,
+  NEEDS_YOU_QUIET,
+  SIM_APPROVE,
+  useCardKeys,
+} from "./needsYouShared";
 
 const NO_PENDING_ATOM = Atom.make<PendingThreadRequests | null>(null);
-const BUTTON = NEEDS_YOU_BUTTON;
-
-export { SIM_APPROVE };
 
 /** True while a question's composer draft holds images or files: only the thread can send those. */
 function useQuestionDraftHasAttachments(
@@ -203,7 +206,7 @@ export function useNeedsYouActions(props: {
           type="button"
           onClick={openReply}
           disabled={!canOperate}
-          className={cn(MOCHA_MONO_LABEL, BUTTON, "hover:bg-accent hover:text-foreground")}
+          className={NEEDS_YOU_QUIET}
         >
           <T>Reply</T>
         </button>
@@ -211,12 +214,7 @@ export function useNeedsYouActions(props: {
     </>
   );
 
-  const errorLine =
-    error === null ? null : (
-      <p role="alert" className="mt-(--mocha-space-row) truncate text-xs text-destructive">
-        <MochaBroadcastText text={error} />
-      </p>
-    );
+  const errorLine = error === null ? null : <ErrorLine error={error} />;
 
   if (kind === "plan") {
     return {
@@ -265,7 +263,7 @@ export function useNeedsYouActions(props: {
               type="button"
               disabled={busy || !canOperate}
               onClick={() => void decide("decline")}
-              className={cn(MOCHA_MONO_LABEL, BUTTON, "hover:bg-accent hover:text-foreground")}
+              className={NEEDS_YOU_QUIET}
             >
               <T context="verb, response to an approval request">Decline</T>
             </button>
@@ -275,7 +273,7 @@ export function useNeedsYouActions(props: {
               onClick={() => void decide(pickedOption?.decision ?? "accept")}
               className={cn(
                 MOCHA_MONO_LABEL,
-                BUTTON,
+                NEEDS_YOU_BUTTON,
                 "hover:opacity-90",
                 !sim && "bg-primary text-primary-foreground",
               )}
@@ -305,7 +303,7 @@ export function useNeedsYouActions(props: {
                   onClick={() => setPicked({ requestId: action.approval.requestId, index })}
                   className={cn(
                     MOCHA_MONO_LABEL,
-                    BUTTON,
+                    NEEDS_YOU_BUTTON,
                     "ring-1 ring-inset ring-border hover:text-foreground",
                     index === pickedIndex && "text-foreground ring-foreground/40",
                   )}

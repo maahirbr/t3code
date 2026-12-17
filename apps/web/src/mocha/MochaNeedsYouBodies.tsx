@@ -35,16 +35,19 @@ import { digitOf, questionOptionValue, type MochaHomeThread } from "./mochaHome.
 import { matchesKeySpec, useMochaKeybinds } from "./mochaKeybinds";
 import { useMochaLook } from "./mochaLook";
 import { MOCHA_MONO_LABEL } from "./MochaSectionLabel";
-import { failureMessage, NEEDS_YOU_BUTTON, SIM_APPROVE, useCardKeys } from "./needsYouShared";
+import {
+  failureMessage,
+  NEEDS_YOU_BUTTON,
+  NEEDS_YOU_FIELD,
+  NEEDS_YOU_INPUT,
+  NEEDS_YOU_QUIET,
+  SIM_APPROVE,
+  useCardKeys,
+} from "./needsYouShared";
 
 type Question = ThreadPendingUserInput["questions"][number];
 
 const EMPTY_DRAFTS: Record<string, PendingUserInputDraftAnswer> = {};
-const FIELD =
-  "flex h-8 items-center gap-(--mocha-space-row) rounded-(--control-radius) bg-background px-(--mocha-space-body) focus-within:ring-1 focus-within:ring-inset focus-within:ring-ring/70";
-const INPUT =
-  "min-w-0 flex-1 bg-transparent font-mono text-xs text-foreground outline-none placeholder:text-placeholder";
-const QUIET = cn(MOCHA_MONO_LABEL, NEEDS_YOU_BUTTON, "hover:bg-accent hover:text-foreground");
 
 function PrimaryButton(props: {
   readonly label: string;
@@ -70,7 +73,7 @@ function PrimaryButton(props: {
   );
 }
 
-function ErrorLine({ error }: { readonly error: string | null }) {
+export function ErrorLine({ error }: { readonly error: string | null }) {
   if (error === null) return null;
   return (
     <p role="alert" className="mt-(--mocha-space-row) truncate text-xs text-destructive">
@@ -204,7 +207,7 @@ export function MochaQuestionBody(props: {
       <div className="flex items-center gap-(--mocha-space-row)">
         {allowsCustom ? (
           <form
-            className={cn(FIELD, "min-w-0 flex-1")}
+            className={cn(NEEDS_YOU_FIELD, "min-w-0 flex-1")}
             onSubmit={(event) => {
               event.preventDefault();
               void submit();
@@ -225,7 +228,7 @@ export function MochaQuestionBody(props: {
               }}
               placeholder={question.options.length > 0 ? gt`Or type an answer…` : gt`Answer…`}
               aria-label={gt`Answer the question`}
-              className={INPUT}
+              className={NEEDS_YOU_INPUT}
             />
           </form>
         ) : (
@@ -399,12 +402,12 @@ export function MochaPlanBody(props: {
           type="button"
           aria-expanded={expanded}
           onClick={() => setExpanded(!expanded)}
-          className={QUIET}
+          className={NEEDS_YOU_QUIET}
         >
           {expanded ? gt`Show less` : gt`Show the whole plan`}
         </button>
         <div className="flex-1" />
-        <button type="button" disabled={busy} onClick={edit} className={QUIET}>
+        <button type="button" disabled={busy} onClick={edit} className={NEEDS_YOU_QUIET}>
           {gt`Edit in composer`}
         </button>
         <PrimaryButton
@@ -414,7 +417,7 @@ export function MochaPlanBody(props: {
         />
       </div>
       <form
-        className={FIELD}
+        className={NEEDS_YOU_FIELD}
         onSubmit={(event) => {
           event.preventDefault();
           void refine();
@@ -435,7 +438,7 @@ export function MochaPlanBody(props: {
           }}
           placeholder={gt`Ask for a change to the plan…`}
           aria-label={gt`Comment on the plan`}
-          className={INPUT}
+          className={NEEDS_YOU_INPUT}
         />
         <button
           type="button"
