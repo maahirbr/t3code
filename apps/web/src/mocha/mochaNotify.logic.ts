@@ -7,8 +7,8 @@ import { isParked, type MochaHomeThread } from "./mochaHome.logic";
 /** `interrupt` toasts in Sim; `ambient` shows only as the sidebar row's unread mark. */
 export type MochaNotifyTier = "interrupt" | "ambient";
 
-/** A thread that asks the user something: an approval, a question, or a guest's message. */
-const ASKS: ReadonlySet<ThreadListStatus> = new Set(["approval", "input", "request"]);
+/** A thread that needs the user: an approval, a question, a guest's message, or a run that failed. */
+const ASKS: ReadonlySet<ThreadListStatus> = new Set(["approval", "input", "request", "failed"]);
 
 export function resolveMochaNotifyTier(
   kind: ThreadNotificationKind,

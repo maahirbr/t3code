@@ -39,12 +39,12 @@ describe("resolveMochaNotifyTier", () => {
     expect(resolveMochaNotifyTier("input", "approval")).toBe("interrupt");
     expect(resolveMochaNotifyTier("input", "input")).toBe("interrupt");
     expect(resolveMochaNotifyTier("input", "request")).toBe("interrupt");
+    expect(resolveMochaNotifyTier("input", "failed")).toBe("interrupt");
   });
 
-  it("keeps finished runs, failures and limits ambient", () => {
+  it("keeps finished runs and limits ambient", () => {
     expect(resolveMochaNotifyTier("completion", "ready")).toBe("ambient");
     expect(resolveMochaNotifyTier("completion", "approval")).toBe("ambient");
-    expect(resolveMochaNotifyTier("input", "failed")).toBe("ambient");
     expect(resolveMochaNotifyTier("input", "limited")).toBe("ambient");
   });
 });
