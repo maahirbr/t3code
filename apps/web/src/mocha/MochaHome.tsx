@@ -48,6 +48,7 @@ import {
 import { setMochaLook, useMochaLook } from "./mochaLook";
 import { MochaMailPeek } from "./MochaMailPeek";
 import { useNeedsYouActions } from "./MochaNeedsYouActions";
+import { MochaPlannerStrip } from "./MochaPlannerStrip";
 import { MochaProjectCards, MochaReleaseBanner, useGithubFeed } from "./MochaProjects";
 import { MochaQuickLaunch } from "./MochaQuickLaunch";
 import {
@@ -556,6 +557,9 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
               <div className="grid min-w-0 gap-(--mocha-space-body) xl:col-span-2">
                 <MochaReleaseBanner github={github} now={now} />
                 <MochaQuickLaunch inputRef={launchRef} now={now} />
+              </div>
+              <div className="min-w-0 xl:col-span-2">
+                <MochaPlannerStrip github={github} now={now} />
               </div>
               <div className="grid min-w-0 content-start gap-(--mocha-space-section)">
                 <section aria-labelledby="mocha-needs-you" className={MOCHA_SECTION}>

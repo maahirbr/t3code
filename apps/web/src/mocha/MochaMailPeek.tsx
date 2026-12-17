@@ -1,22 +1,9 @@
 import { T, useGT } from "gt-react";
 
-import {
-  findMochaProject,
-  useMochaHubRoot,
-} from "../components/skillCandidates/skillCandidates.logic";
 import { cn } from "../lib/utils";
-import { useProjects } from "../state/entities";
-import { useFilesystemReadAccess } from "../state/filesystem";
-import { projectEnvironment } from "../state/projects";
-import { useEnvironmentQuery } from "../state/query";
-import {
-  deriveGlanceSnapshot,
-  formatGlanceTime,
-  parseWorkspaceFeed,
-  safeExternalUrl,
-  WORKSPACE_FEED_PATH,
-} from "./ambientGlance.logic";
+import { deriveGlanceSnapshot, formatGlanceTime, safeExternalUrl } from "./ambientGlance.logic";
 import { MOCHA_MONO_LABEL, MOCHA_SECTION, MochaSectionLabel } from "./MochaSectionLabel";
+import { useWorkspaceFeed } from "./useWorkspaceFeed";
 
 const MAX_MAIL = 4;
 const LINK =
@@ -25,24 +12,7 @@ const LINK =
 /** Dark cockpit: priority mail and the next meetings from the workspace feed, or one quiet line. */
 export function MochaMailPeek(props: { readonly now: number }) {
   const gt = useGT();
-  const projects = useProjects();
-  const pinnedHub = useMochaHubRoot();
-  const mocha = findMochaProject(projects, pinnedHub);
-  const access = useFilesystemReadAccess(mocha?.environmentId ?? null);
-  const read = useEnvironmentQuery(
-    mocha && access.canReadFiles
-      ? projectEnvironment.readFile({
-          environmentId: mocha.environmentId,
-          input: {
-            cwd: mocha.workspaceRoot,
-            relativePath: WORKSPACE_FEED_PATH,
-            allowMissing: true,
-          },
-        })
-      : null,
-  );
-  const file = read.data;
-  const feed = parseWorkspaceFeed(file && file.exists !== false ? file.contents : null);
+  const feed = useWorkspaceFeed();
   // The glance snapshot already sorts and drops past events; mail keeps the feed's own order.
   const { events } = deriveGlanceSnapshot({
     github: null,
