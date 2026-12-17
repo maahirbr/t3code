@@ -3,6 +3,7 @@ import type { ThreadMuteEntry, ThreadMutes } from "./threadMute";
 /** What Focus changed when it turned on, so turning it off can put back exactly that. */
 export interface FocusTunnel {
   readonly projectKey: string;
+  /** The opening window's scope; each window keeps its own in sessionStorage and prefers that. */
   readonly scopeBefore: ReadonlyArray<string>;
   /** The mute each thread had before Focus, keyed by thread; null means it had none. */
   readonly muted: Readonly<Record<string, ThreadMuteEntry | null>>;
@@ -22,6 +23,7 @@ export interface FocusThread {
   /** `environmentId:projectId`, as sidebar groups list their members. */
   readonly projectRef: string;
   readonly lastVisitedAt: number;
+  readonly createdAt: number;
 }
 
 export interface FocusProjectGroup {
@@ -49,9 +51,14 @@ export function pickFocusProject(
   return groups.find((group) => group.memberRefs.includes(anchor)) ?? null;
 }
 
+/** `until-done` and `all` hold back at least what `until-needs-me` does. */
+function alreadyQuiet(entry: ThreadMuteEntry | null): boolean {
+  return entry !== null && entry.level !== "sound";
+}
+
 /**
- * Mutes every thread outside `group` to `until-needs-me`. A thread already at `until-needs-me` or
- * `all` is as quiet or quieter, so it is left alone and not recorded.
+ * Mutes every thread outside `group` to `until-needs-me`. A thread already at `until-needs-me`,
+ * `until-done` or `all` is as quiet or quieter, so it is left alone and not recorded.
  */
 export function openFocusTunnel(input: {
   readonly group: FocusProjectGroup;
@@ -66,7 +73,7 @@ export function openFocusTunnel(input: {
   for (const thread of input.threads) {
     if (inside.has(thread.projectRef)) continue;
     const before = input.mutes[thread.key] ?? null;
-    if (before?.level === "until-needs-me" || before?.level === "all") continue;
+    if (alreadyQuiet(before)) continue;
     muted[thread.key] = before;
     next[thread.key] = { level: "until-needs-me", setAt: input.stamp };
   }
@@ -95,12 +102,98 @@ export function closeFocusMutes(mutes: ThreadMutes, tunnel: FocusTunnel): Thread
   return changed ? next : mutes;
 }
 
-/** The sidebar scope to restore, or null when the user moved it away from Focus's project. */
+/**
+ * Mutes threads created outside `group` since Focus turned on, as opening the tunnel did for the
+ * rest, and records them so turning Focus off restores them too. Null when there is none.
+ */
+export function extendFocusTunnel(input: {
+  readonly tunnel: FocusTunnel;
+  readonly group: FocusProjectGroup;
+  readonly threads: ReadonlyArray<FocusThread>;
+  readonly mutes: ThreadMutes;
+}): { readonly tunnel: FocusTunnel; readonly mutes: ThreadMutes } | null {
+  const { tunnel } = input;
+  const openedAt = Date.parse(tunnel.stamp);
+  const inside = new Set(input.group.memberRefs);
+  const next: Record<string, ThreadMuteEntry> = { ...input.mutes };
+  const muted: Record<string, ThreadMuteEntry | null> = { ...tunnel.muted };
+  let changed = false;
+  for (const thread of input.threads) {
+    // A recorded thread was handled once; what the user did with it since stays theirs.
+    if (!(thread.createdAt > openedAt) || inside.has(thread.projectRef) || thread.key in muted) {
+      continue;
+    }
+    const before = input.mutes[thread.key] ?? null;
+    if (alreadyQuiet(before)) continue;
+    changed = true;
+    muted[thread.key] = before;
+    next[thread.key] = { level: "until-needs-me", setAt: tunnel.stamp };
+  }
+  return changed ? { tunnel: { ...tunnel, muted }, mutes: next } : null;
+}
+
+/**
+ * The sidebar scope to restore: while it is still Focus's project or was cleared, else null
+ * because the user moved it elsewhere.
+ */
 export function closeFocusScope(
   scopeKeys: ReadonlyArray<string>,
   tunnel: FocusTunnel,
+  scopeBefore: ReadonlyArray<string> = tunnel.scopeBefore,
 ): ReadonlyArray<string> | null {
-  return scopeKeys.length === 1 && scopeKeys[0] === tunnel.projectKey ? tunnel.scopeBefore : null;
+  const untouched =
+    scopeKeys.length === 0 || (scopeKeys.length === 1 && scopeKeys[0] === tunnel.projectKey);
+  return untouched ? scopeBefore : null;
+}
+
+export interface FocusChange {
+  readonly state: FocusState;
+  readonly mutes: ThreadMutes;
+  /** The sidebar scope to set, or null to leave it. */
+  readonly scope: ReadonlyArray<string> | null;
+}
+
+/**
+ * What turning Focus on or off does, judged against the state storage holds now, so a second
+ * window's stale "off" cannot open a second tunnel over the first. Null when Focus is already so.
+ */
+export function planFocusChange(
+  stored: FocusState,
+  on: boolean,
+  now: {
+    readonly mutes: ThreadMutes;
+    readonly scopeKeys: ReadonlyArray<string>;
+    readonly scopeBefore: ReadonlyArray<string> | null;
+    readonly stamp: string;
+    readonly pick: () => {
+      readonly group: FocusProjectGroup;
+      readonly threads: ReadonlyArray<FocusThread>;
+    } | null;
+  },
+): FocusChange | null {
+  if (on === stored.on) return null;
+  if (!on) {
+    const { tunnel } = stored;
+    if (tunnel === null) return { state: FOCUS_OFF, mutes: now.mutes, scope: null };
+    return {
+      state: FOCUS_OFF,
+      mutes: closeFocusMutes(now.mutes, tunnel),
+      scope: closeFocusScope(now.scopeKeys, tunnel, now.scopeBefore ?? tunnel.scopeBefore),
+    };
+  }
+  const picked = now.pick();
+  if (picked === null) return { state: { on: true, tunnel: null }, mutes: now.mutes, scope: null };
+  const opened = openFocusTunnel({
+    ...picked,
+    mutes: now.mutes,
+    scopeKeys: now.scopeKeys,
+    stamp: now.stamp,
+  });
+  return {
+    state: { on: true, tunnel: opened.tunnel },
+    mutes: opened.mutes,
+    scope: [picked.group.projectKey],
+  };
 }
 
 function isEntry(value: unknown): value is ThreadMuteEntry {

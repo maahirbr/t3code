@@ -151,6 +151,14 @@ describe("eventToKeySpec and matchesKeySpec", () => {
     expect(kb.eventToKeySpec(optionDigit, "home", true)).toBe("alt+0");
   });
 
+  it("reads Option+symbol from event.code and keeps its Shift", async () => {
+    const kb = await import("./mochaKeybinds");
+    const optionSlash = key({ key: "÷", code: "Slash", metaKey: true, altKey: true });
+    expect(kb.eventToKeySpec(optionSlash, "global", true)).toBe("mod+alt+/");
+    const optionShiftSlash = key({ key: "¿", code: "Slash", altKey: true, shiftKey: true });
+    expect(kb.eventToKeySpec(optionShiftSlash, "home", true)).toBe("alt+shift+/");
+  });
+
   it("maps Ctrl to mod off macOS and ignores Meta there", async () => {
     const kb = await import("./mochaKeybinds");
     const ctrlAltH = key({ key: "h", code: "KeyH", ctrlKey: true, altKey: true });

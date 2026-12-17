@@ -94,10 +94,10 @@ export function readMutedThreadCount(): number {
   return Object.keys(load()).length;
 }
 
+/** Restamps even an unchanged level: a hand re-mute must outlive Focus turning off. */
 export function setThreadMute(ref: ScopedThreadRef, level: ThreadMuteLevel): void {
   const current = load();
   const key = scopedThreadKey(ref);
-  if (current[key]?.level === level) return;
   save({ ...current, [key]: { level, setAt: new Date().toISOString() } });
 }
 

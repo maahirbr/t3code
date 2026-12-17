@@ -58,6 +58,7 @@ import { subscribeThreadMutes } from "../mocha/threadMute"; // mocha-layer: mute
 import * as mute from "../mocha/threadMuteGate"; // mocha-layer: mute
 import { mochaBroadcastText } from "../mocha/mochaBroadcast"; // mocha-layer: broadcast
 import { closeMochaInterrupts, presentMochaToast } from "../mocha/mochaNotify"; // mocha-layer: notify
+import { isMochaFocusTunnelOn } from "../mocha/mochaFocus"; // mocha-layer: focus
 
 interface NotificationState extends ThreadNotificationObservation {
   readonly raw: OrchestrationV2ThreadShell;
@@ -96,7 +97,9 @@ export function startThreadNotifications(
   let notificationSequence = 0;
   let scopedProjectKeys: ReadonlySet<string> | null = null;
   const inProjectScope = (environmentId: EnvironmentId, thread: EnvironmentThreadShell) =>
-    scopedProjectKeys === null || scopedProjectKeys.has(`${environmentId}:${thread.projectId}`);
+    isMochaFocusTunnelOn() || // mocha-layer: focus
+    scopedProjectKeys === null ||
+    scopedProjectKeys.has(`${environmentId}:${thread.projectId}`);
 
   const visitedAtMs = (thread: EnvironmentThreadShell) =>
     thread.lastVisitedAt ? Date.parse(thread.lastVisitedAt) : Number.NEGATIVE_INFINITY;

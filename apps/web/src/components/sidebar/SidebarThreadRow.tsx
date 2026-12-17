@@ -143,6 +143,7 @@ import { Menu, MenuItem, MenuItemDetail, MenuPopup, MenuSeparator, MenuTrigger }
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { MutedThreadGlyph } from "../../mocha/MutedThreadGlyph"; // mocha-layer: mute
 import { useMochaLook } from "../../mocha/mochaLook"; // mocha-layer: sim-look
+import { useMochaFocus } from "../../mocha/mochaFocus"; // mocha-layer: focus
 import { SimThreadStatus } from "../../mocha/SimThreadStatus"; // mocha-layer: sim-look
 import { playSettleTick } from "../../mocha/settleTick"; // mocha-layer: settle-tick
 import { useSubagentRowDropdown } from "../../mocha/SubagentThreadPopover"; // mocha-layer: subagents
@@ -1042,6 +1043,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
     : formatModelSlugName(thread.modelSelection.model);
   // mocha-layer: sim-look
   const mochaLook = useMochaLook();
+  const mochaFocus = useMochaFocus(); // mocha-layer: focus
   // Sim rows lead with the mark, so the trailing status keeps only the connection icon.
   const simMark =
     mochaLook === "sim" ? (
@@ -1054,7 +1056,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
       />
     ) : null;
   const statusIcon = (icon: keyof typeof TOP_STATUS_ICONS, className: string) =>
-    simMark !== null && icon !== "connection" ? null : (
+    (simMark !== null && icon !== "connection") || (mochaFocus && icon === "done") ? null : (
       <TopStatusIcon icon={icon} className={className} />
     );
 

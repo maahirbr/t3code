@@ -16,6 +16,7 @@ import {
   DialogTitle,
 } from "../components/ui/dialog";
 import { Kbd } from "../components/ui/kbd";
+import { isTerminalFocused } from "../lib/terminalFocus";
 import { isMacPlatform } from "../lib/utils";
 import { primaryServerKeybindingsAtom } from "../state/server";
 import { resolveThreadRouteTarget } from "../threadRoutes";
@@ -38,7 +39,7 @@ import {
   useMochaKeybindsOpen,
   type MochaKeybindId,
 } from "./mochaKeybinds";
-import { toggleMochaBroadcast } from "./mochaBroadcast";
+import { mochaBroadcastText, toggleMochaBroadcast } from "./mochaBroadcast";
 import { findT3KeybindClash } from "./mochaKeybindClash.logic";
 import { noteMochaFocusThread, toggleMochaFocus } from "./mochaFocus";
 import { toggleMochaLook } from "./mochaLook";
@@ -89,7 +90,7 @@ function KeybindsContent() {
     const command = findT3KeybindClash(spec, keybindScope(id), t3Keybindings, isMac);
     return command === null
       ? null
-      : gt`Clashes with T3: ${{ action: commandLabel(command, resolve) }}`;
+      : mochaBroadcastText(gt`Clashes with T3: ${{ action: commandLabel(command, resolve) }}`);
   };
   const [recording, setRecording] = useState<MochaKeybindId | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -292,7 +293,7 @@ export function MochaKeybindsHost() {
   const onGlobalKey = useEffectEvent((event: KeyboardEvent) => {
     if (event.defaultPrevented || event.repeat) return;
     if (isMochaKeybindsOpen() || isCommandPaletteOpen()) return;
-    if (event.target instanceof Element && event.target.closest(".xterm")) return;
+    if (isTerminalFocused()) return;
     if (!event.metaKey && !event.ctrlKey && !event.altKey) return;
     const isMac = platformIsMac();
     if (matchesKeySpec(event, bindings.openHome, isMac)) {

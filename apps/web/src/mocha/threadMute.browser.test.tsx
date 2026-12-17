@@ -3,12 +3,15 @@ import { EnvironmentId, ThreadId } from "@t3tools/contracts";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import { act, render } from "../../test/render";
+import { closeFocusMutes, openFocusTunnel } from "./mochaFocus.logic";
 import { MutedThreadGlyph } from "./MutedThreadGlyph";
 import {
   clearAllThreadMutes,
   clearThreadMute,
   readMutedThreadCount,
   readThreadMute,
+  readThreadMutes,
+  replaceThreadMutes,
   setThreadMute,
   subscribeThreadMutes,
   THREAD_MUTES_STORAGE_KEY,
@@ -58,19 +61,36 @@ describe("threadMute store", () => {
     expect(window.localStorage.getItem(THREAD_MUTES_STORAGE_KEY)).toBeNull();
   });
 
-  it("notifies subscribers only on real changes", () => {
+  it("notifies subscribers only on real changes; a re-mute restamps, so it counts", () => {
     using _mutes = cleanMutes();
     const listener = vi.fn();
     const unsubscribe = subscribeThreadMutes(listener);
     setThreadMute(local, "sound");
     setThreadMute(local, "sound");
     clearThreadMute(remote);
-    expect(listener).toHaveBeenCalledTimes(1);
-    clearThreadMute(local);
     expect(listener).toHaveBeenCalledTimes(2);
+    clearThreadMute(local);
+    expect(listener).toHaveBeenCalledTimes(3);
     unsubscribe();
     setThreadMute(local, "all");
-    expect(listener).toHaveBeenCalledTimes(2);
+    expect(listener).toHaveBeenCalledTimes(3);
+  });
+
+  it("keeps a hand re-mute at Focus's own level when Focus turns off", () => {
+    using _mutes = cleanMutes();
+    const stamp = "2026-12-18T01:00:00.000Z";
+    const opened = openFocusTunnel({
+      group: { projectKey: "repo:other", memberRefs: ["local:other"] },
+      threads: [{ key: "local:thread", projectRef: "local:p", lastVisitedAt: 0, createdAt: 0 }],
+      mutes: readThreadMutes(),
+      scopeKeys: [],
+      stamp,
+    });
+    replaceThreadMutes(opened.mutes);
+    expect(readThreadMute(local)).toBe("until-needs-me");
+    setThreadMute(local, "until-needs-me");
+    replaceThreadMutes(closeFocusMutes(readThreadMutes(), opened.tunnel));
+    expect(readThreadMute(local)).toBe("until-needs-me");
   });
 
   it("follows a change another tab writes, and ignores malformed entries", () => {

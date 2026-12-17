@@ -101,6 +101,12 @@ vi.mock(import("../threadNotifications"), async (original) => ({
   setNotificationBadge: state.badge,
 }));
 
+// mocha-layer: focus
+const focusTunnel = vi.hoisted(() => ({ on: false }));
+vi.mock(import("../mocha/mochaFocus"), async (original) => ({
+  ...(await original()),
+  isMochaFocusTunnelOn: () => focusTunnel.on,
+}));
 vi.mock(import("../threadPopoutStore"), async (original) => ({
   ...(await original()),
   isThreadPoppedOut: (() => state.poppedOut) as never,
@@ -592,6 +598,26 @@ describe("mocha-layer notify: Sim tiers", () => {
     expect(readMochaInterrupts().queue).toHaveLength(1);
     expect(state.toast).not.toHaveBeenCalled();
     expect(state.sound).toHaveBeenCalledTimes(2);
+  });
+});
+
+// mocha-layer: focus
+describe("mocha-layer focus: asks break through", () => {
+  it("alerts an approval outside the narrowed scope while a tunnel is on; its mute drops completions", async () => {
+    await using app = muteSetup();
+    useUiStateStore.setState({ sidebarProjectScopeKeys: ["one:/repo/other"] });
+    focusTunnel.on = true;
+    try {
+      app.start();
+      setThreadMute(muteRef, "until-needs-me");
+      app.set(completed("run", 5));
+      expect(muteTitles()).toEqual([]);
+      app.set(running("next", { approval: "request-1" }));
+      expect(muteTitles()).toEqual(["Approval needed"]);
+    } finally {
+      focusTunnel.on = false;
+      useUiStateStore.setState({ sidebarProjectScopeKeys: [] });
+    }
   });
 });
 

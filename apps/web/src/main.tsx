@@ -23,7 +23,8 @@ const stopMochaBroadcast = initMochaBroadcast(); // mocha-layer: broadcast
 import.meta.hot?.dispose(stopMochaBroadcast); // mocha-layer: broadcast
 const stopMochaBroadcastPeek = initMochaBroadcastPeek(); // mocha-layer: broadcast
 import.meta.hot?.dispose(stopMochaBroadcastPeek); // mocha-layer: broadcast
-import.meta.hot?.dispose(initMochaFocus()); // mocha-layer: focus
+const stopMochaFocus = initMochaFocus(); // mocha-layer: focus
+import.meta.hot?.dispose(stopMochaFocus); // mocha-layer: focus
 
 const stopTrackingKeyboardLayout = trackKeyboardLayout();
 import.meta.hot?.dispose(stopTrackingKeyboardLayout);

@@ -362,8 +362,9 @@ html[data-mocha-look="sim"] [data-mocha-quota-header] {
   background: var(--foreground);
 }
 
-/* Focus mode keeps rows quiet: no unread marks pulling the eye to other threads. */
-html[data-mocha-focus] [data-mocha-sim-unread] {
+/* Focus mode keeps rows quiet: no unread marks pulling the eye to other threads, in either look. */
+html[data-mocha-focus] [data-mocha-sim-unread],
+html[data-mocha-focus] [data-mocha-t3-unread] {
   display: none;
 }
 

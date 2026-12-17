@@ -302,6 +302,7 @@ export function SidebarThreadGroup(props: {
         </span>
         {dot ? (
           <span
+            data-mocha-t3-unread={dot === "unread" ? "" : undefined} // mocha-layer: focus
             className={cn(
               "size-1.5 rounded-full",
               dot === "attention"

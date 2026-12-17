@@ -1,4 +1,4 @@
-import { isMacPlatform } from "@t3tools/shared/keybindings";
+import { EVENT_CODE_SHORTCUT_KEYS, isMacPlatform } from "@t3tools/shared/keybindings";
 import { useSyncExternalStore } from "react";
 
 /**
@@ -71,19 +71,25 @@ function isAsciiWord(key: string): boolean {
   return /^[a-z0-9]$/.test(key);
 }
 
-/** The base key of an event. With a modifier held, macOS Option rewrites `key` (⌥H is `˙`), so read `code`. */
-function eventKeyName(event: KeyboardEvent): string | null {
+/**
+ * The base key of an event, and whether it came from the physical key. With a modifier held,
+ * macOS Option rewrites `key` (⌥H is `˙`, ⌥/ is `÷`), so read `code`.
+ */
+function eventKeyName(event: KeyboardEvent): { key: string; physical: boolean } | null {
   if (event.altKey || event.metaKey || event.ctrlKey) {
     const letter = /^Key([A-Z])$/.exec(event.code ?? "");
-    if (letter?.[1]) return letter[1].toLowerCase();
+    if (letter?.[1]) return { key: letter[1].toLowerCase(), physical: true };
     const digit = /^Digit([0-9])$/.exec(event.code ?? "");
-    if (digit?.[1]) return digit[1];
+    if (digit?.[1]) return { key: digit[1], physical: true };
   }
+  // Only Option rewrites symbols; other layouts' Cmd+symbol keeps the printed key.
+  const symbol = event.altKey && event.code ? EVENT_CODE_SHORTCUT_KEYS[event.code] : undefined;
+  if (symbol !== undefined) return { key: symbol, physical: true };
   const key = event.key;
   if (!key || MODIFIER_KEYS.has(key) || IGNORED_KEYS.has(key)) return null;
-  if (key === " ") return "space";
-  if (key === "+") return "plus";
-  return key.toLowerCase();
+  if (key === " ") return { key: "space", physical: false };
+  if (key === "+") return { key: "plus", physical: false };
+  return { key: key.toLowerCase(), physical: false };
 }
 
 /** Normalized spec for an event, or null for a bare modifier, Escape, or a global chord with no modifier. */
@@ -92,13 +98,14 @@ export function eventToKeySpec(
   scope: MochaKeybindScope,
   isMac: boolean = defaultIsMac(),
 ): string | null {
-  const key = eventKeyName(event);
-  if (key === null || key === "escape") return null;
+  const name = eventKeyName(event);
+  if (name === null || name.key === "escape") return null;
+  const { key } = name;
   if (!isMac && event.metaKey) return null;
   const mod = isMac ? event.metaKey : event.ctrlKey;
   const ctrl = isMac && event.ctrlKey;
-  // A printed symbol such as `?` already says Shift was held.
-  const shift = event.shiftKey && (key.length > 1 || isAsciiWord(key));
+  // A printed symbol such as `?` already says Shift was held; a key read from `code` does not.
+  const shift = event.shiftKey && (name.physical || key.length > 1 || isAsciiWord(key));
   if (scope === "global" && !mod && !ctrl && !event.altKey) return null;
   const tokens: Array<string> = [];
   if (mod) tokens.push("mod");

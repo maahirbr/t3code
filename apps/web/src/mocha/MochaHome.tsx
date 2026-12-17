@@ -525,6 +525,9 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
     // A dialog's keys are its own: `s` or `m` must not act on the hidden Needs-you row.
     if (event.target instanceof Element && event.target.closest('[role="dialog"]')) return;
     const is = (spec: string) => matchesKeySpec(event, spec);
+    // Focus is for staying put: a stray bare key must not pull the eye to Capture or end Focus.
+    const bare = (spec: string) => !/(^|\+)(mod|ctrl|alt)\+/.test(spec);
+    if (focus && [keybinds.capture, keybinds.launch].some((spec) => bare(spec) && is(spec))) return;
     if (is(keybinds.help)) {
       event.preventDefault();
       openMochaKeybinds();
