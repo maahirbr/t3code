@@ -1,0 +1,154 @@
+#!/usr/bin/env node
+// Fork-only (Mocha layer): runs scripts/mocha-jev-route.mjs as the user launchd job
+// com.mocha.jev-route (at login, restarted on exit, log /tmp/mocha-jev-route.log). The plist holds
+// no key or env: the helper reads the Keychain item "typesafe" itself.
+// Usage: node scripts/mocha-jev-route-launchd.mjs install|uninstall|status [--helper|--node <abs>]
+import * as NodeChildProcess from "node:child_process";
+import * as NodeFS from "node:fs";
+import * as NodeHttp from "node:http";
+import * as NodeOS from "node:os";
+import * as NodePath from "node:path";
+import * as NodeURL from "node:url";
+
+const LABEL = "com.mocha.jev-route";
+const PORT = 4387;
+const LOG = "/tmp/mocha-jev-route.log";
+const PLIST = NodePath.join(NodeOS.homedir(), "Library/LaunchAgents", `${LABEL}.plist`);
+const DOMAIN = `gui/${process.getuid()}`;
+
+const [command, ...rest] = process.argv.slice(2);
+function flag(name, fallback) {
+  const index = rest.indexOf(name);
+  if (index === -1) return fallback;
+  const value = rest[index + 1];
+  if (!value || !NodePath.isAbsolute(value)) {
+    console.error(`${name} needs an absolute path`);
+    process.exit(2);
+  }
+  return value;
+}
+const helper = flag(
+  "--helper",
+  NodePath.join(NodePath.dirname(NodeURL.fileURLToPath(import.meta.url)), "mocha-jev-route.mjs"),
+);
+const node = flag("--node", process.execPath);
+
+function launchctl(...args) {
+  return NodeChildProcess.spawnSync("launchctl", args, { encoding: "utf8" });
+}
+const loaded = () => launchctl("print", `${DOMAIN}/${LABEL}`).status === 0;
+
+function escapeXml(value) {
+  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function plist() {
+  const string = (value) => `<string>${escapeXml(value)}</string>`;
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>${string(LABEL)}
+  <key>ProgramArguments</key>
+  <array>${string(node)}${string(helper)}<string>--port</string><string>${PORT}</string></array>
+  <key>WorkingDirectory</key>${string(NodePath.dirname(NodePath.dirname(helper)))}
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>StandardOutPath</key>${string(LOG)}
+  <key>StandardErrorPath</key>${string(LOG)}
+</dict>
+</plist>
+`;
+}
+
+function bootout() {
+  if (!loaded()) return;
+  const result = launchctl("bootout", `${DOMAIN}/${LABEL}`);
+  if (result.status !== 0) {
+    console.error(`launchctl bootout failed: ${result.stderr.trim()}`);
+    process.exit(1);
+  }
+  // bootout returns before the job is gone; bootstrapping too soon fails with "5: Input/output error".
+  for (let tries = 0; loaded() && tries < 50; tries++) {
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 100);
+  }
+}
+
+function install() {
+  for (const [name, path] of [
+    ["helper", helper],
+    ["node", node],
+  ]) {
+    if (!NodeFS.existsSync(path)) {
+      console.error(`${name} not found: ${path}`);
+      process.exit(1);
+    }
+  }
+  bootout();
+  NodeFS.mkdirSync(NodePath.dirname(PLIST), { recursive: true });
+  NodeFS.writeFileSync(PLIST, plist());
+  const result = launchctl("bootstrap", DOMAIN, PLIST);
+  if (result.status !== 0) {
+    console.error(`launchctl bootstrap failed: ${result.stderr.trim()}`);
+    process.exit(1);
+  }
+  console.log(`installed ${LABEL}: ${node} ${helper}\nplist ${PLIST}\nlog ${LOG}`);
+}
+
+function uninstall() {
+  bootout();
+  NodeFS.rmSync(PLIST, { force: true });
+  console.log(`removed ${LABEL} and ${PLIST}`);
+}
+
+/** GET /route from an allowed origin; a live helper answers 405. */
+function probe() {
+  return new Promise((resolve) => {
+    const req = NodeHttp.request(
+      {
+        host: "127.0.0.1",
+        port: PORT,
+        path: "/route",
+        method: "GET",
+        headers: { Origin: "http://127.0.0.1:3773" },
+        timeout: 2000,
+      },
+      (res) => {
+        res.resume();
+        resolve(`HTTP ${res.statusCode}`);
+      },
+    );
+    req.on("timeout", () => req.destroy(new Error("timeout")));
+    req.on("error", (error) => resolve(`not listening (${error.message})`));
+    req.end();
+  });
+}
+
+async function status() {
+  console.log(`plist: ${NodeFS.existsSync(PLIST) ? PLIST : "missing"}`);
+  const result = launchctl("print", `${DOMAIN}/${LABEL}`);
+  if (result.status === 0) {
+    const fields = result.stdout
+      .split("\n")
+      .map((line) => line.trim())
+      .filter((line) => /^(state|pid|last exit code|runs) = /.test(line));
+    console.log(`launchd: loaded, ${[...new Set(fields)].join(", ")}`);
+  } else {
+    console.log("launchd: not loaded");
+  }
+  const answer = await probe();
+  console.log(
+    `GET http://127.0.0.1:${PORT}/route: ${answer}${answer === "HTTP 405" ? " (ok)" : ""}`,
+  );
+  if (answer !== "HTTP 405") process.exitCode = 1;
+}
+
+if (command === "install") install();
+else if (command === "uninstall") uninstall();
+else if (command === "status") await status();
+else {
+  console.error(
+    "usage: mocha-jev-route-launchd.mjs install|uninstall|status [--helper <path>] [--node <path>]",
+  );
+  process.exit(2);
+}

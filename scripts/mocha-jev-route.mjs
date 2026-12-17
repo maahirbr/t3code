@@ -3,6 +3,9 @@
 // "typesafe"; never logged) and sends only a draft and thread titles to Jev for POST /route.
 // Usage: node scripts/mocha-jev-route.mjs [--port 4387]. Env: MOCHA_JEV_ORIGINS (extra origins),
 // MOCHA_JEV_USAGE_LOG ("" turns it off), MOCHA_JEV_API_URL (a fake API for tests).
+
+// On the owner's Mac it runs as the launchd job com.mocha.jev-route (log /tmp/mocha-jev-route.log):
+// `node scripts/mocha-jev-route-launchd.mjs install|status|uninstall`; uninstall turns it off.
 import * as NodeChildProcess from "node:child_process";
 import * as NodeFS from "node:fs";
 import * as NodeHttp from "node:http";
