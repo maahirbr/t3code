@@ -30,6 +30,7 @@ function thread(
     waitingSince: at,
     runStartedAt: null,
     runCompletedAt: at,
+    latestMessageAt: at,
     createdAt: daysAgo(30),
     updatedAt: at,
     settledAt: null,
@@ -53,8 +54,31 @@ describe("deriveGoneQuiet", () => {
     ]);
   });
 
-  it("counts the newest movement, so a recent update keeps a thread off", () => {
-    expect(deriveGoneQuiet([thread("a", 9, { updatedAt: daysAgo(1) })], NOW, {})).toEqual([]);
+  it("counts the newest message or run, so a recent one keeps a thread off", () => {
+    expect(
+      deriveGoneQuiet(
+        [
+          thread("message", 9, { latestMessageAt: daysAgo(1) }),
+          thread("run", 9, { runStartedAt: daysAgo(1) }),
+        ],
+        NOW,
+        {},
+      ),
+    ).toEqual([]);
+  });
+
+  it("ignores updatedAt, which an unarchive or rename also moves", () => {
+    const items = deriveGoneQuiet([thread("a", 9, { updatedAt: daysAgo(0) })], NOW, {});
+    expect(items.map((item) => item.idleDays)).toEqual([9]);
+  });
+
+  it("falls back to creation for a thread with no message or run", () => {
+    const items = deriveGoneQuiet(
+      [thread("a", 9, { latestMessageAt: null, runCompletedAt: null, createdAt: daysAgo(3) })],
+      NOW,
+      {},
+    );
+    expect(items.map((item) => item.idleDays)).toEqual([3]);
   });
 
   it("leaves out settled, snoozed, muted, running, asking and unread threads", () => {

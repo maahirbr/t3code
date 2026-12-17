@@ -40,6 +40,7 @@ export interface MochaHomeThread {
   /** When the current run started; null when nothing runs. */
   readonly runStartedAt: string | null;
   readonly runCompletedAt: string | null;
+  readonly latestMessageAt: string | null;
   readonly createdAt: string;
   readonly updatedAt: string;
   readonly settledAt: string | null;
@@ -80,6 +81,7 @@ export function toMochaHomeThread(
     waitingSince: shell.pendingUserInputAt ?? shell.runtime?.updatedAt ?? shell.updatedAt,
     runStartedAt: shell.runtime?.activityStartedAt ?? run?.startedAt ?? run?.requestedAt ?? null,
     runCompletedAt: run?.completedAt ?? null,
+    latestMessageAt: shell.latestUserMessageAt,
     createdAt: shell.createdAt,
     updatedAt: shell.updatedAt,
     settledAt: shell.settledAt,

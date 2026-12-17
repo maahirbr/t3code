@@ -1,4 +1,5 @@
 import { T, useGT } from "gt-react";
+import { useState } from "react";
 
 import { useLocalStorage } from "../hooks/useLocalStorage";
 import { cn } from "../lib/utils";
@@ -10,6 +11,7 @@ import {
   snoozeGoneQuiet,
   type GoneQuietSnoozes,
 } from "./goneQuiet.logic";
+import { MochaBroadcastText } from "./MochaBroadcastUi";
 import type { MochaHomeThread } from "./mochaHome.logic";
 import {
   MOCHA_ACTION,
@@ -35,22 +37,27 @@ export function MochaGoneQuiet(props: {
     NO_SNOOZES,
     GoneQuietSnoozesSchema,
   );
+  const [expanded, setExpanded] = useState(false);
   const items = deriveGoneQuiet(props.threads, props.now, snoozes);
   if (items.length === 0) return null;
+  const shown = expanded ? items : items.slice(0, GONE_QUIET_LIMIT);
+  const hidden = items.length - shown.length;
   return (
     <section aria-labelledby="mocha-gone-quiet" className={MOCHA_SECTION}>
       <MochaSectionLabel id="mocha-gone-quiet">
         {gt`Gone quiet · ${{ count: items.length }}`}
       </MochaSectionLabel>
       <ul className="grid grid-cols-[0.5rem_minmax(0,1fr)_auto_2.5rem_auto_auto_auto] items-baseline gap-x-(--mocha-space-row) gap-y-(--mocha-space-mark)">
-        {items.slice(0, GONE_QUIET_LIMIT).map(({ thread, idleDays }) => (
+        {shown.map(({ thread, idleDays }) => (
           <li key={thread.key} className="contents">
             <i
               aria-hidden
               className="size-2 self-center rounded-xs"
               style={{ backgroundColor: resolveSimModelHue(thread.family) }}
             />
-            <span className="min-w-0 truncate text-sm text-foreground">{thread.title}</span>
+            <span className="min-w-0 truncate text-sm text-foreground">
+              <MochaBroadcastText text={thread.title} />
+            </span>
             <span className={cn(MOCHA_MONO_LABEL, "max-w-32 truncate")}>
               {thread.projectName ?? ""}
             </span>
@@ -84,6 +91,16 @@ export function MochaGoneQuiet(props: {
           </li>
         ))}
       </ul>
+      {hidden > 0 || expanded ? (
+        <button
+          type="button"
+          aria-expanded={expanded}
+          onClick={() => setExpanded(!expanded)}
+          className={cn(MOCHA_MONO_LABEL, MOCHA_ACTION, "justify-self-start")}
+        >
+          {expanded ? <T>Show less</T> : gt`+ ${{ count: hidden }} more`}
+        </button>
+      ) : null}
     </section>
   );
 }

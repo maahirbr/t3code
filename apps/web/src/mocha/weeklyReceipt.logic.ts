@@ -51,17 +51,25 @@ export function lastWeek(now: number): ReceiptWeek {
 }
 
 export interface ReceiptInput {
-  /** Every known thread's settle time; a key may repeat across sources. */
-  readonly settled: ReadonlyArray<{ readonly key: string; readonly settledAt: number | null }>;
-  readonly active: ReadonlyArray<AgentThread>;
+  /** Every known thread's settle time; a key may repeat across sources. Null while unknown. */
+  readonly settled: ReadonlyArray<{
+    readonly key: string;
+    readonly settledAt: number | null;
+  }> | null;
+  /** Null while unknown. */
+  readonly active: ReadonlyArray<AgentThread> | null;
   readonly github: GithubFeed | null;
   readonly cost: number | null;
 }
 
 export interface WeeklyReceipt {
-  readonly settled: number;
-  /** Threads that worked last week, per model, most first. */
-  readonly models: ReadonlyArray<{ readonly family: SimModelFamily; readonly threads: number }>;
+  /** Null while older settled threads are still loading or failed to load. */
+  readonly settled: number | null;
+  /** Threads that worked last week, per model, most first; null while unknown, like `settled`. */
+  readonly models: ReadonlyArray<{
+    readonly family: SimModelFamily;
+    readonly threads: number;
+  }> | null;
   readonly cost: number | null;
   /** Null when the calendar does not reach last Sunday. */
   readonly contributions: number | null;
@@ -72,21 +80,30 @@ export interface WeeklyReceipt {
 /** Null when last week left nothing to report. */
 export function deriveWeeklyReceipt(input: ReceiptInput, week: ReceiptWeek): WeeklyReceipt | null {
   const inWeek = (at: number) => at >= week.start && at < week.end;
-  const settledKeys = new Set<string>();
-  for (const { key, settledAt } of input.settled) {
-    if (settledAt !== null && inWeek(settledAt)) settledKeys.add(key);
-  }
-  const families = new Map<string, SimModelFamily>();
-  for (const thread of input.active) {
-    if (thread.activeAt.some((iso) => inWeek(Date.parse(iso)))) {
-      families.set(thread.key, thread.family);
+  let settled: number | null = null;
+  if (input.settled !== null) {
+    const settledKeys = new Set<string>();
+    for (const { key, settledAt } of input.settled) {
+      if (settledAt !== null && inWeek(settledAt)) settledKeys.add(key);
     }
+    settled = settledKeys.size;
   }
-  const counts = new Map<SimModelFamily, number>();
-  for (const family of families.values()) counts.set(family, (counts.get(family) ?? 0) + 1);
-  const models = [...counts]
-    .map(([family, threads]) => ({ family, threads }))
-    .toSorted((a, b) => b.threads - a.threads || a.family.localeCompare(b.family));
+  let models: WeeklyReceipt["models"] = null;
+  if (input.active !== null) {
+    // Can undercount: the client knows only a thread's creation and its latest run, so a thread
+    // that ran last week and again since shows only the newer run.
+    const families = new Map<string, SimModelFamily>();
+    for (const thread of input.active) {
+      if (thread.activeAt.some((iso) => inWeek(Date.parse(iso)))) {
+        families.set(thread.key, thread.family);
+      }
+    }
+    const counts = new Map<SimModelFamily, number>();
+    for (const family of families.values()) counts.set(family, (counts.get(family) ?? 0) + 1);
+    models = [...counts]
+      .map(([family, threads]) => ({ family, threads }))
+      .toSorted((a, b) => b.threads - a.threads || a.family.localeCompare(b.family));
+  }
 
   const days = input.github?.contributions?.days ?? [];
   // The writer leaves quiet days out, so a missing day inside the covered range counts as zero.
@@ -101,13 +118,12 @@ export function deriveWeeklyReceipt(input: ReceiptInput, week: ReceiptWeek): Wee
   ).length;
 
   const receipt: WeeklyReceipt = {
-    settled: settledKeys.size,
+    settled,
     models,
     cost: input.cost,
     contributions,
     releases: releaseCount > 0 ? releaseCount : null,
   };
-  const empty =
-    receipt.settled === 0 && models.length === 0 && receipt.cost === null && !contributions;
+  const empty = !settled && !models?.length && receipt.cost === null && !contributions;
   return empty ? null : receipt;
 }

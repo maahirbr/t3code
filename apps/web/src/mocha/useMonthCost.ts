@@ -16,7 +16,7 @@ import { environmentSession, sessionHasScope } from "../state/session";
 // Home opens far more often than the Usage page, so it settles for an hour-old transcript scan.
 const MAX_STALE_MS = 60 * 60_000;
 
-const monthCostAtom = Atom.family((windowKey: string) =>
+const windowCostAtom = Atom.family((windowKey: string) =>
   Atom.make((get): number | null => {
     const window = JSON.parse(windowKey) as UsageSummaryInput;
     const answered: EnvironmentUsage[] = [];
@@ -37,7 +37,7 @@ const monthCostAtom = Atom.family((windowKey: string) =>
     }
     const cost = mergeUsage(answered, USAGE_CONTRACT_VERSION).costUsd;
     return cost > 0 ? cost : null;
-  }).pipe(Atom.withLabel(`mocha:month-cost:${windowKey}`)),
+  }).pipe(Atom.withLabel(`mocha:window-cost:${windowKey}`)),
 );
 
 /**
@@ -51,5 +51,5 @@ export function useMonthCost(now: number): number | null {
 
 /** The same estimate for any day window, such as last week's Monday to Sunday. */
 export function useWindowCost(window: UsageSummaryInput): number | null {
-  return useAtomValue(monthCostAtom(JSON.stringify(window)));
+  return useAtomValue(windowCostAtom(JSON.stringify(window)));
 }

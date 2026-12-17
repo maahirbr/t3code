@@ -43,6 +43,7 @@ function thread(
     waitingSince: minutesAgo(1),
     runStartedAt: null,
     runCompletedAt: null,
+    latestMessageAt: null,
     createdAt: minutesAgo(2 * DAY),
     updatedAt: minutesAgo(1),
     settledAt: null,

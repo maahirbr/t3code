@@ -106,6 +106,15 @@ describe("deriveWeeklyReceipt", () => {
     });
   });
 
+  it("leaves settles and models unknown while older threads load, not zero", () => {
+    expect(
+      deriveWeeklyReceipt({ settled: null, active: null, github: null, cost: 12 }, week),
+    ).toEqual({ settled: null, models: null, cost: 12, contributions: null, releases: null });
+    expect(
+      deriveWeeklyReceipt({ settled: null, active: null, github: null, cost: null }, week),
+    ).toBe(null);
+  });
+
   it("is null when the week left nothing", () => {
     expect(deriveWeeklyReceipt({ settled: [], active: [], github: null, cost: null }, week)).toBe(
       null,

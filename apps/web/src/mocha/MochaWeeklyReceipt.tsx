@@ -1,13 +1,12 @@
 import { useAtomValue } from "@effect/atom-react";
 import { formatUsd, makeWindow } from "@t3tools/shared/usageFormat";
-import * as DateTime from "effect/DateTime";
 import * as Schema from "effect/Schema";
 import { part, plural, T, useGT } from "gt-react";
 import type { ReactNode } from "react";
 
 import { useLocalStorage } from "../hooks/useLocalStorage";
 import { cn } from "../lib/utils";
-import { agentThreadOfHome, agentThreadOfShell } from "./agentHeatmap.logic";
+import { agentThreadOfHome } from "./agentHeatmap.logic";
 import type { GithubFeed } from "./ambientGlance.logic";
 import { modelLabel } from "./mochaHome.logic";
 import {
@@ -19,7 +18,7 @@ import {
   MochaSectionLabel,
 } from "./MochaSectionLabel";
 import { resolveSimModelHue } from "./simThreadStatus.logic";
-import { olderSettledShellsAtom } from "./useAgentActivity";
+import { olderReceiptThreadsAtom } from "./useAgentActivity";
 import { useMochaHomeThreads } from "./useMochaHomeThreads";
 import { useWindowCost } from "./useMonthCost";
 import {
@@ -65,24 +64,21 @@ function Receipt(props: {
   const gt = useGT();
   const week = lastWeek(props.now);
   const held = useMochaHomeThreads();
-  const older = useAtomValue(olderSettledShellsAtom);
+  const older = useAtomValue(olderReceiptThreadsAtom(week.start));
   const cost = useWindowCost(makeWindow(7, week.sundayNoon));
   const receipt = deriveWeeklyReceipt(
     {
-      settled: [
-        ...held.map((thread) => ({
-          key: thread.key,
-          settledAt: thread.settledAt === null ? null : Date.parse(thread.settledAt),
-        })),
-        ...older.map(({ environmentId, shell }) => ({
-          key: agentThreadOfShell(environmentId, shell).key,
-          settledAt: shell.settledAt === null ? null : DateTime.toEpochMillis(shell.settledAt),
-        })),
-      ],
-      active: [
-        ...held.map(agentThreadOfHome),
-        ...older.map(({ environmentId, shell }) => agentThreadOfShell(environmentId, shell)),
-      ],
+      settled:
+        older === null
+          ? null
+          : [
+              ...held.map((thread) => ({
+                key: thread.key,
+                settledAt: thread.settledAt === null ? null : Date.parse(thread.settledAt),
+              })),
+              ...older,
+            ],
+      active: older === null ? null : [...held.map(agentThreadOfHome), ...older],
       github: props.github,
       cost,
     },
@@ -90,7 +86,7 @@ function Receipt(props: {
   );
   if (receipt === null) return null;
   const range = dayRange.formatRange(week.start, week.end - 1);
-  const count = receipt.settled;
+  const count = receipt.settled ?? 0;
   const settled = gt`${plural({ count }, { one: part`${{ count }} thread`, other: part`${{ count }} threads` })}`;
   return (
     <section aria-labelledby="mocha-receipt" className={MOCHA_SECTION}>
@@ -109,8 +105,8 @@ function Receipt(props: {
         data-mocha-sensitive=""
         className="grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-(--mocha-space-plate) gap-y-(--mocha-space-mark)"
       >
-        <Row label={<T>Settled</T>}>{settled}</Row>
-        {receipt.models.length > 0 ? (
+        {receipt.settled !== null ? <Row label={<T>Settled</T>}>{settled}</Row> : null}
+        {receipt.models !== null && receipt.models.length > 0 ? (
           <Row label={<T>Active</T>}>
             <span className="flex flex-wrap gap-x-(--mocha-space-row)">
               {receipt.models.map(({ family, threads }) => (

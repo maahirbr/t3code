@@ -22,19 +22,17 @@ export interface GoneQuietItem {
   readonly idleDays: number;
 }
 
-/** The newest moment the thread is known to have moved. */
+/**
+ * The newest message or run, else creation, as T3's auto-settle measures idle time. Not
+ * `updatedAt`, which also moves on unarchive, rename and other edits.
+ */
 export function lastMovedAt(thread: MochaHomeThread): number {
-  let latest = 0;
-  for (const iso of [
-    thread.createdAt,
-    thread.updatedAt,
-    thread.waitingSince,
-    thread.runCompletedAt,
-  ]) {
+  let latest = Number.NaN;
+  for (const iso of [thread.latestMessageAt, thread.runStartedAt, thread.runCompletedAt]) {
     const at = iso === null ? Number.NaN : Date.parse(iso);
-    if (Number.isFinite(at) && at > latest) latest = at;
+    if (Number.isFinite(at) && !(at <= latest)) latest = at;
   }
-  return latest;
+  return Number.isFinite(latest) ? latest : Date.parse(thread.createdAt);
 }
 
 /**
