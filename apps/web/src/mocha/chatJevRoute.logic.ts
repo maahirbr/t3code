@@ -71,8 +71,19 @@ export function jevRouteRequest(
 }
 
 /** One key per prompt and candidate set: an answer counts only for the request it was asked for. */
-export function jevRequestKey(request: JevRouteRequest): string {
-  return JSON.stringify([request.prompt, request.threads.map((thread) => thread.id)]);
+export function jevRequestKey(prompt: string, threads: ReadonlyArray<ChatRouteCandidate>): string {
+  return JSON.stringify([clip(prompt, JEV_PROMPT_LIMIT), threads.map((thread) => thread.threadId)]);
+}
+
+/**
+ * The helper answers on this machine's loopback only, for the desktop app and the local web
+ * server. Elsewhere (app.t3.codes, tunnels, phones) the call would fail or raise a local-network
+ * prompt, so the local matcher decides alone.
+ */
+export function canAskJevFrom(location: { readonly protocol: string; readonly hostname: string }) {
+  if (location.protocol === "t3code:" || location.protocol === "t3code-dev:") return true;
+  if (location.protocol !== "http:") return false;
+  return ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
 }
 
 const decodeJevAnswer = Schema.decodeUnknownOption(

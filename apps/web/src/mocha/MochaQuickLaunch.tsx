@@ -30,6 +30,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../components/ui/select";
+import { Tooltip, TooltipPopup, TooltipTrigger } from "../components/ui/tooltip";
 import { useLocalStorage } from "../hooks/useLocalStorage";
 import { useScratchProject } from "../hooks/useScratchProject";
 import { cn, newMessageId, newThreadId } from "../lib/utils";
@@ -49,9 +50,18 @@ import {
   isChatProjectTitle,
   isOpenChatThread,
   recordChatRouteDecision,
-  routeChatPrompt,
-  type ChatRoute,
+  routeFromScores,
+  scoreChatCandidates,
 } from "./chatAutoRoute.logic";
+import {
+  canAskJevFrom,
+  isBorderlineChatRoute,
+  jevCandidates,
+  jevRequestKey,
+  mergeJevRoute,
+  type JevAnswer,
+} from "./chatJevRoute.logic";
+import { MochaJevRouteProbe } from "./MochaJevRoute";
 import {
   deriveResetReadouts,
   isStaleScratchTitle,
@@ -77,7 +87,7 @@ import {
   SIM_MODEL_HUES,
   type SimModelFamily,
 } from "./simThreadStatus.logic";
-import { useMochaBroadcastText } from "./mochaBroadcast";
+import { useMochaBroadcast, useMochaBroadcastText } from "./mochaBroadcast";
 
 export const LAUNCH_PROJECT_STORAGE_KEY = "mocha:home-launch-project:v1";
 const ProjectKeySchema = Schema.NullOr(Schema.String);
@@ -138,7 +148,13 @@ export function MochaQuickLaunch(props: {
   const [prompt, setPrompt] = useState("");
   const [launching, setLaunching] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [forceNew, setForceNew] = useState(false);
+  /** The thread id, or "new", the user switched to from the route row. */
+  const [chosen, setChosen] = useState<string | null>(null);
+  const [jevAnswer, setJevAnswer] = useState<{
+    readonly key: string;
+    readonly answer: JevAnswer | null;
+  } | null>(null);
+  const broadcast = useMochaBroadcast();
   const startTurn = useOrchestrationCommand(threadEnvironment.startTurn, { reportFailure: false });
   const upsertTask = useOrchestrationCommand(serverEnvironment.upsertScheduledTask, {
     reportFailure: false,
@@ -226,11 +242,32 @@ export function MochaQuickLaunch(props: {
           interactionMode: shell.interactionMode,
         }))
     : [];
-  const route: ChatRoute<(typeof chatThreads)[number]> =
-    isChatSelected && prompt.trim().length >= 3
-      ? routeChatPrompt(prompt, chatThreads)
-      : { mode: "new" };
-  const routeTitle = useMochaBroadcastText(route.mode === "continue" ? route.thread.title : "");
+  const scored =
+    isChatSelected && prompt.trim().length >= 3 ? scoreChatCandidates(prompt, chatThreads) : [];
+  const jevThreads = jevCandidates(scored);
+  // Broadcast never sends a prompt to Jev.
+  const askJev =
+    project !== null &&
+    !broadcast &&
+    isBorderlineChatRoute(scored) &&
+    canAskJevFrom(window.location);
+  const jevKey = askJev ? jevRequestKey(prompt, jevThreads) : null;
+  const plan = mergeJevRoute(
+    routeFromScores(scored),
+    jevAnswer !== null && jevAnswer.key === jevKey ? jevAnswer.answer : null,
+    jevThreads,
+  );
+  // The route row offers one other way: a new thread, or the local pick Jev turned down.
+  const other = plan.thread === null ? plan.declined : null;
+  const pickedOther =
+    (plan.thread !== null || other !== null) &&
+    chosen !== null &&
+    chosen === (other?.threadId ?? "new");
+  const target = pickedOther ? other : plan.thread;
+  const offered = pickedOther ? plan.thread : other;
+  const byJev = plan.byJev && !pickedOther;
+  const routeTitle = useMochaBroadcastText(target?.title ?? "");
+  const offeredTitle = useMochaBroadcastText(offered?.title ?? "");
   const canOperate = useEnvironmentScope(
     project?.environmentId ?? null,
     AuthOrchestrationOperateScope,
@@ -303,7 +340,7 @@ export function MochaQuickLaunch(props: {
     setLaunching(true);
     setError(null);
     const createdAt = new Date().toISOString();
-    const routed = route.mode === "continue" && !forceNew ? route.thread : null;
+    const routed = isChatSelected ? target : null;
     if (routed !== null) {
       const result = await startTurn({
         environmentId: project.environmentId,
@@ -329,9 +366,10 @@ export function MochaQuickLaunch(props: {
         matchedThreadId: routed.threadId,
         matchedTitle: routed.title,
         outcome: "routed",
+        byJev,
       });
       setPrompt("");
-      setForceNew(false);
+      setChosen(null);
       await navigate({
         to: "/$environmentId/$threadId",
         params: buildThreadRouteParams(scopeThreadRef(project.environmentId, routed.threadId)),
@@ -373,16 +411,16 @@ export function MochaQuickLaunch(props: {
       return;
     }
     if (isChatSelected) {
-      const declined = route.mode === "continue" ? route.thread : null;
       recordChatRouteDecision({
         prompt: text,
-        matchedThreadId: declined?.threadId ?? null,
-        matchedTitle: declined?.title ?? null,
-        outcome: declined !== null ? "overridden-to-new" : "new",
+        matchedThreadId: offered?.threadId ?? null,
+        matchedTitle: offered?.title ?? null,
+        outcome: offered !== null ? "overridden-to-new" : "new",
+        byJev,
       });
     }
     setPrompt("");
-    setForceNew(false);
+    setChosen(null);
     await navigate({
       to: "/$environmentId/$threadId",
       params: buildThreadRouteParams(scopeThreadRef(project.environmentId, threadId)),
@@ -423,7 +461,7 @@ export function MochaQuickLaunch(props: {
       return;
     }
     setPrompt("");
-    setForceNew(false);
+    setChosen(null);
   };
 
   /** Cancelling gives the launch back, unless a new prompt is already being written. */
@@ -438,7 +476,7 @@ export function MochaQuickLaunch(props: {
   const selectProject = (key: string) => {
     setStoredProjectKey(key);
     setPickedModel(null);
-    setForceNew(false);
+    setChosen(null);
   };
 
   const chatEntry = pinnedEntries[0] ?? scratchEntry;
@@ -698,9 +736,9 @@ export function MochaQuickLaunch(props: {
           ) : null}
         </div>
       ) : null}
-      {route.mode === "continue" ? (
+      {plan.thread !== null || other !== null ? (
         <div className="flex min-w-0 items-center gap-(--mocha-space-row) whitespace-nowrap px-(--mocha-space-mark)">
-          {forceNew ? (
+          {target === null ? (
             <span className={cn(MOCHA_MONO_LABEL, "shrink-0")}>
               <T>New chat thread</T>
             </span>
@@ -714,23 +752,50 @@ export function MochaQuickLaunch(props: {
               </span>
             </>
           )}
+          {byJev ? (
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <span
+                    className={cn(
+                      MOCHA_MONO_LABEL,
+                      "shrink-0 rounded-xs border border-border px-1 text-foreground",
+                    )}
+                  />
+                }
+              >
+                <T>Jev</T>
+              </TooltipTrigger>
+              <TooltipPopup side="top">
+                <T>Jev picked this route. The local match was unsure.</T>
+              </TooltipPopup>
+            </Tooltip>
+          ) : null}
           <button
             type="button"
-            onClick={() => setForceNew(!forceNew)}
+            onClick={() => setChosen(offered?.threadId ?? "new")}
             className={cn(
               MOCHA_MONO_LABEL,
               "ml-auto shrink-0 cursor-pointer outline-none transition-colors duration-200 hover:text-foreground focus-visible:text-foreground",
             )}
           >
-            {forceNew ? (
-              <T>
-                Route to <Var>{shortTitle(routeTitle)}</Var>
-              </T>
-            ) : (
+            {offered === null ? (
               <T>New thread</T>
+            ) : (
+              <T>
+                Route to <Var>{shortTitle(offeredTitle)}</Var>
+              </T>
             )}
           </button>
         </div>
+      ) : null}
+      {askJev && project !== null ? (
+        <MochaJevRouteProbe
+          environmentId={project.environmentId}
+          prompt={prompt}
+          candidates={jevThreads}
+          onAnswer={(key, answer) => setJevAnswer({ key, answer })}
+        />
       ) : null}
       {project !== null ? (
         <MochaQueuedLaunches

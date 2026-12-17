@@ -2,6 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { routeFromScores, scoreChatCandidates } from "./chatAutoRoute.logic";
 import {
+  canAskJevFrom,
   isBorderlineChatRoute,
   JEV_LAST_MESSAGE_LIMIT,
   JEV_MAX_CANDIDATES,
@@ -80,13 +81,28 @@ describe("jevRouteRequest", () => {
       last: "",
     });
   });
+});
 
-  it("keys on the prompt and thread ids, not on message text", () => {
-    const a = jevRouteRequest("celtics", threads, new Map());
-    const b = jevRouteRequest("celtics", threads, new Map([["t-nba", "later text"]]));
-    const c = jevRouteRequest("lakers", threads, new Map());
-    expect(jevRequestKey(a)).toBe(jevRequestKey(b));
-    expect(jevRequestKey(a)).not.toBe(jevRequestKey(c));
+describe("jevRequestKey", () => {
+  it("changes with the prompt and the thread ids only", () => {
+    expect(jevRequestKey(" celtics ", threads)).toBe(jevRequestKey("celtics", threads));
+    expect(jevRequestKey("celtics", threads)).not.toBe(jevRequestKey("lakers", threads));
+    expect(jevRequestKey("celtics", threads)).not.toBe(jevRequestKey("celtics", threads.slice(1)));
+  });
+});
+
+describe("canAskJevFrom", () => {
+  it("allows the desktop app and a loopback web server", () => {
+    expect(canAskJevFrom({ protocol: "t3code:", hostname: "app" })).toBe(true);
+    expect(canAskJevFrom({ protocol: "t3code-dev:", hostname: "app" })).toBe(true);
+    expect(canAskJevFrom({ protocol: "http:", hostname: "localhost" })).toBe(true);
+    expect(canAskJevFrom({ protocol: "http:", hostname: "127.0.0.1" })).toBe(true);
+  });
+
+  it("refuses hosted, tunnelled and LAN clients", () => {
+    expect(canAskJevFrom({ protocol: "https:", hostname: "app.t3.codes" })).toBe(false);
+    expect(canAskJevFrom({ protocol: "http:", hostname: "mac.tail1234.ts.net" })).toBe(false);
+    expect(canAskJevFrom({ protocol: "http:", hostname: "192.168.1.20" })).toBe(false);
   });
 });
 
