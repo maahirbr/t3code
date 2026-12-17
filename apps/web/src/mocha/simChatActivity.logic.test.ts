@@ -26,12 +26,12 @@ describe("composer send bus", () => {
   it("delivers the resolved hue and stops after unsubscribe", () => {
     const listener = vi.fn();
     const unsubscribe = subscribeMochaComposerSend(listener);
-    emitMochaComposerSend("claude-opus-5-5");
+    emitMochaComposerSend({ model: "claude-opus-5-5" });
     expect(listener).toHaveBeenCalledWith("#14e900");
-    emitMochaComposerSend("custom-model", "antigravity");
+    emitMochaComposerSend({ model: "custom-model", instanceId: "antigravity" });
     expect(listener).toHaveBeenLastCalledWith("#30c3f8");
     unsubscribe();
-    emitMochaComposerSend("claude-fable-5-2");
+    emitMochaComposerSend({ model: "claude-fable-5-2" });
     expect(listener).toHaveBeenCalledTimes(2);
   });
 });

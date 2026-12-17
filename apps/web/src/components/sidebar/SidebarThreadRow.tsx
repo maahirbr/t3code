@@ -1601,10 +1601,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
             )}
           >
             {environmentIcon}
-            <span
-              data-mocha-sensitive="" // mocha-layer: broadcast
-              className="min-w-0 truncate"
-            >
+            <span data-mocha-sensitive="" /* mocha-layer: broadcast */ className="min-w-0 truncate">
               {props.environmentLabel}
             </span>
           </span>

@@ -1467,10 +1467,7 @@ export function useComposerSend(input: ComposerSendInput) {
       draftTarget: composerDraftTarget,
     });
     if (multipleModelSelections !== null) {
-      emitMochaComposerSend(
-        multipleModelSelections[0]?.model,
-        multipleModelSelections[0]?.instanceId,
-      ); // mocha-layer: sim-lines
+      emitMochaComposerSend(multipleModelSelections[0]); // mocha-layer: sim-lines
       await sendToMultipleModels({
         threadId: threadIdForSend,
         project: activeProject,
@@ -1519,7 +1516,7 @@ export function useComposerSend(input: ComposerSendInput) {
       optimisticBlobPreviews.release(optimisticMessage);
     }
     setOptimisticUserMessages((existing) => [...existing, optimisticMessage]);
-    emitMochaComposerSend(ctxSelectedModelSelection.model, ctxSelectedModelSelection.instanceId); // mocha-layer: sim-lines
+    emitMochaComposerSend(ctxSelectedModelSelection); // mocha-layer: sim-lines
     setThreadError(threadIdForSend, null);
     if (expiredTerminalContextCount > 0) {
       const toastCopy = buildExpiredTerminalContextToastCopy(

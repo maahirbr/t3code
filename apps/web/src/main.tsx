@@ -12,19 +12,10 @@ import { startAppServices } from "./appInit";
 import { AppRoot } from "./AppRoot";
 import { whenLocaleReady } from "./i18n/runtime";
 import { chunkLoadState } from "./lib/chunkReloadGuard";
-import { initMochaLook } from "./mocha/mochaLook"; // mocha-layer: sim-look
-import { initMochaBroadcast } from "./mocha/mochaBroadcast"; // mocha-layer: broadcast
-import { initMochaBroadcastPeek } from "./mocha/mochaBroadcastPeek"; // mocha-layer: broadcast
-import { initMochaFocus } from "./mocha/mochaFocus"; // mocha-layer: focus
+import { initMocha } from "./mocha/mochaInit"; // mocha-layer: init
 
-const stopMochaLook = initMochaLook(); // mocha-layer: sim-look
-import.meta.hot?.dispose(stopMochaLook); // mocha-layer: sim-look
-const stopMochaBroadcast = initMochaBroadcast(); // mocha-layer: broadcast
-import.meta.hot?.dispose(stopMochaBroadcast); // mocha-layer: broadcast
-const stopMochaBroadcastPeek = initMochaBroadcastPeek(); // mocha-layer: broadcast
-import.meta.hot?.dispose(stopMochaBroadcastPeek); // mocha-layer: broadcast
-const stopMochaFocus = initMochaFocus(); // mocha-layer: focus
-import.meta.hot?.dispose(stopMochaFocus); // mocha-layer: focus
+const stopMocha = initMocha(); // mocha-layer: init
+import.meta.hot?.dispose(stopMocha); // mocha-layer: init
 
 const stopTrackingKeyboardLayout = trackKeyboardLayout();
 import.meta.hot?.dispose(stopTrackingKeyboardLayout);

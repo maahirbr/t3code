@@ -15,6 +15,7 @@ import { requestCustomSnooze } from "./customSnoozeDialogStore";
 import { QuotaMeter } from "../mocha/QuotaMeter"; // mocha-layer: quota
 import { MochaHomeSidebarLink } from "../mocha/MochaHomeSidebarLink"; // mocha-layer: home
 import * as mocha from "../mocha/threadMuteMenu"; // mocha-layer: mute
+import { AmbientGlance } from "../mocha/AmbientGlance"; // mocha-layer: glance
 import { useAtomValue } from "@effect/atom-react";
 import * as Option from "effect/Option";
 import { Atom } from "effect/reactivity";
@@ -968,8 +969,6 @@ function readRouteThreadKey(router: AnyRouter): string | null {
   const ref = resolveActiveThreadRouteRef(target, draft);
   return ref === null ? null : scopedThreadKey(ref);
 }
-
-import { AmbientGlance } from "../mocha/AmbientGlance"; // mocha-layer: glance
 
 export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReveal }) {
   const gt = useGT();
@@ -4177,10 +4176,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           ) : null}
         </SidebarGroup>
       </SidebarContent>
-      {/* mocha-layer: glance */}
-      <AmbientGlance />
-      {/* mocha-layer: quota */}
-      <QuotaMeter />
+      <AmbientGlance /* mocha-layer: glance */ />
+      <QuotaMeter /* mocha-layer: quota */ />
       <SidebarChromeFooter />
     </SidebarFolderDrop>
   );

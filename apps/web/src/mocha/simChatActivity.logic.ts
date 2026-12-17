@@ -26,11 +26,10 @@ export function subscribeMochaComposerSend(listener: SendListener): () => void {
 
 /** Called once a prompt is dispatched; every mounted composer pulse sweeps in the model's hue. */
 export function emitMochaComposerSend(
-  modelId?: string | null,
-  providerInstanceId?: string | null,
+  selection: { readonly model: string; readonly instanceId?: string } | undefined,
 ): void {
   if (sendListeners.size === 0) return;
-  const hue = resolveSendPulseHue(modelId, providerInstanceId);
+  const hue = resolveSendPulseHue(selection?.model, selection?.instanceId);
   for (const listener of sendListeners) listener(hue);
 }
 

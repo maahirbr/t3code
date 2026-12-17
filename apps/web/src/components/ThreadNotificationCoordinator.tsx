@@ -214,10 +214,7 @@ export function startThreadNotifications(
                 ? m(msg("Guest request"))
                 : m(msg("Input needed"));
     // mocha-layer: mute
-    if (
-      hasNotificationSound(mode) &&
-      mute.threadMuteAllowsSound({ environmentId, threadId: thread.id })
-    ) {
+    if (hasNotificationSound(mode) && mute.threadMuteAllowsSound(environmentId, thread.id)) {
       void playNotificationSound(kind, () =>
         hasNotificationSound(getClientSettings().notificationMode),
       );
@@ -380,22 +377,12 @@ export function startThreadNotifications(
     entry.gate.retain(new Set(next.keys()));
     const now = Date.now();
     for (const [prior, state] of changed) {
-      entry.gate.observe(
-        state.thread.id,
-        prior,
-        state,
-        // mocha-layer: mute
-        mute.withThreadMute(
-          { environmentId, threadId: state.thread.id },
-          {
-            archived: state.thread.archivedAt !== null,
-            quiet:
-              state.raw.latestRunStopRequested === true ||
-              !inProjectScope(environmentId, state.thread),
-            snoozed: isSnoozedForNotification(state.thread, state.completedAt, now),
-          },
-        ),
-      );
+      entry.gate.observe(state.thread.id, prior, state, {
+        archived: state.thread.archivedAt !== null,
+        quiet:
+          state.raw.latestRunStopRequested === true || !inProjectScope(environmentId, state.thread),
+        snoozed: isSnoozedForNotification(state.thread, state.completedAt, now),
+      });
     }
   };
 
@@ -404,10 +391,14 @@ export function startThreadNotifications(
       previous: new Map(),
       reconnecting: false,
       unsubscribe: () => {},
-      gate: createThreadNotificationGate<ThreadId>((threadId, kind) => {
-        const state = entry.previous.get(threadId);
-        if (state) present(environmentId, state, kind);
-      }),
+      // mocha-layer: mute
+      gate: mute.withThreadMuteGate(
+        environmentId,
+        createThreadNotificationGate<ThreadId>((threadId, kind) => {
+          const state = entry.previous.get(threadId);
+          if (state) present(environmentId, state, kind);
+        }),
+      ),
     };
     let threads: ReadonlyArray<OrchestrationV2ThreadShell> | null = null;
     const unsubscribeShell = registry.subscribe(

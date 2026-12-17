@@ -1,6 +1,9 @@
-import type { ScopedThreadRef } from "@t3tools/contracts";
+import type { EnvironmentId, ScopedThreadRef, ThreadId } from "@t3tools/contracts";
 
-import type { ThreadNotificationKind } from "../components/ThreadNotificationCoordinator.logic";
+import type {
+  createThreadNotificationGate,
+  ThreadNotificationKind,
+} from "../components/ThreadNotificationCoordinator.logic";
 import { clearThreadMute, readThreadMute } from "./threadMute";
 
 interface ObserveOptions {
@@ -14,11 +17,24 @@ interface ObserveOptions {
  * handled and unmuting never replays them. `until-done` stays out: its completion must reach
  * `threadMuteBlocks`, after the gate's background-wake grace, to end the mute.
  */
-export function withThreadMute(ref: ScopedThreadRef, options: ObserveOptions): ObserveOptions {
+function withThreadMute(ref: ScopedThreadRef, options: ObserveOptions): ObserveOptions {
   const level = readThreadMute(ref);
   if (level === "all") return { ...options, archived: true };
   if (level === "until-needs-me") return { ...options, quiet: true };
   return options;
+}
+
+type NotificationGate = ReturnType<typeof createThreadNotificationGate<ThreadId>>;
+
+export function withThreadMuteGate(
+  environmentId: EnvironmentId,
+  gate: NotificationGate,
+): NotificationGate {
+  return {
+    ...gate,
+    observe: (threadId, prior, next, options) =>
+      gate.observe(threadId, prior, next, withThreadMute({ environmentId, threadId }, options)),
+  };
 }
 
 /**
@@ -36,8 +52,8 @@ export function threadMuteBlocks(ref: ScopedThreadRef, kind: ThreadNotificationK
   return level === "until-needs-me";
 }
 
-export function threadMuteAllowsSound(ref: ScopedThreadRef): boolean {
-  return readThreadMute(ref) !== "sound";
+export function threadMuteAllowsSound(environmentId: EnvironmentId, threadId: ThreadId): boolean {
+  return readThreadMute({ environmentId, threadId }) !== "sound";
 }
 
 export function threadMutedAll(ref: ScopedThreadRef): boolean {

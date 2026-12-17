@@ -92,9 +92,7 @@ export const BranchToolbarEnvironmentSelector = memo(function BranchToolbarEnvir
           className="size-3 shrink-0"
         />
         <ComposerContextLabel>
-          <span
-            data-mocha-sensitive="" // mocha-layer: broadcast
-          >
+          <span data-mocha-sensitive="" /* mocha-layer: broadcast */>
             {activeEnvironment?.label ?? gt`Run on`}
           </span>
         </ComposerContextLabel>
@@ -148,9 +146,7 @@ export const BranchToolbarEnvironmentSelector = memo(function BranchToolbarEnvir
           />
         )}
         <ComposerContextLabel>
-          <span
-            data-mocha-sensitive="" // mocha-layer: broadcast
-          >
+          <span data-mocha-sensitive="" /* mocha-layer: broadcast */>
             <SelectValue />
           </span>
         </ComposerContextLabel>
