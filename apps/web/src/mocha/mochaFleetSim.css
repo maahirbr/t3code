@@ -791,7 +791,7 @@ html[data-mocha-broadcast] #t3-fleet .week-row strong {
   user-select: none;
 }
 
-/* NEEDS YOU chip after the Fleet title, in both looks: the one rule not gated on Sim.
+/* NEEDS YOU chip after the Fleet title, in both looks, so it is not gated on Sim.
    MochaHomeSidebarLink sets the attribute and the translated label while threads wait. */
 html[data-mocha-needs-you] #t3-fleet header > strong::after {
   content: var(--mocha-needs-you);

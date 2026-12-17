@@ -27,7 +27,7 @@ function DiffPeekBody({ threadRef }: { readonly threadRef: ScopedThreadRef }) {
   if (diff === null) {
     return (
       <p className="text-xs text-muted-foreground">
-        <T>No file changes in the last turn</T>
+        <T>No file changes in the last finished turn</T>
       </p>
     );
   }
@@ -55,7 +55,10 @@ function DiffPeekBody({ threadRef }: { readonly threadRef: ScopedThreadRef }) {
   );
 }
 
-/** The last turn's changed files behind a toggle, so a card can be judged without opening it. */
+/**
+ * The last finished turn's changed files behind a toggle. Checkpoints are taken only when a run
+ * settles, so on a card waiting mid-run this is the turn before, and the label says so.
+ */
 export function MochaDiffPeek({ threadRef }: { readonly threadRef: ScopedThreadRef }) {
   const [open, setOpen] = useState(false);
   return (
@@ -66,8 +69,8 @@ export function MochaDiffPeek({ threadRef }: { readonly threadRef: ScopedThreadR
         onClick={() => setOpen(!open)}
         className={cn(MOCHA_MONO_LABEL, TOGGLE, "justify-self-start")}
       >
-        {open ? "▾ " : "▸ "}
-        <T>Changed files</T>
+        <span aria-hidden>{open ? "▾ " : "▸ "}</span>
+        <T>Last finished turn</T>
       </button>
       {open ? <DiffPeekBody threadRef={threadRef} /> : null}
     </div>

@@ -1,4 +1,5 @@
 import { useAtomValue } from "@effect/atom-react";
+import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import { T, useGT } from "gt-react";
 import { useEffect, useEffectEvent, useState } from "react";
@@ -45,9 +46,12 @@ function SettleNoteCapture(props: {
   readonly onNote: (note: SettleNote) => void;
 }) {
   const ref = { environmentId: props.thread.environmentId, threadId: props.thread.threadId };
-  const detail = environmentThreadDetails.threadAtom(ref);
-  const loaded = useAtomValue(detail, (thread) => thread !== null);
-  const message = useAtomValue(detail, lastAgentMessage);
+  // A saved snapshot shows first as "cached"; wait for live data so the note is not stale.
+  const loaded = useAtomValue(
+    environmentThreadDetails.stateAtom(ref),
+    (state) => state.status === "live" && Option.isSome(state.data),
+  );
+  const message = useAtomValue(environmentThreadDetails.threadAtom(ref), lastAgentMessage);
   const summaries = useThreadCheckpointSummaries(ref);
   const write = useEffectEvent(() =>
     props.onNote({
@@ -123,8 +127,10 @@ export function MochaSettleNote(props: {
 }) {
   const gt = useGT();
   const [notes, setNotes] = useLocalStorage(SETTLE_NOTES_STORAGE_KEY, NO_NOTES, NotesSchema);
-  const [editing, setEditing] = useState(false);
+  const [editingRaw, setEditing] = useState(false);
   const broadcast = useMochaBroadcast();
+  // The editor shows raw text, so Broadcast closes it.
+  const editing = editingRaw && !broadcast;
   const settled = latestSettledThread(props.threads, props.projectKey);
   const note = notes[props.projectKey];
   const changed = useMochaBroadcastText(note?.changed ?? "");
@@ -133,9 +139,15 @@ export function MochaSettleNote(props: {
     setNotes((current) => ({ ...current, [props.projectKey]: next }));
     setEditing(false);
   };
+  // Not while editing: a new note would close the editor and drop the draft.
   const capture =
-    settled !== null && !noteIsCurrent(note, settled) ? (
-      <SettleNoteCapture thread={settled.thread} settledAt={settled.settledAt} onNote={save} />
+    !editing && settled !== null && !noteIsCurrent(note, settled) ? (
+      <SettleNoteCapture
+        key={`${settled.thread.key}:${settled.settledAt}`}
+        thread={settled.thread}
+        settledAt={settled.settledAt}
+        onNote={save}
+      />
     ) : null;
   if (note === undefined || (!editing && changed === "" && left === "")) return capture;
 

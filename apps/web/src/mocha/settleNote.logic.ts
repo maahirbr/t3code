@@ -25,17 +25,38 @@ export function describeTurnChange(diff: TurnDiff | null): string {
 
 const CODE_FENCE = /^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?(?:^ {0,3}\1[^\n]*$|(?![\s\S]))/gm;
 const FOLLOW_UP =
-  /\b(?:todo|to-do|follow[- ]?ups?|next steps?|still (?:needs?|to)|remaining|left to|not yet)\b/i;
+  /\b(?:todo|to-do|follow[- ]?ups?|next steps?|still (?:needs?|to)|remaining|left to do|not yet)\b/i;
+const NEGATION = /\b(?:no|nothing|none)\b/i;
+const SENTENCE_END = /(?<=[.!?。！？])\s+/;
+/** `## Next steps` or `**Next steps:**`: a line that only introduces the lines below it. */
+const LABEL_LINE = /^\s{0,3}(?:#{1,6}\s+\S.*|(\*\*|__)[^*_]+?(?::\1|\1:))\s*$/;
+const LIST_MARKER = /^\s*(?:[-*+]|\d+[.)])\s+/;
+
+/** The keyword match, unless a `no`, `nothing` or `none` in the same clause negates it. */
+function namesFollowUp(sentence: string): boolean {
+  const match = FOLLOW_UP.exec(sentence);
+  if (match === null) return false;
+  const clause = sentence.slice(0, match.index).split(/[,;:]/).at(-1) ?? "";
+  return !NEGATION.test(clause);
+}
 
 /**
  * What the agent said is left: the first sentence of its last message that names a follow-up or
- * an open to-do, as Markdown. Empty when no sentence does.
+ * an open to-do, as Markdown. Under a heading or label line, the first item below it. Empty when
+ * no sentence does.
  */
 export function whatIsLeft(message: string | null): string {
   if (message === null) return "";
-  for (const line of message.replace(CODE_FENCE, "").split("\n")) {
-    for (const sentence of line.split(/(?<=[.!?。！？])\s+/)) {
-      if (FOLLOW_UP.test(sentence)) return sentence.trim();
+  const lines = message.replace(CODE_FENCE, "").split("\n");
+  for (const [index, line] of lines.entries()) {
+    if (LABEL_LINE.test(line)) {
+      if (!namesFollowUp(line.replace(/[#*_]/g, " "))) continue;
+      const next = lines.slice(index + 1).find((candidate) => candidate.trim() !== "");
+      if (next === undefined || LABEL_LINE.test(next)) continue;
+      return (next.replace(LIST_MARKER, "").split(SENTENCE_END)[0] ?? "").trim();
+    }
+    for (const sentence of line.split(SENTENCE_END)) {
+      if (namesFollowUp(sentence)) return sentence.trim();
     }
   }
   return "";
@@ -55,10 +76,13 @@ export function latestSettledThread(
   return latest;
 }
 
-/** A newer settle replaces the note; an edit or clear of the same settle is kept. */
+/**
+ * A newer settle replaces the note. An edit or clear is kept until then, even when the newest
+ * settle is undone and an older one becomes the latest again. Both are normalized ISO strings.
+ */
 export function noteIsCurrent(
   note: SettleNote | undefined,
-  settled: { readonly thread: { readonly key: string }; readonly settledAt: string },
+  settled: { readonly settledAt: string },
 ): boolean {
-  return note?.threadKey === settled.thread.key && note.settledAt === settled.settledAt;
+  return note !== undefined && note.settledAt >= settled.settledAt;
 }

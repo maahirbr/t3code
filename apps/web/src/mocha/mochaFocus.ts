@@ -30,10 +30,20 @@ export function toggleMochaFocus(): void {
   setMochaFocus(!read());
 }
 
+function onStorage(event: StorageEvent) {
+  if (event.key !== MOCHA_FOCUS_STORAGE_KEY && event.key !== null) return;
+  const before = read();
+  focus = null;
+  if (read() !== before) for (const listener of listeners) listener();
+}
+
+/** Follows other windows through `storage` events while anything is subscribed. */
 function subscribe(listener: () => void): () => void {
+  if (listeners.size === 0) window.addEventListener("storage", onStorage);
   listeners.add(listener);
   return () => {
     listeners.delete(listener);
+    if (listeners.size === 0) window.removeEventListener("storage", onStorage);
   };
 }
 

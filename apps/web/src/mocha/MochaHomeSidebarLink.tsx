@@ -26,7 +26,10 @@ export function MochaHomeSidebarLink() {
   const count = countNeedsYou(useMochaHomeThreads());
   const fleetChip = count > 0 ? gt`Needs you · ${{ count }}` : null;
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Fleet is a separate script on this page; mochaFleetSim.css draws its NEEDS YOU chip from these root properties.
-  useEffect(() => applyFleetChip(fleetChip), [fleetChip]);
+  useEffect(() => {
+    applyFleetChip(fleetChip);
+    return () => applyFleetChip(null);
+  }, [fleetChip]);
   return (
     <>
       <MochaKeybindsHost />

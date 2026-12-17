@@ -27,6 +27,7 @@ function thread(id: string, projectKey: string, settledAt: string | null): Mocha
     waitingSince: "2026-12-17T10:00:00.000Z",
     runStartedAt: null,
     runCompletedAt: null,
+    latestMessageAt: null,
     createdAt: "2026-12-17T09:00:00.000Z",
     updatedAt: "2026-12-17T10:00:00.000Z",
     settledAt,
@@ -74,6 +75,30 @@ describe("whatIsLeft", () => {
     expect(whatIsLeft("All done.\n```ts\n// TODO later\n```\nThe todolist view renders.")).toBe("");
   });
 
+  it("takes the first item under a follow-up heading or bold label", () => {
+    expect(whatIsLeft("Done.\n\n## Next steps\n\n- Wire the retry button. Then ship.")).toBe(
+      "Wire the retry button.",
+    );
+    expect(whatIsLeft("Done.\n**Next steps:**\n1. Add the docs screenshot")).toBe(
+      "Add the docs screenshot",
+    );
+    expect(whatIsLeft("Done.\n__Follow-ups__:\n* Drop the old flag")).toBe("Drop the old flag");
+  });
+
+  it("skips negated follow-ups", () => {
+    expect(whatIsLeft("No follow-ups needed. Nothing remaining.")).toBe("");
+    expect(whatIsLeft("There is none left to do. The docs still need a screenshot.")).toBe(
+      "The docs still need a screenshot.",
+    );
+    expect(whatIsLeft("Tests pass, but the cache still needs a TTL.")).toBe(
+      "Tests pass, but the cache still needs a TTL.",
+    );
+  });
+
+  it("does not read a direction as work left", () => {
+    expect(whatIsLeft("Moved the padding from left to right.")).toBe("");
+  });
+
   it("is empty with no follow-up or no message", () => {
     expect(whatIsLeft("Shipped the fix. Everything passes.")).toBe("");
     expect(whatIsLeft(null)).toBe("");
@@ -97,16 +122,23 @@ describe("latestSettledThread", () => {
 });
 
 describe("noteIsCurrent", () => {
-  const settled = { thread: { key: "env:b" }, settledAt: "2026-12-17T11:00:00.000Z" };
+  const settled = { settledAt: "2026-12-17T11:00:00.000Z" };
   const note = { threadKey: "env:b", settledAt: settled.settledAt, changed: "", left: "" };
 
   it("keeps an edited or cleared note for the same settle", () => {
     expect(noteIsCurrent(note, settled)).toBe(true);
   });
 
-  it("asks for a new note after another settle or none yet", () => {
-    expect(noteIsCurrent(note, { ...settled, settledAt: "2026-12-17T12:00:00.000Z" })).toBe(false);
-    expect(noteIsCurrent(note, { ...settled, thread: { key: "env:x" } })).toBe(false);
+  it("keeps the note when another thread settled at the same time", () => {
+    expect(noteIsCurrent({ ...note, threadKey: "env:x" }, settled)).toBe(true);
+  });
+
+  it("keeps an edit when the newest settle is undone and an older one is latest again", () => {
+    expect(noteIsCurrent(note, { settledAt: "2026-12-17T09:00:00.000Z" })).toBe(true);
+  });
+
+  it("asks for a new note after a newer settle or none yet", () => {
+    expect(noteIsCurrent(note, { settledAt: "2026-12-17T12:00:00.000Z" })).toBe(false);
     expect(noteIsCurrent(undefined, settled)).toBe(false);
   });
 });
