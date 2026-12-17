@@ -1,7 +1,14 @@
 import type { ThreadStructure } from "@t3tools/client-runtime/state/models";
 import { describe, expect, it } from "vite-plus/test";
 
-import { activeProposedPlan } from "./mochaDecision.logic";
+import {
+  activeProposedPlan,
+  approvalFileChanges,
+  lastAssistantLine,
+  limitToggle,
+  needsYouCost,
+  needsYouKindWeight,
+} from "./mochaDecision.logic";
 
 type Plans = ThreadStructure["plans"];
 type Items = ThreadStructure["turnItems"];
@@ -40,5 +47,107 @@ describe("activeProposedPlan", () => {
       markdown: "# From item",
     });
     expect(activeProposedPlan({ plans, turnItems: [] })).toBe(null);
+  });
+});
+
+const costThread: Parameters<typeof needsYouKindWeight>[0]["thread"] = {
+  asyncQuestion: false,
+  limit: null,
+  subagents: 0,
+  runningChildren: 0,
+  askingChildren: 0,
+};
+
+describe("needsYouCost", () => {
+  it("weighs each kind", () => {
+    const weight = (kind: Parameters<typeof needsYouKindWeight>[0]["kind"], thread = costThread) =>
+      needsYouKindWeight({ kind, thread });
+    expect(weight("approval")).toBe(3);
+    expect(weight("request")).toBe(3);
+    expect(weight("input")).toBe(3);
+    expect(weight("input", { ...costThread, asyncQuestion: true })).toBe(1);
+    expect(weight("plan")).toBe(2);
+    expect(weight("failed")).toBe(1);
+    const limit = { runId: "r1", recovery: { runId: "r1", autoResume: true } };
+    expect(weight("limited", { ...costThread, limit: { runId: "r1", recovery: null } })).toBe(0.5);
+    expect(weight("limited", { ...costThread, limit })).toBe(0);
+    expect(
+      weight("limited", {
+        ...costThread,
+        limit: { ...limit, recovery: { runId: "r0", autoResume: true } },
+      }),
+    ).toBe(0.5);
+  });
+
+  it("multiplies kind, model, waiters and log time, counting overlapping children once", () => {
+    const thread = { ...costThread, subagents: 2, runningChildren: 1, askingChildren: 1 };
+    const cost = needsYouCost({ kind: "approval", waitingMinutes: 14, thread }, "ok");
+    expect(cost.waiters).toBe(3);
+    expect(cost.score).toBeCloseTo(3 * 1.5 * 4 * Math.log2(16));
+    expect(
+      needsYouCost({ kind: "approval", waitingMinutes: 0, thread: costThread }, "out"),
+    ).toEqual({ score: 1.5, waiters: 0, quotaOut: true });
+    expect(needsYouCost({ kind: "plan", waitingMinutes: 2, thread: costThread }, null).score).toBe(
+      4,
+    );
+  });
+});
+
+describe("lastAssistantLine", () => {
+  it("reads the agent's last non-empty line and cuts long ones", () => {
+    const items = [
+      { type: "assistant_message", text: "first\n\n  Running   the   tests  \n" },
+      { type: "command", text: "ignored" },
+    ];
+    expect(lastAssistantLine(items)).toBe("Running the tests");
+    expect(lastAssistantLine([{ type: "assistant_message", text: "  " }])).toBe(null);
+    const long = lastAssistantLine([{ type: "assistant_message", text: "x".repeat(400) }]);
+    expect(long).toHaveLength(160);
+    expect(long?.endsWith("…")).toBe(true);
+  });
+});
+
+describe("limitToggle", () => {
+  const limit = {
+    runId: "r1",
+    resetAt: "2026-12-18T12:00:00.000Z",
+    stoppedAt: "2026-12-18T10:00:00.000Z",
+    recovery: null,
+    requestPending: false,
+  };
+  const before = Date.parse("2026-12-18T11:00:00.000Z");
+
+  it("offers auto-resume only for a future reset on an open, idle thread", () => {
+    expect(limitToggle(limit, false, before)).toEqual({ scheduled: false, resetPassed: false });
+    expect(limitToggle(limit, true, before)).toBe(null);
+    expect(limitToggle({ ...limit, requestPending: true }, false, before)).toBe(null);
+    expect(limitToggle({ ...limit, resetAt: null }, false, before)).toBe(null);
+    expect(limitToggle({ ...limit, resetAt: limit.stoppedAt }, false, before)).toBe(null);
+    expect(limitToggle(null, false, before)).toBe(null);
+  });
+
+  it("reads scheduled only for this run and reset, and notices a passed reset", () => {
+    const recovery = { runId: "r1", resetAt: limit.resetAt, autoResume: true };
+    expect(limitToggle({ ...limit, recovery }, false, before)?.scheduled).toBe(true);
+    expect(
+      limitToggle({ ...limit, recovery: { ...recovery, runId: "r0" } }, false, before)?.scheduled,
+    ).toBe(false);
+    expect(limitToggle(limit, false, Date.parse(limit.resetAt))?.resetPassed).toBe(true);
+  });
+});
+
+describe("approvalFileChanges", () => {
+  it("returns the file changes that share the approval's provider reference", () => {
+    const ref = { provider: "codex", id: "item-1" };
+    const items = [
+      { id: "a", type: "file_change", nativeItemRef: ref },
+      { id: "b", type: "file_change", nativeItemRef: { provider: "codex", id: "item-2" } },
+      { id: "c", type: "approval_request", requestId: "req", nativeItemRef: ref },
+    ];
+    expect(approvalFileChanges(items, "req").map((item) => item.id)).toEqual(["a"]);
+    expect(approvalFileChanges(items, "other")).toEqual([]);
+    expect(
+      approvalFileChanges([{ id: "c", type: "approval_request", requestId: "req" }], "req"),
+    ).toEqual([]);
   });
 });

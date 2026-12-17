@@ -1,5 +1,8 @@
 import { useAtomValue } from "@effect/atom-react";
-import type { PendingThreadRequests } from "@t3tools/client-runtime/state/thread-requests";
+import type {
+  ApprovalResponder,
+  PendingThreadRequests,
+} from "@t3tools/client-runtime/state/thread-requests";
 import {
   AuthOrchestrationOperateScope,
   type ProviderApprovalDecision,
@@ -25,6 +28,7 @@ import {
 import { matchesKeySpec, useMochaKeybinds } from "./mochaKeybinds";
 import { useMochaLook } from "./mochaLook";
 import { MochaPlanBody, MochaQuestionBody } from "./MochaNeedsYouBodies";
+import { ApprovalContext, FailedRecovery, LimitRecoveryButton } from "./MochaNeedsYouContext";
 import { MOCHA_MONO_LABEL } from "./MochaSectionLabel";
 import { failureMessage, NEEDS_YOU_BUTTON, SIM_APPROVE, useCardKeys } from "./needsYouShared";
 
@@ -69,21 +73,31 @@ export function useNeedsYouApproval(ref: ScopedThreadRef, kind: NeedsYouKind) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  /** True once the decision is sent. */
-  const decide = async (decision: ProviderApprovalDecision): Promise<boolean> => {
-    if (action.type !== "approve" || busy || !canOperate) return false;
+  const respond: ApprovalResponder = async (requestId, decision, feedback) => {
+    if (action.type !== "approve" || busy || !canOperate) return undefined;
     setBusy(true);
     setError(null);
     const result = await respondToApproval({
       environmentId: ref.environmentId,
-      input: { threadId: ref.threadId, requestId: action.approval.requestId, decision },
+      input: {
+        threadId: ref.threadId,
+        requestId,
+        decision,
+        ...(feedback === undefined ? {} : { feedback }),
+      },
     });
     setError(failureMessage(result, gt`Failed to submit approval decision.`));
     setBusy(false);
-    return result._tag === "Success";
+    return result;
   };
 
-  return { action, canOperate, busy, error, decide };
+  /** True once the decision is sent. */
+  const decide = async (decision: ProviderApprovalDecision): Promise<boolean> => {
+    if (action.type !== "approve") return false;
+    return (await respond(action.approval.requestId, decision))?._tag === "Success";
+  };
+
+  return { action, canOperate, busy, error, decide, respond };
 }
 
 /**
@@ -94,6 +108,7 @@ export function useNeedsYouActions(props: {
   readonly item: NeedsYouItem;
   readonly selected: boolean;
   readonly onOpen: () => void;
+  readonly now: number;
 }): { readonly headerButton: ReactNode; readonly body: ReactNode } {
   const gt = useGT();
   const sim = useMochaLook() === "sim";
@@ -171,17 +186,26 @@ export function useNeedsYouActions(props: {
     }
   });
 
-  const headerButton =
-    canReply && !replyOpen ? (
-      <button
-        type="button"
-        onClick={openReply}
-        disabled={!canOperate}
-        className={cn(MOCHA_MONO_LABEL, BUTTON, "hover:bg-accent hover:text-foreground")}
-      >
-        <T>Reply</T>
-      </button>
-    ) : null;
+  const headerButton = (
+    <>
+      {kind === "limited" ? (
+        <LimitRecoveryButton thread={thread} now={props.now} canOperate={canOperate} />
+      ) : null}
+      {kind === "failed" && props.selected ? (
+        <FailedRecovery thread={thread} canOperate={canOperate} />
+      ) : null}
+      {canReply && !replyOpen ? (
+        <button
+          type="button"
+          onClick={openReply}
+          disabled={!canOperate}
+          className={cn(MOCHA_MONO_LABEL, BUTTON, "hover:bg-accent hover:text-foreground")}
+        >
+          <T>Reply</T>
+        </button>
+      ) : null}
+    </>
+  );
 
   const errorLine =
     error === null ? null : (
@@ -219,9 +243,18 @@ export function useNeedsYouActions(props: {
       headerButton,
       body: (
         <div className="mt-(--mocha-space-body)">
-          <div className="flex items-center gap-(--mocha-space-row)">
+          {props.selected ? (
+            <ApprovalContext
+              thread={thread}
+              approval={action.approval}
+              picked={pickedOption ?? null}
+              canOperate={canOperate}
+              respond={approval.respond}
+            />
+          ) : null}
+          <div className="mt-(--mocha-space-row) flex items-center gap-(--mocha-space-row)">
             <p className="min-w-0 flex-1 truncate font-mono text-xs text-muted-foreground">
-              <MochaBroadcastText text={action.preview} />
+              {props.selected ? null : <MochaBroadcastText text={action.preview} />}
             </p>
             <button
               type="button"
@@ -279,7 +312,7 @@ export function useNeedsYouActions(props: {
               ))}
             </div>
           ) : null}
-          {pickedOption?.warning ? (
+          {pickedOption?.warning && !props.selected ? (
             <p className="mt-(--mocha-space-mark) text-xs text-warning">{pickedOption.warning}</p>
           ) : null}
           {errorLine}

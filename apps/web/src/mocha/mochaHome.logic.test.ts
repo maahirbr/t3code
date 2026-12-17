@@ -24,6 +24,8 @@ import {
   rankProjectsByActivity,
   resolveNeedsYouAction,
   runningLane,
+  tallyChild,
+  type ChildTally,
   type MochaHomeThread,
 } from "./mochaHome.logic";
 import type { QuotaLane } from "./quotaMeter.logic";
@@ -59,6 +61,12 @@ function thread(id: string, overrides: Partial<MochaHomeThread> = {}): MochaHome
     snoozedUntil: null,
     readyForReview: false,
     planReady: false,
+    lastError: null,
+    asyncQuestion: false,
+    limit: null,
+    subagents: 0,
+    runningChildren: 0,
+    askingChildren: 0,
     ...overrides,
   };
 }
@@ -76,6 +84,7 @@ describe("deriveNeedsYou", () => {
         thread("g", { status: "limited", waitingSince: minutesAgo(2) }),
       ],
       NOW,
+      "urgent",
     );
     expect(items.map((item) => [item.thread.threadId, item.kind, item.waitingMinutes])).toEqual([
       ["f", "request", 1],
@@ -137,6 +146,7 @@ describe("deriveNeedsYou", () => {
         thread("b", { status: "input", family: "neon" }),
       ],
       NOW,
+      "urgent",
     );
     expect(failed?.hue).toBe(SIM_FAILED_HUE);
     expect(input?.hue).toBe(SIM_MODEL_HUES.neon);
@@ -470,5 +480,58 @@ describe("quick launch projects", () => {
       new Map([["busy", NOW - 60_000]]),
     );
     expect(ranked.map((entry) => entry.key)).toEqual(["busy", "quiet", "old"]);
+  });
+});
+
+describe("cost order", () => {
+  it("puts what blocks the most work first and drops a self-resuming limit last", () => {
+    const threads = [
+      thread("late-failure", { status: "failed", waitingSince: minutesAgo(90) }),
+      thread("blocker", { status: "approval", waitingSince: minutesAgo(2), subagents: 2 }),
+      thread("async", { status: "input", waitingSince: minutesAgo(2), asyncQuestion: true }),
+      thread("auto", {
+        status: "limited",
+        waitingSince: minutesAgo(600),
+        limit: {
+          runId: "r1" as never,
+          resetAt: minutesAgo(-30),
+          stoppedAt: minutesAgo(600),
+          recovery: { runId: "r1", resetAt: minutesAgo(-30), autoResume: true } as never,
+          requestPending: false,
+        },
+      }),
+    ];
+    const items = deriveNeedsYou(threads, NOW, "cost");
+    expect(items.map((item) => item.thread.threadId)).toEqual([
+      "blocker",
+      "late-failure",
+      "async",
+      "auto",
+    ]);
+    expect(items[0]!.cost.waiters).toBe(2);
+    expect(items.at(-1)!.cost.score).toBe(0);
+  });
+});
+
+describe("tallyChild", () => {
+  const child = (parent: string | null, relationship: "subagent" | "fork", archived = false) =>
+    ({
+      environmentId: "env" as EnvironmentId,
+      archivedAt: archived ? minutesAgo(1) : null,
+      lineage: {
+        parentThreadId: parent as ThreadId | null,
+        relationshipToParent: relationship,
+      },
+    }) as never;
+
+  it("counts running and asking subagent children under their parent only", () => {
+    const tally: ChildTally = new Map();
+    tallyChild(tally, child("p", "subagent"), "working");
+    tallyChild(tally, child("p", "subagent"), "approval");
+    tallyChild(tally, child("p", "subagent"), "ready");
+    tallyChild(tally, child("p", "fork"), "working");
+    tallyChild(tally, child("p", "subagent", true), "working");
+    tallyChild(tally, child(null, "subagent"), "working");
+    expect([...tally.values()]).toEqual([{ running: 1, asking: 1 }]);
   });
 });

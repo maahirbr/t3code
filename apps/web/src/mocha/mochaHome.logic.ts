@@ -10,9 +10,16 @@ import {
   resolveThreadListRowStatus,
   type ThreadListStatus,
 } from "@t3tools/client-runtime/state/thread-status";
-import { isListedThreadLineage, type EnvironmentId, type ThreadId } from "@t3tools/contracts";
+import {
+  isListedThreadLineage,
+  type EnvironmentId,
+  type OrchestrationV2LimitRecovery,
+  type RunId,
+  type ThreadId,
+} from "@t3tools/contracts";
 
 import { isLatestRunSettled } from "../session-logic";
+import { needsYouCost, type NeedsYouCost } from "./mochaDecision.logic";
 import type { QuotaLane } from "./quotaMeter.logic";
 import {
   resolveSimModelFamily,
@@ -54,6 +61,25 @@ export interface MochaHomeThread {
   readonly readyForReview: boolean;
   /** The sidebar's `Plan Ready`: a plan-mode thread whose proposed plan waits on a decision. */
   readonly planReady: boolean;
+  /** The failed run's error, as the server wrote it. */
+  readonly lastError: string | null;
+  /** A question that no open run waits on: the agent asked and carried on, or its turn ended. */
+  readonly asyncQuestion: boolean;
+  /** Set while a usage limit stopped the latest run: what the recovery toggle needs. */
+  readonly limit: MochaLimit | null;
+  /** Subagents the thread runs, and its own child threads that run or ask. */
+  readonly subagents: number;
+  readonly runningChildren: number;
+  readonly askingChildren: number;
+}
+
+export interface MochaLimit {
+  readonly runId: RunId;
+  readonly resetAt: string | null;
+  readonly stoppedAt: string;
+  readonly recovery: OrchestrationV2LimitRecovery | null;
+  /** The server refuses recovery changes while a request is pending. */
+  readonly requestPending: boolean;
 }
 
 /** The sidebar's `Plan Ready` rule, so Home and the sidebar never disagree. */
@@ -117,7 +143,54 @@ export function toMochaHomeThread(
     snoozedUntil: shell.snoozedUntil,
     readyForReview: shell.settledAt === null && hasUnseenCompletion(shell),
     planReady: isPlanReady(shell),
+    lastError: shell.runtime?.lastError ?? null,
+    asyncQuestion: shell.hasPendingUserInput && isLatestRunSettled(shell.latestRun, shell.runtime),
+    limit:
+      shell.runtime?.status === "failed" &&
+      shell.runtime.lastErrorClass === "usage_limit" &&
+      run !== null
+        ? {
+            runId: run.runId,
+            resetAt: shell.runtime.usageLimitResetAt ?? null,
+            stoppedAt: run.completedAt ?? shell.updatedAt,
+            recovery: shell.limitRecovery ?? null,
+            requestPending: shell.hasPendingApprovals || shell.hasPendingUserInput,
+          }
+        : null,
+    subagents: shell.runningSubagentCount ?? 0,
+    runningChildren: 0,
+    askingChildren: 0,
   };
+}
+
+const RUNNING: ReadonlySet<ThreadListStatus> = new Set(["working", "preparing", "waiting"]);
+
+/** Child threads by parent key: how many run, and how many wait on you. */
+export type ChildTally = Map<string, { running: number; asking: number }>;
+
+/** Counts a subagent child thread toward its parent; anything else is left out. */
+export function tallyChild(
+  tally: ChildTally,
+  shell: Pick<EnvironmentThreadShell, "environmentId" | "lineage" | "archivedAt">,
+  status: ThreadListStatus,
+): void {
+  const parentThreadId = shell.lineage.parentThreadId;
+  if (
+    shell.archivedAt !== null ||
+    shell.lineage.relationshipToParent !== "subagent" ||
+    parentThreadId === null
+  ) {
+    return;
+  }
+  const running = RUNNING.has(status);
+  const asking = status === "approval" || status === "input" || status === "request";
+  if (!running && !asking) return;
+  const key = scopedThreadKey({ environmentId: shell.environmentId, threadId: parentThreadId });
+  const counts = tally.get(key) ?? { running: 0, asking: 0 };
+  tally.set(key, {
+    running: counts.running + (running ? 1 : 0),
+    asking: counts.asking + (asking ? 1 : 0),
+  });
 }
 
 export type NeedsYouKind = "approval" | "input" | "request" | "plan" | "failed" | "limited";
@@ -129,8 +202,6 @@ const NEEDS_YOU_STATUSES: ReadonlySet<ThreadListStatus> = new Set<ThreadListStat
   "failed",
   "limited",
 ]);
-
-const RUNNING: ReadonlySet<ThreadListStatus> = new Set(["working", "preparing", "waiting"]);
 
 /** Settled threads and threads snoozed into the future are parked: Home leaves them alone. */
 export function isParked(
@@ -188,38 +259,52 @@ export interface NeedsYouItem {
   readonly waitingMinutes: number;
   /** The tag's hue: red for a failure, otherwise the model's. */
   readonly hue: string;
+  readonly cost: NeedsYouCost;
 }
 
-export type NeedsYouSort = "urgent" | "newest" | "oldest";
-export const NEEDS_YOU_SORTS: ReadonlyArray<NeedsYouSort> = ["urgent", "newest", "oldest"];
+export type NeedsYouSort = "cost" | "urgent" | "newest" | "oldest";
+export const NEEDS_YOU_SORTS: ReadonlyArray<NeedsYouSort> = ["cost", "urgent", "newest", "oldest"];
 export const NEEDS_YOU_SORT_STORAGE_KEY = "mocha:home-sort:v1";
 
 const isAsk = (kind: NeedsYouKind) =>
   kind === "approval" || kind === "input" || kind === "request" || kind === "plan";
 
+/** `ok` or `out` for a model with a quota lane (Neon, Fable), null for the rest. */
+export function quotaState(
+  family: SimModelFamily,
+  readouts: ReadonlyArray<ResetReadout>,
+): "ok" | "out" | null {
+  const badge = quotaBadge(family, readouts);
+  return badge === null ? null : badge === "OUT" ? "out" : "ok";
+}
+
 /**
- * `urgent`: approvals, questions, guest requests and plans before failures and limits, each
- * newest first. `newest` and `oldest` order by `waitingSince` alone.
+ * `cost`: what waiting costs, highest first (see `needsYouCost`). `urgent`: approvals,
+ * questions, guest requests and plans before failures and limits, each newest first. `newest`
+ * and `oldest` order by `waitingSince` alone.
  */
 export function deriveNeedsYou(
   threads: ReadonlyArray<MochaHomeThread>,
   now: number,
-  sort: NeedsYouSort = "urgent",
+  sort: NeedsYouSort = "cost",
+  readouts: ReadonlyArray<ResetReadout> = [],
 ): ReadonlyArray<NeedsYouItem> {
   const since = (item: NeedsYouItem) => parseTime(item.thread.waitingSince) ?? 0;
   return threads
     .flatMap((thread): NeedsYouItem[] => {
       const kind = needsYouKind(thread);
       if (kind === null || !isNeedsYou(thread, now)) return [];
+      const waitingMinutes = minutesSince(thread.waitingSince, now);
       return [
         {
           thread,
           kind,
-          waitingMinutes: minutesSince(thread.waitingSince, now),
+          waitingMinutes,
           hue:
             kind === "failed" || kind === "limited"
               ? SIM_FAILED_HUE
               : resolveSimModelHue(thread.family),
+          cost: needsYouCost({ kind, waitingMinutes, thread }, quotaState(thread.family, readouts)),
         },
       ];
     })
@@ -227,8 +312,11 @@ export function deriveNeedsYou(
       const order =
         sort === "oldest"
           ? since(a) - since(b)
-          : (sort === "urgent" ? Number(isAsk(b.kind)) - Number(isAsk(a.kind)) : 0) ||
-            since(b) - since(a);
+          : (sort === "cost"
+              ? b.cost.score - a.cost.score
+              : sort === "urgent"
+                ? Number(isAsk(b.kind)) - Number(isAsk(a.kind))
+                : 0) || since(b) - since(a);
       return order || a.thread.key.localeCompare(b.thread.key);
     });
 }

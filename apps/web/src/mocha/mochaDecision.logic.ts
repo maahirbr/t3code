@@ -28,3 +28,140 @@ export function activeProposedPlan(
     ? { planId: plan.id, markdown: item.markdown }
     : null;
 }
+
+/** What the cost order weighs for one card, so its chip can explain the order. */
+export interface NeedsYouCost {
+  readonly score: number;
+  /** Subagents and child threads held up behind this card. */
+  readonly waiters: number;
+  /** The model's quota lane is spent, so an answer would only queue. */
+  readonly quotaOut: boolean;
+}
+
+interface CostInput {
+  readonly kind: "approval" | "input" | "request" | "plan" | "failed" | "limited";
+  readonly waitingMinutes: number;
+  readonly thread: {
+    readonly asyncQuestion: boolean;
+    readonly limit: {
+      readonly runId: string;
+      readonly recovery: { readonly runId: string; readonly autoResume: boolean } | null;
+    } | null;
+    readonly subagents: number;
+    readonly runningChildren: number;
+    readonly askingChildren: number;
+  };
+}
+
+/** A blocking ask costs most; a limit that will resume itself costs nothing. */
+export function needsYouKindWeight(input: Pick<CostInput, "kind" | "thread">): number {
+  switch (input.kind) {
+    case "approval":
+    case "request":
+      return 3;
+    case "input":
+      return input.thread.asyncQuestion ? 1 : 3;
+    case "plan":
+      return 2;
+    case "failed":
+      return 1;
+    case "limited": {
+      const limit = input.thread.limit;
+      // Auto-resume set for this very run: the thread will go on without you.
+      return limit?.recovery?.autoResume === true && limit.recovery.runId === limit.runId ? 0 : 0.5;
+    }
+  }
+}
+
+/**
+ * kind × model × (1 + waiters) × log2(2 + minutes waited). A lane with quota left weighs 1.5,
+ * a spent one 0.5, and a model with no lane 1. Running subagents and running children can be the
+ * same work, so the larger of the two counts once; asking children always add.
+ */
+export function needsYouCost(input: CostInput, quota: "ok" | "out" | null): NeedsYouCost {
+  const waiters =
+    Math.max(input.thread.subagents, input.thread.runningChildren) + input.thread.askingChildren;
+  const model = quota === "ok" ? 1.5 : quota === "out" ? 0.5 : 1;
+  const score =
+    needsYouKindWeight(input) * model * (1 + waiters) * Math.log2(2 + input.waitingMinutes);
+  return { score, waiters, quotaOut: quota === "out" };
+}
+
+const LINE_MAX = 160;
+
+/** The last non-empty line the agent wrote, whitespace folded, cut near the limit. */
+export function lastAssistantLine(
+  turnItems: ReadonlyArray<{ readonly type: string; readonly text?: string }>,
+): string | null {
+  for (let index = turnItems.length - 1; index >= 0; index -= 1) {
+    const item = turnItems[index];
+    if (item?.type !== "assistant_message" || typeof item.text !== "string") continue;
+    const line = item.text
+      .split(/\r?\n/)
+      .map((part) => part.replace(/\s+/g, " ").trim())
+      .findLast((part) => part !== "");
+    if (line === undefined) continue;
+    return line.length <= LINE_MAX ? line : `${line.slice(0, LINE_MAX - 1)}…`;
+  }
+  return null;
+}
+
+export interface LimitToggle {
+  /** Auto-resume is set for this run and reset. */
+  readonly scheduled: boolean;
+  readonly resetPassed: boolean;
+}
+
+/** The limit card's Resume toggle, as the chat's recovery banner reads it; null when it cannot change. */
+export function limitToggle(
+  limit: {
+    readonly runId: string;
+    readonly resetAt: string | null;
+    readonly stoppedAt: string;
+    readonly recovery: {
+      readonly runId: string;
+      readonly resetAt: string;
+      readonly autoResume: boolean;
+    } | null;
+    readonly requestPending: boolean;
+  } | null,
+  settled: boolean,
+  now: number,
+): LimitToggle | null {
+  if (limit === null || limit.resetAt === null || settled || limit.requestPending) return null;
+  const resetAt = Date.parse(limit.resetAt);
+  if (!Number.isFinite(resetAt) || resetAt <= Date.parse(limit.stoppedAt)) return null;
+  return {
+    scheduled:
+      limit.recovery?.runId === limit.runId &&
+      limit.recovery.resetAt === limit.resetAt &&
+      limit.recovery.autoResume,
+    resetPassed: resetAt <= now,
+  };
+}
+
+interface ItemLike {
+  readonly id: string;
+  readonly type: string;
+  readonly nativeItemRef?: unknown;
+  readonly requestId?: string;
+}
+
+/**
+ * The file changes a file-change approval asks about: `file_change` items that share the approval
+ * item's provider reference. Empty when the provider links nothing, so the card never names a
+ * file the request is not about.
+ */
+export function approvalFileChanges<Item extends ItemLike>(
+  turnItems: ReadonlyArray<Item>,
+  requestId: string,
+): ReadonlyArray<Item> {
+  const request = turnItems.findLast(
+    (item) => item.type === "approval_request" && item.requestId === requestId,
+  );
+  if (request?.nativeItemRef === undefined || request.nativeItemRef === null) return [];
+  const ref = JSON.stringify(request.nativeItemRef);
+  return turnItems.filter(
+    (item) => item.type === "file_change" && JSON.stringify(item.nativeItemRef) === ref,
+  );
+}

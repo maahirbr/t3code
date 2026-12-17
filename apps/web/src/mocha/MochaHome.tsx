@@ -57,6 +57,7 @@ import { MochaMailPeek } from "./MochaMailPeek";
 import { useNeedsYouActions } from "./MochaNeedsYouActions";
 import { MochaGuidedReviewHost, MochaReviewTurnButton } from "./MochaGuidedReview";
 import { MochaHeldMark } from "./MochaHeldMark";
+import { NeedsYouDoing } from "./MochaNeedsYouContext";
 import { MochaPlannerStrip } from "./MochaPlannerStrip";
 import { MochaProjectCards, MochaReleaseBanner, RunLanes, useGithubFeed } from "./MochaProjects";
 import { MochaQuickLaunch, type QuickLaunchHandle } from "./MochaQuickLaunch";
@@ -118,7 +119,7 @@ function homePlan(w: number, h: number): SimFloorPlanSpec {
   };
 }
 
-const NeedsYouSortSchema = Schema.Literals(["urgent", "newest", "oldest"]);
+const NeedsYouSortSchema = Schema.Literals(["cost", "urgent", "newest", "oldest"]);
 const READY_TO_REVIEW_CAP = 5;
 
 function KindLabel({ kind }: { readonly kind: NeedsYouKind }) {
@@ -203,8 +204,22 @@ function CardFooter(props: {
   );
 }
 
+/** Why a card sits where it does: what it blocks, how long it waited, and whose quota it needs. */
+function CostChip({ item }: { readonly item: NeedsYouItem }) {
+  const gt = useGT();
+  const parts = [
+    item.cost.waiters > 0 ? gt`blocks ${{ count: item.cost.waiters }}` : null,
+    formatWaiting(item.waitingMinutes),
+    item.cost.quotaOut
+      ? gt`${{ model: modelLabel(item.thread) }} out of quota`
+      : modelLabel(item.thread),
+  ].filter((part) => part !== null);
+  return <span data-mocha-sensitive="">{parts.join(" · ")}</span>;
+}
+
 function NeedsYouCard(props: {
   readonly item: NeedsYouItem;
+  readonly now: number;
   readonly selected: boolean;
   readonly onSelect: () => void;
   readonly onOpen: () => void;
@@ -212,12 +227,13 @@ function NeedsYouCard(props: {
   readonly onToggleMute: () => void;
 }) {
   const gt = useGT();
-  const { thread, kind, hue, waitingMinutes } = props.item;
+  const { thread, kind, hue } = props.item;
   const muted = thread.muteLevel !== null;
   const actions = useNeedsYouActions({
     item: props.item,
     selected: props.selected,
     onOpen: props.onOpen,
+    now: props.now,
   });
   const route = [thread.branch, modelLabel(thread)].filter(Boolean).join(" · ");
   return (
@@ -277,21 +293,20 @@ function NeedsYouCard(props: {
           <T>Open</T>
         </button>
       </div>
+      <NeedsYouDoing thread={thread} kind={kind} />
       {actions.body}
       <MochaDiffPeek
         threadRef={{ environmentId: thread.environmentId, threadId: thread.threadId }}
       />
-      <CardFooter
-        hue={hue}
-        left={gt`Waiting ${{ time: formatWaiting(waitingMinutes) }}`}
-        right={`→ ${route}`}
-      />
+      <CardFooter hue={hue} left={<CostChip item={props.item} />} right={`→ ${route}`} />
     </article>
   );
 }
 
 function SortLabel({ sort }: { readonly sort: NeedsYouSort }) {
   switch (sort) {
+    case "cost":
+      return <T>Cost</T>;
     case "urgent":
       return <T>Urgent</T>;
     case "newest":
@@ -474,13 +489,15 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
   const nowMinute = useNowMinute();
   const now = Date.parse(`${nowMinute}:00Z`);
   const threads = useMochaHomeThreads();
-  const [sort, setSort] = useLocalStorage(NEEDS_YOU_SORT_STORAGE_KEY, "urgent", NeedsYouSortSchema);
+  const [sort, setSort] = useLocalStorage(NEEDS_YOU_SORT_STORAGE_KEY, "cost", NeedsYouSortSchema);
   const sections = useHomeSections();
   const focus = useMochaFocus();
   // Focus mode mounts Needs you and Running alone, whatever Sections says.
   const shows = (section: HomeSection) =>
     focus ? section === "needs-you" : sections.shows(section);
-  const needsYou = shows("needs-you") ? deriveNeedsYou(threads, now, sort) : [];
+  const presentations = useAtomValue(environmentPresentations.presentationsWithProvidersAtom);
+  const readouts = deriveResetReadouts(deriveQuotaMeterSnapshot(presentations, now).lanes);
+  const needsYou = shows("needs-you") ? deriveNeedsYou(threads, now, sort, readouts) : [];
   const readyToReview = deriveReadyToReview(threads, now);
   const { settleThread } = useThreadActions();
   const running = deriveRunning(threads, now);
@@ -681,6 +698,7 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
                             <NeedsYouCard
                               key={item.thread.key}
                               item={item}
+                              now={now}
                               selected={index === selected}
                               onSelect={() => setSelected(index)}
                               onOpen={() => openItem(item)}

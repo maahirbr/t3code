@@ -36,6 +36,12 @@ function thread(id: string, projectKey: string, settledAt: string | null): Mocha
     snoozedUntil: null,
     readyForReview: false,
     planReady: false,
+    lastError: null,
+    asyncQuestion: false,
+    limit: null,
+    subagents: 0,
+    runningChildren: 0,
+    askingChildren: 0,
   };
 }
 
