@@ -6,38 +6,18 @@ import { Popover, PopoverPopup, PopoverTrigger } from "../components/ui/popover"
 import { environmentPresentations } from "../state/presentation";
 import { formatForecastGap, formatForecastTime, pickEarliestForecast } from "./quotaForecast.logic";
 import {
+  compactWindow,
   deriveQuotaMeterSnapshot,
-  type QuotaModelKey,
+  quotaName,
   type QuotaNoteKind,
 } from "./quotaMeter.logic";
 import { resetPinnedQuotaKeys, togglePinnedQuotaKey, usePinnedQuotaKeys } from "./quotaMeterPrefs";
-
-const MODEL_NAMES: Record<QuotaModelKey, string> = {
-  neon: "Neon",
-  fable: "Fable",
-  opus: "Opus",
-  sonnet: "Sonnet",
-  agy3p: "AGY 3P",
-  claude: "Claude",
-  claudeSpend: "Claude",
-};
 
 // Themes may override --mocha-bar-height to restyle every bar without touching this file.
 const BAR_HEIGHT = "var(--mocha-bar-height, 4px)";
 const BAR_SHAPE = { height: BAR_HEIGHT, borderRadius: `calc(${BAR_HEIGHT} / 2)` } as const;
 const MONO_LABEL =
   "font-mono text-2xs leading-3.75 tracking-wide uppercase tabular-nums text-muted-foreground";
-
-function compactWindow(sublabel: string | null): string | null {
-  if (sublabel === "weekly") return "7d";
-  if (sublabel === "monthly") return "mo";
-  return sublabel;
-}
-
-function quotaName(model: QuotaModelKey, sublabel: string | null): string {
-  const win = compactWindow(sublabel);
-  return win ? `${MODEL_NAMES[model]} ${win}` : MODEL_NAMES[model];
-}
 
 function QuotaLaneBar({
   color,
@@ -131,8 +111,7 @@ export function QuotaMeter() {
             </span>
           ) : null}
           {snapshot.lanes.map((lane) => {
-            const win = compactWindow(lane.sublabel);
-            const name = win ? `${MODEL_NAMES[lane.model]} ${win}` : MODEL_NAMES[lane.model];
+            const name = quotaName(lane.model, lane.sublabel);
             return (
               <div key={lane.key} className="grid gap-(--mocha-space-mark)">
                 <div
@@ -176,7 +155,7 @@ export function QuotaMeter() {
             </div>
             <div className="grid gap-0.5">
               {snapshot.details.map((row) => {
-                const name = MODEL_NAMES[row.model];
+                const name = quotaName(row.model, null);
                 const win = compactWindow(row.sublabel);
                 return (
                   <button

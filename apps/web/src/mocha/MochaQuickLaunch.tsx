@@ -6,13 +6,19 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
-import { AuthOrchestrationOperateScope, DEFAULT_SERVER_SETTINGS } from "@t3tools/contracts";
+import {
+  AuthOrchestrationOperateScope,
+  DEFAULT_SERVER_SETTINGS,
+  type EnvironmentId,
+} from "@t3tools/contracts";
 import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
 import { useNavigate } from "@tanstack/react-router";
 import * as Schema from "effect/Schema";
 import { T, useGT, Var } from "gt-react";
-import { useState, type Ref } from "react";
+import { ChevronDownIcon } from "lucide-react";
+import { useState, type RefObject } from "react";
 
+import { Menu, MenuItem, MenuPopup, MenuTrigger } from "../components/ui/menu";
 import {
   Select,
   SelectGroup,
@@ -32,7 +38,7 @@ import {
 } from "../providerInstances";
 import { useProjects, useQuietThreadShells } from "../state/entities";
 import { environmentPresentations } from "../state/presentation";
-import { environmentServerConfigsAtom } from "../state/server";
+import { environmentServerConfigsAtom, serverEnvironment } from "../state/server";
 import { useEnvironmentScope } from "../state/session";
 import { threadEnvironment } from "../state/threads";
 import { useOrchestrationCommand } from "../state/use-orchestration-command";
@@ -52,8 +58,11 @@ import {
   rankProjectsByActivity,
 } from "./mochaHome.logic";
 import { useMochaLook } from "./mochaLook";
+import { MochaQueuedLaunches } from "./MochaQueuedLaunches";
 import { MOCHA_MONO_LABEL } from "./MochaSectionLabel";
-import { deriveQuotaMeterSnapshot } from "./quotaMeter.logic";
+import { launchLimits, launchResetAt } from "./quotaAwareLaunch.logic";
+import { deriveQuotaMeterSnapshot, formatQuotaReset } from "./quotaMeter.logic";
+import { newRunAtResetTaskId, runAtResetSchedule, type QueuedLaunch } from "./runAtReset.logic";
 import {
   resolveSimModelFamily,
   SIM_MODEL_HUES,
@@ -74,6 +83,9 @@ function shortTitle(title: string): string {
   return title.length > 28 ? `${title.slice(0, 27)}…` : title;
 }
 
+const LAUNCH_BUTTON =
+  "h-7 cursor-pointer rounded-(--control-radius) bg-primary text-primary-foreground outline-none transition-opacity duration-200 hover:opacity-90 focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring";
+
 function ModelSquare({ family }: { readonly family: SimModelFamily }) {
   if (family === "unknown") return null;
   return (
@@ -87,7 +99,7 @@ function ModelSquare({ family }: { readonly family: SimModelFamily }) {
 
 /** One line above the Home grid: project, model, prompt, Enter. Starts the thread and opens it. */
 export function MochaQuickLaunch(props: {
-  readonly inputRef: Ref<HTMLInputElement>;
+  readonly inputRef: RefObject<HTMLInputElement | null>;
   readonly now: number;
 }) {
   const gt = useGT();
@@ -110,6 +122,9 @@ export function MochaQuickLaunch(props: {
   const [error, setError] = useState<string | null>(null);
   const [forceNew, setForceNew] = useState(false);
   const startTurn = useOrchestrationCommand(threadEnvironment.startTurn, { reportFailure: false });
+  const upsertTask = useOrchestrationCommand(serverEnvironment.upsertScheduledTask, {
+    reportFailure: false,
+  });
 
   const keyOf = (candidate: (typeof activeProjects)[number]) =>
     scopedProjectKey({ environmentId: candidate.environmentId, projectId: candidate.id });
@@ -222,6 +237,7 @@ export function MochaQuickLaunch(props: {
           shortLabel: shortName,
           menuLabel: `${entry.displayName} · ${shortName}`,
           badge,
+          limits: launchLimits(entry.snapshot, model.slug, props.now),
         };
       }),
     );
@@ -239,6 +255,12 @@ export function MochaQuickLaunch(props: {
     null;
 
   const disabled = project === null || selected === null || !canOperate;
+  // Older servers reject one-time schedules.
+  const resetAt =
+    selected !== null && config?.environment.capabilities.oneTimeSchedules === true
+      ? launchResetAt(selected.limits)
+      : null;
+  const resetLabel = formatQuotaReset(resetAt, props.now);
 
   const launch = async () => {
     const text = prompt.trim();
@@ -331,6 +353,50 @@ export function MochaQuickLaunch(props: {
       to: "/$environmentId/$threadId",
       params: buildThreadRouteParams(scopeThreadRef(project.environmentId, threadId)),
     });
+  };
+
+  const runAtReset = async () => {
+    const text = prompt.trim();
+    if (text === "" || launching || !canOperate || resetAt === null) return;
+    if (project === null || selected === null || projectSettings === null) return;
+    setLaunching(true);
+    setError(null);
+    // Always a new thread: a run sent to an existing one would use that thread's model instead.
+    const result = await upsertTask({
+      environmentId: project.environmentId,
+      input: {
+        id: newRunAtResetTaskId(),
+        title: deriveThreadTitleSeed({ text, attachments: [] }),
+        prompt: text,
+        enabled: true,
+        schedule: runAtResetSchedule(resetAt),
+        projectId: project.id,
+        workspaceStrategy: { type: "root" },
+        modelSelection: selected.selection,
+        runtimeMode: projectSettings.defaultRuntimeMode,
+        interactionMode: DEFAULT_INTERACTION_MODE,
+        creationSource: "web",
+      },
+    });
+    setLaunching(false);
+    if (result._tag === "Failure") {
+      if (!isAtomCommandInterrupted(result)) {
+        const failure = squashAtomCommandFailure(result);
+        setError(failure instanceof Error ? failure.message : gt`Launch not queued.`);
+      }
+      return;
+    }
+    setPrompt("");
+    setForceNew(false);
+  };
+
+  /** Cancelling gives the launch back, unless a new prompt is already being written. */
+  const restoreCancelled = (environmentId: EnvironmentId, task: QueuedLaunch) => {
+    props.inputRef.current?.focus();
+    if (prompt.trim() !== "") return;
+    setPrompt(task.prompt);
+    setStoredProjectKey(scopedProjectKey({ environmentId, projectId: task.projectId }));
+    setPickedModel(modelKey(task.modelSelection.instanceId, task.modelSelection.model));
   };
 
   return (
@@ -496,16 +562,46 @@ export function MochaQuickLaunch(props: {
             {error}
           </span>
         ) : null}
-        <button
-          type="submit"
-          disabled={disabled || launching || prompt.trim() === ""}
-          className={cn(
-            MOCHA_MONO_LABEL,
-            "h-7 shrink-0 cursor-pointer rounded-(--control-radius) bg-primary px-2.5 text-primary-foreground outline-none transition-opacity duration-200 hover:opacity-90 focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
-          )}
-        >
-          {launching ? <T>Launching</T> : <T>Launch</T>}
-        </button>
+        <div className="flex shrink-0 gap-px">
+          <button
+            type="submit"
+            disabled={disabled || launching || prompt.trim() === ""}
+            className={cn(
+              MOCHA_MONO_LABEL,
+              LAUNCH_BUTTON,
+              "px-2.5 disabled:cursor-not-allowed disabled:opacity-50",
+              resetLabel !== null && "rounded-r-none",
+            )}
+          >
+            {launching ? <T>Launching</T> : <T>Launch</T>}
+          </button>
+          {resetLabel !== null ? (
+            <Menu>
+              <MenuTrigger
+                disabled={disabled || launching}
+                aria-label={gt`More ways to launch`}
+                render={
+                  <button
+                    type="button"
+                    className={cn(
+                      LAUNCH_BUTTON,
+                      "flex items-center rounded-l-none px-1 disabled:cursor-not-allowed disabled:opacity-50",
+                    )}
+                  />
+                }
+              >
+                <ChevronDownIcon aria-hidden className="size-3.5" />
+              </MenuTrigger>
+              <MenuPopup align="end">
+                <MenuItem disabled={prompt.trim() === ""} onClick={() => void runAtReset()}>
+                  <span className={cn(MOCHA_MONO_LABEL, "text-foreground")}>
+                    {gt`Run at reset · ${{ time: resetLabel }}`}
+                  </span>
+                </MenuItem>
+              </MenuPopup>
+            </Menu>
+          ) : null}
+        </div>
       </div>
       {route.mode === "continue" ? (
         <div className="flex min-w-0 items-center gap-(--mocha-space-row) whitespace-nowrap px-(--mocha-space-mark)">
@@ -540,6 +636,16 @@ export function MochaQuickLaunch(props: {
             )}
           </button>
         </div>
+      ) : null}
+      {project !== null ? (
+        <MochaQueuedLaunches
+          key={project.environmentId}
+          environmentId={project.environmentId}
+          now={props.now}
+          canOperate={canOperate}
+          onCancelled={(task) => restoreCancelled(project.environmentId, task)}
+          onError={setError}
+        />
       ) : null}
     </form>
   );

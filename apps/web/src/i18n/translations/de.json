@@ -23529,5 +23529,12 @@
   "d545cbd528f0f096": "meist andere Modelle",
   "bd29ce39f9ad3c64": "Aktivitätsraster",
   "7ca9c9a15764489d": "GitHub",
-  "3a38d8a4f875951a": "Agenten"
+  "3a38d8a4f875951a": "Agenten",
+  "65a921e77d0fa68e": "Eingereihte Starts",
+  "f27b66af73c30a6c": ["Eingereiht · ", ["time"]],
+  "f8007754f4801425": [["title"], " abbrechen"],
+  "e222cad24831d7e6": "Start nicht abgebrochen.",
+  "2e9f4142ae62b407": "Start nicht eingereiht.",
+  "20c7bf3b06d8646a": "Weitere Startoptionen",
+  "452cdf3da7f3fcfd": ["Beim Zurücksetzen starten · ", ["time"]]
 }

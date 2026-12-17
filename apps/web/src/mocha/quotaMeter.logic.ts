@@ -20,6 +20,16 @@ export const MOCHA_MODEL_COLORS = {
 
 export type QuotaModelKey = keyof typeof MOCHA_MODEL_COLORS;
 
+const MODEL_NAMES: Record<QuotaModelKey, string> = {
+  neon: "Neon",
+  fable: "Fable",
+  opus: "Opus",
+  sonnet: "Sonnet",
+  agy3p: "AGY 3P",
+  claude: "Claude",
+  claudeSpend: "Claude",
+};
+
 export type QuotaNoteKind = "fable_out_opus_available" | "fable_out" | "neon_out";
 
 /** `key` names the detail row this lane shows. Auto lanes leave `sublabel` null to stay terse. */
@@ -115,7 +125,18 @@ export function formatQuotaReset(resetsAt: number | null, now: number): string |
   return `${resetDate.getDate()} ${MONTHS[resetDate.getMonth()]} ${time}`;
 }
 
-function clampPercent(value: number): number {
+export function compactWindow(sublabel: string | null): string | null {
+  if (sublabel === "weekly") return "7d";
+  if (sublabel === "monthly") return "mo";
+  return sublabel;
+}
+
+export function quotaName(model: QuotaModelKey, sublabel: string | null): string {
+  const win = compactWindow(sublabel);
+  return win ? `${MODEL_NAMES[model]} ${win}` : MODEL_NAMES[model];
+}
+
+export function clampPercent(value: number): number {
   if (!Number.isFinite(value)) return 0;
   return Math.max(0, Math.min(100, Math.round(value)));
 }
@@ -144,11 +165,13 @@ function isExhausted(window: LimitPoolWindow, now: number): boolean {
   });
 }
 
-function isClaudeScoped(window: LimitPoolWindow): boolean {
+function isClaudeScoped(window: Pick<LimitPoolWindow, "id">): boolean {
   return window.id.startsWith(CLAUDE_SCOPED_PREFIX);
 }
 
-function claudeScopedModel(window: LimitPoolWindow): "opus" | "sonnet" | "fable" | null {
+function claudeScopedModel(
+  window: Pick<LimitPoolWindow, "id">,
+): "opus" | "sonnet" | "fable" | null {
   const scope = window.id.slice(CLAUDE_SCOPED_PREFIX.length);
   if (scope.includes("opus")) return "opus";
   if (scope.includes("sonnet")) return "sonnet";
@@ -198,7 +221,10 @@ function pickPrimaryWindow(
   );
 }
 
-function detailModel(driver: QuotaDriver, window: LimitPoolWindow): QuotaModelKey | null {
+function detailModel(
+  driver: QuotaDriver,
+  window: Pick<LimitPoolWindow, "id">,
+): QuotaModelKey | null {
   if (driver === "antigravity") {
     if (window.id.startsWith("gemini-")) return "neon";
     if (window.id.startsWith("3p-")) return "agy3p";
@@ -208,6 +234,16 @@ function detailModel(driver: QuotaDriver, window: LimitPoolWindow): QuotaModelKe
   if (window.id === "monthly_spend") return "claudeSpend";
   if (isClaudeScoped(window)) return claudeScopedModel(window);
   return null;
+}
+
+/** `Fable 7d` for the windows the meter knows, null for any other provider or window. */
+export function quotaWindowName(
+  driver: string,
+  window: Pick<LimitPoolWindow, "id" | "kind">,
+): string | null {
+  if (driver !== "antigravity" && driver !== "claudeAgent") return null;
+  const model = detailModel(driver, window);
+  return model ? quotaName(model, KIND_SUBLABELS[window.kind] ?? null) : null;
 }
 
 function detailKey(driver: QuotaDriver, window: LimitPoolWindow): string {

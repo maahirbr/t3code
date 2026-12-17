@@ -23300,5 +23300,12 @@
   "d545cbd528f0f096": "mest andra modeller",
   "bd29ce39f9ad3c64": "Aktivitetsrutnät",
   "7ca9c9a15764489d": "GitHub",
-  "3a38d8a4f875951a": "Agenter"
+  "3a38d8a4f875951a": "Agenter",
+  "65a921e77d0fa68e": "Köade starter",
+  "f27b66af73c30a6c": ["I kö · ", ["time"]],
+  "f8007754f4801425": ["Avbryt ", ["title"]],
+  "e222cad24831d7e6": "Starten avbröts inte.",
+  "2e9f4142ae62b407": "Starten köades inte.",
+  "20c7bf3b06d8646a": "Fler sätt att starta",
+  "452cdf3da7f3fcfd": ["Kör vid återställning · ", ["time"]]
 }

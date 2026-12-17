@@ -23463,5 +23463,12 @@
   "d545cbd528f0f096": "sobre todo otros modelos",
   "bd29ce39f9ad3c64": "Cuadrícula de actividad",
   "7ca9c9a15764489d": "GitHub",
-  "3a38d8a4f875951a": "Agentes"
+  "3a38d8a4f875951a": "Agentes",
+  "65a921e77d0fa68e": "Inicios en cola",
+  "f27b66af73c30a6c": ["En cola · ", ["time"]],
+  "f8007754f4801425": ["Cancelar ", ["title"]],
+  "e222cad24831d7e6": "No se canceló el inicio.",
+  "2e9f4142ae62b407": "No se puso en cola el inicio.",
+  "20c7bf3b06d8646a": "Más formas de iniciar",
+  "452cdf3da7f3fcfd": ["Ejecutar al restablecer · ", ["time"]]
 }
