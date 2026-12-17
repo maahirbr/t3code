@@ -23363,5 +23363,6 @@
   "f71ceb4ea6637473": "Sections by the agent",
   "ce767f7d5332dc6d": "The patch was cut off at its size limit, so this review is incomplete.",
   "0c0cb1733ea9e9ed": [["count"], " held for the next message. Open the thread"],
-  "8b276c8eecc61ac3": [["count"], " held"]
+  "8b276c8eecc61ac3": [["count"], " held"],
+  "03e4a0d8739b90a7": "The server is offline, so the turn's changes can't load."
 }

@@ -97,6 +97,35 @@ describe("buildGuidedReview", () => {
     expect(outline(review)).toEqual([["folder", "lib", ["lib/src/x.ts"]]]);
   });
 
+  it("keeps both entries of a file that becomes a symlink, under distinct ids", () => {
+    const typeChange = [
+      "diff --git a/web/link b/web/link",
+      "deleted file mode 100644",
+      "--- a/web/link",
+      "+++ /dev/null",
+      "@@ -1 +0,0 @@",
+      "-text",
+      "diff --git a/web/link b/web/link",
+      "new file mode 120000",
+      "--- /dev/null",
+      "+++ b/web/link",
+      "@@ -0,0 +1 @@",
+      "+target",
+      "\\ No newline at end of file",
+      "",
+    ].join("\n");
+    const message = "```review\nLink\nPoints it at the target.\nweb/link\n```";
+    for (const review of [
+      buildGuidedReview({ diff: typeChange }, null),
+      buildGuidedReview({ diff: typeChange }, message),
+    ]) {
+      if (review.kind !== "sections") throw new Error(`expected sections, got ${review.kind}`);
+      const files = review.sections.flatMap((entry) => entry.files);
+      expect(files.map((file) => file.path)).toEqual(["web/link", "web/link"]);
+      expect(new Set(files.map((file) => file.id)).size).toBe(2);
+    }
+  });
+
   it("is empty for an empty patch", () => {
     expect(buildGuidedReview({ diff: "" }, null)).toEqual({ kind: "empty", incomplete: false });
   });
@@ -109,5 +138,12 @@ describe("parseReviewBlock", () => {
     ).toEqual([{ title: "B", summary: "second", paths: ["b.ts"] }]);
     expect(parseReviewBlock("```review\nA\nfirst\na.ts\n")).toBeNull();
     expect(parseReviewBlock(null)).toBeNull();
+  });
+
+  // No timing assertion (the lint bans them): at this size a quadratic scan runs past the
+  // project's test timeout, while one pass takes milliseconds.
+  it("reads 1.28 MB of unclosed fences in one pass", () => {
+    const message = "```review\n".repeat(128_000);
+    expect(parseReviewBlock(message)).toBeNull();
   });
 });

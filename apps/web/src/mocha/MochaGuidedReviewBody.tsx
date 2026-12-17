@@ -1,5 +1,7 @@
 import { useAtomValue } from "@effect/atom-react";
+import type { ThreadCheckpointSummary } from "@t3tools/client-runtime/state/thread-checkpoints";
 import type { ScopedThreadRef } from "@t3tools/contracts";
+import * as Option from "effect/Option";
 import { part, plural, T, useGT } from "gt-react";
 import { useState } from "react";
 
@@ -10,11 +12,11 @@ import { useDiffThemeName } from "../lib/diffRendering";
 import { PREFERRED_HIGHLIGHTER } from "../lib/syntaxHighlighting";
 import { cn } from "../lib/utils";
 import { useThreadCheckpointSummaries } from "../state/entities";
+import { useEnvironment } from "../state/environments";
 import { useCheckpointDiff } from "../state/queries";
 import { environmentThreadDetails } from "../state/threads";
 import { buildGuidedReview, type GuidedReviewSection } from "./guidedReview.logic";
 import { MochaBroadcastText } from "./MochaBroadcastUi";
-import { lastAgentMessage } from "./mochaProjects.logic";
 import { MOCHA_MONO_LABEL } from "./MochaSectionLabel";
 
 function SectionTitle({ section }: { readonly section: GuidedReviewSection }) {
@@ -40,7 +42,7 @@ function SectionDiff({ section }: { readonly section: GuidedReviewSection }) {
         key={section.key}
         className="h-full min-h-0 overflow-auto"
         items={section.files.map((file) => ({
-          id: file.path,
+          id: file.id,
           type: "diff" as const,
           fileDiff: file.fileDiff,
         }))}
@@ -58,26 +60,32 @@ function SectionDiff({ section }: { readonly section: GuidedReviewSection }) {
   );
 }
 
-/** Loaded only when the review opens: reads the latest turn's patch and the agent's last message. */
+/** Loaded only when the review opens: reads the latest turn's patch and that turn's reply. */
 export default function MochaGuidedReviewBody(props: {
   readonly threadRef: ScopedThreadRef;
   readonly threadTitle: string;
 }) {
   const gt = useGT();
   const { threadRef } = props;
+  // A saved snapshot shows first as "cached"; only live data has the newest turn.
   const loaded = useAtomValue(
-    environmentThreadDetails.quietThreadAtom(threadRef),
-    (thread) => thread !== null,
+    environmentThreadDetails.stateAtom(threadRef),
+    (state) => state.status === "live" && Option.isSome(state.data),
   );
-  const message = useAtomValue(environmentThreadDetails.threadAtom(threadRef), lastAgentMessage);
-  const latest = useThreadCheckpointSummaries(threadRef).reduce<{
-    readonly runId: string;
-    readonly checkpointTurnCount: number;
-  } | null>(
+  const threadError = useAtomValue(environmentThreadDetails.errorAtom(threadRef));
+  const online = useEnvironment(threadRef.environmentId)?.connection.phase === "connected";
+  const thread = useAtomValue(environmentThreadDetails.threadAtom(threadRef));
+  const latest = useThreadCheckpointSummaries(threadRef).reduce<ThreadCheckpointSummary | null>(
     (best, summary) =>
       best === null || summary.checkpointTurnCount > best.checkpointTurnCount ? summary : best,
     null,
   );
+  // The review block comes from the reviewed turn's own reply, not the thread's last message.
+  const message =
+    latest?.assistantMessageId == null
+      ? null
+      : (thread?.projection.messages.find((entry) => entry.id === latest.assistantMessageId)
+          ?.text ?? null);
   const query = useCheckpointDiff(
     {
       environmentId: threadRef.environmentId,
@@ -94,17 +102,26 @@ export default function MochaGuidedReviewBody(props: {
   const [openKey, setOpenKey] = useState<string | null>(null);
   const open = sections.find((section) => section.key === openKey) ?? sections[0] ?? null;
 
-  const status = !loaded ? (
-    <T>Loading the turn's changes…</T>
-  ) : latest === null ? (
-    <T>No finished turn with file changes yet</T>
-  ) : query.error !== null ? (
-    <span className="text-destructive">{query.error}</span>
-  ) : review === null ? (
-    <T>Loading the turn's changes…</T>
-  ) : review.kind === "empty" ? (
-    <T>No file changes in this turn</T>
-  ) : null;
+  const status =
+    threadError !== null ? (
+      <span className="text-destructive">
+        <MochaBroadcastText text={threadError} />
+      </span>
+    ) : !loaded && !online ? (
+      <T>The server is offline, so the turn's changes can't load.</T>
+    ) : !loaded ? (
+      <T>Loading the turn's changes…</T>
+    ) : latest === null ? (
+      <T>No finished turn with file changes yet</T>
+    ) : query.error !== null ? (
+      <span className="text-destructive">
+        <MochaBroadcastText text={query.error} />
+      </span>
+    ) : review === null ? (
+      <T>Loading the turn's changes…</T>
+    ) : review.kind === "empty" ? (
+      <T>No file changes in this turn</T>
+    ) : null;
 
   return (
     <>
@@ -130,15 +147,18 @@ export default function MochaGuidedReviewBody(props: {
         {status !== null ? (
           <p className="text-sm text-muted-foreground">{status}</p>
         ) : review?.kind === "raw" ? (
-          <pre
-            data-mocha-broadcast-cover=""
-            className="max-h-[60vh] overflow-auto font-mono text-xs whitespace-pre-wrap"
-          >
-            <MochaBroadcastText text={review.text} />
-          </pre>
+          // Broadcast blurs the cover's children, so the cover wraps the patch.
+          <div data-mocha-broadcast-cover="">
+            <pre className="max-h-[60vh] overflow-auto font-mono text-xs whitespace-pre-wrap">
+              <MochaBroadcastText text={review.text} />
+            </pre>
+          </div>
         ) : (
           <div className="grid h-[65vh] grid-cols-[minmax(12rem,18rem)_minmax(0,1fr)] gap-(--mocha-space-plate)">
-            <ol aria-label={gt`Sections`} className="grid content-start gap-(--mocha-space-mark)">
+            <ol
+              aria-label={gt`Sections`}
+              className="grid min-h-0 content-start gap-(--mocha-space-mark) overflow-y-auto"
+            >
               {sections.map((section, index) => (
                 <li key={section.key}>
                   <button

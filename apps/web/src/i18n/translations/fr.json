@@ -23773,5 +23773,6 @@
   "f71ceb4ea6637473": "Sections de l'agent",
   "ce767f7d5332dc6d": "Le patch a été coupé à sa taille limite, cette relecture est donc incomplète.",
   "0c0cb1733ea9e9ed": [["count"], " en attente pour le prochain message. Ouvrir le fil"],
-  "8b276c8eecc61ac3": [["count"], " en attente"]
+  "8b276c8eecc61ac3": [["count"], " en attente"],
+  "03e4a0d8739b90a7": "Le serveur est hors ligne, les modifications du tour ne peuvent donc pas être chargées."
 }

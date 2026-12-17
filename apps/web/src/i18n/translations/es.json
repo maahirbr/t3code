@@ -23663,5 +23663,6 @@
   "f71ceb4ea6637473": "Secciones del agente",
   "ce767f7d5332dc6d": "El parche se cortó en su límite de tamaño, así que esta revisión está incompleta.",
   "0c0cb1733ea9e9ed": [["count"], " en espera para el próximo mensaje. Abrir el hilo"],
-  "8b276c8eecc61ac3": [["count"], " en espera"]
+  "8b276c8eecc61ac3": [["count"], " en espera"],
+  "03e4a0d8739b90a7": "El servidor está sin conexión, así que no se pueden cargar los cambios del turno."
 }

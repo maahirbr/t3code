@@ -54,7 +54,7 @@ import { MochaLinks } from "./MochaLinks";
 import { setMochaLook, useMochaLook } from "./mochaLook";
 import { MochaMailPeek } from "./MochaMailPeek";
 import { useNeedsYouActions } from "./MochaNeedsYouActions";
-import { MochaReviewTurnButton } from "./MochaGuidedReview";
+import { MochaGuidedReviewHost, MochaReviewTurnButton } from "./MochaGuidedReview";
 import { MochaHeldMark } from "./MochaHeldMark";
 import { MochaPlannerStrip } from "./MochaPlannerStrip";
 import { MochaProjectCards, MochaReleaseBanner, RunLanes, useGithubFeed } from "./MochaProjects";
@@ -521,6 +521,8 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
   const onTriageKey = useEffectEvent((event: KeyboardEvent) => {
     if (event.defaultPrevented || isMochaKeybindsOpen()) return;
     if (isTypingTarget(event.target) || isCommandPaletteOpen()) return;
+    // A dialog's keys are its own: `s` or `m` must not act on the hidden Needs-you row.
+    if (event.target instanceof Element && event.target.closest('[role="dialog"]')) return;
     const is = (spec: string) => matchesKeySpec(event, spec);
     if (is(keybinds.help)) {
       event.preventDefault();
@@ -575,184 +577,186 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
   }, [capture, navigate]);
 
   return (
-    <SidebarInset
-      {...workspaceAreaProps("mocha-home", 1)}
-      className="h-dvh min-h-0 overflow-hidden overscroll-y-none"
-    >
-      <div className="flex min-h-0 flex-1 flex-col bg-background">
-        <WorkspacePageHeader electron={isElectron} className="bg-background">
-          <h1 className={sim ? cn(MOCHA_MONO_LABEL, "text-foreground") : "text-sm font-medium"}>
-            {sim ? gt`[ Mocha // Home ]` : <T>Mocha Home</T>}
-          </h1>
-          <MochaBroadcastPill />
-          {focus ? <MochaFocusPill /> : null}
-          <div
-            className={cn(
-              MOCHA_MONO_LABEL,
-              "hidden min-w-0 items-center gap-(--mocha-space-plate) overflow-hidden whitespace-nowrap md:flex",
-            )}
-          >
-            <span className="text-foreground">{formatClock(now)}</span>
-            <ResetReadouts now={now} />
-          </div>
-          <div className="min-w-0 flex-1" />
-          <div
-            data-workspace-titlebar-controls
-            className={cn(
-              MOCHA_MONO_LABEL,
-              "flex items-center gap-(--mocha-space-mark) [-webkit-app-region:no-drag]",
-            )}
-          >
-            <button type="button" className={ACTION} onClick={focusCapture}>
-              <T>+ Inbox</T>
-            </button>
-            <MochaSectionsMenu sections={sections} className={ACTION} />
-            <button type="button" className={ACTION} onClick={openSkillCandidates}>
-              <T>Skills</T>
-            </button>
-            <button type="button" className={ACTION} onClick={openMochaKeybinds}>
-              <T>Keys</T>
-            </button>
-            <button
-              type="button"
-              className={ACTION}
-              aria-label={sim ? gt`Switch to T3 native look` : gt`Switch to Mocha look`}
-              onClick={() => setMochaLook(sim ? "t3" : "sim")}
-            >
-              <span className={sim ? "text-foreground" : undefined}>
-                <T>Mocha</T>
-              </span>
-              {" / "}
-              <span className={sim ? undefined : "text-foreground"}>
-                <T>T3</T>
-              </span>
-            </button>
-          </div>
-        </WorkspacePageHeader>
-
-        <div className="scrollbar-gutter-both min-h-0 flex-1 overflow-y-auto">
-          <div className="relative isolate min-h-full">
-            <SimFloorPlan plan={homePlan} />
+    <MochaGuidedReviewHost>
+      <SidebarInset
+        {...workspaceAreaProps("mocha-home", 1)}
+        className="h-dvh min-h-0 overflow-hidden overscroll-y-none"
+      >
+        <div className="flex min-h-0 flex-1 flex-col bg-background">
+          <WorkspacePageHeader electron={isElectron} className="bg-background">
+            <h1 className={sim ? cn(MOCHA_MONO_LABEL, "text-foreground") : "text-sm font-medium"}>
+              {sim ? gt`[ Mocha // Home ]` : <T>Mocha Home</T>}
+            </h1>
+            <MochaBroadcastPill />
+            {focus ? <MochaFocusPill /> : null}
             <div
               className={cn(
-                "mx-auto grid max-w-6xl grid-cols-1 gap-(--mocha-space-section) px-6 pt-6 pb-12",
-                !focus && "xl:grid-cols-[minmax(0,1fr)_340px]",
+                MOCHA_MONO_LABEL,
+                "hidden min-w-0 items-center gap-(--mocha-space-plate) overflow-hidden whitespace-nowrap md:flex",
               )}
             >
-              {focus ? null : (
-                <div className="grid min-w-0 gap-(--mocha-space-body) xl:col-span-2">
-                  <MochaReleaseBanner github={github} now={now} />
-                  <MochaQuickLaunch ref={quickLaunch} inputRef={launchRef} now={now} />
-                </div>
+              <span className="text-foreground">{formatClock(now)}</span>
+              <ResetReadouts now={now} />
+            </div>
+            <div className="min-w-0 flex-1" />
+            <div
+              data-workspace-titlebar-controls
+              className={cn(
+                MOCHA_MONO_LABEL,
+                "flex items-center gap-(--mocha-space-mark) [-webkit-app-region:no-drag]",
               )}
-              {shows("planner") ? (
-                <div className="min-w-0 xl:col-span-2">
-                  <MochaPlannerStrip github={github} now={now} />
-                </div>
-              ) : null}
-              <div className="grid min-w-0 content-start gap-(--mocha-space-section)">
-                {shows("needs-you") ? (
-                  <section aria-labelledby="mocha-needs-you" className={MOCHA_SECTION}>
-                    {needsYou.length === 0 ? (
-                      <MochaSectionLabel id="mocha-needs-you">
-                        {gt`All clear · ${{ count: running.length }} running`}
+            >
+              <button type="button" className={ACTION} onClick={focusCapture}>
+                <T>+ Inbox</T>
+              </button>
+              <MochaSectionsMenu sections={sections} className={ACTION} />
+              <button type="button" className={ACTION} onClick={openSkillCandidates}>
+                <T>Skills</T>
+              </button>
+              <button type="button" className={ACTION} onClick={openMochaKeybinds}>
+                <T>Keys</T>
+              </button>
+              <button
+                type="button"
+                className={ACTION}
+                aria-label={sim ? gt`Switch to T3 native look` : gt`Switch to Mocha look`}
+                onClick={() => setMochaLook(sim ? "t3" : "sim")}
+              >
+                <span className={sim ? "text-foreground" : undefined}>
+                  <T>Mocha</T>
+                </span>
+                {" / "}
+                <span className={sim ? undefined : "text-foreground"}>
+                  <T>T3</T>
+                </span>
+              </button>
+            </div>
+          </WorkspacePageHeader>
+
+          <div className="scrollbar-gutter-both min-h-0 flex-1 overflow-y-auto">
+            <div className="relative isolate min-h-full">
+              <SimFloorPlan plan={homePlan} />
+              <div
+                className={cn(
+                  "mx-auto grid max-w-6xl grid-cols-1 gap-(--mocha-space-section) px-6 pt-6 pb-12",
+                  !focus && "xl:grid-cols-[minmax(0,1fr)_340px]",
+                )}
+              >
+                {focus ? null : (
+                  <div className="grid min-w-0 gap-(--mocha-space-body) xl:col-span-2">
+                    <MochaReleaseBanner github={github} now={now} />
+                    <MochaQuickLaunch ref={quickLaunch} inputRef={launchRef} now={now} />
+                  </div>
+                )}
+                {shows("planner") ? (
+                  <div className="min-w-0 xl:col-span-2">
+                    <MochaPlannerStrip github={github} now={now} />
+                  </div>
+                ) : null}
+                <div className="grid min-w-0 content-start gap-(--mocha-space-section)">
+                  {shows("needs-you") ? (
+                    <section aria-labelledby="mocha-needs-you" className={MOCHA_SECTION}>
+                      {needsYou.length === 0 ? (
+                        <MochaSectionLabel id="mocha-needs-you">
+                          {gt`All clear · ${{ count: running.length }} running`}
+                        </MochaSectionLabel>
+                      ) : (
+                        <>
+                          <div className={MOCHA_SECTION_HEADER}>
+                            <MochaSectionLabel id="mocha-needs-you">
+                              {gt`Needs you · ${{ count: needsYou.length }}`}
+                            </MochaSectionLabel>
+                            <NeedsYouSortControl sort={sort} onSort={setSort} />
+                          </div>
+                          {needsYou.map((item, index) => (
+                            <NeedsYouCard
+                              key={item.thread.key}
+                              item={item}
+                              selected={index === selected}
+                              onSelect={() => setSelected(index)}
+                              onOpen={() => openItem(item)}
+                              onSettle={() => settleItem(item)}
+                              onToggleMute={() => toggleMute(item)}
+                            />
+                          ))}
+                        </>
+                      )}
+                    </section>
+                  ) : null}
+
+                  {focus ? (
+                    <section aria-labelledby="mocha-running" className={MOCHA_SECTION}>
+                      <MochaSectionLabel id="mocha-running">
+                        {running.length === 0
+                          ? gt`Nothing running`
+                          : gt`Running · ${{ count: running.length }}`}
                       </MochaSectionLabel>
-                    ) : (
-                      <>
-                        <div className={MOCHA_SECTION_HEADER}>
-                          <MochaSectionLabel id="mocha-needs-you">
-                            {gt`Needs you · ${{ count: needsYou.length }}`}
-                          </MochaSectionLabel>
-                          <NeedsYouSortControl sort={sort} onSort={setSort} />
-                        </div>
-                        {needsYou.map((item, index) => (
-                          <NeedsYouCard
-                            key={item.thread.key}
-                            item={item}
-                            selected={index === selected}
-                            onSelect={() => setSelected(index)}
-                            onOpen={() => openItem(item)}
-                            onSettle={() => settleItem(item)}
-                            onToggleMute={() => toggleMute(item)}
-                          />
-                        ))}
-                      </>
-                    )}
-                  </section>
-                ) : null}
+                      {running.length > 0 ? (
+                        <RunLanes items={running} onOpen={(thread) => openItem({ thread })} />
+                      ) : null}
+                    </section>
+                  ) : null}
 
-                {focus ? (
-                  <section aria-labelledby="mocha-running" className={MOCHA_SECTION}>
-                    <MochaSectionLabel id="mocha-running">
-                      {running.length === 0
-                        ? gt`Nothing running`
-                        : gt`Running · ${{ count: running.length }}`}
-                    </MochaSectionLabel>
-                    {running.length > 0 ? (
-                      <RunLanes items={running} onOpen={(thread) => openItem({ thread })} />
-                    ) : null}
-                  </section>
-                ) : null}
-
-                {shows("projects") ? (
-                  <MochaProjectCards
-                    threads={threads}
-                    github={github}
-                    now={now}
-                    onOpen={(thread) => openItem({ thread })}
-                  />
-                ) : null}
-
-                {readyToReview.length > 0 && !focus ? (
-                  <section aria-labelledby="mocha-ready" className={MOCHA_SECTION}>
-                    <MochaSectionLabel id="mocha-ready">
-                      {gt`Ready to review · ${{ count: readyToReview.length }}`}
-                    </MochaSectionLabel>
-                    <ReadyToReviewRows
-                      items={readyToReview}
-                      onOpen={openItem}
-                      onSettle={settleItem}
-                    />
-                  </section>
-                ) : null}
-
-                {shows("gone-quiet") ? (
-                  <MochaGoneQuiet
-                    threads={threads}
-                    now={now}
-                    onResume={(thread) => openItem({ thread })}
-                    onSettle={(thread) => settleItem({ thread })}
-                  />
-                ) : null}
-
-                {shows("activity") ? (
-                  <MochaActivity
-                    id="mocha-activity"
-                    contributions={github?.contributions ?? null}
-                  />
-                ) : null}
-              </div>
-
-              {focus ? null : (
-                <aside className="grid min-w-0 content-start gap-(--mocha-space-section)">
-                  {shows("receipt") ? <MochaWeeklyReceipt github={github} now={now} /> : null}
-                  {shows("today") ? <MochaToday now={now} /> : null}
-                  <MochaAppDeck />
-                  {shows("vault") ? <VaultInboxPanel inputRef={captureRef} now={now} /> : null}
-                  {shows("links") ? <MochaLinks /> : null}
-                  {shows("scratch") ? (
-                    <MochaScratch
-                      onSendToChat={(text) => quickLaunch.current?.draftForChat(text)}
+                  {shows("projects") ? (
+                    <MochaProjectCards
+                      threads={threads}
+                      github={github}
+                      now={now}
+                      onOpen={(thread) => openItem({ thread })}
                     />
                   ) : null}
-                  {shows("mail") ? <MochaMailPeek /> : null}
-                  <MacJobsPanel now={now} />
-                </aside>
-              )}
+
+                  {readyToReview.length > 0 && !focus ? (
+                    <section aria-labelledby="mocha-ready" className={MOCHA_SECTION}>
+                      <MochaSectionLabel id="mocha-ready">
+                        {gt`Ready to review · ${{ count: readyToReview.length }}`}
+                      </MochaSectionLabel>
+                      <ReadyToReviewRows
+                        items={readyToReview}
+                        onOpen={openItem}
+                        onSettle={settleItem}
+                      />
+                    </section>
+                  ) : null}
+
+                  {shows("gone-quiet") ? (
+                    <MochaGoneQuiet
+                      threads={threads}
+                      now={now}
+                      onResume={(thread) => openItem({ thread })}
+                      onSettle={(thread) => settleItem({ thread })}
+                    />
+                  ) : null}
+
+                  {shows("activity") ? (
+                    <MochaActivity
+                      id="mocha-activity"
+                      contributions={github?.contributions ?? null}
+                    />
+                  ) : null}
+                </div>
+
+                {focus ? null : (
+                  <aside className="grid min-w-0 content-start gap-(--mocha-space-section)">
+                    {shows("receipt") ? <MochaWeeklyReceipt github={github} now={now} /> : null}
+                    {shows("today") ? <MochaToday now={now} /> : null}
+                    <MochaAppDeck />
+                    {shows("vault") ? <VaultInboxPanel inputRef={captureRef} now={now} /> : null}
+                    {shows("links") ? <MochaLinks /> : null}
+                    {shows("scratch") ? (
+                      <MochaScratch
+                        onSendToChat={(text) => quickLaunch.current?.draftForChat(text)}
+                      />
+                    ) : null}
+                    {shows("mail") ? <MochaMailPeek /> : null}
+                    <MacJobsPanel now={now} />
+                  </aside>
+                )}
+              </div>
             </div>
           </div>
         </div>
-      </div>
-    </SidebarInset>
+      </SidebarInset>
+    </MochaGuidedReviewHost>
   );
 }

@@ -5,9 +5,16 @@ import {
   type OrchestrationGetTurnDiffResult,
 } from "@t3tools/contracts";
 
-import { getDiffLineStat, getRenderablePatch, resolveFileDiffPath } from "../lib/diffRendering";
+import {
+  buildFileDiffIdentityKey,
+  getDiffLineStat,
+  getRenderablePatch,
+  resolveFileDiffPath,
+} from "../lib/diffRendering";
 
 export interface GuidedReviewFile {
+  /** Unique per patch entry; `path` repeats when a file changes type. */
+  readonly id: string;
   readonly path: string;
   readonly additions: number;
   readonly deletions: number;
@@ -45,7 +52,8 @@ export interface ReviewBlockSection {
   readonly paths: ReadonlyArray<string>;
 }
 
-const REVIEW_FENCE = /^ {0,3}```review[ \t]*\r?\n([\s\S]*?)^ {0,3}```[ \t]*$/gm;
+const FENCE_OPEN = /^ {0,3}```review[ \t]*$/;
+const FENCE_CLOSE = /^ {0,3}```[ \t]*$/;
 const BLANK_LINE = /\r?\n[ \t]*(?:\r?\n)+/;
 const LIST_MARKER = /^(?:[-*+]|\d+[.)])\s+/;
 
@@ -62,7 +70,19 @@ function cleanPath(line: string): string {
  */
 export function parseReviewBlock(message: string | null): ReadonlyArray<ReviewBlockSection> | null {
   if (message === null) return null;
-  const body = [...message.matchAll(REVIEW_FENCE)].at(-1)?.[1];
+  // One pass over the lines: a regex with a lazy body is quadratic on many unclosed fences.
+  let body: string | undefined;
+  let open: string[] | null = null;
+  for (const line of message.split(/\r?\n/)) {
+    if (open === null) {
+      if (FENCE_OPEN.test(line)) open = [];
+    } else if (FENCE_CLOSE.test(line)) {
+      body = open.join("\n");
+      open = null;
+    } else {
+      open.push(line);
+    }
+  }
   if (body === undefined) return null;
   const sections: ReviewBlockSection[] = [];
   for (const chunk of body.split(BLANK_LINE)) {
@@ -130,15 +150,21 @@ export function groupByReviewBlock(
   files: ReadonlyArray<GuidedReviewFile>,
   block: ReadonlyArray<ReviewBlockSection>,
 ): ReadonlyArray<GuidedReviewSection> | null {
-  const filesByPath = new Map(files.map((file) => [file.path, file]));
+  // A file that changes type is a delete and an add with the same path; both go together.
+  const filesByPath = new Map<string, GuidedReviewFile[]>();
+  for (const file of files) {
+    const same = filesByPath.get(file.path);
+    if (same === undefined) filesByPath.set(file.path, [file]);
+    else same.push(file);
+  }
   const claimed = new Set<string>();
   const sections = block.flatMap((entry, index) => {
     const own: GuidedReviewFile[] = [];
     for (const path of entry.paths) {
-      const file = filesByPath.get(path);
-      if (file === undefined || claimed.has(path)) continue;
+      const same = filesByPath.get(path);
+      if (same === undefined || claimed.has(path)) continue;
       claimed.add(path);
-      own.push(file);
+      own.push(...same);
     }
     return own.length === 0
       ? []
@@ -161,6 +187,7 @@ export function buildGuidedReview(
   if (parsed === null) return { kind: "empty", incomplete };
   if (parsed.kind === "raw") return { kind: "raw", text: parsed.text, incomplete };
   const files = parsed.files.map((fileDiff) => ({
+    id: buildFileDiffIdentityKey(fileDiff),
     path: resolveFileDiffPath(fileDiff),
     ...getDiffLineStat([fileDiff]),
     fileDiff,

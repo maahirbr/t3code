@@ -134,7 +134,10 @@ export function MochaSettleNote(props: {
   const editing = editingRaw && !broadcast;
   const settled = latestSettledThread(props.threads, props.projectKey);
   const note = notes[props.projectKey];
-  const reviewed = props.threads.find((thread) => thread.key === note?.threadKey);
+  // Only while the thread is still at the settle the note names: a later turn is not this one.
+  const reviewed = props.threads.find(
+    (thread) => thread.key === note?.threadKey && thread.settledAt === note.settledAt,
+  );
   const changed = useMochaBroadcastText(note?.changed ?? "");
   const left = useMochaBroadcastText(note?.left ?? "");
   const save = (next: SettleNote) => {

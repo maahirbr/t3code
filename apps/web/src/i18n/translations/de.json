@@ -23731,5 +23731,6 @@
   "f71ceb4ea6637473": "Abschnitte vom Agenten",
   "ce767f7d5332dc6d": "Der Patch wurde an seiner Größengrenze abgeschnitten, daher ist diese Prüfung unvollständig.",
   "0c0cb1733ea9e9ed": [["count"], " für die nächste Nachricht vorgemerkt. Thread öffnen"],
-  "8b276c8eecc61ac3": [["count"], " vorgemerkt"]
+  "8b276c8eecc61ac3": [["count"], " vorgemerkt"],
+  "03e4a0d8739b90a7": "Der Server ist offline, daher können die Änderungen der Runde nicht geladen werden."
 }

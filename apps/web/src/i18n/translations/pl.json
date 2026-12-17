@@ -25342,5 +25342,6 @@
   "f71ceb4ea6637473": "Sekcje od agenta",
   "ce767f7d5332dc6d": "Patch został ucięty na limicie rozmiaru, więc ten przegląd jest niepełny.",
   "0c0cb1733ea9e9ed": ["Wstrzymane do następnej wiadomości: ", ["count"], ". Otwórz wątek"],
-  "8b276c8eecc61ac3": ["Wstrzymane: ", ["count"]]
+  "8b276c8eecc61ac3": ["Wstrzymane: ", ["count"]],
+  "03e4a0d8739b90a7": "Serwer jest offline, więc nie można wczytać zmian z tej tury."
 }
