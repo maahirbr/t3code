@@ -20,7 +20,9 @@ beforeEach(() => {
       storageListeners.push(listener),
     removeEventListener: () => {},
   });
-  vi.stubGlobal("document", { documentElement: { dataset } });
+  vi.stubGlobal("document", {
+    documentElement: { dataset, style: { setProperty: () => {} } },
+  });
 });
 
 afterEach(() => {

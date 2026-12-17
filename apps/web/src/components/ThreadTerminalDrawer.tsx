@@ -65,6 +65,7 @@ import {
 import { formatThreadFindCount } from "./chat/threadFind";
 import { FindBar } from "./FindBar";
 import { type GhosttyColor, type GhosttyTheme } from "~/terminal/ghostty/core";
+import { mochaTerminalPalette, useMochaTerminalFont } from "~/mocha/mochaTerminal"; // mocha-layer: terminal
 import { useOpenInPreferredEditor } from "../editorPreferences";
 import { isTerminalUrl, resolveTerminalLinkTarget } from "../terminal-links";
 import {
@@ -408,7 +409,8 @@ export function terminalThemeFromApp(mountElement?: HTMLElement | null): Ghostty
       terminalCursor,
       isDark ? { r: 180, g: 203, b: 255 } : { r: 38, g: 56, b: 78 },
     ),
-    palette: TERMINAL_PALETTES[isDark ? "dark" : "light"],
+    // mocha-layer: terminal
+    palette: mochaTerminalPalette(themeStyles) ?? TERMINAL_PALETTES[isDark ? "dark" : "light"],
     selectionBackground: terminalSelection,
   };
 }
@@ -655,13 +657,14 @@ function TerminalSessionViewport({
   });
   const canAddSelectionToChat = useEffectEvent(() => onAddTerminalContext !== undefined);
   const readTerminalLabel = useEffectEvent(() => terminalLabel);
-  const terminalFontFamily = useClientSettings((settings) =>
+  const savedTerminalFontFamily = useClientSettings((settings) =>
     resolveTerminalFontPreference({
       advanced: advancedTypography,
       code: settings.fontFamilyCode,
       terminal: settings.fontFamilyTerminal,
     }),
   );
+  const terminalFontFamily = useMochaTerminalFont(savedTerminalFontFamily); // mocha-layer: terminal
   const terminalFontSize = useClientSettings((settings) =>
     resolveTerminalFontSizePreference({
       advanced: advancedTypography,

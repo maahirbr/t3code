@@ -17,7 +17,10 @@ function parse(raw: string | null): MochaLook {
 
 function applyToDocument(next: MochaLook) {
   if (typeof document === "undefined") return;
-  document.documentElement.dataset.mochaLook = next;
+  const root = document.documentElement;
+  root.dataset.mochaLook = next;
+  // Open terminals re-read their colours only when <html>'s class or style changes.
+  root.style.setProperty("--mocha-look", next);
 }
 
 function load(): MochaLook {

@@ -82,6 +82,11 @@ html.dark[data-mocha-look="mocha"] {
   --code-foreground: #f2f2f2;
   --terminal-background: #151515;
   --terminal-foreground: #f2f2f2;
+  --terminal-cursor: #f2f2f2;
+  --terminal-selection-background: rgb(242 242 242 / 18%);
+  /* ANSI 0-15, read by mochaTerminal.ts. All but black hold 4.5:1 on the terminal ground. */
+  --mocha-terminal-palette: #2b2b2b #f2605a #6fcf7c #e0bd4f #6ea8fe #d98ad4 #5cc8e0 #d9d9d9 #8c8c8c
+    #ff7d77 #93e39d #ffd76b #94c0ff #eeaae9 #8bdcf0 #f2f2f2;
   background-color: #0c0c0c;
 }
 
