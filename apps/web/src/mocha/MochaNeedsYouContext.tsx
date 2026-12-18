@@ -153,7 +153,7 @@ function FileChangeExact(props: {
       <div className="flex min-w-0 items-baseline gap-(--mocha-space-row) font-mono">
         <span className="min-w-0 truncate text-foreground">{name}</span>
         {props.item.additions !== undefined ? (
-          <span className="text-success">+{props.item.additions}</span>
+          <span className="text-success-foreground">+{props.item.additions}</span>
         ) : null}
         {props.item.deletions !== undefined ? (
           <span className="text-destructive">−{props.item.deletions}</span>

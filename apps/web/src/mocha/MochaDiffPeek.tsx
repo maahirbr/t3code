@@ -41,7 +41,7 @@ function DiffPeekBody({ threadRef }: { readonly threadRef: ScopedThreadRef }) {
             <span className="min-w-0 truncate text-left text-foreground" dir="rtl">
               <bdi>{broadcast ? redactSensitiveTextCached(file.path) : file.path}</bdi>
             </span>
-            <span className="text-right text-success">+{file.additions}</span>
+            <span className="text-right text-success-foreground">+{file.additions}</span>
             <span className="text-right text-destructive">−{file.deletions}</span>
           </li>
         ))}

@@ -22,7 +22,7 @@ html[data-mocha-look="mocha"][data-mocha-skin="chrome"] {
   --chrome-well-shade: rgb(40 62 94 / 22%);
   --chrome-light: rgb(255 255 255 / 65%);
   --chrome-edge: #97a6bb;
-  --chrome-line: rgb(19 32 51 / 15%);
+  --chrome-line: rgb(29 42 61 / 15%);
   --chrome-groove: #cad3df;
   --chrome-gloss: linear-gradient(180deg, #56789f, #466a96 49%, #395d8a 50%, #4a6f9c);
   --chrome-gloss-edge: #33527c;
@@ -36,6 +36,7 @@ html[data-mocha-look="mocha"][data-mocha-skin="chrome"] {
     linear-gradient(180deg, #eaeef4, #d3dbe6);
   --chrome-red: #a3261f;
   --chrome-amber: #6b4b00;
+  --success-foreground: #00684a;
 
   --mocha-hue-fable: #a3188c;
   --mocha-hue-neon: #00658e;
@@ -86,6 +87,7 @@ html.dark[data-mocha-look="mocha"][data-mocha-skin="chrome"] {
     linear-gradient(180deg, #2a3341, #1a212c);
   --chrome-red: #f2605a;
   --chrome-amber: #e0bd4f;
+  --success-foreground: var(--color-emerald-400);
 
   --mocha-hue-fable: #fb58e2;
   --mocha-hue-neon: #30c3f8;

@@ -189,7 +189,7 @@ export default function MochaGuidedReviewBody(props: {
                           other: part`${{ count: section.files.length }} files`,
                         },
                       )}`}{" "}
-                      <span className="text-success">+{section.additions}</span>{" "}
+                      <span className="text-success-foreground">+{section.additions}</span>{" "}
                       <span className="text-destructive">−{section.deletions}</span>
                     </span>
                   </button>
