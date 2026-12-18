@@ -49,7 +49,7 @@ export function MochaGoneQuiet(props: {
   return (
     <section aria-labelledby="mocha-gone-quiet" className={MOCHA_SECTION}>
       <MochaSectionLabel id="mocha-gone-quiet">
-        {gt`Gone quiet · ${{ count: items.length }}`}
+        {gt`Idle threads · ${{ count: items.length }}`}
       </MochaSectionLabel>
       <ul className="grid grid-cols-[0.5rem_minmax(0,1fr)_auto_2.5rem_auto_auto_auto] items-baseline gap-x-(--mocha-space-row) gap-y-(--mocha-space-row)">
         {shown.map(({ thread, idleDays }) => (

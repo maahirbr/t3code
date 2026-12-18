@@ -18,7 +18,6 @@ import {
   AppTilesSchema,
   parseNewAppTile,
   removeAppTile,
-  resolveAppTiles,
   type AppTile,
 } from "./mochaAppDeck.logic";
 import { MochaAppIcon } from "./MochaAppIcon";
@@ -43,7 +42,7 @@ const TILE_BUTTON =
 export function MochaAppDeck() {
   const gt = useGT();
   const [stored, setStored] = useLocalStorage(APP_DECK_STORAGE_KEY, null, AppTilesSchema);
-  const tiles = resolveAppTiles(stored);
+  const tiles = stored ?? [];
   const more = tiles.slice(PINNED_TILES);
   const environmentId = usePrimaryEnvironmentId();
   const canOperate = useEnvironmentScope(environmentId, AuthOrchestrationOperateScope);
@@ -102,18 +101,6 @@ export function MochaAppDeck() {
           <T>Launch</T>
         </MochaSectionLabel>
         <div className="flex gap-(--mocha-space-plate)">
-          {editing ? (
-            <button
-              type="button"
-              className={cn(MOCHA_MONO_LABEL, QUIET_BUTTON)}
-              onClick={() => {
-                setStored(null);
-                setError(null);
-              }}
-            >
-              <T>Reset</T>
-            </button>
-          ) : null}
           <button
             type="button"
             aria-pressed={editing}
@@ -123,14 +110,14 @@ export function MochaAppDeck() {
               setError(null);
             }}
           >
-            {editing ? <T>Done</T> : <T>Edit</T>}
+            {editing ? <T>Done</T> : tiles.length === 0 ? <T>Add app</T> : <T>Edit</T>}
           </button>
         </div>
       </div>
 
       {tiles.length === 0 ? (
         <p className="text-xs text-muted-foreground">
-          <T>No tiles. Edit to add one, or Reset.</T>
+          <T>Add Mac apps and links to open them from here.</T>
         </p>
       ) : editing ? (
         <ul className="grid grid-cols-2 gap-(--mocha-space-row)">

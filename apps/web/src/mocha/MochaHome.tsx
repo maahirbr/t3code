@@ -17,7 +17,7 @@ import { useLocalStorage } from "../hooks/useLocalStorage";
 import { useNowMinute } from "../hooks/useNowMinute";
 import { useThreadActions } from "../hooks/useThreadActions";
 import { planThreadUndo } from "@t3tools/client-runtime/state/thread-undo";
-import { readThreadShell } from "../state/entities";
+import { readThreadShell, useProjects } from "../state/entities";
 import { cn } from "../lib/utils";
 import { workspaceAreaProps } from "../lib/workspaceFocus";
 import { environmentPresentations } from "../state/presentation";
@@ -98,6 +98,7 @@ import { suggestedThreadKeys } from "./suggestions.logic";
 import { remindAboutThread } from "./threadRemind";
 import { useMochaHomeThreads, useOpenMochaThread } from "./useMochaHomeThreads";
 import { useSuggestions } from "./useSuggestions";
+import { findVaultProject } from "./vaultInbox.logic";
 import { VaultInboxPanel } from "./VaultInboxPanel";
 import { mochaBroadcastText } from "./mochaBroadcast";
 import { isDialogOpen } from "./needsYouShared";
@@ -287,9 +288,10 @@ function NeedsYouCard(props: {
         props.selected ? "border-foreground/30" : "border-transparent",
       )}
     >
-      <div className="flex items-center gap-(--mocha-space-row)">
+      {/* On a phone: the tag and Open, then the title on its own row, then the quiet actions. */}
+      <div className="flex items-center gap-(--mocha-space-row) max-sm:flex-wrap">
         <KindTag kind={kind} hue={hue} />
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 max-sm:order-1 max-sm:basis-full">
           <div className="flex min-w-0 items-center gap-(--mocha-space-row)">
             <p className="min-w-0 truncate text-sm text-foreground">
               <MochaBroadcastText text={thread.title} />
@@ -307,8 +309,8 @@ function NeedsYouCard(props: {
         {/* A muted card keeps Muted in view: it is state, not only an action. */}
         <span
           className={cn(
-            "flex items-center gap-(--mocha-space-mark)",
-            !props.selected && !muted && MOCHA_REVEAL,
+            "flex items-center gap-(--mocha-space-mark) max-sm:order-2 max-sm:-ml-(--mocha-space-row) max-sm:basis-full",
+            !props.selected && !muted && cn(MOCHA_REVEAL, "max-sm:hidden"),
           )}
         >
           <button
@@ -345,7 +347,7 @@ function NeedsYouCard(props: {
           className={cn(
             MOCHA_MONO_LABEL,
             ACTION,
-            "bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground hover:opacity-90",
+            "bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground hover:opacity-90 max-sm:ml-auto",
           )}
         >
           <T>Open</T>
@@ -606,7 +608,16 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
     if (group !== undefined) setBatch(group);
   };
 
+  const hasVault = findVaultProject(useProjects()) !== null;
   const focusCapture = () => {
+    if (!hasVault) {
+      toastManager.add({
+        type: "info",
+        title: gt`Inbox needs your Obsidian vault`,
+        description: gt`Add the folder named Obsidian Vault as a project, then try again.`,
+      });
+      return;
+    }
     if (shows("vault")) {
       captureRef.current?.focus();
       return;

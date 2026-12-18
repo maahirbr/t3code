@@ -38,6 +38,13 @@ import {
 } from "./mochaReminders";
 import { dueMs, REMINDERS_PATH, reminderText, shortReminder } from "./reminders.logic";
 
+const confirmReminder = (title: string, dueAt: string, locale: string | undefined) =>
+  toastManager.add({
+    type: "success",
+    title,
+    description: formatWhen(Date.parse(dueAt), Date.now(), locale),
+  });
+
 const startOfDay = (at: number) => new Date(new Date(at).setHours(0, 0, 0, 0));
 
 export function MochaRemindersDialog({ draft }: { readonly draft: ReminderDraft }) {
@@ -89,8 +96,9 @@ export function MochaRemindersDialog({ draft }: { readonly draft: ReminderDraft 
       toastManager.add({ type: "warning", title: gt`Saved in this browser only` });
     }
     if (!saved) return setError(gt`Not saved. ${{ file: REMINDERS_PATH }} could not be changed.`);
-    if (editing === null) closeReminders();
-    else startNew();
+    if (editing !== null) return startNew();
+    confirmReminder(gt`Reminder set`, dueAt, locale);
+    closeReminders();
   };
   const remove = async (reminder: PlacedReminder) => {
     if (!(await deleteReminder(reminder))) {

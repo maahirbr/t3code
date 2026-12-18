@@ -21,7 +21,7 @@ const SECTIONS = [
   { id: "needs-you", label: msg("Needs you") },
   { id: "suggested", label: msg("Suggested") },
   { id: "projects", label: msg("Projects") },
-  { id: "gone-quiet", label: msg("Gone quiet") },
+  { id: "gone-quiet", label: msg("Idle threads") },
   { id: "activity", label: msg("Activity grid") },
   { id: "planner", label: msg("Next 14 days") },
   { id: "receipt", label: msg("Weekly receipt") },
@@ -58,7 +58,7 @@ const KIND_LABELS = {
   brief: msg("Morning brief"),
   context: msg("Context"),
   mail: msg("Mail"),
-  quiet: msg("Gone quiet"),
+  quiet: msg("Idle threads"),
 } as const satisfies Record<SuggestionKind, string>;
 
 /** Suggestion kinds marked not useful twice. Picking one brings its rank back. */

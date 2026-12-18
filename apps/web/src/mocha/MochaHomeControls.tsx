@@ -55,6 +55,8 @@ function MoreToggle(props: {
   );
 }
 
+const JevSetting = Schema.NullOr(Schema.Boolean);
+
 function MoreMenu(props: {
   readonly sections: ReturnType<typeof useHomeSections>;
   readonly now: number;
@@ -63,7 +65,7 @@ function MoreMenu(props: {
   const keybinds = useMochaKeybinds();
   const broadcast = useMochaBroadcast();
   const focus = useMochaFocus();
-  const [askJev, setAskJev] = useLocalStorage(JEV_ROUTE_SETTING_STORAGE_KEY, false, Schema.Boolean);
+  const [askJev, setAskJev] = useLocalStorage(JEV_ROUTE_SETTING_STORAGE_KEY, null, JevSetting);
   return (
     <Menu>
       <MenuTrigger render={<button type="button" className={MENU_TRIGGER} />}>
@@ -97,11 +99,14 @@ function MoreMenu(props: {
           checked={focus}
           onChange={setMochaFocus}
         />
-        <MoreToggle
-          label={gt`Ask Jev on unsure Chat routes`}
-          checked={askJev}
-          onChange={setAskJev}
-        />
+        {/* First turned on in Settings, which says what it sends and the helper it needs. */}
+        {askJev === null ? null : (
+          <MoreToggle
+            label={gt`Ask Jev on unsure Chat routes`}
+            checked={askJev}
+            onChange={setAskJev}
+          />
+        )}
       </MenuPopup>
     </Menu>
   );

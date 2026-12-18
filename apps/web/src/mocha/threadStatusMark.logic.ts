@@ -13,7 +13,7 @@ export const MODEL_HUES = {
   opus: "var(--mocha-hue-opus, #14e900)",
 } as const;
 
-export const MODEL_NEUTRAL_HUE = "var(--mocha-hue-neutral, rgba(242,242,242,.35))";
+export const MODEL_NEUTRAL_HUE = "var(--mocha-hue-neutral, rgba(242,242,242,.45))";
 export const FAILED_HUE = "var(--mocha-hue-failed, #f2423c)";
 /** Text on a solid fill of any hue above. */
 export const HUE_INK = "var(--mocha-hue-ink, #0a0a0a)";

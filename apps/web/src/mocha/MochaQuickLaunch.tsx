@@ -31,6 +31,7 @@ import { useLocalStorage } from "../hooks/useLocalStorage";
 import { useScratchProject } from "../hooks/useScratchProject";
 import { cn, newMessageId, newThreadId } from "../lib/utils";
 import {
+  isProviderInstancePickerReady,
   providerInstanceEntriesFor,
   resolveProjectDefaultProviderModelSelection,
 } from "../providerInstances";
@@ -144,6 +145,8 @@ export function MochaQuickLaunch({
     null,
     ProjectKeySchema,
   );
+  /** The project on show, so later thread activity cannot move an unpicked default. */
+  const [heldProjectKey, setHeldProjectKey] = useState<string | null>(null);
   const [pickedModel, setPickedModel] = useState<string | null>(null);
   const [prompt, setPrompt] = useState("");
   const [launching, setLaunching] = useState(false);
@@ -223,8 +226,13 @@ export function MochaQuickLaunch({
   ];
   const selectedEntry =
     selectableEntries.find((entry) => entry.key === storedProjectKey) ??
+    selectableEntries.find((entry) => entry.key === heldProjectKey) ??
     selectableEntries[0] ??
     null;
+  // The ranking needs the threads, which can load after the projects.
+  if (selectedEntry !== null && threadShells.length > 0 && selectedEntry.key !== heldProjectKey) {
+    setHeldProjectKey(selectedEntry.key);
+  }
   const project = selectedEntry?.project ?? null;
   const isChatSelected =
     project !== null && (isChatProjectTitle(project.title) || isScratch(project));
@@ -288,7 +296,7 @@ export function MochaQuickLaunch({
     ? resolveProjectSettings(serverSettings, project.id, project).settings
     : null;
   const options = providerInstanceEntriesFor(providers, serverSettings, project?.id ?? null)
-    .filter((entry) => entry.enabled && entry.isAvailable)
+    .filter(isProviderInstancePickerReady)
     .flatMap((entry) =>
       entry.models.map((model) => {
         const family = resolveModelFamily(model.slug, entry.instanceId);
@@ -511,8 +519,8 @@ export function MochaQuickLaunch({
         void launch();
       }}
     >
-      <div className="flex min-w-0 items-center gap-(--mocha-space-row)">
-        <div className="flex min-w-0 max-w-44 shrink overflow-hidden">
+      <div className="flex min-w-0 items-center gap-(--mocha-space-row) max-sm:flex-wrap">
+        <div className="flex min-w-0 max-w-44 shrink overflow-hidden max-sm:max-w-[45%]">
           <Select
             value={selectedEntry?.key ?? ""}
             disabled={selectableEntries.length === 0}
@@ -576,7 +584,7 @@ export function MochaQuickLaunch({
           </Select>
         </div>
         <span aria-hidden className="h-4 w-px shrink-0 bg-border" />
-        <div className="flex min-w-0 max-w-56 shrink overflow-hidden">
+        <div className="flex min-w-0 max-w-56 shrink overflow-hidden max-sm:max-w-[40%]">
           <Select
             value={selected?.key ?? ""}
             disabled={options.length === 0}
@@ -640,7 +648,7 @@ export function MochaQuickLaunch({
             {selected.badge}
           </span>
         ) : null}
-        <span aria-hidden className="h-4 w-px shrink-0 bg-border" />
+        <span aria-hidden className="h-4 w-px shrink-0 bg-border max-sm:h-0 max-sm:w-full" />
         <textarea
           ref={inputRef}
           value={prompt}

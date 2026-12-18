@@ -455,7 +455,7 @@ html[data-mocha-look="mocha"] [data-mocha-quota-header] {
 
 /* Row mark: hue = model, form = state (Taste rule 3). */
 [data-mocha-mark] {
-  --mocha-mark-hue: var(--mocha-hue-neutral, rgb(242 242 242 / 35%));
+  --mocha-mark-hue: var(--mocha-hue-neutral, rgb(242 242 242 / 45%));
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;

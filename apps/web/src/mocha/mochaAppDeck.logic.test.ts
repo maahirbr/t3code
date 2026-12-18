@@ -3,21 +3,20 @@ import { describe, expect, it } from "vite-plus/test";
 
 import {
   AppTilesSchema,
-  DEFAULT_APP_TILES,
+  type AppTile,
   parseNewAppTile,
   removeAppTile,
   resolveAppIconKind,
-  resolveAppTiles,
 } from "./mochaAppDeck.logic";
 
 const decode = Schema.decodeUnknownOption(Schema.fromJsonString(AppTilesSchema));
 
-describe("app deck storage", () => {
-  it("shows the defaults until the deck is edited, and an emptied deck stays empty", () => {
-    expect(resolveAppTiles(null)).toBe(DEFAULT_APP_TILES);
-    expect(resolveAppTiles([])).toEqual([]);
-  });
+const TILES: ReadonlyArray<AppTile> = [
+  { id: "figma", label: "Figma", target: "/Applications/Figma.app", kind: "app" },
+  { id: "docs", label: "Docs", target: "https://example.com", kind: "url" },
+];
 
+describe("app deck storage", () => {
   it("rejects stored tiles with an unknown kind", () => {
     expect(decode('[{"id":"x","label":"X","target":"/x.app","kind":"app"}]')._tag).toBe("Some");
     expect(decode('[{"id":"x","label":"X","target":"/x.app","kind":"shell"}]')._tag).toBe("None");
@@ -44,29 +43,22 @@ describe("parseNewAppTile", () => {
     for (const target of ["/usr/bin/rm", "Figma.app", "file:///etc", "/Applications/../x.app"]) {
       expect(parseNewAppTile("X", target, [])).toEqual({ error: "target" });
     }
-    expect(parseNewAppTile("Figma", "/Applications/Figma.app", DEFAULT_APP_TILES)).toEqual({
+    expect(parseNewAppTile("Figma", "/Applications/Figma.app", TILES)).toEqual({
       error: "duplicate",
     });
   });
 
   it("keeps ids unique", () => {
-    const result = parseNewAppTile("Figma", "/Applications/Figma Beta.app", DEFAULT_APP_TILES);
+    const result = parseNewAppTile("Figma", "/Applications/Figma Beta.app", TILES);
     expect(result).toMatchObject({ tile: { id: "figma-2" } });
   });
 
   it("removes a tile by id", () => {
-    expect(removeAppTile(DEFAULT_APP_TILES, "nailr").map((tile) => tile.id)).not.toContain("nailr");
+    expect(removeAppTile(TILES, "docs").map((tile) => tile.id)).toEqual(["figma"]);
   });
 });
 
 describe("resolveAppIconKind", () => {
-  it("gives every default tile its own mark", () => {
-    expect(DEFAULT_APP_TILES).toHaveLength(11);
-    expect(DEFAULT_APP_TILES.map(resolveAppIconKind)).toEqual(
-      DEFAULT_APP_TILES.map((tile) => tile.id),
-    );
-  });
-
   it("matches by bundle name or host, case-insensitive, then falls back by kind", () => {
     const tile = (id: string, target: string, kind: "app" | "url") =>
       resolveAppIconKind({ id, label: id, target, kind });

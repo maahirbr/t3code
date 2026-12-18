@@ -209,7 +209,7 @@ function ApprovalExact(props: {
 }
 
 /**
- * Exact and the two outcomes, for the selected approval card. Provider options speak for
+ * What it asks and the two outcomes, for the selected approval card. Provider options speak for
  * themselves; without them each request kind has fixed copy.
  */
 export function ApprovalContext(props: {
@@ -256,7 +256,7 @@ export function ApprovalContext(props: {
 
   return (
     <div className="mt-(--mocha-space-body) grid gap-(--mocha-space-row)">
-      <ContextRow label={gt`Exact`}>
+      <ContextRow label={gt`Asks`}>
         {appName ? (
           <p className="truncate text-foreground">
             <MochaBroadcastText text={appName} />
@@ -275,10 +275,10 @@ export function ApprovalContext(props: {
         ) : null}
       </ContextRow>
       <ContextRow label={gt`On yes`}>
-        <p className="truncate">{yes}</p>
+        <p className="sm:truncate">{yes}</p>
       </ContextRow>
       <ContextRow label={gt`On no`}>
-        <p className="truncate">{no}</p>
+        <p className="sm:truncate">{no}</p>
       </ContextRow>
       {props.approval.supportsFeedback === true ? (
         reasonOpen ? (

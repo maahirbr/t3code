@@ -10,29 +10,8 @@ const AppTileSchema = Schema.Struct({
 });
 export type AppTile = typeof AppTileSchema.Type;
 
-/** Null means "never edited": the defaults show, and Reset returns to that state. */
+/** Null is what an earlier version's Reset stored. */
 export const AppTilesSchema = Schema.NullOr(Schema.Array(AppTileSchema));
-
-/* oxlint-disable t3code/no-untranslated-copy -- app names are proper nouns, stored as user data */
-export const DEFAULT_APP_TILES: ReadonlyArray<AppTile> = [
-  { id: "bitwig", label: "Bitwig", target: "/Applications/Bitwig Studio.app", kind: "app" },
-  { id: "scansion", label: "Scansion", target: "/Applications/Scansion.app", kind: "app" },
-  { id: "obsidian", label: "Obsidian", target: "/Applications/Obsidian.app", kind: "app" },
-  { id: "figma", label: "Figma", target: "/Applications/Figma.app", kind: "app" },
-  { id: "tailscale", label: "Tailscale", target: "/Applications/Tailscale.app", kind: "app" },
-  { id: "comet", label: "Comet", target: "/Applications/Comet.app", kind: "app" },
-  { id: "brave", label: "Brave", target: "/Applications/Brave Browser.app", kind: "app" },
-  { id: "nailr", label: "Nailr", target: "https://nailr.dev", kind: "url" },
-  { id: "achudio", label: "Achudio", target: "/Applications/Achudio.app", kind: "app" },
-  {
-    id: "terminal",
-    label: "Terminal",
-    target: "/System/Applications/Utilities/Terminal.app",
-    kind: "app",
-  },
-  { id: "music", label: "Apple Music", target: "/System/Applications/Music.app", kind: "app" },
-];
-/* oxlint-enable t3code/no-untranslated-copy */
 
 const APP_ICON_KINDS = [
   "bitwig",
@@ -92,10 +71,6 @@ function targetName(tile: AppTile): string {
 /** Matches the tile id, then the bundle name or URL host, then falls back by kind. */
 export function resolveAppIconKind(tile: AppTile): AppIconKind {
   return iconKindOf(tile.id) ?? iconKindOf(targetName(tile)) ?? tile.kind;
-}
-
-export function resolveAppTiles(stored: ReadonlyArray<AppTile> | null): ReadonlyArray<AppTile> {
-  return stored ?? DEFAULT_APP_TILES;
 }
 
 export type NewAppTileResult =

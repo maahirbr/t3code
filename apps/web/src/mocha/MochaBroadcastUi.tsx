@@ -91,7 +91,7 @@ export function MochaBroadcastSettings() {
       />
       <SettingsRow
         title={gt`Ask Jev on unsure Chat routes`}
-        description={gt`While on, the typed draft and matching thread titles are sent to TypeSafe after you pause typing.`}
+        description={gt`While on, the typed draft and matching thread titles are sent to TypeSafe after you pause typing. It needs your own TypeSafe key and the Jev helper running on this computer.`}
         control={
           <Switch
             checked={askJev}

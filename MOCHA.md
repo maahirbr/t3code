@@ -35,7 +35,7 @@ The [Features page](https://mocha.kagaz.page/features.html) has the shortcut and
 
 **Start work**
 
-- **Quick Launch.** Start a thread from Home with a project and model picker. Chat is pinned, and a Chat prompt goes to the open thread it matches instead of starting a new one. Jev can pick the chat when the match is not sure. It is off by default and needs your own TypeSafe key.
+- **Quick Launch.** Start a thread from Home with a project and model picker. Chat is pinned, and a Chat prompt goes to the open thread it matches instead of starting a new one. Jev can pick the chat when the match is not sure. It is off by default and needs your own TypeSafe key. You turn it on in Settings, Appearance.
 - **Quota warning and run at reset.** Quick Launch tells you when a model is nearly out, and a prompt can wait for the limit to reset.
 
 **Keep the noise down**
@@ -43,7 +43,7 @@ The [Features page](https://mocha.kagaz.page/features.html) has the shortcut and
 - **Focus.** Leaves the waiting cards, a due reminder and the running threads, and mutes the rest until they need you.
 - **Per-thread mute.** Silence one noisy thread: just its sound, until it needs you, until it finishes, or fully.
 - **Subagent branch.** A thread's subagents open inline from its sidebar row.
-- **Gone quiet.** Open threads that nobody has touched for two days.
+- **Idle threads.** Open threads that nobody has touched for two days.
 
 **Share your screen**
 

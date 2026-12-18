@@ -157,7 +157,7 @@ export function MochaDecidedLog(props: {
                   {gt`Undo`}
                 </button>
               ) : (
-                <span className={cn(MOCHA_MONO_LABEL, "text-muted-foreground/70")}>
+                <span className={MOCHA_MONO_LABEL}>
                   {entry.undone === true
                     ? gt`undone`
                     : entry.changed === true
