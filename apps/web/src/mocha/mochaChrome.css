@@ -701,7 +701,7 @@ html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
     [data-mocha-project-section] > button,
     [data-sidebar-row].bg-sidebar-row-active:not(.bg-linear-to-b)
   ):focus-visible {
-  box-shadow: inset 0 0 0 2px #ffffff;
+  box-shadow: inset 0 0 0 2px #ffffff !important;
 }
 
 html[data-mocha-look="mocha"][data-mocha-skin="chrome"] [data-mocha-project-section] {
