@@ -302,7 +302,9 @@ describe("context rule", () => {
     expect(noteContextReading(none, "a", 79, NOW)).toBe(none);
     const full = noteContextReading(none, "a", 86, NOW);
     expect(full).toEqual({ a: { usedPercent: 86, at: NOW } });
-    expect(noteContextReading(full, "a", 86, NOW + MINUTE)).toBe(full);
+    expect(noteContextReading(full, "a", 86, NOW)).toBe(full);
+    const nextTurn = noteContextReading(full, "a", 86, NOW + MINUTE);
+    expect(nextTurn).toEqual({ a: { usedPercent: 86, at: NOW + MINUTE } });
     expect(noteContextReading(full, "a", 12, NOW)).toEqual({});
   });
 

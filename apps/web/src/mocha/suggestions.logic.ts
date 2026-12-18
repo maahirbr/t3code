@@ -9,6 +9,7 @@ import { minutesBetween, parseIsoMs } from "./localTime.logic";
 import {
   deriveNeedsYou,
   isParked,
+  isRunning,
   modelLabel,
   quotaState,
   type MochaHomeThread,
@@ -418,7 +419,7 @@ function contextSuggestions(
       const reading = input.readings[thread.key];
       if (reading === undefined || reading.usedPercent < CONTEXT_FULL_PERCENT) return [];
       if (listed.has(thread.key) || thread.muteLevel === "all") return [];
-      if (isParked(thread, input.now)) return [];
+      if (isRunning(thread) || isParked(thread, input.now)) return [];
       // A turn since then may have compacted, so the number is no longer known.
       const turns = [thread.runStartedAt, thread.latestMessageAt];
       if (turns.some((iso) => (parseIsoMs(iso) ?? 0) > reading.at)) return [];
@@ -500,7 +501,7 @@ const MorningBrief = Schema.Struct({
   generatedAt: Schema.String,
   items: Schema.Array(
     Schema.Struct({
-      id: Schema.NonEmptyString,
+      id: Schema.NonEmptyString.check(Schema.isMaxLength(64)),
       text: BriefText,
       why: BriefText,
       kind: Schema.String,
@@ -593,6 +594,21 @@ export function voteNotUseful(
       ...prefs.votes,
       [suggestion.kind]: { last: now, until: second ? now + DEMOTED_MS : null },
     },
+  };
+}
+
+/** Takes back one answer and leaves the answers to other rows alone. */
+export function undoAnswer(
+  prefs: SuggestionPrefs,
+  before: SuggestionPrefs,
+  { id, kind }: Pick<Suggestion, "id" | "kind">,
+): SuggestionPrefs {
+  const { [id]: _hidden, ...hidden } = prefs.hidden;
+  const vote = before.votes[kind];
+  const rest = restoreKind(prefs, kind);
+  return {
+    hidden,
+    votes: vote === undefined ? rest.votes : { ...rest.votes, [kind]: vote },
   };
 }
 

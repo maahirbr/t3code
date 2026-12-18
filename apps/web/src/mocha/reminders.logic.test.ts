@@ -2,6 +2,7 @@ import { resolveSnoozePresets } from "@t3tools/client-runtime/state/thread-settl
 import { describe, expect, it } from "vite-plus/test";
 
 import {
+  moveReminder,
   NO_REMINDERS,
   parseRemindersFile,
   putReminder,
@@ -23,6 +24,7 @@ describe("reminders file", () => {
   it("keeps entries and fields it cannot read through an edit and a removal", () => {
     const stored = JSON.stringify({
       version: 1,
+      note: "mine",
       reminders: [
         { ...reminder("a"), repeats: "weekly" },
         { id: "b", dueAt: "whenever" },
@@ -35,7 +37,10 @@ describe("reminders file", () => {
     expect(file.unreadable).toBe(2);
 
     const edited = removeReminder(putReminder(file, reminder("a", { text: "changed" })), "c");
-    expect(JSON.parse(serializeRemindersFile(edited)).reminders).toEqual([
+    expect(moveReminder(edited, "c", "2026-12-21T02:00:00.000Z")).toBe(edited);
+    const written = JSON.parse(serializeRemindersFile(edited));
+    expect(written.note).toBe("mine");
+    expect(written.reminders).toEqual([
       { ...reminder("a", { text: "changed" }), repeats: "weekly" },
       { id: "b", dueAt: "whenever" },
       "not an entry",

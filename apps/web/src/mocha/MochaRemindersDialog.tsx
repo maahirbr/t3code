@@ -21,6 +21,7 @@ import {
 import { Input } from "../components/ui/input";
 import { Label } from "../components/ui/label";
 import { Popover, PopoverPopup, PopoverTrigger } from "../components/ui/popover";
+import { toastManager } from "../components/ui/toast";
 import { useNowMinute } from "../hooks/useNowMinute";
 import { useFormattingLocale } from "../i18n/I18nProvider";
 import { weekStartsOn } from "../timestampFormat";
@@ -35,7 +36,7 @@ import {
   type PlacedReminder,
   type ReminderDraft,
 } from "./mochaReminders";
-import { dueMs, REMINDERS_PATH, reminderText } from "./reminders.logic";
+import { dueMs, REMINDERS_PATH, reminderText, shortReminder } from "./reminders.logic";
 
 const startOfDay = (at: number) => new Date(new Date(at).setHours(0, 0, 0, 0));
 
@@ -77,11 +78,16 @@ export function MochaRemindersDialog({ draft }: { readonly draft: ReminderDraft 
     if (reminderText(text) === "") return setError(gt`Write what to remind you of.`);
     if (dueAt === null) return setError(gt`Choose a valid date and time in the future.`);
     setSaving(true);
+    const place =
+      editing === null ? await addReminder({ text, dueAt, thread: draft.thread }) : editing.place;
     const saved =
       editing === null
-        ? (await addReminder({ text, dueAt, thread: draft.thread })) !== null
+        ? place !== null
         : await saveReminder({ ...editing, text: reminderText(text), dueAt });
     setSaving(false);
+    if (editing === null && place === "browser" && view.savesTo === "hub") {
+      toastManager.add({ type: "warning", title: gt`Saved in this browser only` });
+    }
     if (!saved) return setError(gt`Not saved. ${{ file: REMINDERS_PATH }} could not be changed.`);
     if (editing === null) closeReminders();
     else startNew();
@@ -251,7 +257,7 @@ export function MochaRemindersDialog({ draft }: { readonly draft: ReminderDraft 
                       >
                         <span className="min-w-0 flex-1">
                           <span data-mocha-sensitive="" className="line-clamp-2 wrap-anywhere">
-                            {reminder.text}
+                            {shortReminder(reminder.text)}
                           </span>
                           <span className="text-xs text-muted-foreground">
                             {dueMs(reminder) <= now

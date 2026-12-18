@@ -11,6 +11,7 @@ import { MochaBroadcastText } from "./MochaBroadcastUi";
 import { formatWaiting, type MochaHomeThread } from "./mochaHome.logic";
 import {
   deleteReminder,
+  postponeReminder,
   reminderPresets,
   saveReminder,
   type PlacedReminder,
@@ -23,9 +24,10 @@ import {
   MOCHA_SECTION,
   MochaSectionLabel,
 } from "./MochaSectionLabel";
-import { dueMs } from "./reminders.logic";
+import { dueMs, shortReminder } from "./reminders.logic";
 import {
   hideSuggestion,
+  undoAnswer,
   unsentWorkPrompt,
   voteNotUseful,
   type Suggestion,
@@ -54,7 +56,7 @@ function Sentence({ fact, now }: { readonly fact: SuggestionFact; readonly now: 
         <T>
           Reminder:{" "}
           <Var>
-            <Private>{fact.reminder.text}</Private>
+            <Private>{shortReminder(fact.reminder.text)}</Private>
           </Var>
           , due <Var>{when(dueMs(fact.reminder))}</Var>.
         </T>
@@ -297,29 +299,40 @@ export function MochaSuggested(props: {
     return false;
   };
   /** A reminder moves or leaves its own list; any other row is only hidden in this browser. */
-  const settle = async (suggestion: Suggestion, until: number | null, message: string) => {
+  const settle = async (
+    suggestion: Suggestion,
+    until: number | null,
+    message: string,
+    notUseful = false,
+  ) => {
+    const before = prefs;
     const { fact } = suggestion;
     const reminder =
       fact.type === "reminder"
         ? props.reminders.find(({ id }) => id === fact.reminder.id)
         : undefined;
-    if (reminder === undefined) {
-      setPrefs((current) => hideSuggestion(current, suggestion.id, Date.now(), until ?? undefined));
-    } else if (
+    if (
+      reminder !== undefined &&
       !(await change(
         until === null
           ? deleteReminder(reminder)
-          : saveReminder({ ...reminder, dueAt: new Date(until).toISOString() }),
+          : postponeReminder(reminder, new Date(until).toISOString()),
       ))
     ) {
       return;
+    }
+    // After the reminder's own file: a failed write must leave the row on the page.
+    if (notUseful) {
+      setPrefs((current) => voteNotUseful(current, suggestion, Date.now()));
+    } else if (reminder === undefined) {
+      setPrefs((current) => hideSuggestion(current, suggestion.id, Date.now(), until ?? undefined));
     }
     setUndo({
       at: now,
       message,
       run: () => {
         setUndo(null);
-        setPrefs(prefs);
+        setPrefs((current) => undoAnswer(current, before, suggestion));
         if (reminder !== undefined) void change(saveReminder(reminder));
       },
     });
@@ -342,10 +355,7 @@ export function MochaSuggested(props: {
               onLater={(until) =>
                 void settle(suggestion, until, gt`Back ${{ time: formatWhen(until, now, locale) }}`)
               }
-              onNotUseful={() => {
-                setPrefs((current) => voteNotUseful(current, suggestion, Date.now()));
-                void settle(suggestion, null, gt`Marked not useful`);
-              }}
+              onNotUseful={() => void settle(suggestion, null, gt`Marked not useful`, true)}
             />
           ))}
         </ul>

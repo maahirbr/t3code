@@ -18,6 +18,7 @@ import { formatClock } from "./localTime.logic";
 import {
   NO_REMINDERS,
   parseRemindersFile,
+  moveReminder,
   putReminder,
   REMINDER_PRESETS,
   REMINDERS_PATH,
@@ -113,9 +114,8 @@ export interface NewReminder {
   readonly thread: ScopedThreadRef | null;
 }
 
-/** Where the new reminder was saved, or null when the file refused it. */
+/** Where the new reminder was saved. The browser keeps it when the hub file cannot. */
 export async function addReminder(input: NewReminder): Promise<ReminderPlace | null> {
-  const place = writableHub() === null ? "browser" : "hub";
   const reminder: Reminder = {
     id: randomUUID(),
     text: reminderText(input.text),
@@ -125,12 +125,19 @@ export async function addReminder(input: NewReminder): Promise<ReminderPlace | n
       ? {}
       : { environmentId: input.thread.environmentId, threadId: input.thread.threadId }),
   };
-  return (await apply(place, (file) => putReminder(file, reminder))) ? place : null;
+  const put: Change = (file) => putReminder(file, reminder);
+  if (await apply("hub", put)) return "hub";
+  return (await apply("browser", put)) ? "browser" : null;
 }
 
 /** Saves the reminder where it lives, also when it was removed meanwhile, so Undo can use it. */
 export function saveReminder({ place, ...reminder }: PlacedReminder): Promise<boolean> {
   return apply(place, (file) => putReminder(file, reminder));
+}
+
+/** Moves the reminder to a later time, unless it was removed meanwhile. */
+export function postponeReminder({ place, id }: PlacedReminder, dueAt: string): Promise<boolean> {
+  return apply(place, (file) => moveReminder(file, id, dueAt));
 }
 
 export function deleteReminder({ place, id }: PlacedReminder): Promise<boolean> {

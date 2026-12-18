@@ -4,6 +4,7 @@ import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import { useEffect, useSyncExternalStore } from "react";
 
+import { parseIsoMs } from "./localTime.logic";
 import { createStoredValue } from "./storedValue";
 
 export const CONTEXT_FULL_PERCENT = 80;
@@ -28,7 +29,8 @@ export function noteContextReading(
     const { [key]: _compacted, ...rest } = readings;
     return rest;
   }
-  if (readings[key]?.usedPercent === usedPercent) return readings;
+  const known = readings[key];
+  if (known?.usedPercent === usedPercent && known.at === at) return readings;
   const kept = Object.entries({ ...readings, [key]: { usedPercent, at } })
     .toSorted(([, a], [, b]) => b.at - a.at)
     .slice(0, MAX_READINGS);
@@ -51,15 +53,18 @@ export function useContextReadings(): ContextReadings {
 /** Thread lists carry no context use, so the open thread leaves its last reading for Home. */
 export function useNoteContextReading(
   thread: ScopedThreadRef | null,
-  usedPercentage: number | null | undefined,
+  context: { readonly usedPercentage: number | null; readonly updatedAt: string } | null,
 ): void {
   const key = thread === null ? null : scopedThreadKey(thread);
-  const usedPercent = usedPercentage == null ? null : Math.floor(usedPercentage);
+  const usedPercent =
+    context === null || context.usedPercentage === null ? null : Math.floor(context.usedPercentage);
+  // The report's own time: the turn times it is compared with come from the same server.
+  const at = parseIsoMs(context?.updatedAt);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Saves a reading of the loaded thread to localStorage, where Home finds it after the thread unmounts.
   useEffect(() => {
-    if (key === null || usedPercent === null) return;
+    if (key === null || usedPercent === null || at === null) return;
     const readings = store.read();
-    const next = noteContextReading(readings, key, usedPercent, Date.now());
+    const next = noteContextReading(readings, key, usedPercent, at);
     if (next !== readings) store.write(next);
-  }, [key, usedPercent]);
+  }, [key, usedPercent, at]);
 }

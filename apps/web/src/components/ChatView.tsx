@@ -1811,7 +1811,7 @@ export default function ChatView(props: ChatViewProps) {
     activeThreadLiveTokenUsage,
     activeProviderThread,
   );
-  useNoteContextReading(activeThreadRef, activeContextWindow?.usedPercentage); // mocha-layer: suggested
+  useNoteContextReading(activeThreadRef, activeContextWindow); // mocha-layer: suggested
   const pendingBackgroundTasks = deriveThreadPendingBackgroundTasks(
     serverProjection,
     serverThreadShell,

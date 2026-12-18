@@ -3,7 +3,7 @@ import { useEffect, useEffectEvent } from "react";
 
 import { useFilesystemReadAccess } from "../state/filesystem";
 import { projectEnvironment } from "../state/projects";
-import { useEnvironmentQuery } from "../state/query";
+import { useEnvironmentQueryData, useEnvironmentQueryRefresh } from "../state/query";
 import { useMochaProject } from "./useMochaProject";
 
 /**
@@ -13,14 +13,16 @@ import { useMochaProject } from "./useMochaProject";
 export function useHubFile(relativePath: string): ProjectReadFileResult | null {
   const hub = useMochaProject();
   const access = useFilesystemReadAccess(hub?.environmentId ?? null);
-  const query = useEnvironmentQuery(
+  const atom =
     hub && access.canReadFiles
       ? projectEnvironment.readFile({
           environmentId: hub.environmentId,
           input: { cwd: hub.workspaceRoot, relativePath, allowMissing: true },
         })
-      : null,
-  );
+      : null;
+  // Not the whole query: its pending state would render Home twice on every focus.
+  const data = useEnvironmentQueryData(atom);
+  const query = useEnvironmentQueryRefresh(atom);
   const refresh = useEffectEvent(() => query.refresh());
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Window focus is the only sign that another program may have written the file.
   useEffect(() => {
@@ -28,5 +30,5 @@ export function useHubFile(relativePath: string): ProjectReadFileResult | null {
     window.addEventListener("focus", onFocus);
     return () => window.removeEventListener("focus", onFocus);
   }, []);
-  return query.data;
+  return data;
 }

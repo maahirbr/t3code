@@ -35,6 +35,8 @@ export interface RemindersFile {
   readonly entries: ReadonlyArray<unknown>;
   readonly reminders: ReadonlyArray<Reminder>;
   readonly unreadable: number;
+  /** The file's other top-level fields, written back as they were. */
+  readonly rest: Readonly<Record<string, unknown>>;
 }
 
 const readEntry = (entry: unknown): Reminder | null => {
@@ -42,7 +44,7 @@ const readEntry = (entry: unknown): Reminder | null => {
   return reminder !== null && parseIsoMs(reminder.dueAt) !== null ? reminder : null;
 };
 
-function fromEntries(entries: ReadonlyArray<unknown>): RemindersFile {
+function fromEntries(entries: ReadonlyArray<unknown>, rest: RemindersFile["rest"]): RemindersFile {
   const byId = new Map<string, Reminder>();
   for (const entry of entries) {
     const reminder = readEntry(entry);
@@ -52,10 +54,11 @@ function fromEntries(entries: ReadonlyArray<unknown>): RemindersFile {
     entries,
     reminders: [...byId.values()],
     unreadable: entries.length - byId.size,
+    rest,
   };
 }
 
-export const NO_REMINDERS: RemindersFile = fromEntries([]);
+export const NO_REMINDERS: RemindersFile = fromEntries([], {});
 
 /** Null when the text is not a version 1 reminders file: the caller must not write over it. */
 export function parseRemindersFile(contents: string | null): RemindersFile | null {
@@ -67,12 +70,12 @@ export function parseRemindersFile(contents: string | null): RemindersFile | nul
     return null;
   }
   if (typeof raw !== "object" || raw === null) return null;
-  const { version, reminders } = raw as Record<string, unknown>;
-  return version === 1 && Array.isArray(reminders) ? fromEntries(reminders) : null;
+  const { version, reminders, ...rest } = raw as Record<string, unknown>;
+  return version === 1 && Array.isArray(reminders) ? fromEntries(reminders, rest) : null;
 }
 
 export function serializeRemindersFile(file: RemindersFile): string {
-  return `${JSON.stringify({ version: 1, reminders: file.entries }, null, 2)}\n`;
+  return `${JSON.stringify({ ...file.rest, version: 1, reminders: file.entries }, null, 2)}\n`;
 }
 
 /** Adds the reminder, or changes the entry that has its id and keeps that entry's other fields. */
@@ -82,11 +85,21 @@ export function putReminder(file: RemindersFile, reminder: Reminder): RemindersF
     index < 0
       ? [...file.entries, reminder]
       : file.entries.with(index, { ...(file.entries[index] as object), ...reminder }),
+    file.rest,
   );
 }
 
+/** Changes nothing when the reminder is gone: another device may have marked it done. */
+export function moveReminder(file: RemindersFile, id: string, dueAt: string): RemindersFile {
+  const reminder = file.reminders.find((candidate) => candidate.id === id);
+  return reminder === undefined ? file : putReminder(file, { ...reminder, dueAt });
+}
+
 export function removeReminder(file: RemindersFile, id: string): RemindersFile {
-  return fromEntries(file.entries.filter((entry) => readEntry(entry)?.id !== id));
+  return fromEntries(
+    file.entries.filter((entry) => readEntry(entry)?.id !== id),
+    file.rest,
+  );
 }
 
 export const dueMs = (reminder: Pick<Reminder, "dueAt">): number => Date.parse(reminder.dueAt);
@@ -101,4 +114,9 @@ export function sortReminders<R extends Pick<Reminder, "id" | "dueAt">>(
 /** One line of text: a Scratch note or a title can span several. */
 export function reminderText(text: string): string {
   return text.replace(/\s+/g, " ").trim();
+}
+
+/** For display only. The file is hand-editable, and the stored text is never shortened. */
+export function shortReminder(text: string): string {
+  return text.length > 300 ? `${text.slice(0, 300)}…` : text;
 }
