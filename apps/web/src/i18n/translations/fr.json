@@ -12216,6 +12216,7 @@
   "b807a3aa7498cd0a": "Photos",
   "4dacb32f99ed46c8": "Contacts",
   "d4891938718928e2": "Calendrier",
+  "fe153fb8ceadd2f9": "Brief du matin",
   "64e05c99a5b244fa": "Rappels",
   "737973f21881169b": "Localisation",
   "09c824c2dfe2fb8c": "Notifications",
@@ -20511,6 +20512,9 @@
   "e0b808b15d869b20": "Résultats de recherche",
   "4afab85ec995a8cb": "Résultat actuel",
   "5933fca88a9e6e44": "Contexte",
+  "146baa309b11f36d": "Suggéré moins souvent",
+  "f043c7a07a9be86d": ["Réinitialiser ", { "i": 1, "v": "v" }],
+  "4ceaa5bbf8d0acef": ["jusqu’au ", { "i": 1, "v": "v" }],
   "a304b478ac9d5bd6": "Arrière-plan de la barre latérale",
   "93bcc448d9f131d0": "Contrôles de la barre latérale",
   "5351d8c32e601f49": "Sélection de la barre latérale",
@@ -23621,9 +23625,11 @@
   "0b054de69d7c2b0f": "Liens",
   "888970bd34c8d4af": "Ajouter un lien",
   "363f294c7f0452fc": "Ce que vous voulez, enregistré au fil de la frappe…",
+  "6bb0f97bf3aac8e3": "Me le rappeler",
   "6e2f137773ee6418": "Envoyer vers Chat",
   "c8a8ca9731495a25": "Rejoindre",
   "4b4347a583a51a97": "Vous attendent",
+  "e7c5095532619ab5": "Suggéré",
   "932e2f0d0462fdfb": "14 prochains jours",
   "042b498c58dc4402": "Vault",
   "bd1b7dcaebc94718": "Liens",
@@ -23675,6 +23681,123 @@
   "d4e0ca99808307e0": "Effacer la note de clôture",
   "d1c9819d08145ed0": "Note de clôture",
   "4f113bb0bc732b3d": "Effacer",
+  "2605cee24589cc34": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          ["lane"],
+          " est de retour (",
+          ["time"],
+          "). ",
+          ["count"],
+          " fil interrompu attend encore."
+        ],
+        "other": [
+          ["lane"],
+          " est de retour (",
+          ["time"],
+          "). ",
+          ["count"],
+          " fils interrompus attendent encore."
+        ]
+      }
+    ]
+  ],
+  "6202859e3497e5b6": [
+    ["lane"],
+    " : ",
+    ["percent"],
+    " % utilisés. Réinitialisation : ",
+    ["time"],
+    "."
+  ],
+  "b8eb1ed0d28498f3": [
+    ["lane"],
+    " : ",
+    ["percent"],
+    " % utilisés. À ce rythme, épuisé : ",
+    ["out"],
+    ", avant la réinitialisation : ",
+    ["time"],
+    "."
+  ],
+  "57450f867dbc77c1": [
+    ["lane"],
+    " : il reste ",
+    ["percent"],
+    " %. Réinitialisation : ",
+    ["time"],
+    "."
+  ],
+  "d6ce5ce003d017b7": "Afficher plus tard",
+  "e52c32aa96c11786": "Rappel non modifié",
+  "e80a8aeebdc8f32c": ["Retour : ", ["time"]],
+  "4a8bd570351f0c22": "Marqué comme inutile",
+  "a207f3858a10c83b": [
+    "Rappel : ",
+    { "i": 1, "v": "v" },
+    ", échéance : ",
+    { "i": 2, "v": "v" },
+    "."
+  ],
+  "c85c04a38c1b915d": [
+    { "i": 1, "v": "v" },
+    ", ",
+    { "i": 2, "v": "v" },
+    ". Reste dans ",
+    { "i": 3, "v": "v" },
+    " : ",
+    { "i": 4, "v": "v" },
+    "."
+  ],
+  "fdb2bdbc352c0fc2": [
+    { "i": 1, "v": "v" },
+    " commence à ",
+    { "i": 2, "v": "v" },
+    ". ",
+    { "i": 3, "v": "v" },
+    " tourne depuis ",
+    { "i": 4, "v": "v" },
+    " et attend votre réponse."
+  ],
+  "d96b11a75eee4e2f": [
+    { "i": 1, "v": "v" },
+    " est en file d’attente (",
+    { "i": 2, "v": "v" },
+    "), mais son modèle a du quota dès maintenant."
+  ],
+  "242ea9639c35ea56": [
+    "Lors de votre dernière visite de ",
+    { "i": 1, "v": "v" },
+    ", ",
+    { "i": 2, "v": "v" },
+    " du contexte étaient utilisés. Il est peut-être temps de compacter."
+  ],
+  "bf2de5c76c6fc62c": [
+    { "i": 1, "v": "v" },
+    ", de ",
+    { "i": 2, "v": "v" },
+    ", attend peut-être une réponse."
+  ],
+  "5a4620e5fe172ae1": [
+    "Rien ne s’est passé dans ",
+    { "i": 1, "v": "v" },
+    " depuis ",
+    { "i": 2, "v": "v" },
+    "."
+  ],
+  "98634d2b9485db76": ["Dans le brief du matin : ", { "i": 1, "v": "v" }],
+  "c1b72718cb34bf59": "Ouvrir l’e-mail",
+  "42f440b943e4ec3b": "Ouvrir le lien",
+  "ff670d6e149392bf": "Préparer le push",
+  "165e40fe8b84796c": "Rédiger dans Chat",
+  "5a91a6a1872e84c3": "Lancement rapide",
+  "11abf926b7c35e41": "Plus tard",
+  "a0fcf06582aac026": "Pas utile",
+  "e9582dee1da6d8e4": "Suggéré",
+  "f510356291976f4f": "Annuler",
   "986bc7a99a483235": "Nettoyer les worktrees",
   "d93a436194baac84": "Nettoyer les worktrees",
   "387c3532068de906": "Impossible de lire ses modifications",
@@ -23830,6 +23953,7 @@
   "38c22f810fdc9663": ["Déjà utilisé par ", ["action"]],
   "af69c4dea86d340a": "Approuver la même commande dans chaque fil",
   "4cbab0ee5438b42b": "Annuler la dernière décision",
+  "a28ca7dd9262dc20": "Créer un rappel",
   "8bfd485ed7357c22": "Un fil qui n’est plus listé",
   "8add4081e25298b3": "Répondu",
   "50a9e4b1c2260648": ["Approuver les ", ["count"]],
@@ -23925,6 +24049,7 @@
   "e2bacd6321b17abc": ["+ ", ["count"], " de plus"],
   "fa081cfca6657e83": "Réactiver",
   "d518e308fafb5f7d": "Sourdine jusqu'à ce qu'il ait besoin de moi",
+  "070ae22bbeb0b2e6": "Me le rappeler",
   "74375336296dd241": "Trier Besoin de vous",
   "375f4a4f0a8d024c": [["name"], " épuisé · ", ["reset"]],
   "eaf5222f221cba8a": [["name"], " ", ["percent"], "%"],
@@ -23940,6 +24065,7 @@
   "1168d0b54232a485": "Échec",
   "3c63626c1a5b8564": "En sourdine",
   "37f2d4fa6c2d16fa": "Sourdine",
+  "0e1665672ccf7148": "Rappeler",
   "f953128b9ec2b034": "Urgent",
   "6780df75f1caf63b": "Plus récents",
   "eaaec367420d0a6a": "Plus anciens",
@@ -24000,6 +24126,33 @@
   "3969b182d6e9d057": "Auto →",
   "aed763efb0a6d555": "Nouveau fil",
   "c59c9033d6c5d095": ["Acheminer vers ", { "i": 1, "v": "v" }],
+  "fc3b4ddc511f19bb": "Écrivez ce qu’il faut vous rappeler.",
+  "824dbb80f8e8edc1": ["Non enregistré. Impossible de modifier ", ["file"], "."],
+  "1316962b216a355e": ["Non supprimé. Impossible de modifier ", ["file"], "."],
+  "92633005e6712e62": "Choisir une date",
+  "40a0f26f4b144c64": [
+    "Entrées de ",
+    ["file"],
+    " impossibles à lire : ",
+    ["count"],
+    ". Elles restent dans le fichier."
+  ],
+  "a0f0941c5e66d1a5": ["À faire depuis ", ["time"]],
+  "b6dcb2fa48656b5b": "Ce navigateur uniquement",
+  "110d37f4cdac50cc": "Nouveau rappel",
+  "8e589188fd0565b8": "Modifier le rappel",
+  "22989073b6ba2ad9": "À l’échéance, il ouvre ce fil. Le fil lui-même n’est ni reporté, ni clos, ni mis en sourdine.",
+  "987fefb9ce0c8dd9": "À l’échéance, il s’affiche sous Suggéré dans Mocha Home.",
+  "c2f8bc5aefb0a966": "Me rappeler",
+  "7322d0194671a858": [
+    "Cette version ne peut pas lire ",
+    { "i": 1, "v": "v" },
+    ", donc rien n’y est écrit."
+  ],
+  "0ffd27eb402acdb7": "Enregistré dans ce navigateur uniquement",
+  "8c11b43846eb4713": "Rappels",
+  "7069155b6d623655": "Créer le rappel",
+  "1a41374daa4b7aae": "Rappel à échéance",
   "a87ce1e32ad14f4c": "Détails du quota du modèle",
   "f4bb5538ef9a0aba": "épuisé",
   "58537c46cd7bd5b0": "Fable épuisé : Opus prend le gros du travail jusqu'à la réinitialisation",
@@ -24078,5 +24231,11 @@
   "5faabdd0dcd8782e": "Réactiver le fil",
   "09c22affee1c63b6": "Mettre le fil en sourdine…",
   "2da38b7aafd7a9b9": "Mettre le fil en sourdine",
-  "63fa5f5f5c469fbc": "Réactiver tous les fils en sourdine"
+  "63fa5f5f5c469fbc": "Réactiver tous les fils en sourdine",
+  "e1622057a076f74b": "Rappel non enregistré",
+  "fbe79f3af7c7b256": ["Rappel créé : ", ["time"]],
+  "0a6f176ef8d6f7b2": "Enregistré dans ce navigateur uniquement",
+  "6d3bb000484f7319": "Choisir la date et l’heure…",
+  "e07cf6d33f81fa01": "Me rappeler ce fil…",
+  "0d543212e9a8141a": "Nouveau rappel et rappels à venir"
 }

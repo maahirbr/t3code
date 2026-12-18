@@ -12263,6 +12263,7 @@
   "b807a3aa7498cd0a": "Fotos",
   "4dacb32f99ed46c8": "Kontakte",
   "d4891938718928e2": "Kalender",
+  "fe153fb8ceadd2f9": "Morgenbriefing",
   "64e05c99a5b244fa": "Erinnerungen",
   "737973f21881169b": "Standort",
   "09c824c2dfe2fb8c": "Benachrichtigungen",
@@ -20479,6 +20480,9 @@
   "e0b808b15d869b20": "Suchtreffer",
   "4afab85ec995a8cb": "Aktueller Treffer",
   "5933fca88a9e6e44": "Kontext",
+  "146baa309b11f36d": "Seltener vorgeschlagen",
+  "f043c7a07a9be86d": [{ "i": 1, "v": "v" }, " zurücksetzen"],
+  "4ceaa5bbf8d0acef": ["bis ", { "i": 1, "v": "v" }],
   "a304b478ac9d5bd6": "Hintergrund der Seitenleiste",
   "93bcc448d9f131d0": "Bedienelemente der Seitenleiste",
   "5351d8c32e601f49": "Auswahl in der Seitenleiste",
@@ -23580,9 +23584,11 @@
   "0b054de69d7c2b0f": "Links",
   "888970bd34c8d4af": "Link hinzufügen",
   "363f294c7f0452fc": "Beliebige Notizen, beim Tippen gespeichert…",
+  "6bb0f97bf3aac8e3": "Erinnere mich",
   "6e2f137773ee6418": "An Chat senden",
   "c8a8ca9731495a25": "Beitreten",
   "4b4347a583a51a97": "Braucht dich",
+  "e7c5095532619ab5": "Vorgeschlagen",
   "932e2f0d0462fdfb": "Nächste 14 Tage",
   "042b498c58dc4402": "Vault",
   "bd1b7dcaebc94718": "Links",
@@ -23634,6 +23640,123 @@
   "d4e0ca99808307e0": "Abschlussnotiz löschen",
   "d1c9819d08145ed0": "Abschlussnotiz",
   "4f113bb0bc732b3d": "Löschen",
+  "2605cee24589cc34": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          ["lane"],
+          " ist seit ",
+          ["time"],
+          " wieder verfügbar. ",
+          ["count"],
+          " dadurch gestoppter Thread wartet noch."
+        ],
+        "other": [
+          ["lane"],
+          " ist seit ",
+          ["time"],
+          " wieder verfügbar. ",
+          ["count"],
+          " dadurch gestoppte Threads warten noch."
+        ]
+      }
+    ]
+  ],
+  "6202859e3497e5b6": [
+    ["lane"],
+    " ist zu ",
+    ["percent"],
+    " % verbraucht. Zurücksetzung: ",
+    ["time"],
+    "."
+  ],
+  "b8eb1ed0d28498f3": [
+    ["lane"],
+    " ist zu ",
+    ["percent"],
+    " % verbraucht. Bei diesem Tempo aufgebraucht: ",
+    ["out"],
+    ", vor der Zurücksetzung: ",
+    ["time"],
+    "."
+  ],
+  "57450f867dbc77c1": [
+    ["lane"],
+    " hat noch ",
+    ["percent"],
+    " % übrig. Zurücksetzung: ",
+    ["time"],
+    "."
+  ],
+  "d6ce5ce003d017b7": "Später anzeigen",
+  "e52c32aa96c11786": "Erinnerung nicht geändert",
+  "e80a8aeebdc8f32c": ["Wieder da: ", ["time"]],
+  "4a8bd570351f0c22": "Als nicht hilfreich markiert",
+  "a207f3858a10c83b": [
+    "Erinnerung: ",
+    { "i": 1, "v": "v" },
+    ", fällig ",
+    { "i": 2, "v": "v" },
+    "."
+  ],
+  "c85c04a38c1b915d": [
+    { "i": 1, "v": "v" },
+    ", ",
+    { "i": 2, "v": "v" },
+    ". In ",
+    { "i": 3, "v": "v" },
+    " noch offen: ",
+    { "i": 4, "v": "v" },
+    "."
+  ],
+  "fdb2bdbc352c0fc2": [
+    { "i": 1, "v": "v" },
+    " beginnt um ",
+    { "i": 2, "v": "v" },
+    ". ",
+    { "i": 3, "v": "v" },
+    " läuft seit ",
+    { "i": 4, "v": "v" },
+    " und wartet auf deine Antwort."
+  ],
+  "d96b11a75eee4e2f": [
+    { "i": 1, "v": "v" },
+    " ist eingeplant (",
+    { "i": 2, "v": "v" },
+    "), aber das Modell hat jetzt Kontingent."
+  ],
+  "242ea9639c35ea56": [
+    "Als du ",
+    { "i": 1, "v": "v" },
+    " zuletzt geöffnet hattest, waren ",
+    { "i": 2, "v": "v" },
+    " des Kontexts belegt. Komprimieren könnte sich lohnen."
+  ],
+  "bf2de5c76c6fc62c": [
+    { "i": 1, "v": "v" },
+    " von ",
+    { "i": 2, "v": "v" },
+    " braucht vielleicht eine Antwort."
+  ],
+  "5a4620e5fe172ae1": [
+    "In ",
+    { "i": 1, "v": "v" },
+    " ist seit ",
+    { "i": 2, "v": "v" },
+    " nichts passiert."
+  ],
+  "98634d2b9485db76": ["Aus dem Morgenbriefing: ", { "i": 1, "v": "v" }],
+  "c1b72718cb34bf59": "E-Mail öffnen",
+  "42f440b943e4ec3b": "Link öffnen",
+  "ff670d6e149392bf": "Push entwerfen",
+  "165e40fe8b84796c": "In Chat entwerfen",
+  "5a91a6a1872e84c3": "Schnellstart",
+  "11abf926b7c35e41": "Später",
+  "a0fcf06582aac026": "Nicht hilfreich",
+  "e9582dee1da6d8e4": "Vorgeschlagen",
+  "f510356291976f4f": "Rückgängig",
   "986bc7a99a483235": "Worktrees aufräumen",
   "d93a436194baac84": "Worktrees aufräumen",
   "387c3532068de906": "Änderungen konnten nicht gelesen werden",
@@ -23788,6 +23911,7 @@
   "38c22f810fdc9663": ["Bereits belegt durch ", ["action"]],
   "af69c4dea86d340a": "Denselben Befehl in jedem Thread genehmigen",
   "4cbab0ee5438b42b": "Letzte Entscheidung rückgängig machen",
+  "a28ca7dd9262dc20": "Erinnerung einrichten",
   "8bfd485ed7357c22": "Ein nicht mehr gelisteter Thread",
   "8add4081e25298b3": "Beantwortet",
   "50a9e4b1c2260648": ["Alle ", ["count"], " genehmigen"],
@@ -23875,6 +23999,7 @@
   "e2bacd6321b17abc": ["+ ", ["count"], " weitere"],
   "fa081cfca6657e83": "Stummschaltung aufheben",
   "d518e308fafb5f7d": "Stumm, bis er mich braucht",
+  "070ae22bbeb0b2e6": "Erinnere mich",
   "74375336296dd241": "Braucht dich sortieren",
   "375f4a4f0a8d024c": [["name"], " leer · ", ["reset"]],
   "eaf5222f221cba8a": [["name"], " ", ["percent"], "%"],
@@ -23890,6 +24015,7 @@
   "1168d0b54232a485": "Fehlgeschlagen",
   "3c63626c1a5b8564": "Stummgeschaltet",
   "37f2d4fa6c2d16fa": "Stummschalten",
+  "0e1665672ccf7148": "Erinnern",
   "f953128b9ec2b034": "Dringend",
   "6780df75f1caf63b": "Neueste",
   "eaaec367420d0a6a": "Älteste",
@@ -23950,6 +24076,32 @@
   "3969b182d6e9d057": "Auto →",
   "aed763efb0a6d555": "Neuer Thread",
   "c59c9033d6c5d095": ["Weiterleiten an ", { "i": 1, "v": "v" }],
+  "fc3b4ddc511f19bb": "Schreib, woran du erinnert werden möchtest.",
+  "824dbb80f8e8edc1": ["Nicht gespeichert. ", ["file"], " konnte nicht geändert werden."],
+  "1316962b216a355e": ["Nicht entfernt. ", ["file"], " konnte nicht geändert werden."],
+  "92633005e6712e62": "Datum wählen",
+  "40a0f26f4b144c64": [
+    "Einträge in ",
+    ["file"],
+    ", die nicht gelesen werden konnten: ",
+    ["count"],
+    ". Sie bleiben in der Datei."
+  ],
+  "a0f0941c5e66d1a5": ["Fällig seit ", ["time"]],
+  "b6dcb2fa48656b5b": "Nur in diesem Browser",
+  "110d37f4cdac50cc": "Neue Erinnerung",
+  "8e589188fd0565b8": "Erinnerung bearbeiten",
+  "22989073b6ba2ad9": "Bei Fälligkeit öffnet sie diesen Thread. Der Thread selbst wird nicht zurückgestellt, erledigt oder stummgeschaltet.",
+  "987fefb9ce0c8dd9": "Bei Fälligkeit erscheint sie unter „Vorgeschlagen“ auf Mocha Home.",
+  "c2f8bc5aefb0a966": "Erinnere mich an",
+  "7322d0194671a858": [
+    { "i": 1, "v": "v" },
+    " ist keine Datei, die diese Version lesen kann. Es wird nichts hineingeschrieben."
+  ],
+  "0ffd27eb402acdb7": "Nur in diesem Browser gespeichert",
+  "8c11b43846eb4713": "Erinnerungen",
+  "7069155b6d623655": "Erinnerung einrichten",
+  "1a41374daa4b7aae": "Erinnerung fällig",
   "a87ce1e32ad14f4c": "Details zum Modellkontingent",
   "f4bb5538ef9a0aba": "leer",
   "58537c46cd7bd5b0": "Fable leer: Opus übernimmt die schwere Arbeit bis zum Reset",
@@ -24020,5 +24172,11 @@
   "5faabdd0dcd8782e": "Stummschaltung des Threads aufheben",
   "09c22affee1c63b6": "Thread stummschalten…",
   "2da38b7aafd7a9b9": "Thread stummschalten",
-  "63fa5f5f5c469fbc": "Alle stummgeschalteten Threads reaktivieren"
+  "63fa5f5f5c469fbc": "Alle stummgeschalteten Threads reaktivieren",
+  "e1622057a076f74b": "Erinnerung nicht gespeichert",
+  "fbe79f3af7c7b256": ["Erinnerung eingerichtet: ", ["time"]],
+  "0a6f176ef8d6f7b2": "Nur in diesem Browser gespeichert",
+  "6d3bb000484f7319": "Datum und Uhrzeit wählen…",
+  "e07cf6d33f81fa01": "An diesen Thread erinnern…",
+  "0d543212e9a8141a": "Neue Erinnerung und anstehende Erinnerungen"
 }

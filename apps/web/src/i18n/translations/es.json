@@ -12136,6 +12136,7 @@
   "b807a3aa7498cd0a": "Fotos",
   "4dacb32f99ed46c8": "Contactos",
   "d4891938718928e2": "Calendario",
+  "fe153fb8ceadd2f9": "Resumen matinal",
   "64e05c99a5b244fa": "Recordatorios",
   "737973f21881169b": "Ubicación",
   "09c824c2dfe2fb8c": "Notificaciones",
@@ -20408,6 +20409,9 @@
   "e0b808b15d869b20": "Coincidencias de búsqueda",
   "4afab85ec995a8cb": "Coincidencia actual",
   "5933fca88a9e6e44": "Contexto",
+  "146baa309b11f36d": "Se sugiere con menos frecuencia",
+  "f043c7a07a9be86d": ["Restablecer ", { "i": 1, "v": "v" }],
+  "4ceaa5bbf8d0acef": ["hasta ", { "i": 1, "v": "v" }],
   "a304b478ac9d5bd6": "Fondo de la barra lateral",
   "93bcc448d9f131d0": "Controles de la barra lateral",
   "5351d8c32e601f49": "Selección de la barra lateral",
@@ -23514,9 +23518,11 @@
   "0b054de69d7c2b0f": "Enlaces",
   "888970bd34c8d4af": "Añadir enlace",
   "363f294c7f0452fc": "Lo que sea, se guarda al escribir…",
+  "6bb0f97bf3aac8e3": "Recordármelo",
   "6e2f137773ee6418": "Enviar a Chat",
   "c8a8ca9731495a25": "Unirse",
   "4b4347a583a51a97": "Te necesitan",
+  "e7c5095532619ab5": "Sugerido",
   "932e2f0d0462fdfb": "Próximos 14 días",
   "042b498c58dc4402": "Vault",
   "bd1b7dcaebc94718": "Enlaces",
@@ -23568,6 +23574,109 @@
   "d4e0ca99808307e0": "Borrar nota de cierre",
   "d1c9819d08145ed0": "Nota de cierre",
   "4f113bb0bc732b3d": "Borrar",
+  "2605cee24589cc34": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          ["lane"],
+          " volvió a las ",
+          ["time"],
+          ". ",
+          ["count"],
+          " hilo que detuvo sigue esperando."
+        ],
+        "other": [
+          ["lane"],
+          " volvió a las ",
+          ["time"],
+          ". ",
+          ["count"],
+          " hilos que detuvo siguen esperando."
+        ]
+      }
+    ]
+  ],
+  "6202859e3497e5b6": [["lane"], ": ", ["percent"], " % usado. Se restablece: ", ["time"], "."],
+  "b8eb1ed0d28498f3": [
+    ["lane"],
+    ": ",
+    ["percent"],
+    " % usado. A este ritmo se agota: ",
+    ["out"],
+    ", antes de restablecerse: ",
+    ["time"],
+    "."
+  ],
+  "57450f867dbc77c1": [["lane"], ": queda un ", ["percent"], " %. Se restablece: ", ["time"], "."],
+  "d6ce5ce003d017b7": "Mostrar más tarde",
+  "e52c32aa96c11786": "No se modificó el recordatorio",
+  "e80a8aeebdc8f32c": ["Vuelve: ", ["time"]],
+  "4a8bd570351f0c22": "Marcado como no útil",
+  "a207f3858a10c83b": [
+    "Recordatorio: ",
+    { "i": 1, "v": "v" },
+    ", vence: ",
+    { "i": 2, "v": "v" },
+    "."
+  ],
+  "c85c04a38c1b915d": [
+    { "i": 1, "v": "v" },
+    ", ",
+    { "i": 2, "v": "v" },
+    ". En ",
+    { "i": 3, "v": "v" },
+    " aún queda: ",
+    { "i": 4, "v": "v" },
+    "."
+  ],
+  "fdb2bdbc352c0fc2": [
+    { "i": 1, "v": "v" },
+    " empieza a las ",
+    { "i": 2, "v": "v" },
+    ". ",
+    { "i": 3, "v": "v" },
+    " lleva ",
+    { "i": 4, "v": "v" },
+    " en marcha y espera tu respuesta."
+  ],
+  "d96b11a75eee4e2f": [
+    { "i": 1, "v": "v" },
+    " está en cola (",
+    { "i": 2, "v": "v" },
+    "), pero su modelo tiene cuota ahora."
+  ],
+  "242ea9639c35ea56": [
+    "La última vez que abriste ",
+    { "i": 1, "v": "v" },
+    ", se había usado el ",
+    { "i": 2, "v": "v" },
+    " de su contexto. Quizá convenga compactarlo."
+  ],
+  "bf2de5c76c6fc62c": [
+    { "i": 1, "v": "v" },
+    ", de ",
+    { "i": 2, "v": "v" },
+    ", quizá necesite respuesta."
+  ],
+  "5a4620e5fe172ae1": [
+    "No ha pasado nada en ",
+    { "i": 1, "v": "v" },
+    " desde hace ",
+    { "i": 2, "v": "v" },
+    "."
+  ],
+  "98634d2b9485db76": ["Del resumen matinal: ", { "i": 1, "v": "v" }],
+  "c1b72718cb34bf59": "Abrir correo",
+  "42f440b943e4ec3b": "Abrir enlace",
+  "ff670d6e149392bf": "Preparar el push",
+  "165e40fe8b84796c": "Redactar en Chat",
+  "5a91a6a1872e84c3": "Inicio rápido",
+  "11abf926b7c35e41": "Más tarde",
+  "a0fcf06582aac026": "No es útil",
+  "e9582dee1da6d8e4": "Sugerido",
+  "f510356291976f4f": "Deshacer",
   "986bc7a99a483235": "Limpiar worktrees",
   "d93a436194baac84": "Limpiar worktrees",
   "387c3532068de906": "No se pudieron leer sus cambios",
@@ -23720,6 +23829,7 @@
   "38c22f810fdc9663": ["Ya lo usa ", ["action"]],
   "af69c4dea86d340a": "Aprobar el mismo comando en cada hilo",
   "4cbab0ee5438b42b": "Deshacer la última decisión",
+  "a28ca7dd9262dc20": "Crear un recordatorio",
   "8bfd485ed7357c22": "Un hilo que ya no aparece",
   "8add4081e25298b3": "Respondido",
   "50a9e4b1c2260648": ["Aprobar los ", ["count"]],
@@ -23815,6 +23925,7 @@
   "e2bacd6321b17abc": ["+ ", ["count"], " más"],
   "fa081cfca6657e83": "Reactivar",
   "d518e308fafb5f7d": "Silenciar hasta que me necesite",
+  "070ae22bbeb0b2e6": "Recordármelo",
   "74375336296dd241": "Ordenar Te necesitan",
   "375f4a4f0a8d024c": [["name"], " sin cuota · ", ["reset"]],
   "eaf5222f221cba8a": [["name"], " ", ["percent"], "%"],
@@ -23830,6 +23941,7 @@
   "1168d0b54232a485": "Fallido",
   "3c63626c1a5b8564": "Silenciado",
   "37f2d4fa6c2d16fa": "Silenciar",
+  "0e1665672ccf7148": "Recordar",
   "f953128b9ec2b034": "Urgente",
   "6780df75f1caf63b": "Más recientes",
   "eaaec367420d0a6a": "Más antiguos",
@@ -23890,6 +24002,33 @@
   "3969b182d6e9d057": "Auto →",
   "aed763efb0a6d555": "Nuevo hilo",
   "c59c9033d6c5d095": ["Dirigir a ", { "i": 1, "v": "v" }],
+  "fc3b4ddc511f19bb": "Escribe qué quieres recordar.",
+  "824dbb80f8e8edc1": ["No se guardó. No se pudo modificar ", ["file"], "."],
+  "1316962b216a355e": ["No se eliminó. No se pudo modificar ", ["file"], "."],
+  "92633005e6712e62": "Elegir una fecha",
+  "40a0f26f4b144c64": [
+    "Entradas de ",
+    ["file"],
+    " que no se pudieron leer: ",
+    ["count"],
+    ". Se quedan en el archivo."
+  ],
+  "a0f0941c5e66d1a5": ["Vencido desde ", ["time"]],
+  "b6dcb2fa48656b5b": "Solo en este navegador",
+  "110d37f4cdac50cc": "Nuevo recordatorio",
+  "8e589188fd0565b8": "Editar recordatorio",
+  "22989073b6ba2ad9": "Cuando venza, abre este hilo. El hilo no se pospone, resuelve ni silencia.",
+  "987fefb9ce0c8dd9": "Cuando venza, aparece en Sugerido, en Mocha Home.",
+  "c2f8bc5aefb0a966": "Recordarme",
+  "7322d0194671a858": [
+    "Esta versión no puede leer ",
+    { "i": 1, "v": "v" },
+    ", así que no se escribe nada en el archivo."
+  ],
+  "0ffd27eb402acdb7": "Guardado solo en este navegador",
+  "8c11b43846eb4713": "Recordatorios",
+  "7069155b6d623655": "Crear recordatorio",
+  "1a41374daa4b7aae": "Recordatorio vencido",
   "a87ce1e32ad14f4c": "Detalles de la cuota del modelo",
   "f4bb5538ef9a0aba": "sin cuota",
   "58537c46cd7bd5b0": "Fable sin cuota: Opus cubre el trabajo pesado hasta el reinicio",
@@ -23968,5 +24107,11 @@
   "5faabdd0dcd8782e": "Reactivar hilo",
   "09c22affee1c63b6": "Silenciar hilo…",
   "2da38b7aafd7a9b9": "Silenciar hilo",
-  "63fa5f5f5c469fbc": "Reactivar todos los hilos silenciados"
+  "63fa5f5f5c469fbc": "Reactivar todos los hilos silenciados",
+  "e1622057a076f74b": "No se guardó el recordatorio",
+  "fbe79f3af7c7b256": ["Recordatorio creado: ", ["time"]],
+  "0a6f176ef8d6f7b2": "Guardado solo en este navegador",
+  "6d3bb000484f7319": "Elegir fecha y hora…",
+  "e07cf6d33f81fa01": "Recordarme este hilo…",
+  "0d543212e9a8141a": "Nuevo recordatorio y próximos recordatorios"
 }

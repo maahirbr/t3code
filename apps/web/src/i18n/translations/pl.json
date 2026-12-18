@@ -13184,6 +13184,7 @@
   "b807a3aa7498cd0a": "Zdjęcia",
   "4dacb32f99ed46c8": "Kontakty",
   "d4891938718928e2": "Kalendarz",
+  "fe153fb8ceadd2f9": "Poranny brief",
   "64e05c99a5b244fa": "Przypomnienia",
   "737973f21881169b": "Lokalizacja",
   "09c824c2dfe2fb8c": "Powiadomienia",
@@ -21907,6 +21908,9 @@
   "e0b808b15d869b20": "Dopasowania wyszukiwania",
   "4afab85ec995a8cb": "Bieżące dopasowanie",
   "5933fca88a9e6e44": "Kontekst",
+  "146baa309b11f36d": "Sugerowane rzadziej",
+  "f043c7a07a9be86d": ["Zresetuj: ", { "i": 1, "v": "v" }],
+  "4ceaa5bbf8d0acef": ["do ", { "i": 1, "v": "v" }],
   "a304b478ac9d5bd6": "Tło paska bocznego",
   "93bcc448d9f131d0": "Kontrolki paska bocznego",
   "5351d8c32e601f49": "Zaznaczenie paska bocznego",
@@ -25172,9 +25176,11 @@
   "0b054de69d7c2b0f": "Linki",
   "888970bd34c8d4af": "Dodaj link",
   "363f294c7f0452fc": "Cokolwiek, zapisywane podczas pisania…",
+  "6bb0f97bf3aac8e3": "Przypomnij mi",
   "6e2f137773ee6418": "Wyślij do Chat",
   "c8a8ca9731495a25": "Dołącz",
   "4b4347a583a51a97": "Potrzebuje Ciebie",
+  "e7c5095532619ab5": "Sugerowane",
   "932e2f0d0462fdfb": "Następne 14 dni",
   "042b498c58dc4402": "Vault",
   "bd1b7dcaebc94718": "Linki",
@@ -25226,6 +25232,125 @@
   "d4e0ca99808307e0": "Wyczyść notatkę z zakończenia",
   "d1c9819d08145ed0": "Notatka z zakończenia",
   "4f113bb0bc732b3d": "Wyczyść",
+  "2605cee24589cc34": [
+    [
+      "count",
+      "plural",
+      {
+        "few": [
+          ["lane"],
+          ": limit wrócił ",
+          ["time"],
+          ". Wciąż czekają ",
+          ["count"],
+          " zatrzymane wątki."
+        ],
+        "many": [
+          ["lane"],
+          ": limit wrócił ",
+          ["time"],
+          ". Wciąż czeka ",
+          ["count"],
+          " zatrzymanych wątków."
+        ],
+        "one": [
+          ["lane"],
+          ": limit wrócił ",
+          ["time"],
+          ". Wciąż czeka ",
+          ["count"],
+          " zatrzymany wątek."
+        ],
+        "other": [
+          ["lane"],
+          ": limit wrócił ",
+          ["time"],
+          ". Wciąż czeka ",
+          ["count"],
+          " zatrzymanego wątku."
+        ]
+      }
+    ]
+  ],
+  "6202859e3497e5b6": [["lane"], ": wykorzystano ", ["percent"], "%. Reset: ", ["time"], "."],
+  "b8eb1ed0d28498f3": [
+    ["lane"],
+    ": wykorzystano ",
+    ["percent"],
+    "%. W tym tempie skończy się: ",
+    ["out"],
+    ", przed resetem: ",
+    ["time"],
+    "."
+  ],
+  "57450f867dbc77c1": [["lane"], ": zostało ", ["percent"], "%. Reset: ", ["time"], "."],
+  "d6ce5ce003d017b7": "Pokaż później",
+  "e52c32aa96c11786": "Nie zmieniono przypomnienia",
+  "e80a8aeebdc8f32c": ["Wróci: ", ["time"]],
+  "4a8bd570351f0c22": "Oznaczono jako nieprzydatne",
+  "a207f3858a10c83b": [
+    "Przypomnienie: ",
+    { "i": 1, "v": "v" },
+    ", termin: ",
+    { "i": 2, "v": "v" },
+    "."
+  ],
+  "c85c04a38c1b915d": [
+    { "i": 1, "v": "v" },
+    ", ",
+    { "i": 2, "v": "v" },
+    ". W projekcie ",
+    { "i": 3, "v": "v" },
+    " zostało: ",
+    { "i": 4, "v": "v" },
+    "."
+  ],
+  "fdb2bdbc352c0fc2": [
+    { "i": 1, "v": "v" },
+    " zaczyna się o ",
+    { "i": 2, "v": "v" },
+    ". ",
+    { "i": 3, "v": "v" },
+    " działa od ",
+    { "i": 4, "v": "v" },
+    " i czeka na Twoją odpowiedź."
+  ],
+  "d96b11a75eee4e2f": [
+    { "i": 1, "v": "v" },
+    " czeka w kolejce (",
+    { "i": 2, "v": "v" },
+    "), ale model ma teraz dostępny limit."
+  ],
+  "242ea9639c35ea56": [
+    "Gdy ostatnio ",
+    { "i": 1, "v": "v" },
+    " było otwarte, zajęte było ",
+    { "i": 2, "v": "v" },
+    " kontekstu. Być może pora na kompaktowanie."
+  ],
+  "bf2de5c76c6fc62c": [
+    { "i": 1, "v": "v" },
+    " (od: ",
+    { "i": 2, "v": "v" },
+    ") może wymagać odpowiedzi."
+  ],
+  "5a4620e5fe172ae1": [
+    "W ",
+    { "i": 1, "v": "v" },
+    " nic się nie działo od ",
+    { "i": 2, "v": "v" },
+    "."
+  ],
+  "98634d2b9485db76": ["Z porannego briefu: ", { "i": 1, "v": "v" }],
+  "c1b72718cb34bf59": "Otwórz wiadomość",
+  "42f440b943e4ec3b": "Otwórz link",
+  "ff670d6e149392bf": "Przygotuj push",
+  "165e40fe8b84796c": "Przygotuj w Chat",
+  "5a91a6a1872e84c3": "Szybki start",
+  "11abf926b7c35e41": "Później",
+  "a0fcf06582aac026": "Nieprzydatne",
+  "e9582dee1da6d8e4": "Sugerowane",
+  "f510356291976f4f": "Cofnij",
   "986bc7a99a483235": "Wyczyść worktree",
   "d93a436194baac84": "Wyczyść worktree",
   "387c3532068de906": "Nie udało się odczytać zmian",
@@ -25397,6 +25522,7 @@
   "38c22f810fdc9663": ["Już używany przez ", ["action"]],
   "af69c4dea86d340a": "Zatwierdź to samo polecenie w każdym wątku",
   "4cbab0ee5438b42b": "Cofnij ostatnią decyzję",
+  "a28ca7dd9262dc20": "Ustaw przypomnienie",
   "8bfd485ed7357c22": "Wątek, którego już nie ma na liście",
   "8add4081e25298b3": "Odpowiedziano",
   "50a9e4b1c2260648": ["Zatwierdź wszystkie ", ["count"]],
@@ -25493,6 +25619,7 @@
   "e2bacd6321b17abc": ["+ jeszcze ", ["count"]],
   "fa081cfca6657e83": "Wyłącz wyciszenie",
   "d518e308fafb5f7d": "Wycisz, dopóki mnie nie potrzebuje",
+  "070ae22bbeb0b2e6": "Przypomnij mi",
   "74375336296dd241": "Sortuj „Wymaga Ciebie”",
   "375f4a4f0a8d024c": [["name"], " wyczerpano · ", ["reset"]],
   "eaf5222f221cba8a": [["name"], " ", ["percent"], "%"],
@@ -25508,6 +25635,7 @@
   "1168d0b54232a485": "Niepowodzenie",
   "3c63626c1a5b8564": "Wyciszono",
   "37f2d4fa6c2d16fa": "Wycisz",
+  "0e1665672ccf7148": "Przypomnij",
   "f953128b9ec2b034": "Pilne",
   "6780df75f1caf63b": "Najnowsze",
   "eaaec367420d0a6a": "Najstarsze",
@@ -25568,6 +25696,33 @@
   "3969b182d6e9d057": "Auto →",
   "aed763efb0a6d555": "Nowy wątek",
   "c59c9033d6c5d095": ["Kieruj do ", { "i": 1, "v": "v" }],
+  "fc3b4ddc511f19bb": "Wpisz, o czym przypomnieć.",
+  "824dbb80f8e8edc1": ["Nie zapisano. Nie udało się zmienić pliku ", ["file"], "."],
+  "1316962b216a355e": ["Nie usunięto. Nie udało się zmienić pliku ", ["file"], "."],
+  "92633005e6712e62": "Wybierz datę",
+  "40a0f26f4b144c64": [
+    "Wpisy w ",
+    ["file"],
+    ", których nie udało się odczytać: ",
+    ["count"],
+    ". Pozostają w pliku."
+  ],
+  "a0f0941c5e66d1a5": ["Minął termin: ", ["time"]],
+  "b6dcb2fa48656b5b": "Tylko w tej przeglądarce",
+  "110d37f4cdac50cc": "Nowe przypomnienie",
+  "8e589188fd0565b8": "Edytuj przypomnienie",
+  "22989073b6ba2ad9": "W terminie otwiera ten wątek. Sam wątek nie zostaje uśpiony, dokończony ani wyciszony.",
+  "987fefb9ce0c8dd9": "W terminie pojawi się w sekcji Sugerowane w Mocha Home.",
+  "c2f8bc5aefb0a966": "Przypomnij mi o",
+  "7322d0194671a858": [
+    "Ta wersja nie potrafi odczytać pliku ",
+    { "i": 1, "v": "v" },
+    ", więc nic w nim nie zapisuje."
+  ],
+  "0ffd27eb402acdb7": "Zapisano tylko w tej przeglądarce",
+  "8c11b43846eb4713": "Przypomnienia",
+  "7069155b6d623655": "Ustaw przypomnienie",
+  "1a41374daa4b7aae": "Przypomnienie: minął termin",
   "a87ce1e32ad14f4c": "Szczegóły limitu modelu",
   "f4bb5538ef9a0aba": "wyczerpano",
   "58537c46cd7bd5b0": "Fable wyczerpany: Opus przejmuje ciężką pracę do resetu",
@@ -25650,5 +25805,11 @@
   "5faabdd0dcd8782e": "Wyłącz wyciszenie wątku",
   "09c22affee1c63b6": "Wycisz wątek…",
   "2da38b7aafd7a9b9": "Wycisz wątek",
-  "63fa5f5f5c469fbc": "Wyłącz wyciszenie wszystkich wyciszonych wątków"
+  "63fa5f5f5c469fbc": "Wyłącz wyciszenie wszystkich wyciszonych wątków",
+  "e1622057a076f74b": "Nie zapisano przypomnienia",
+  "fbe79f3af7c7b256": ["Ustawiono przypomnienie: ", ["time"]],
+  "0a6f176ef8d6f7b2": "Zapisano tylko w tej przeglądarce",
+  "6d3bb000484f7319": "Wybierz datę i godzinę…",
+  "e07cf6d33f81fa01": "Przypomnij mi o tym wątku…",
+  "0d543212e9a8141a": "Nowe przypomnienie i nadchodzące przypomnienia"
 }
