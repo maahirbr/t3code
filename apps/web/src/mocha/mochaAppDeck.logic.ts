@@ -10,7 +10,7 @@ const AppTileSchema = Schema.Struct({
 });
 export type AppTile = typeof AppTileSchema.Type;
 
-/** Null is what an earlier version's Reset stored. */
+/** Null is an untouched deck. */
 export const AppTilesSchema = Schema.NullOr(Schema.Array(AppTileSchema));
 
 const APP_ICON_KINDS = [

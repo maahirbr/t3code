@@ -256,7 +256,7 @@ export function useNeedsYouActions(props: {
             />
           ) : null}
           <div className="mt-(--mocha-space-row) flex items-center justify-end gap-(--mocha-space-row) max-sm:flex-wrap">
-            <p className="min-w-0 flex-1 truncate font-mono text-xs text-muted-foreground max-sm:basis-full max-sm:wrap-anywhere max-sm:whitespace-normal">
+            <p className="min-w-0 flex-1 truncate font-mono text-xs text-muted-foreground max-sm:basis-full max-sm:empty:hidden max-sm:wrap-anywhere max-sm:whitespace-normal">
               {props.selected ? null : <MochaBroadcastText text={action.preview} />}
             </p>
             <button
