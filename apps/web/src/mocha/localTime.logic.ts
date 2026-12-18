@@ -31,3 +31,22 @@ export function parseIsoMs(iso: string | null | undefined): number | null {
 export function minutesBetween(then: number, now: number): number {
   return Math.max(0, Math.floor((now - then) / 60_000));
 }
+
+const SIX_DAYS_MS = 6 * 24 * 60 * 60_000;
+
+/** `20:00` today, `Sun 20:00` in the coming week, else `28 Dec 20:00`. An all-day stamp has no time. */
+export function formatWhen(
+  at: number,
+  now: number,
+  locale: string | undefined,
+  allDay = false,
+): string {
+  if (!allDay && isSameLocalDay(at, now)) return formatClock(at);
+  // Not seven, so the same weekday a week ahead never reads as today's.
+  const named = at > now && at - now < SIX_DAYS_MS;
+  const day = new Date(at).toLocaleDateString(
+    locale,
+    named || allDay ? { weekday: "short" } : { day: "numeric", month: "short" },
+  );
+  return allDay ? day : `${day} ${formatClock(at)}`;
+}

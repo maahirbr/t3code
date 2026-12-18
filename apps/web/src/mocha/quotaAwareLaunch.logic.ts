@@ -86,7 +86,7 @@ export function launchLimits(
 }
 
 export const WARN_USED_PERCENT = 90;
-const WARN_FORECAST_MS = 60 * 60_000;
+export const WARN_FORECAST_MS = 60 * 60_000;
 
 /** At 90% or more, or on course to run out within the hour and before the reset. */
 function isPressed(limit: LaunchLimit, now: number): boolean {

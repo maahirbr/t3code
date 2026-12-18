@@ -1,4 +1,5 @@
 import type { EnvironmentThread } from "@t3tools/client-runtime/state/models";
+import type { VcsStatusResult } from "@t3tools/contracts";
 
 import type { GithubFeed, GlanceCi } from "./ambientGlance.logic";
 import {
@@ -67,6 +68,22 @@ export function feedRepoMatches(ref: ProjectRepoRef, feedRepo: string): boolean 
   if (ref.slug !== null) return ref.slug === repo;
   const name = repo.split("/").at(-1) ?? "";
   return ref.folder !== "" && ref.folder === name;
+}
+
+/** Commits and files in a project folder that have not left the machine. */
+export function openWork(
+  status: Pick<
+    VcsStatusResult,
+    "isRepo" | "aheadCount" | "hasWorkingTreeChanges" | "workingTree"
+  > | null,
+): { readonly unpushed: number; readonly uncommitted: number } {
+  if (status === null || !status.isRepo) return { unpushed: 0, uncommitted: 0 };
+  return {
+    unpushed: status.aheadCount,
+    uncommitted: status.hasWorkingTreeChanges
+      ? (status.workingTree.fileCount ?? status.workingTree.files.length)
+      : 0,
+  };
 }
 
 const PROJECT_CARD_WINDOW_MS = 7 * 24 * 60 * 60_000;
