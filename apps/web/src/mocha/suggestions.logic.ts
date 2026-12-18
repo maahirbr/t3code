@@ -24,7 +24,7 @@ const MINUTE_MS = 60_000;
 const HOUR_MS = 60 * MINUTE_MS;
 const DAY_MS = 24 * HOUR_MS;
 
-export const SUGGESTION_LIMIT = 3;
+const SUGGESTION_LIMIT = 3;
 
 /**
  * One fixed number per kind, highest first: what you asked for, then what has a deadline (an event,
@@ -43,7 +43,7 @@ const RANK = {
 const DEMOTION = 45;
 
 export type SuggestionKind = keyof typeof RANK;
-export const SUGGESTION_KINDS = Object.keys(RANK) as ReadonlyArray<SuggestionKind>;
+const SUGGESTION_KINDS = Object.keys(RANK) as ReadonlyArray<SuggestionKind>;
 
 /** Kinds that may take more than one of the three rows. */
 const REPEATS: ReadonlySet<SuggestionKind> = new Set(["reminder", "brief"]);
