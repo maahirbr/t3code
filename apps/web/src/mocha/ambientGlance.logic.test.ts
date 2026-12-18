@@ -9,6 +9,7 @@ import {
   parseWorkspaceFeed,
   safeExternalUrl,
 } from "./ambientGlance.logic";
+import { MODEL_HUES } from "./threadStatusMark.logic";
 
 const NOW = Date.parse("2026-12-14T10:00:00Z");
 const iso = (offsetMinutes: number) => new Date(NOW + offsetMinutes * 60_000).toISOString();
@@ -166,10 +167,10 @@ describe("feed parsing", () => {
 
 describe("modelHue", () => {
   it("maps each model to its Mocha look hue", () => {
-    expect(modelHue("opus")).toBe("#14e900");
-    expect(modelHue("Fable 5.2")).toBe("#fb58e2");
-    expect(modelHue("neon")).toBe("#30c3f8");
-    expect(modelHue("sonnet")).toBe("#ffd200");
+    expect(modelHue("opus")).toBe(MODEL_HUES.opus);
+    expect(modelHue("Fable 5.2")).toBe(MODEL_HUES.fable);
+    expect(modelHue("neon")).toBe(MODEL_HUES.neon);
+    expect(modelHue("sonnet")).toBe(MODEL_HUES.sonnet);
     expect(modelHue("gpt")).toBe(NEUTRAL_HUE);
     expect(modelHue(undefined)).toBe(NEUTRAL_HUE);
   });

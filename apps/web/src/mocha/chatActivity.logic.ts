@@ -4,7 +4,7 @@ import type { MochaLook } from "./mochaLook";
 import { MODEL_HUES, resolveModelFamily } from "./threadStatusMark.logic";
 
 /** The send sweep is a full-strength flash, so an unknown model gets solid white, not 35%. */
-export const SEND_FALLBACK_HUE = "#f2f2f2";
+export const SEND_FALLBACK_HUE = "var(--mocha-send-fallback, #f2f2f2)";
 
 export function resolveSendPulseHue(
   modelId?: string | null,

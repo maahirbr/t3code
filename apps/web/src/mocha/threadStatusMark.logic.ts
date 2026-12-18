@@ -2,16 +2,21 @@ import type { ThreadListStatus } from "@t3tools/client-runtime/state/thread-stat
 
 import type { ThreadMuteLevel } from "./threadMute";
 
-/** Hue = model (Taste rule 3). Unknown models stay neutral so colour never lies. */
+/**
+ * Hue = model (Taste rule 3). Unknown models stay neutral so colour never lies. CSS colours, not
+ * hex: a skin with a light ground sets the variables to darker shades of the same hues.
+ */
 export const MODEL_HUES = {
-  fable: "#fb58e2",
-  neon: "#30c3f8",
-  sonnet: "#ffd200",
-  opus: "#14e900",
+  fable: "var(--mocha-hue-fable, #fb58e2)",
+  neon: "var(--mocha-hue-neon, #30c3f8)",
+  sonnet: "var(--mocha-hue-sonnet, #ffd200)",
+  opus: "var(--mocha-hue-opus, #14e900)",
 } as const;
 
-export const MODEL_NEUTRAL_HUE = "rgba(242,242,242,.35)";
-export const FAILED_HUE = "#f2423c";
+export const MODEL_NEUTRAL_HUE = "var(--mocha-hue-neutral, rgba(242,242,242,.35))";
+export const FAILED_HUE = "var(--mocha-hue-failed, #f2423c)";
+/** Text on a solid fill of any hue above. */
+export const HUE_INK = "var(--mocha-hue-ink, #0a0a0a)";
 
 export type ModelFamily = keyof typeof MODEL_HUES | "unknown";
 

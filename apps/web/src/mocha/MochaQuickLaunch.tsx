@@ -511,7 +511,7 @@ export function MochaQuickLaunch({
         "flex min-w-0 flex-col gap-(--mocha-space-mark) rounded border border-border px-(--mocha-space-body) py-(--mocha-space-row)",
         !isMochaLook && "bg-card",
       )}
-      style={isMochaLook ? { backgroundColor: "#1b1b1b" } : undefined}
+      style={isMochaLook ? { backgroundColor: "var(--mocha-launch, #1b1b1b)" } : undefined}
       onSubmit={(event) => {
         event.preventDefault();
         void launch();

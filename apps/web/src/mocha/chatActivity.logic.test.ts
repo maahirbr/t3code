@@ -8,14 +8,15 @@ import {
   resolveHeaderTraceEvent,
   subscribeMochaComposerSend,
 } from "./chatActivity.logic";
+import { MODEL_HUES } from "./threadStatusMark.logic";
 
 describe("resolveSendPulseHue", () => {
   it("maps each model family and provider instance to its hue and falls back to solid white", () => {
-    expect(resolveSendPulseHue("claude-fable-5-2")).toBe("#fb58e2");
-    expect(resolveSendPulseHue("gemini-4-neon")).toBe("#30c3f8");
-    expect(resolveSendPulseHue("some-agy-model", "antigravity")).toBe("#30c3f8");
-    expect(resolveSendPulseHue("claude-sonnet-5-5")).toBe("#ffd200");
-    expect(resolveSendPulseHue("claude-opus-5-5")).toBe("#14e900");
+    expect(resolveSendPulseHue("claude-fable-5-2")).toBe(MODEL_HUES.fable);
+    expect(resolveSendPulseHue("gemini-4-neon")).toBe(MODEL_HUES.neon);
+    expect(resolveSendPulseHue("some-agy-model", "antigravity")).toBe(MODEL_HUES.neon);
+    expect(resolveSendPulseHue("claude-sonnet-5-5")).toBe(MODEL_HUES.sonnet);
+    expect(resolveSendPulseHue("claude-opus-5-5")).toBe(MODEL_HUES.opus);
     expect(resolveSendPulseHue("gpt-5")).toBe(SEND_FALLBACK_HUE);
     expect(resolveSendPulseHue(null)).toBe(SEND_FALLBACK_HUE);
     expect(resolveSendPulseHue()).toBe(SEND_FALLBACK_HUE);
@@ -27,9 +28,9 @@ describe("composer send bus", () => {
     const listener = vi.fn();
     const unsubscribe = subscribeMochaComposerSend(listener);
     emitMochaComposerSend({ model: "claude-opus-5-5" });
-    expect(listener).toHaveBeenCalledWith("#14e900");
+    expect(listener).toHaveBeenCalledWith(MODEL_HUES.opus);
     emitMochaComposerSend({ model: "custom-model", instanceId: "antigravity" });
-    expect(listener).toHaveBeenLastCalledWith("#30c3f8");
+    expect(listener).toHaveBeenLastCalledWith(MODEL_HUES.neon);
     unsubscribe();
     emitMochaComposerSend({ model: "claude-fable-5-2" });
     expect(listener).toHaveBeenCalledTimes(2);

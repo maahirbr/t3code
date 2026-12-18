@@ -263,6 +263,7 @@ export function useNeedsYouActions(props: {
               type="button"
               disabled={busy || !canOperate}
               onClick={() => void decide("decline")}
+              data-mocha-key=""
               className={NEEDS_YOU_QUIET}
             >
               <T context="verb, response to an approval request">Decline</T>
@@ -277,6 +278,7 @@ export function useNeedsYouActions(props: {
                 "hover:opacity-90",
                 !isMochaLook && "bg-primary text-primary-foreground",
               )}
+              data-mocha-approve=""
               style={isMochaLook ? APPROVE_STYLE : undefined}
             >
               {pickedOption ? (

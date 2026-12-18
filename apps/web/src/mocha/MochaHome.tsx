@@ -61,7 +61,8 @@ import {
 } from "./mochaKeybinds";
 import { type HomeSection, MochaSectionsMenu, useHomeSections } from "./MochaHomeSections";
 import { MochaLinks } from "./MochaLinks";
-import { setMochaLook, useMochaLook } from "./mochaLook";
+import { setMochaSkin, useMochaLook, useMochaSkin } from "./mochaLook";
+import { MOCHA_SKINS } from "./mochaLookPalette";
 import { MochaMailPeek } from "./MochaMailPeek";
 import { useNeedsYouActions } from "./MochaNeedsYouActions";
 import { MochaGuidedReviewHost, MochaReviewTurnButton } from "./MochaGuidedReview";
@@ -93,6 +94,7 @@ import { MochaWeeklyReceipt } from "./MochaWeeklyReceipt";
 import { deriveQuotaMeterSnapshot } from "./quotaMeter.logic";
 import { FloorPlan, type FloorPlanSpec } from "./FloorPlan";
 import { clearThreadMute, setThreadMute } from "./threadMute";
+import { HUE_INK } from "./threadStatusMark.logic";
 import { suggestedThreadKeys } from "./suggestions.logic";
 import { remindAboutThread } from "./threadRemind";
 import { useMochaHomeThreads, useOpenMochaThread } from "./useMochaHomeThreads";
@@ -186,7 +188,7 @@ function KindTag({ kind, hue }: { readonly kind: NeedsYouKind; readonly hue: str
       )}
       style={
         isMochaLook
-          ? { backgroundColor: hue, color: "#0a0a0a" }
+          ? { backgroundColor: hue, color: HUE_INK }
           : { backgroundColor: `color-mix(in srgb, ${hue} 16%, transparent)`, color: hue }
       }
     >
@@ -215,6 +217,7 @@ function CardFooter(props: {
   }
   return (
     <div
+      data-mocha-card-foot=""
       className={cn(
         "relative -mx-(--mocha-space-plate) mt-(--mocha-space-body) h-7.5",
         MOCHA_MONO_LABEL,
@@ -226,6 +229,7 @@ function CardFooter(props: {
       </svg>
       <span
         aria-hidden
+        data-mocha-card-tab=""
         className="absolute top-[9px] right-0 bottom-0 left-[202px] rounded-tr-lg border-t border-r border-border"
       />
       <span className="absolute top-3.25 left-(--mocha-space-plate) flex items-center gap-(--mocha-space-row) whitespace-nowrap">
@@ -274,6 +278,7 @@ function NeedsYouCard(props: {
   const route = [thread.branch, modelLabel(thread)].filter(Boolean).join(" · ");
   return (
     <article
+      data-mocha-card=""
       aria-current={props.selected ? "true" : undefined}
       onClick={props.onSelect}
       className={cn(
@@ -335,6 +340,7 @@ function NeedsYouCard(props: {
         <button
           type="button"
           onClick={props.onOpen}
+          data-mocha-key=""
           className={cn(
             MOCHA_MONO_LABEL,
             ACTION,
@@ -513,6 +519,26 @@ function ResetReadouts({ now }: { readonly now: number }) {
         );
       })}
     </>
+  );
+}
+
+function MochaLookSwitch() {
+  const gt = useGT();
+  const current = useMochaSkin();
+  return (
+    <div role="group" aria-label={gt`Look`} className="flex items-center">
+      {MOCHA_SKINS.map(({ skin, name }) => (
+        <button
+          key={skin}
+          type="button"
+          aria-pressed={skin === current}
+          onClick={() => setMochaSkin(skin)}
+          className={cn(ACTION, skin === current && "text-foreground")}
+        >
+          {name}
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -779,20 +805,7 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
               <button type="button" className={ACTION} onClick={openSkillCandidates}>
                 <T>Skills</T>
               </button>
-              <button
-                type="button"
-                className={ACTION}
-                aria-label={isMochaLook ? gt`Switch to T3 look` : gt`Switch to Mocha look`}
-                onClick={() => setMochaLook(isMochaLook ? "t3" : "mocha")}
-              >
-                <span className={isMochaLook ? "text-foreground" : undefined}>
-                  <T>Mocha</T>
-                </span>
-                {" / "}
-                <span className={isMochaLook ? undefined : "text-foreground"}>
-                  <T>T3</T>
-                </span>
-              </button>
+              <MochaLookSwitch />
             </div>
           </WorkspacePageHeader>
           <MochaHomeControls />

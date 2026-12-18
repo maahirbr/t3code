@@ -68,7 +68,7 @@ The [Features page](https://mocha.kagaz.page/features.html) has the shortcut and
 **Make it yours**
 
 - **Keybinds.** See and change Mocha's shortcuts with `Cmd+Option+K` or `?`.
-- **Look.** The dark Mocha look, with a one-click `Mocha / T3` switch back to the stock look. Sections hides what you do not use on Home. An optional Fleet skin can be built from source.
+- **Look.** A one-click `Mocha / Chrome / T3` switch on Home. Mocha is the dark look. Chrome is polished metal, silver in light mode and titanium in dark mode. T3 is the stock look. Sections hides what you do not use on Home. An optional Fleet skin can be built from source.
 
 <p align="center">
   <img src="./.github/mocha/mocha-triage.webp" width="100%" alt="Mocha Home with Focus on: one approval card, a reminder that is due and two running threads" />

@@ -8,11 +8,12 @@ import { useEffect, useRef } from "react";
 import { cn } from "~/lib/utils";
 import { readMochaLook, useMochaLook } from "./mochaLook";
 import {
+  SEND_FALLBACK_HUE,
   isHeaderTraceVisible,
   resolveHeaderTraceEvent,
   subscribeMochaComposerSend,
 } from "./chatActivity.logic";
-import { resolveModelFamily, resolveModelHue } from "./threadStatusMark.logic";
+import { FAILED_HUE, resolveModelFamily, resolveModelHue } from "./threadStatusMark.logic";
 
 const prefersReducedMotion = () =>
   typeof window === "undefined" || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -33,7 +34,7 @@ export function ComposerSendPulse() {
       if (!bar || !ring || prefersReducedMotion()) return;
       runningBar?.cancel();
       runningRing?.cancel();
-      bar.style.background = `linear-gradient(90deg, transparent 0%, color-mix(in srgb, ${hue} 32%, transparent) 38%, ${hue} 86%, #ffffff 100%)`;
+      bar.style.background = `linear-gradient(90deg, transparent 0%, color-mix(in srgb, ${hue} 32%, transparent) 38%, ${hue} 86%, var(--mocha-sweep-tip, #ffffff) 100%)`;
       runningBar = bar.animate(
         [
           { transform: "translateX(-100%)", opacity: 1 },
@@ -89,7 +90,7 @@ export function ChatHeaderTrace({ thread }: { readonly thread: HeaderTraceThread
           thread.runtime?.providerInstanceId ?? thread.modelSelection.instanceId,
         ),
       )
-    : "#f2f2f2";
+    : SEND_FALLBACK_HUE;
   const prevRef = useRef<{ id: string | null; status: ThreadListStatus | null }>({
     id: threadId,
     status,
@@ -109,7 +110,7 @@ export function ChatHeaderTrace({ thread }: { readonly thread: HeaderTraceThread
       const sweep = sweepRef.current;
       if (!sweep) return;
       sweepAnimRef.current?.cancel();
-      sweep.style.background = `linear-gradient(90deg, transparent 0%, color-mix(in srgb, ${hue} 35%, transparent) 40%, ${hue} 90%, #ffffff 100%)`;
+      sweep.style.background = `linear-gradient(90deg, transparent 0%, color-mix(in srgb, ${hue} 35%, transparent) 40%, ${hue} 90%, var(--mocha-sweep-tip, #ffffff) 100%)`;
       sweepAnimRef.current = sweep.animate(
         [{ transform: "translateX(-100%)" }, { transform: "translateX(200%)" }],
         { duration: 550, easing: "cubic-bezier(.23,1,.32,1)" },
@@ -118,7 +119,7 @@ export function ChatHeaderTrace({ thread }: { readonly thread: HeaderTraceThread
       const settle = settleRef.current;
       if (!settle) return;
       settleAnimRef.current?.cancel();
-      settle.style.backgroundColor = status === "failed" ? "#f2423c" : hue;
+      settle.style.backgroundColor = status === "failed" ? FAILED_HUE : hue;
       settleAnimRef.current = settle.animate(
         [{ opacity: 0 }, { opacity: 0.6, offset: 0.22 }, { opacity: 0 }],
         { duration: 650, easing: "ease-out" },

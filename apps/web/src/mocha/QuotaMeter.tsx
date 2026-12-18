@@ -33,6 +33,7 @@ function QuotaLaneBar({
     <div className="relative w-full" style={{ height: BAR_HEIGHT }}>
       <div className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-border" />
       <span
+        data-mocha-bar=""
         className="absolute top-0 left-0 transition-[width] duration-200"
         style={
           exhausted

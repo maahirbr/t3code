@@ -23,6 +23,7 @@ import { MochaActivity } from "./MochaActivity";
 import { useMochaFocus } from "./mochaFocus";
 import { useMochaProject } from "./useMochaProject";
 import { MOCHA_MONO_LABEL } from "./MochaSectionLabel";
+import { HUE_INK } from "./threadStatusMark.logic";
 
 const IDLE_READ_ATOM = Atom.make(AsyncResult.initial<ProjectReadFileResult, never>(false));
 const REFRESH_MS = 60_000;
@@ -194,7 +195,7 @@ export function AmbientGlance() {
                         <span
                           ref={arrived ? arriveTag : undefined}
                           className={TAG}
-                          style={{ backgroundColor: modelHue(push.model), color: "#0a0a0a" }}
+                          style={{ backgroundColor: modelHue(push.model), color: HUE_INK }}
                         >
                           <T>Push</T>
                         </span>

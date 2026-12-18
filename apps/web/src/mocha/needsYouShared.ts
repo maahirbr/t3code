@@ -12,7 +12,10 @@ import { isTypingTarget } from "./mochaHome.logic";
 import { isMochaKeybindsOpen } from "./mochaKeybinds";
 
 // Mocha look: Opus green marks the one actionable press on the card.
-export const APPROVE_STYLE = { backgroundColor: "#14e900", color: "#0a0a0a" } as const;
+export const APPROVE_STYLE = {
+  background: "var(--mocha-approve, #14e900)",
+  color: "var(--mocha-approve-ink, #0a0a0a)",
+} as const;
 
 export const NEEDS_YOU_BUTTON =
   "cursor-pointer rounded-(--control-radius) px-(--mocha-space-row) py-(--mocha-space-mark) outline-none transition-colors duration-200 ease-out focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50";

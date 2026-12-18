@@ -8,12 +8,10 @@ import {
 
 import { forecastExhaustion, quotaWindowMs } from "./quotaForecast.logic";
 import { formatClock, isSameLocalDay, parseIsoMs } from "./localTime.logic";
+import { MODEL_HUES } from "./threadStatusMark.logic";
 
 export const MOCHA_MODEL_COLORS = {
-  neon: "#30c3f8",
-  fable: "#fb58e2",
-  opus: "#14e900",
-  sonnet: "#ffd200",
+  ...MODEL_HUES,
   agy3p: "var(--muted-foreground)",
   claude: "var(--muted-foreground)",
   claudeSpend: "var(--muted-foreground)",

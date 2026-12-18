@@ -6,6 +6,7 @@ import {
   resolveStatusMarkForm,
   resolveStatusMarkHue,
   FAILED_HUE,
+  MODEL_HUES,
   MODEL_NEUTRAL_HUE,
   type StatusMarkInput,
 } from "./threadStatusMark.logic";
@@ -14,11 +15,11 @@ const quiet: StatusMarkInput = { status: "ready", isUnread: false, isWoke: false
 
 describe("resolveModelFamily", () => {
   it.each([
-    [["claude-fable-5-2", "claudeAgent"], "fable", "#fb58e2"],
-    [["gemini-4-neon", "antigravity"], "neon", "#30c3f8"],
-    [["some-model", "antigravity"], "neon", "#30c3f8"],
-    [["claude-sonnet-5-5"], "sonnet", "#ffd200"],
-    [["claude-opus-5-5", null], "opus", "#14e900"],
+    [["claude-fable-5-2", "claudeAgent"], "fable", MODEL_HUES.fable],
+    [["gemini-4-neon", "antigravity"], "neon", MODEL_HUES.neon],
+    [["some-model", "antigravity"], "neon", MODEL_HUES.neon],
+    [["claude-sonnet-5-5"], "sonnet", MODEL_HUES.sonnet],
+    [["claude-opus-5-5", null], "opus", MODEL_HUES.opus],
     [["gpt-6", "codex", undefined], "unknown", MODEL_NEUTRAL_HUE],
   ] as const)("%j reads as %s", (ids, family, hue) => {
     const resolved = resolveModelFamily(...ids);

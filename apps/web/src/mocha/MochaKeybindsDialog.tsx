@@ -43,13 +43,13 @@ import {
 import { mochaBroadcastText, toggleMochaBroadcast } from "./mochaBroadcast";
 import { findT3KeybindClash } from "./mochaKeybindClash.logic";
 import { noteMochaFocusThread, toggleMochaFocus } from "./mochaFocus";
-import { toggleMochaLook } from "./mochaLook";
+import { cycleMochaSkin } from "./mochaLook";
 import { MochaSectionLabel } from "./MochaSectionLabel";
 
 const ACTION_LABELS = {
   openHome: msg("Open Mocha Home"),
   quickCapture: msg("Quick capture to Obsidian Inbox"),
-  toggleLook: msg("Switch Mocha / T3 look"),
+  toggleLook: msg("Switch Mocha / Chrome / T3 look"),
   toggleBroadcast: msg("Toggle Broadcast mode"),
   toggleFocus: msg("Toggle Focus mode"),
   openKeybinds: msg("Open Mocha keybinds"),
@@ -308,7 +308,7 @@ export function MochaKeybindsHost() {
       void navigate({ to: "/mocha", search: { capture: true } });
     } else if (matchesKeySpec(event, bindings.toggleLook)) {
       event.preventDefault();
-      toggleMochaLook();
+      cycleMochaSkin();
     } else if (matchesKeySpec(event, bindings.toggleBroadcast)) {
       event.preventDefault();
       toggleMochaBroadcast();

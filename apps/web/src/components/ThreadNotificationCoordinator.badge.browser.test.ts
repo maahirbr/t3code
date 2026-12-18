@@ -115,7 +115,7 @@ vi.mock(import("../threadPopoutStore"), async (original) => ({
 
 import { useUiStateStore } from "../uiStateStore";
 import { clearAllThreadMutes, readThreadMute, setThreadMute } from "../mocha/threadMute";
-import { setMochaLook } from "../mocha/mochaLook";
+import { setMochaSkin } from "../mocha/mochaLook";
 import { dropMochaInterrupts, readMochaInterrupts } from "../mocha/mochaNotify";
 import { startThreadNotifications } from "./ThreadNotificationCoordinator";
 
@@ -571,7 +571,7 @@ function muteSetup(look: "mocha" | "t3" = "t3") {
   const app = setup();
   state.mode = "notifications-and-sound";
   clearAllThreadMutes();
-  setMochaLook(look);
+  setMochaSkin(look);
   return {
     ...app,
     set: (value: unknown) => state.shells.set("one", value),
@@ -579,7 +579,7 @@ function muteSetup(look: "mocha" | "t3" = "t3") {
       state.poppedOut = false;
       state.popoutFocused = false;
       clearAllThreadMutes();
-      setMochaLook("mocha");
+      setMochaSkin("mocha");
       dropMochaInterrupts(new Set(readMochaInterrupts().queue.map((item) => item.key)));
       await app[Symbol.asyncDispose]();
     },

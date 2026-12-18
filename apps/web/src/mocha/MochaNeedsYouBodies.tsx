@@ -66,6 +66,7 @@ function PrimaryButton(props: {
         "hover:opacity-90",
         !isMochaLook && "bg-primary text-primary-foreground",
       )}
+      data-mocha-approve=""
       style={isMochaLook ? APPROVE_STYLE : undefined}
     >
       {props.label}

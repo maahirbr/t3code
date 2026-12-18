@@ -3,6 +3,7 @@ import * as Schema from "effect/Schema";
 import { useSyncExternalStore } from "react";
 import { formatClock, parseIsoMs } from "./localTime.logic";
 import { createStoredValue } from "./storedValue";
+import { MODEL_HUES, resolveModelFamily } from "./threadStatusMark.logic";
 
 // Fork-only: scheduled feed writers drop these into the Mocha hub (scripts/mocha-github-feed.mjs).
 export const GITHUB_FEED_PATH = "state/github-feed.json";
@@ -165,18 +166,11 @@ const newestFirst = <A>(items: readonly A[], at: (item: A) => number | null) =>
   items.toSorted((a, b) => (at(b) ?? 0) - (at(a) ?? 0));
 
 // Mocha look model hues: a push takes the colour of the model that made it.
-const MODEL_HUES: Record<string, string> = {
-  opus: "#14e900",
-  fable: "#fb58e2",
-  neon: "#30c3f8",
-  sonnet: "#ffd200",
-};
 export const NEUTRAL_HUE = "var(--muted-foreground)";
 
 export function modelHue(model: string | undefined): string {
-  if (!model) return NEUTRAL_HUE;
-  const key = Object.keys(MODEL_HUES).find((name) => model.toLowerCase().includes(name));
-  return key ? MODEL_HUES[key]! : NEUTRAL_HUE;
+  const family = resolveModelFamily(model);
+  return family === "unknown" ? NEUTRAL_HUE : MODEL_HUES[family];
 }
 
 /** Minutes until the next meeting, or "now" while one runs. Null outside the 10 minute window. */

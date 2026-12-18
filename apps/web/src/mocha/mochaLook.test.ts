@@ -60,21 +60,27 @@ describe("mochaLook", () => {
     expect(dataset.mochaLook).toBe("t3");
   });
 
-  it("toggles, persists, syncs the attribute and notifies once per change", async () => {
+  it("steps through the looks, persists, syncs the attributes and notifies once per change", async () => {
     const look = await import("./mochaLook");
     look.initMochaLook();
     const listener = vi.fn();
     const unsubscribe = look.subscribeMochaLook(listener);
 
-    expect(look.toggleMochaLook()).toBe("t3");
-    expect(store.get(KEY)).toBe("t3");
-    expect(dataset.mochaLook).toBe("t3");
-    look.setMochaLook("t3");
-    expect(listener).toHaveBeenCalledTimes(1);
+    look.cycleMochaSkin();
+    expect(store.get(KEY)).toBe("chrome");
+    // Chrome is the Mocha layout in another material, so components keep their Mocha branch.
+    expect(dataset).toEqual({ mochaLook: "mocha", mochaSkin: "chrome" });
+    expect(look.readMochaLook()).toBe("mocha");
 
-    expect(look.toggleMochaLook()).toBe("mocha");
-    expect(dataset.mochaLook).toBe("mocha");
+    look.cycleMochaSkin();
+    expect(store.get(KEY)).toBe("t3");
+    expect(dataset).toEqual({ mochaLook: "t3", mochaSkin: "t3" });
+    look.setMochaSkin("t3");
     expect(listener).toHaveBeenCalledTimes(2);
+
+    look.cycleMochaSkin();
+    expect(dataset).toEqual({ mochaLook: "mocha", mochaSkin: "mocha" });
+    expect(listener).toHaveBeenCalledTimes(3);
     unsubscribe();
   });
 

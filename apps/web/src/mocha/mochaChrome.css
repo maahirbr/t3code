@@ -1,0 +1,479 @@
+/* mocha-layer: mocha-look
+   The chrome skin: the Mocha look in polished metal. Silver and porcelain in a light appearance,
+   smoked titanium in a dark one. The two palettes hold every value; the rules below them are
+   shared, so both appearances always have the same parts. It loads after mochaLook.css and
+   repeats its specificity. Hue still means model and form still means state. */
+
+/* Light: silver. Every text and hue value holds 4.5:1 on the grounds it sits on. */
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"] {
+  --chrome-canvas: #f6f8fb;
+  --chrome-ink: #132033;
+  --chrome-quiet: #4c5d74;
+  --chrome-case: #e6ebf3;
+  --chrome-case-ink: #141c28;
+  --chrome-case-quiet: #47566b;
+  --chrome-plate: #ffffff;
+  --chrome-plate-sunk: rgb(255 255 255 / 55%);
+  --chrome-plate-edge: #234a82;
+  --chrome-pressed: #dfe7f3;
+  --chrome-hover: #ecf1f8;
+  --chrome-well: #ffffff;
+  --chrome-well-edge: #a3b1c4;
+  --chrome-well-shade: rgb(40 62 94 / 22%);
+  --chrome-light: #ffffff;
+  --chrome-edge: #97a6bb;
+  --chrome-line: rgb(19 32 51 / 15%);
+  --chrome-groove: #d5dde8;
+  --chrome-gloss: linear-gradient(180deg, #4b77b4, #3a68a8 49%, #2a5797 50%, #3f6eb0);
+  --chrome-gloss-edge: #234a82;
+  --chrome-key: linear-gradient(180deg, #ffffff, #eef2f7 49%, #dbe3ee 50%, #eef3f9);
+  --chrome-key-ink: #141c28;
+  --chrome-key-hover: brightness(0.96);
+  --chrome-act: linear-gradient(180deg, #4b77b4, #3a68a8 49%, #2a5797 50%, #3f6eb0);
+  --chrome-act-edge: #234a82;
+  --chrome-brush:
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 45%) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, #f8fafc, #dde4ee);
+  --chrome-red: #b3261e;
+  --chrome-amber: #7a5600;
+
+  --mocha-hue-fable: #b8189e;
+  --mocha-hue-neon: #0077a6;
+  --mocha-hue-sonnet: #8a6500;
+  --mocha-hue-opus: #1a7a08;
+  --mocha-hue-failed: #b3261e;
+  --mocha-hue-neutral: #5b6a7f;
+  --mocha-mark-muted: #8593a8;
+  --mocha-hue-ink: #ffffff;
+  --mocha-grid: rgb(52 98 166 / 7.5%);
+  --mocha-sweep-tip: transparent;
+  --mocha-settle: #1a7a08;
+  --terminal-cursor: #132033;
+  --terminal-selection-background: rgb(58 104 168 / 24%);
+  --mocha-terminal-palette: #132033 #b3261e #1d6b2a #7a5600 #1f55a8 #8a2f85 #0b6478 #55657b #5b6a7f
+    #c22f26 #22762f #856000 #2a66c2 #9c3a96 #0d7088 #3b4a5f;
+}
+
+/* Dark: titanium. */
+html.dark[data-mocha-look="mocha"][data-mocha-skin="chrome"] {
+  --chrome-canvas: #080a0f;
+  --chrome-ink: #e2ebf6;
+  --chrome-quiet: #8b9db5;
+  --chrome-case: #1a212c;
+  --chrome-case-ink: #dbe5f2;
+  --chrome-case-quiet: #94a5bc;
+  --chrome-plate: #161d27;
+  --chrome-plate-sunk: #0e131b;
+  --chrome-plate-edge: #6d819e;
+  --chrome-pressed: #1d2735;
+  --chrome-hover: #18202b;
+  --chrome-well: #0a0d13;
+  --chrome-well-edge: #05070a;
+  --chrome-well-shade: #000000;
+  --chrome-light: rgb(255 255 255 / 11%);
+  --chrome-edge: #05070a;
+  --chrome-line: rgb(180 205 235 / 13%);
+  --chrome-groove: #1b2430;
+  --chrome-gloss: linear-gradient(180deg, #56677f, #3a4a61 49%, #243144 50%, #374961);
+  --chrome-gloss-edge: #0c1119;
+  --chrome-key: linear-gradient(180deg, #465367, #323d4e 49%, #242e3c 50%, #313c4d);
+  --chrome-key-ink: #e6eef8;
+  --chrome-key-hover: brightness(1.14);
+  --chrome-act: linear-gradient(180deg, #4471b5, #346bb8 49%, #2259a8 50%, #3a70bd);
+  --chrome-act-edge: #10264a;
+  --chrome-brush:
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 3.5%) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, #2a3341, #1a212c);
+  --chrome-red: #f2605a;
+  --chrome-amber: #e0bd4f;
+
+  --mocha-hue-fable: #fb58e2;
+  --mocha-hue-neon: #30c3f8;
+  --mocha-hue-sonnet: #ffd200;
+  --mocha-hue-opus: #14e900;
+  --mocha-hue-failed: #f2605a;
+  --mocha-hue-neutral: #8b9db5;
+  --mocha-mark-muted: #5c6b80;
+  --mocha-hue-ink: #0a0a0a;
+  --mocha-grid: rgb(116 174 242 / 5%);
+  --mocha-sweep-tip: #ffffff;
+  --mocha-composer-line: rgb(180 205 235 / 20%);
+  --mocha-settle: #14e900;
+  --terminal-cursor: #dce6f2;
+  --terminal-selection-background: rgb(116 174 242 / 26%);
+  --mocha-terminal-palette: #2a3341 #f2605a #6fcf7c #e0bd4f #6ea8fe #d98ad4 #5cc8e0 #c9d5e4 #8b9db5
+    #ff7d77 #93e39d #ffd76b #94c0ff #eeaae9 #8bdcf0 #e2ebf6;
+}
+
+/* Both appearances: T3's roles on the palette. */
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"] {
+  --radius: 4px;
+  --control-radius: 3px;
+  --mocha-bar-height: 9px;
+  --mocha-line-strong: var(--chrome-edge);
+  --mocha-line-heavy: var(--chrome-line);
+  --mocha-composer-line: var(--chrome-well-edge);
+  --mocha-composer-line-focus: var(--chrome-plate-edge);
+  --mocha-menu: var(--chrome-plate);
+  --mocha-menu-hover: var(--chrome-pressed);
+  --mocha-approve: var(--chrome-act);
+  --mocha-approve-ink: #ffffff;
+  --mocha-launch: var(--chrome-plate);
+  --mocha-chip-ground: var(--chrome-plate);
+  --mocha-send-fallback: var(--chrome-ink);
+  --mocha-settle-rest: var(--chrome-ink);
+  --background: var(--chrome-canvas);
+  --app-chrome-background: var(--chrome-case);
+  --toolbar-background: var(--chrome-case);
+  --toolbar-foreground: var(--chrome-case-ink);
+  --toolbar-border: var(--chrome-edge);
+  --toolbar-control: var(--chrome-plate);
+  --toolbar-control-foreground: var(--chrome-ink);
+  --toolbar-control-hover: var(--chrome-pressed);
+  --surface-raised: var(--chrome-plate);
+  --foreground: var(--chrome-ink);
+  --card: var(--chrome-plate);
+  --card-foreground: var(--chrome-ink);
+  --popover: var(--chrome-plate);
+  --popover-foreground: var(--chrome-ink);
+  --primary: var(--chrome-ink);
+  --primary-foreground: var(--chrome-canvas);
+  --secondary: var(--chrome-hover);
+  --secondary-foreground: var(--chrome-ink);
+  --muted: var(--chrome-hover);
+  --muted-foreground: var(--chrome-quiet);
+  --placeholder: var(--chrome-quiet);
+  --secondary-label: var(--chrome-quiet);
+  --icon-muted: var(--chrome-quiet);
+  --accent: var(--chrome-pressed);
+  --accent-foreground: var(--chrome-ink);
+  --message-surface: var(--chrome-plate);
+  --message-foreground: var(--chrome-ink);
+  --message-action: var(--chrome-ink);
+  --message-action-foreground: var(--chrome-canvas);
+  --message-action-hover: color-mix(in srgb, var(--chrome-ink) 88%, transparent);
+  --error: var(--chrome-red);
+  --error-foreground: var(--chrome-red);
+  --tool-error-icon: var(--chrome-red);
+  --error-surface: color-mix(in srgb, var(--chrome-red) 12%, transparent);
+  --destructive: var(--chrome-red);
+  --destructive-foreground: var(--chrome-red);
+  --warning: var(--chrome-amber);
+  --warning-foreground: var(--chrome-amber);
+  --border: var(--chrome-line);
+  --input: var(--chrome-well-edge);
+  --ring: var(--chrome-plate-edge);
+  --sidebar: var(--chrome-case);
+  --sidebar-foreground: var(--chrome-case-ink);
+  --sidebar-muted-foreground: var(--chrome-case-quiet);
+  --sidebar-control-surface: var(--chrome-well);
+  --sidebar-row-hover: var(--chrome-hover);
+  --sidebar-row-active: var(--chrome-pressed);
+  --sidebar-row-selected: var(--chrome-pressed);
+  --sidebar-border: var(--chrome-edge);
+  --sidebar-stage-fade: var(--chrome-case);
+  --code-background: var(--chrome-well);
+  --code-foreground: var(--chrome-ink);
+  --terminal-background: var(--chrome-well);
+  --terminal-foreground: var(--chrome-ink);
+  background-color: var(--chrome-case);
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"] [data-app-sidebar] {
+  --background: var(--chrome-canvas);
+  --foreground: var(--chrome-case-ink);
+  --card: var(--chrome-plate);
+  --card-foreground: var(--chrome-case-ink);
+  --accent: var(--chrome-pressed);
+  --accent-foreground: var(--chrome-case-ink);
+  --muted: var(--chrome-hover);
+  --muted-foreground: var(--chrome-case-quiet);
+  --secondary-label: var(--chrome-case-quiet);
+  --border: var(--chrome-line);
+  --input: var(--chrome-well-edge);
+  --sidebar: var(--chrome-case);
+  --sidebar-foreground: var(--chrome-case-ink);
+  --sidebar-muted-foreground: var(--chrome-case-quiet);
+  --sidebar-control-surface: var(--chrome-well);
+  --sidebar-row-hover: var(--chrome-hover);
+  --sidebar-row-active: var(--chrome-pressed);
+  --sidebar-row-selected: var(--chrome-pressed);
+  --sidebar-border: var(--chrome-edge);
+  --sidebar-stage-fade: var(--chrome-case);
+  border-color: var(--chrome-edge);
+}
+
+/* The case: a gloss band over the sidebar, brushed bars over the panes. */
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"] [data-sidebar-brand-bar] {
+  --foreground: #ffffff;
+  --muted-foreground: #ffffff;
+  --accent: rgb(255 255 255 / 18%);
+  --accent-foreground: #ffffff;
+  --contrast-foreground: #ffffff;
+  --contrast-accent-foreground: #ffffff;
+  /* The band is dark in both appearances, so the brand mark keeps the bright hues. */
+  --mocha-hue-fable: initial;
+  --mocha-hue-neon: initial;
+  --mocha-hue-sonnet: initial;
+  --mocha-hue-opus: initial;
+  border-bottom: 1px solid var(--chrome-gloss-edge);
+  background: var(--chrome-gloss);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 45%);
+  color: #ffffff;
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
+  :is(
+    [data-workspace-page-header],
+    [data-chat-header],
+    [data-right-panel-tabbar],
+    [data-surface-subheader]
+  ) {
+  border-bottom: 1px solid var(--chrome-edge);
+  background: var(--chrome-brush);
+  box-shadow: inset 0 1px 0 var(--chrome-light);
+}
+
+/* The thread list is a well cut into the case. */
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
+  [data-app-sidebar]
+  :has(> [data-slot="scroll-area-viewport"] > [data-slot="sidebar-content"]) {
+  --sidebar: var(--chrome-well);
+  --sidebar-stage-fade: var(--chrome-well);
+  width: auto;
+  margin-inline: var(--mocha-space-row);
+  border: 1px solid var(--chrome-well-edge);
+  background-color: var(--chrome-well);
+  box-shadow: inset 1px 1px 3px var(--chrome-well-shade);
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
+  [data-app-sidebar]
+  [data-slot="sidebar-content"]
+  > [data-slot="sidebar-group"] {
+  padding-inline: 0;
+}
+
+/* Keys: neutral metal, and one blue key for the press that acts. */
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
+  :is([data-mocha-key], [data-mocha-home-link], [data-mocha-approve]) {
+  border: 1px solid var(--chrome-edge);
+  border-radius: 3px;
+  background: var(--chrome-key);
+  color: var(--chrome-key-ink);
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"] [data-mocha-approve] {
+  border-color: var(--chrome-act-edge);
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
+  :is([data-mocha-key], [data-mocha-home-link], [data-mocha-approve]):not(:focus-visible) {
+  box-shadow: inset 0 1px 0 var(--chrome-light);
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
+  :is([data-mocha-key], [data-mocha-home-link], [data-mocha-approve]):active:not(:disabled) {
+  box-shadow: inset 1px 1px 3px rgb(0 0 0 / 45%);
+  transform: translateY(1px);
+}
+
+/* T3's own buttons: the filled one is the blue key, the outlined one is neutral metal. */
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"] button.bg-primary:not([data-mocha-key]) {
+  border-color: var(--chrome-act-edge);
+  background: var(--chrome-act);
+  color: #ffffff;
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
+  [data-slot="button"].border-input.bg-popover {
+  border-color: var(--chrome-edge);
+  background: var(--chrome-key);
+}
+
+/* The fills above replace T3's hover and active fills, so the keys state their own. */
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
+  :is(
+    [data-mocha-key],
+    [data-mocha-home-link],
+    [data-slot="button"].border-input.bg-popover
+  ):hover:not(:disabled) {
+  filter: var(--chrome-key-hover);
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
+  button.bg-primary:not([data-mocha-key]):hover:not(:disabled) {
+  filter: brightness(0.92);
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
+  [data-mocha-home-link][data-status="active"]:not(:focus-visible) {
+  background: var(--chrome-pressed);
+  box-shadow: inset 1px 1px 3px var(--chrome-well-shade);
+}
+
+/* Home: the grid replaces the drawn floor plan. The selected card is a raised plate, the rest sit
+   back in the canvas. */
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"] [data-mocha-floor-plan] {
+  display: none;
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"] [data-workspace-area="mocha-home"] > div {
+  background-image:
+    linear-gradient(var(--mocha-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--mocha-grid) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
+  [data-workspace-area="mocha-home"]
+  .bg-card:not(.border, :focus-visible, :focus-within) {
+  box-shadow: inset 0 0 0 1px var(--chrome-line);
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"] [data-mocha-card] {
+  border-color: color-mix(in srgb, var(--chrome-well-edge) 60%, transparent);
+  border-radius: 3px;
+  background: var(--chrome-plate-sunk);
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"] [data-mocha-card][aria-current="true"] {
+  border-color: var(--chrome-plate-edge);
+  background: var(--chrome-plate);
+  box-shadow:
+    inset 1px 1px 0 var(--chrome-light),
+    0 1px 0 var(--chrome-edge);
+}
+
+/* The card foot is two sunken panes here, so the drawn tab line goes. */
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
+  [data-mocha-card-foot]
+  > :is(svg, [data-mocha-card-tab]) {
+  display: none;
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"] [data-mocha-card-foot] > span {
+  top: 9px;
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"] [data-mocha-card-foot]::before,
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"] [data-mocha-card-foot]::after {
+  content: "";
+  position: absolute;
+  top: 5px;
+  bottom: 3px;
+  left: 3px;
+  width: 198px;
+  box-shadow:
+    inset 1px 1px 0 color-mix(in srgb, var(--chrome-well-edge) 80%, transparent),
+    inset -1px -1px 0 var(--chrome-light);
+  pointer-events: none;
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"] [data-mocha-card-foot]::after {
+  right: 3px;
+  left: 204px;
+  width: auto;
+}
+
+/* Meters: 5px cells on a 7px pitch, cut by a still mask. A lane that is out keeps its two rails. */
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
+  :is([data-mocha-bar], [data-mocha-running-bar]) {
+  border-radius: 0 !important;
+  mask: repeating-linear-gradient(90deg, #000 0 5px, transparent 5px 7px);
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"] [data-mocha-running-bar] {
+  background: var(--mocha-home-hue);
+}
+
+/* The quota box is an etched groove in the case. */
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"] [data-mocha-quota] {
+  margin: var(--mocha-space-mark) var(--mocha-space-row);
+  border: 1px solid var(--chrome-edge);
+  border-radius: 3px;
+  box-shadow:
+    inset 1px 1px 0 var(--chrome-light),
+    1px 1px 0 var(--chrome-light);
+}
+
+/* State words are plain ink beside the mark, which already carries the hue. Failed stays red. */
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
+  [data-sidebar-row]
+  :is(
+    .text-warning-foreground,
+    .text-success-foreground,
+    .text-info-foreground,
+    .text-guest-foreground,
+    .text-indigo-600
+  ) {
+  color: var(--chrome-case-ink);
+}
+
+/* T3 fades secondary text with alpha, which drops it under 4.5:1 on this palette. Solid ink here. */
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
+  :is(
+    [class~="text-muted-foreground/60"],
+    [class~="text-muted-foreground/65"],
+    [class~="text-muted-foreground/70"],
+    [class~="text-muted-foreground/75"],
+    [class~="text-muted-foreground/80"],
+    [class~="text-sidebar-muted-foreground/75"],
+    [class~="text-sidebar-muted-foreground/80"]
+  ):not(:hover, [data-popup-open], .group\/subagent:hover *) {
+  color: var(--muted-foreground);
+}
+
+/* The conversation paints its own ground over the canvas grid. */
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
+  [data-chat-canvas]
+  [data-workspace-area="conversation"] {
+  background-color: transparent;
+}
+
+/* Chat: your message is a raised plate, code sits in a well, the composer is a well too. */
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"] [data-user-message-bubble].bg-message {
+  border: 1px solid var(--chrome-well-edge);
+  border-radius: 4px;
+  box-shadow: inset 0 1px 0 var(--chrome-light);
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
+  :is(.chat-markdown, .composer-tiptap)
+  .chat-markdown-codeblock {
+  border-color: var(--chrome-well-edge);
+  border-radius: 3px;
+  background-color: var(--chrome-well);
+  box-shadow: inset 1px 1px 3px var(--chrome-well-shade);
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
+  :is(.chat-markdown, .composer-tiptap)
+  .chat-markdown-codeblock-header {
+  border-bottom: 1px solid var(--chrome-well-edge);
+  background: var(--chrome-brush);
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"] [data-slot="composer-shell"] {
+  --chat-composer-glass-surface: var(--chrome-well);
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
+  [data-chat-composer-form="true"]
+  button[type="submit"] {
+  border: 1px solid var(--chrome-edge);
+  background: var(--chrome-key);
+  color: var(--chrome-key-ink);
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
+  [data-chat-composer-form="true"]
+  button[type="submit"]:not(:disabled) {
+  border: 1px solid var(--chrome-act-edge);
+  background: var(--chrome-act);
+  color: #ffffff;
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"] [data-thread-terminal-drawer] {
+  border-color: var(--chrome-edge);
+}

@@ -235,6 +235,7 @@ function InterruptCard(props: { readonly item: MochaInterrupt; readonly thread: 
               MOCHA_ACTION,
               "hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50",
             )}
+            data-mocha-approve=""
             style={APPROVE_STYLE}
           >
             {gt({ context: "verb, response to an approval request" })`Approve`}

@@ -4,6 +4,7 @@ import ReactDOM from "react-dom/client";
 import "@fontsource-variable/inter";
 import "./index.css";
 import "./mocha/mochaLook.css"; // mocha-layer: mocha-look
+import "./mocha/mochaChrome.css"; // mocha-layer: mocha-look
 
 import { trackKeyboardLayout } from "./keyboardLayout";
 import { hasCloudPublicConfig, resolveCloudPublicConfig } from "./cloud/publicConfig";
