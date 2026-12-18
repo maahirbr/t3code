@@ -27,6 +27,7 @@ export const MOCHA_KEYBIND_DEFAULTS = {
   settle: "s",
   mute: "m",
   undo: "u",
+  remind: "t",
   help: "?",
 } as const;
 
@@ -56,6 +57,7 @@ export const MOCHA_HOME_KEYBINDS = [
   "settle",
   "mute",
   "undo",
+  "remind",
   "help",
 ] as const satisfies ReadonlyArray<MochaKeybindId>;
 

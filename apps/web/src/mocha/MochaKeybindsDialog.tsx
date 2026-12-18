@@ -66,6 +66,7 @@ const ACTION_LABELS = {
   settle: msg("Settle selected card"),
   mute: msg("Mute or unmute selected card"),
   undo: msg("Undo the last decision"),
+  remind: msg("Set a reminder"),
   help: msg("Show Mocha keybinds"),
 } as const satisfies Record<MochaKeybindId, string>;
 

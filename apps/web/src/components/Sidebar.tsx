@@ -14,7 +14,7 @@ import { discardComposerDraft } from "../lib/discardComposerDraft";
 import { requestCustomSnooze } from "./customSnoozeDialogStore";
 import { QuotaMeter } from "../mocha/QuotaMeter"; // mocha-layer: quota
 import { MochaHomeSidebarLink } from "../mocha/MochaHomeSidebarLink"; // mocha-layer: home
-import * as mocha from "../mocha/threadMuteMenu"; // mocha-layer: mute
+import * as mocha from "../mocha/threadRemind"; // mocha-layer: thread menu
 import { AmbientGlance } from "../mocha/AmbientGlance"; // mocha-layer: glance
 import { useAtomValue } from "@effect/atom-react";
 import * as Option from "effect/Option";
@@ -3160,8 +3160,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         // The menu item the user reads decides the action, also when the pop-out closes meanwhile.
         const wasPoppedOut = isThreadPoppedOut(threadRef);
         const clicked = await settlePromise(() =>
-          mocha.showWithThreadMuteMenu(api.contextMenu.show, threadRef)(
-            // mocha-layer: mute
+          mocha.showWithMochaThreadMenu(api.contextMenu.show, threadRef)(
+            // mocha-layer: thread menu
             buildSidebarThreadMenuItems({
               canOperate: readEnvironmentScope(
                 threadRef.environmentId,
@@ -3208,8 +3208,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           ),
         );
         if (clicked._tag === "Failure" || clicked.value === null) return;
-        if (mocha.isThreadMuteMenuId(clicked.value))
-          return mocha.applyThreadMuteMenuAction(threadRef, clicked.value); // mocha-layer: mute
+        if (mocha.isMochaThreadMenuId(clicked.value))
+          return mocha.applyMochaThreadMenuAction(threadRef, clicked.value); // mocha-layer: thread menu
         if (
           threadActionRequiresOperate(clicked.value) &&
           !checkThreadOperations([thread], isThreadTriageAction(clicked.value))

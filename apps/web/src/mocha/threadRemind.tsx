@@ -1,0 +1,155 @@
+import type {
+  ContextMenuItem,
+  ContextMenuSource,
+  LocalApi,
+  ScopedThreadRef,
+} from "@t3tools/contracts";
+import { AlarmClockIcon } from "lucide-react";
+import { msg, useMessages } from "gt-react";
+
+import {
+  ADDON_ICON_CLASS,
+  ITEM_ICON_CLASS,
+  type CommandPaletteActionItem,
+  type CommandPaletteSubmenuItem,
+} from "../components/CommandPalette.logic";
+import { toastManager } from "../components/ui/toast";
+import { useNowMinute } from "../hooks/useNowMinute";
+import { m } from "../i18n/messages";
+import { getFormattingLocale } from "../i18n/runtime";
+import { readThreadShell } from "../state/entities";
+import { formatWhen } from "./localTime.logic";
+import { addReminder, openReminders, reminderPresets } from "./mochaReminders";
+import {
+  applyThreadMuteMenuAction,
+  isThreadMuteMenuId,
+  withThreadMuteMenu,
+  type ThreadMuteMenuId,
+} from "./threadMuteMenu";
+
+/** Opens the form with the thread's title as the text. Changes nothing on the thread. */
+export function remindAboutThread(thread: ScopedThreadRef): void {
+  openReminders({ thread, text: readThreadShell(thread)?.title ?? "" });
+}
+
+async function remindAt(thread: ScopedThreadRef, dueAt: string): Promise<void> {
+  const place = await addReminder({ thread, dueAt, text: readThreadShell(thread)?.title ?? "" });
+  if (place === null) {
+    toastManager.add({ type: "error", title: m(msg("Reminder not saved")) });
+    return;
+  }
+  toastManager.add({
+    type: "success",
+    title: m(
+      msg`Reminder set for ${{ time: formatWhen(Date.parse(dueAt), Date.now(), getFormattingLocale()) }}`,
+    ),
+    ...(place === "browser" ? { description: m(msg("Saved in this browser only")) } : {}),
+  });
+}
+
+type RemindMenuId = "remind" | "remind:custom" | `remind:${string}`;
+export type MochaThreadMenuId = ThreadMuteMenuId | RemindMenuId;
+
+function remindMenu(): ContextMenuItem<RemindMenuId> {
+  return {
+    id: "remind",
+    label: m(msg("Remind me")),
+    icon: "clock",
+    children: [
+      // The id carries the time the user read, so a slow click never moves it.
+      ...reminderPresets(new Date()).map((preset) => ({
+        id: `remind:${preset.snoozedUntil}` as const,
+        label: preset.whenLabel === "" ? preset.label : `${preset.label} · ${preset.whenLabel}`,
+      })),
+      {
+        id: "remind:custom" as const,
+        label: m(msg("Pick a date and time…")),
+        separatorBefore: true,
+      },
+    ],
+  };
+}
+
+/** Wraps a thread menu's `show` so it gains Mocha's Mute and Remind me submenus. */
+export function showWithMochaThreadMenu(
+  show: LocalApi["contextMenu"]["show"],
+  ref: ScopedThreadRef,
+): <T extends string>(
+  items: ReadonlyArray<ContextMenuItem<T>>,
+  position?: { x: number; y: number },
+  source?: ContextMenuSource,
+) => Promise<T | MochaThreadMenuId | null> {
+  return <T extends string>(
+    items: ReadonlyArray<ContextMenuItem<T>>,
+    position?: { x: number; y: number },
+    source?: ContextMenuSource,
+  ) => {
+    const withMute: Array<ContextMenuItem<T | MochaThreadMenuId>> = withThreadMuteMenu(items, ref);
+    const at = withMute.findIndex((item) => item.id === "mute");
+    return show([...withMute.slice(0, at), remindMenu(), ...withMute.slice(at)], position, source);
+  };
+}
+
+export function isMochaThreadMenuId(id: string): id is MochaThreadMenuId {
+  return isThreadMuteMenuId(id) || id === "remind" || id.startsWith("remind:");
+}
+
+export function applyMochaThreadMenuAction(ref: ScopedThreadRef, id: MochaThreadMenuId): void {
+  if (isThreadMuteMenuId(id)) applyThreadMuteMenuAction(ref, id);
+  else if (id === "remind:custom") remindAboutThread(ref);
+  else if (id !== "remind") void remindAt(ref, id.slice("remind:".length));
+}
+
+/** "Remind me about this thread…" for the open thread, and the list of every reminder. */
+export function useReminderPaletteItems(
+  activeThreadRef: ScopedThreadRef | null,
+): Array<CommandPaletteActionItem | CommandPaletteSubmenuItem> {
+  const resolve = useMessages();
+  const presets = reminderPresets(new Date(`${useNowMinute()}:00Z`), resolve);
+  const icon = <AlarmClockIcon className={ITEM_ICON_CLASS} />;
+  const items: Array<CommandPaletteActionItem | CommandPaletteSubmenuItem> = [];
+  if (activeThreadRef !== null) {
+    items.push({
+      kind: "submenu",
+      value: "action:mocha-remind",
+      searchTerms: ["remind", "reminder", "later", "thread", "tomorrow", "tonight"],
+      title: resolve(msg("Remind me about this thread…")),
+      icon,
+      addonIcon: <AlarmClockIcon className={ADDON_ICON_CLASS} />,
+      groups: [
+        {
+          value: "mocha-remind-times",
+          label: resolve(msg("Remind me")),
+          items: [
+            ...presets.map((preset): CommandPaletteActionItem => ({
+              kind: "action",
+              value: `action:mocha-remind:${preset.id}`,
+              searchTerms: ["remind", preset.label],
+              title: preset.label,
+              description: preset.whenLabel,
+              icon,
+              run: async () => remindAt(activeThreadRef, preset.snoozedUntil),
+            })),
+            {
+              kind: "action",
+              value: "action:mocha-remind:custom",
+              searchTerms: ["remind", "date", "time", "custom"],
+              title: resolve(msg("Pick a date and time…")),
+              icon,
+              run: async () => remindAboutThread(activeThreadRef),
+            },
+          ],
+        },
+      ],
+    });
+  }
+  items.push({
+    kind: "action",
+    value: "action:mocha-reminders",
+    searchTerms: ["remind", "reminder", "reminders", "list", "upcoming", "note", "mocha"],
+    title: resolve(msg("New reminder and upcoming reminders")),
+    icon,
+    run: async () => openReminders(),
+  });
+  return items;
+}

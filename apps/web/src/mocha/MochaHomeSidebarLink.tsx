@@ -7,6 +7,7 @@ import { cn } from "../lib/utils";
 import { MochaBroadcastPill } from "./MochaBroadcastUi";
 import { countNeedsYou } from "./mochaHome.logic";
 import { MochaKeybindsHost } from "./MochaKeybindsDialog";
+import { MochaReminderDot } from "./MochaRemindersHost";
 import { useMochaHomeThreads } from "./useMochaHomeThreads";
 
 function applyFleetChip(label: string | null) {
@@ -43,6 +44,7 @@ export function MochaHomeSidebarLink() {
           <span className="min-w-0 flex-1 truncate">
             <T>Mocha Home</T>
           </span>
+          <MochaReminderDot />
           <span
             aria-hidden
             className={cn(

@@ -26,6 +26,7 @@ import { GuestShareDialogHost } from "../components/chat/GuestShareControls";
 import { SkillCandidatesDialogHost } from "../mocha/SkillCandidatesDialog"; // mocha-layer: skills
 import { MochaWorktreeJanitorDialog } from "../mocha/MochaWorktreeJanitor"; // mocha-layer: worktree janitor
 import { MochaInterruptToasts } from "../mocha/MochaInterruptToasts"; // mocha-layer: notify
+import { MochaRemindersHost } from "../mocha/MochaRemindersHost"; // mocha-layer: reminders
 import { ThreadWorkspaceDialogHost } from "../components/chat/ThreadWorkspaceDialog";
 import { ConfirmDialogHost } from "../components/ConfirmDialogHost";
 import { WorktreeLayoutApprovalDialogHost } from "../components/WorktreeLayoutApprovalDialogHost";
@@ -224,6 +225,7 @@ function RootRouteBranch() {
       <SkillCandidatesDialogHost /* mocha-layer: skills */ />
       <MochaWorktreeJanitorDialog /> {/* mocha-layer: worktree janitor */}
       <MochaInterruptToasts /> {/* mocha-layer: notify */}
+      <MochaRemindersHost /> {/* mocha-layer: reminders */}
       {import.meta.env.DEV && primaryEnvironmentAuthenticated ? <DevReplayHost /> : null}
     </>
   );
