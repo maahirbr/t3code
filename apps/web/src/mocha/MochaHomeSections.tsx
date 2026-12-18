@@ -2,15 +2,15 @@ import * as Schema from "effect/Schema";
 import { msg, T, useMessages, Var } from "gt-react";
 
 import {
-  Menu,
   MenuCheckboxItem,
   MenuGroup,
   MenuGroupLabel,
   MenuItem,
   MenuItemDetail,
-  MenuPopup,
   MenuSeparator,
-  MenuTrigger,
+  MenuSub,
+  MenuSubPopup,
+  MenuSubTrigger,
 } from "../components/ui/menu";
 import { useLocalStorage } from "../hooks/useLocalStorage";
 import { useFormattingLocale } from "../i18n/I18nProvider";
@@ -95,18 +95,18 @@ function ShownLessOften({ now }: { readonly now: number }) {
   );
 }
 
-export function MochaSectionsMenu(props: {
+/** The Sections submenu of Home's More menu. */
+export function MochaSectionsSubmenu(props: {
   readonly sections: ReturnType<typeof useHomeSections>;
   readonly now: number;
-  readonly className: string;
 }) {
   const m = useMessages();
   return (
-    <Menu>
-      <MenuTrigger render={<button type="button" className={props.className} />}>
+    <MenuSub>
+      <MenuSubTrigger>
         <T>Sections</T>
-      </MenuTrigger>
-      <MenuPopup align="end">
+      </MenuSubTrigger>
+      <MenuSubPopup>
         {SECTIONS.map(({ id, label }) => (
           <MenuCheckboxItem
             key={id}
@@ -117,7 +117,7 @@ export function MochaSectionsMenu(props: {
           </MenuCheckboxItem>
         ))}
         <ShownLessOften now={props.now} />
-      </MenuPopup>
-    </Menu>
+      </MenuSubPopup>
+    </MenuSub>
   );
 }

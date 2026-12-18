@@ -68,7 +68,7 @@ The [Features page](https://mocha.kagaz.page/features.html) has the shortcut and
 **Make it yours**
 
 - **Keybinds.** See and change Mocha's shortcuts with `Cmd+Option+K` or `?`.
-- **Look.** A one-click `Mocha / T3` switch on Home, where T3 is the stock look. Mocha has three skins. Default is the dark one. Chrome is polished metal, silver in light mode and titanium in dark mode. Ink is a folded paper sheet with punched slots that count state, quota and minutes waited, in both modes. Sections hides what you do not use on Home. An optional Fleet skin can be built from source.
+- **Look.** A one-click `Mocha / T3` switch on Home, where T3 is the stock look. Mocha has three skins. Default is flat and neutral, with a floor plan drawn around Home and the chat. Chrome is polished metal, silver in light mode and titanium in dark mode. Ink is a folded paper sheet with punched slots that count state, quota and minutes waited. Each has a light and a dark mode, with a button for it on Home. Sections hides what you do not use on Home. An optional Fleet skin can be built from source.
 
 <p align="center">
   <img src="./.github/mocha/mocha-triage.webp" width="100%" alt="Mocha Home with Focus on: one approval card, a reminder that is due and two running threads" />

@@ -1,7 +1,7 @@
 /* mocha-layer: mocha-look
    Mocha look skin over T3's tokens. Every rule hangs off html[data-mocha-look="mocha"], and colour
-   rules also need .dark, so "t3" (or a light appearance) leaves stock T3 untouched. The other
-   skins have both appearances: they take these rules in light too, with their own tokens.
+   tokens are per appearance, so "t3" leaves stock T3 untouched. The other skins take these rules
+   with their own tokens. [data-mocha-skin] is always set: it lifts a rule above T3's own.
    Values: the Mocha design taste notes and wireframes/mocha-layer-v1.html.
    No webfont requests: the stacks use locally installed faces, then bundled Inter, then system. */
 
@@ -21,15 +21,16 @@ html[data-mocha-look="mocha"] {
   --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
   --radius: 6px;
   --control-radius: 4px;
-  --glass-blur: 0px;
-  --glass-opacity: 100%;
+  /* Important: T3 writes its glass settings inline on <html>, which made menus and toasts see-through. */
+  --glass-blur: 0px !important;
+  --glass-opacity: 100% !important;
   --mocha-ease: cubic-bezier(0.23, 1, 0.32, 1);
   --mocha-bar-height: 8px;
   --mocha-line-strong: rgb(255 255 255 / 14%);
   --mocha-line-heavy: rgb(255 255 255 / 16%);
   --mocha-composer-line: rgb(255 255 255 / 12%);
   --mocha-composer-line-focus: rgb(255 255 255 / 26%);
-  --mocha-grid: rgb(255 255 255 / 3.2%);
+  --mocha-plan-line: color-mix(in srgb, #fff 11%, var(--background));
   --mocha-menu: #181818;
   --mocha-menu-hover: #262626;
 }
@@ -122,11 +123,122 @@ html.dark[data-mocha-look="mocha"] [data-app-sidebar] {
   border-color: rgb(255 255 255 / 9%);
 }
 
+/* Light: the same machine in daylight. Ground #f5f5f5, raised white, hairline 12% black. */
+html[data-mocha-look="mocha"][data-mocha-skin="default"]:not(.dark) {
+  --mocha-line-strong: rgb(0 0 0 / 18%);
+  --mocha-line-heavy: rgb(0 0 0 / 22%);
+  --mocha-composer-line: rgb(0 0 0 / 16%);
+  --mocha-composer-line-focus: rgb(0 0 0 / 42%);
+  --mocha-plan-line: #cfcfcf;
+  --mocha-menu: #ffffff;
+  --mocha-menu-hover: #ececec;
+  --mocha-chip-ground: #ffffff;
+  --mocha-hue-fable: #b8189e;
+  --mocha-hue-neon: #0077a6;
+  --mocha-hue-sonnet: #8a6500;
+  --mocha-hue-opus: #1a7a08;
+  --mocha-hue-failed: #b3261e;
+  --mocha-hue-neutral: #6b6b6b;
+  --mocha-mark-muted: #a3a3a3;
+  --mocha-hue-ink: #ffffff;
+  --mocha-sweep-tip: transparent;
+  --mocha-settle: #1a7a08;
+  --mocha-settle-rest: #161616;
+  --background: #f5f5f5;
+  --app-chrome-background: #f5f5f5;
+  --toolbar-background: #f5f5f5;
+  --toolbar-foreground: #161616;
+  --toolbar-border: rgb(0 0 0 / 12%);
+  --toolbar-control: #ffffff;
+  --toolbar-control-foreground: #161616;
+  --toolbar-control-hover: #e8e8e8;
+  --surface-raised: #ffffff;
+  --foreground: #161616;
+  --card: #ffffff;
+  --card-foreground: #161616;
+  --popover: #ffffff;
+  --popover-foreground: #161616;
+  --primary: #161616;
+  --primary-foreground: #ffffff;
+  --secondary: #e8e8e8;
+  --secondary-foreground: #161616;
+  --muted: #ececec;
+  --muted-foreground: #5f5f5f;
+  --placeholder: #6b6b6b;
+  --secondary-label: #5f5f5f;
+  --icon-muted: #5f5f5f;
+  --accent: #e8e8e8;
+  --accent-foreground: #161616;
+  --message-surface: #ffffff;
+  --message-foreground: #161616;
+  --message-action: #161616;
+  --message-action-foreground: #ffffff;
+  --message-action-hover: rgb(22 22 22 / 88%);
+  --error: #b3261e;
+  --error-foreground: #b3261e;
+  --tool-error-icon: #b3261e;
+  --error-surface: color-mix(in srgb, #b3261e 10%, transparent);
+  --destructive: #b3261e;
+  --destructive-foreground: #b3261e;
+  --border: rgb(0 0 0 / 12%);
+  --input: rgb(0 0 0 / 20%);
+  --ring: rgb(22 22 22 / 72%);
+  --code-background: #ffffff;
+  --code-foreground: #161616;
+  --terminal-background: #f5f5f5;
+  --terminal-foreground: #161616;
+  --terminal-cursor: #161616;
+  --terminal-selection-background: rgb(22 22 22 / 16%);
+  --mocha-terminal-palette: #161616 #b3261e #1d6b2a #7a5600 #1f55a8 #8a2f85 #0b6478 #5f5f5f #666666
+    #b92a20 #1f702c #7f5b00 #2660b8 #96358f #0c697e #3d3d3d;
+  background-color: #ebebeb;
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="default"]:not(.dark) [data-app-sidebar],
+html[data-mocha-look="mocha"][data-mocha-skin="default"]:not(.dark) {
+  --sidebar: #f5f5f5;
+  --sidebar-foreground: #161616;
+  --sidebar-muted-foreground: #5f5f5f;
+  --sidebar-control-surface: #ffffff;
+  --sidebar-row-hover: #ececec;
+  --sidebar-row-active: #e2e2e2;
+  --sidebar-row-selected: #ffffff;
+  --sidebar-border: rgb(0 0 0 / 12%);
+  --sidebar-stage-fade: #f5f5f5;
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="default"]:not(.dark) [data-app-sidebar] {
+  --background: #f5f5f5;
+  --foreground: #161616;
+  --card: #f5f5f5;
+  --card-foreground: #161616;
+  --accent: #e2e2e2;
+  --accent-foreground: #161616;
+  --muted: #ececec;
+  --muted-foreground: #5f5f5f;
+  --secondary-label: #5f5f5f;
+  --border: rgb(0 0 0 / 12%);
+  --input: rgb(0 0 0 / 20%);
+  border-color: rgb(0 0 0 / 12%);
+}
+
+/* Nightly and dev builds print art on the brand bar, under white type. This sheet has no art. */
+html[data-mocha-look="mocha"][data-mocha-skin="default"]:not(.dark) .sidebar-stage-backdrop {
+  display: none;
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="default"]:not(.dark)
+  :is([data-sidebar-brand-bar], [data-sidebar-control])
+  :is(.text-white, [class*="text-white/"]) {
+  color: var(--foreground);
+}
+
 /* Flat geometry: floating surfaces at 6px max, a crisp 14% line in place of drop shadows. */
-html:is(.dark, :not([data-mocha-skin="default"]))[data-mocha-look="mocha"]
+html[data-mocha-skin][data-mocha-look="mocha"]
   :is(
     [data-slot="popover-popup"],
     [data-slot="menu-popup"],
+    [data-slot="menu-sub-content"],
     [data-slot="select-popup"],
     [data-slot="combobox-popup"],
     [data-slot="preview-card-popup"],
@@ -134,7 +246,7 @@ html:is(.dark, :not([data-mocha-skin="default"]))[data-mocha-look="mocha"]
     [data-slot="alert-dialog-popup"],
     [data-slot="command-dialog-popup"]
   ),
-html:is(.dark, :not([data-mocha-skin="default"]))[data-mocha-look="mocha"] .dropdown-glass {
+html[data-mocha-skin][data-mocha-look="mocha"] .dropdown-glass {
   border-radius: 6px;
   border-color: var(--mocha-line-strong);
   box-shadow: none;
@@ -142,10 +254,11 @@ html:is(.dark, :not([data-mocha-skin="default"]))[data-mocha-look="mocha"] .drop
   backdrop-filter: none;
 }
 
-html:is(.dark, :not([data-mocha-skin="default"]))[data-mocha-look="mocha"]
+html[data-mocha-skin][data-mocha-look="mocha"]
   :is(
     [data-slot="popover-popup"],
     [data-slot="menu-popup"],
+    [data-slot="menu-sub-content"],
     [data-slot="select-popup"],
     [data-slot="combobox-popup"],
     [data-slot="preview-card-popup"],
@@ -157,28 +270,25 @@ html:is(.dark, :not([data-mocha-skin="default"]))[data-mocha-look="mocha"]
   box-shadow: none;
 }
 
-html:is(.dark, :not([data-mocha-skin="default"]))[data-mocha-look="mocha"]
-  [data-slot="tooltip-popup"] {
+html[data-mocha-skin][data-mocha-look="mocha"] [data-slot="tooltip-popup"] {
   border-radius: 4px;
   box-shadow: none;
 }
 
 /* Composer: a flat var(--card) plate whose 12% line sharpens to 26% on focus, never a soft ring. */
-html:is(.dark, :not([data-mocha-skin="default"]))[data-mocha-look="mocha"]
-  [data-slot="composer-shell"] {
+html[data-mocha-skin][data-mocha-look="mocha"] [data-slot="composer-shell"] {
   --chat-composer-glass-surface: var(--card);
   --chat-composer-highlight: transparent;
   --chat-composer-outline: var(--mocha-composer-line);
   --chat-composer-contrast-outline: var(--mocha-composer-line);
 }
 
-html:is(.dark, :not([data-mocha-skin="default"]))[data-mocha-look="mocha"]
-  [data-slot="composer-shell"]:focus-within {
+html[data-mocha-skin][data-mocha-look="mocha"] [data-slot="composer-shell"]:focus-within {
   --chat-composer-outline: var(--mocha-composer-line-focus);
   --chat-composer-contrast-outline: var(--mocha-composer-line-focus);
 }
 
-html:is(.dark, :not([data-mocha-skin="default"]))[data-mocha-look="mocha"]
+html[data-mocha-skin][data-mocha-look="mocha"]
   :is(
     [data-slot="composer-shell"]::before,
     [data-slot="composer-host"],
@@ -191,7 +301,7 @@ html:is(.dark, :not([data-mocha-skin="default"]))[data-mocha-look="mocha"]
   box-shadow: none;
 }
 
-html:is(.dark, :not([data-mocha-skin="default"]))[data-mocha-look="mocha"]
+html[data-mocha-skin][data-mocha-look="mocha"]
   [data-chat-composer-form="true"]
   button[type="submit"] {
   border-radius: 4px;
@@ -223,29 +333,28 @@ html[data-mocha-look="mocha"]
 }
 
 /* Chrome: one flat 9% hairline between topbar, sidebar, canvas and right panel. */
-html:is(.dark, :not([data-mocha-skin="default"]))[data-mocha-look="mocha"] [data-chat-header] {
+html[data-mocha-skin][data-mocha-look="mocha"] [data-chat-header] {
   border-bottom: 1px solid var(--border);
 }
 
-html:is(.dark, :not([data-mocha-skin="default"]))[data-mocha-look="mocha"]
-  [data-right-panel-tabbar] {
+html[data-mocha-skin][data-mocha-look="mocha"] [data-right-panel-tabbar] {
   border-bottom: 1px solid var(--border);
 }
 
-/* A faint 28px machined grid under the chat; message and code surfaces stay opaque above it. */
-html:is(.dark, :not([data-mocha-skin="default"]))[data-mocha-look="mocha"] [data-chat-canvas] {
+/* The chat ground is ChatGround.tsx: a room around the column, or a skin's own ground. It is drawn
+   behind the conversation, which paints a fill of its own. */
+html[data-mocha-skin][data-mocha-look="mocha"] [data-chat-canvas] {
   background-color: var(--background);
-  background-image:
-    linear-gradient(var(--mocha-grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--mocha-grid) 1px, transparent 1px);
-  background-size: 28px 28px;
 }
 
-/* The conversation paints its own ground, which would cover the grid. */
-html:is(.dark, :not([data-mocha-skin="default"]))[data-mocha-look="mocha"]
+html[data-mocha-skin][data-mocha-look="mocha"]
   [data-chat-canvas]
   [data-workspace-area="conversation"] {
   background-color: transparent;
+}
+
+html[data-mocha-look="mocha"] [data-mocha-chat-margins] {
+  display: none;
 }
 
 /* Own stacking context, so the draft floor plan sits behind the hero headline and composer. */
@@ -265,16 +374,14 @@ html[data-mocha-look="mocha"] [data-chat-header] .tabular-nums {
 }
 
 /* Right panel: flat var(--card) cards at 4px, mono caps headings and tabular counts. */
-html:is(.dark, :not([data-mocha-skin="default"]))[data-mocha-look="mocha"]
+html[data-mocha-skin][data-mocha-look="mocha"]
   :is([data-thread-details-panel], [data-thread-details-panel] > *) {
   border-radius: 4px;
   background-color: var(--card);
   box-shadow: none;
 }
 
-html:is(.dark, :not([data-mocha-skin="default"]))[data-mocha-look="mocha"]
-  [data-thread-details-panel]
-  section {
+html[data-mocha-skin][data-mocha-look="mocha"] [data-thread-details-panel] section {
   border-color: var(--border);
 }
 
@@ -295,22 +402,22 @@ html[data-mocha-look="mocha"]
 }
 
 /* Code blocks and tool groups: 4px corners, var(--card) ground, a 1px hairline. */
-html:is(.dark, :not([data-mocha-skin="default"]))[data-mocha-look="mocha"]
+html[data-mocha-skin][data-mocha-look="mocha"]
   :is(.chat-markdown, .composer-tiptap)
   .chat-markdown-codeblock,
-html:is(.dark, :not([data-mocha-skin="default"]))[data-mocha-look="mocha"] .chat-markdown pre {
+html[data-mocha-skin][data-mocha-look="mocha"] .chat-markdown pre {
   border-radius: 4px;
   background-color: var(--card);
   box-shadow: none;
 }
 
-html:is(.dark, :not([data-mocha-skin="default"]))[data-mocha-look="mocha"]
+html[data-mocha-skin][data-mocha-look="mocha"]
   :is(.chat-markdown, .composer-tiptap)
   .chat-markdown-codeblock {
   border: 1px solid var(--border);
 }
 
-html:is(.dark, :not([data-mocha-skin="default"]))[data-mocha-look="mocha"]
+html[data-mocha-skin][data-mocha-look="mocha"]
   :is(.chat-markdown, .composer-tiptap)
   .chat-markdown-codeblock
   pre {
@@ -326,15 +433,13 @@ html[data-mocha-look="mocha"]
   font-variant-numeric: tabular-nums;
 }
 
-html:is(.dark, :not([data-mocha-skin="default"]))[data-mocha-look="mocha"]
-  [data-tool-group-scroll] {
+html[data-mocha-skin][data-mocha-look="mocha"] [data-tool-group-scroll] {
   border-radius: 4px;
   font-variant-numeric: tabular-nums;
 }
 
 /* Mocha pieces share the compartment-label voice. */
-html:is(.dark, :not([data-mocha-skin="default"]))[data-mocha-look="mocha"]
-  :is([data-mocha-quota], [data-mocha-glance]) {
+html[data-mocha-skin][data-mocha-look="mocha"] :is([data-mocha-quota], [data-mocha-glance]) {
   border-color: var(--border);
   font-variant-numeric: tabular-nums;
 }
@@ -571,10 +676,11 @@ html[data-mocha-look="mocha"] [data-mocha-settle][data-highlighted] > .lucide-ci
 
 /* mocha-layer: look-dropdowns
    Unify selects, menus, comboboxes, popovers and inputs under flat Mocha OS hardware tokens. */
-html:is(.dark, :not([data-mocha-skin="default"]))[data-mocha-look="mocha"]
+html[data-mocha-skin][data-mocha-look="mocha"]
   :is(
     [data-slot="select-popup"] .dropdown-glass,
     [data-slot="menu-popup"],
+    [data-slot="menu-sub-content"],
     [data-slot="combobox-popup"],
     [data-slot="popover-popup"],
     [data-slot="autocomplete-popup"],
@@ -590,12 +696,12 @@ html:is(.dark, :not([data-mocha-skin="default"]))[data-mocha-look="mocha"]
   backdrop-filter: none;
 }
 
-html:is(.dark, :not([data-mocha-skin="default"]))[data-mocha-look="mocha"]
+html[data-mocha-skin][data-mocha-look="mocha"]
   :is([data-slot="select-scroll-up-arrow"], [data-slot="select-scroll-down-arrow"])::before {
   --popover: var(--mocha-menu);
 }
 
-html:is(.dark, :not([data-mocha-skin="default"]))[data-mocha-look="mocha"]
+html[data-mocha-skin][data-mocha-look="mocha"]
   :is(
     [data-slot="select-item"],
     [data-slot="menu-item"],
@@ -609,7 +715,7 @@ html:is(.dark, :not([data-mocha-skin="default"]))[data-mocha-look="mocha"]
   border-radius: 4px;
 }
 
-html:is(.dark, :not([data-mocha-skin="default"]))[data-mocha-look="mocha"]
+html[data-mocha-skin][data-mocha-look="mocha"]
   :is(
     [data-slot="select-item"],
     [data-slot="menu-item"],
@@ -624,19 +730,17 @@ html:is(.dark, :not([data-mocha-skin="default"]))[data-mocha-look="mocha"]
   color: var(--foreground);
 }
 
-html:is(.dark, :not([data-mocha-skin="default"]))[data-mocha-look="mocha"]
-  [data-slot="menu-item"][data-variant="destructive"] {
+html[data-mocha-skin][data-mocha-look="mocha"] [data-slot="menu-item"][data-variant="destructive"] {
   color: var(--destructive);
 }
 
-html:is(.dark, :not([data-mocha-skin="default"]))[data-mocha-look="mocha"]
+html[data-mocha-skin][data-mocha-look="mocha"]
   [data-slot="menu-item"][data-variant="destructive"][data-highlighted] {
   background-color: color-mix(in srgb, var(--destructive) 14%, transparent);
   color: var(--destructive);
 }
 
-html:is(.dark, :not([data-mocha-skin="default"]))[data-mocha-look="mocha"]
-  [data-slot="menu-separator"] {
+html[data-mocha-skin][data-mocha-look="mocha"] [data-slot="menu-separator"] {
   margin-block: 6px;
   background-color: var(--mocha-line-heavy);
 }
@@ -644,8 +748,7 @@ html:is(.dark, :not([data-mocha-skin="default"]))[data-mocha-look="mocha"]
 /* mocha-layer: look-context-menu
    Style the DOM context menu in the Mocha look: flat plate, quiet highlight, red destructive
    rows and clearer group separators. Inline styles in contextMenuFallback.ts require !important. */
-html:is(.dark, :not([data-mocha-skin="default"]))[data-mocha-look="mocha"]
-  [data-context-menu="true"] {
+html[data-mocha-skin][data-mocha-look="mocha"] [data-context-menu="true"] {
   --popover: var(--mocha-menu);
   --dropdown-glass-surface: var(--mocha-menu);
   --accent: var(--mocha-menu-hover);
@@ -669,7 +772,7 @@ html[data-mocha-look="mocha"] [data-context-menu="true"] button[role^="menuitem"
   border-radius: 4px !important;
 }
 
-html:is(.dark, :not([data-mocha-skin="default"]))[data-mocha-look="mocha"]
+html[data-mocha-skin][data-mocha-look="mocha"]
   [data-context-menu="true"]
   button[role^="menuitem"]:not(:disabled):not(.text-destructive-foreground):is(:hover, :focus) {
   background: var(--mocha-menu-hover) !important;
@@ -683,13 +786,13 @@ html[data-mocha-look="mocha"]:not(.dark)
   color: var(--foreground) !important;
 }
 
-html:is(.dark, :not([data-mocha-skin="default"]))[data-mocha-look="mocha"]
+html[data-mocha-skin][data-mocha-look="mocha"]
   [data-context-menu="true"]
   button[role^="menuitem"].text-destructive-foreground {
   color: var(--destructive) !important;
 }
 
-html:is(.dark, :not([data-mocha-skin="default"]))[data-mocha-look="mocha"]
+html[data-mocha-skin][data-mocha-look="mocha"]
   [data-context-menu="true"]
   button[role^="menuitem"].text-destructive-foreground:not(:disabled):is(:hover, :focus) {
   background: color-mix(in srgb, var(--destructive) 14%, transparent) !important;
@@ -709,7 +812,7 @@ html[data-mocha-look="mocha"]:not(.dark)
   color: var(--destructive) !important;
 }
 
-html:is(.dark, :not([data-mocha-skin="default"]))[data-mocha-look="mocha"]
+html[data-mocha-skin][data-mocha-look="mocha"]
   [data-context-menu="true"]
   [data-context-menu-separator="true"] {
   margin: 6px 4px !important;
@@ -757,7 +860,7 @@ html[data-mocha-look="mocha"]
 
 /* mocha-layer: look-chips
    Machined color-coded inline tokens for images, attachments, @mentions, #refs and $skills. */
-html:is(.dark, :not([data-mocha-skin="default"]))[data-mocha-look="mocha"]
+html[data-mocha-skin][data-mocha-look="mocha"]
   [data-slot="context-chip"][data-chip-shape="inline"] {
   --mocha-chip-accent: var(--context-chip-accent, var(--foreground));
   padding: 1px 6px;
@@ -780,7 +883,7 @@ html:is(.dark, :not([data-mocha-skin="default"]))[data-mocha-look="mocha"]
   border-left: 2px solid color-mix(in srgb, var(--mocha-chip-accent) 52%, transparent);
 }
 
-html:is(.dark, :not([data-mocha-skin="default"]))[data-mocha-look="mocha"]
+html[data-mocha-skin][data-mocha-look="mocha"]
   .chat-markdown-file-link[data-slot="context-chip"][data-chip-shape="inline"] {
   background-color: color-mix(in srgb, var(--mocha-chip-accent) 6%, var(--mocha-menu));
   background-image: none;
@@ -788,13 +891,13 @@ html:is(.dark, :not([data-mocha-skin="default"]))[data-mocha-look="mocha"]
   border-left-width: 1px;
 }
 
-html:is(.dark, :not([data-mocha-skin="default"]))[data-mocha-look="mocha"]
+html[data-mocha-skin][data-mocha-look="mocha"]
   [data-slot="context-chip"][data-chip-shape="inline"]
   > svg {
   color: var(--mocha-chip-accent);
 }
 
-html:is(.dark, :not([data-mocha-skin="default"]))[data-mocha-look="mocha"]
+html[data-mocha-skin][data-mocha-look="mocha"]
   :is(button, a, [data-popup-open])[data-slot="context-chip"][data-chip-shape="inline"]:hover {
   background-color: color-mix(
     in srgb,
@@ -805,7 +908,7 @@ html:is(.dark, :not([data-mocha-skin="default"]))[data-mocha-look="mocha"]
   border-left-color: color-mix(in srgb, var(--mocha-chip-accent) 85%, transparent);
 }
 
-html:is(.dark, :not([data-mocha-skin="default"]))[data-mocha-look="mocha"]
+html[data-mocha-skin][data-mocha-look="mocha"]
   [data-slot="context-chip"][data-chip-shape="inline"]:is(
     [data-mocha-attachment="image"],
     [data-chip-kind="image"]
@@ -813,7 +916,7 @@ html:is(.dark, :not([data-mocha-skin="default"]))[data-mocha-look="mocha"]
   --mocha-chip-accent: #30c3f8;
 }
 
-html:is(.dark, :not([data-mocha-skin="default"]))[data-mocha-look="mocha"]
+html[data-mocha-skin][data-mocha-look="mocha"]
   [data-slot="context-chip"][data-chip-shape="inline"]:is(
     [data-mocha-attachment="file"],
     [data-chip-kind="file"]
@@ -821,7 +924,7 @@ html:is(.dark, :not([data-mocha-skin="default"]))[data-mocha-look="mocha"]
   --mocha-chip-accent: #ffd200;
 }
 
-html:is(.dark, :not([data-mocha-skin="default"]))[data-mocha-look="mocha"]
+html[data-mocha-skin][data-mocha-look="mocha"]
   [data-slot="context-chip"][data-chip-shape="inline"]:is(
     [data-mocha-attachment="video"],
     [data-chip-kind="video"]
@@ -829,12 +932,12 @@ html:is(.dark, :not([data-mocha-skin="default"]))[data-mocha-look="mocha"]
   --mocha-chip-accent: #ff8a3d;
 }
 
-html:is(.dark, :not([data-mocha-skin="default"]))[data-mocha-look="mocha"]
+html[data-mocha-skin][data-mocha-look="mocha"]
   [data-slot="context-chip"][data-chip-shape="inline"][data-chip-kind="mention"] {
   --mocha-chip-accent: #5cd6ff;
 }
 
-html:is(.dark, :not([data-mocha-skin="default"]))[data-mocha-look="mocha"]
+html[data-mocha-skin][data-mocha-look="mocha"]
   [data-slot="context-chip"][data-chip-shape="inline"]:is(
     [data-chip-kind="model"],
     [data-chip-kind="skill"],
@@ -843,7 +946,7 @@ html:is(.dark, :not([data-mocha-skin="default"]))[data-mocha-look="mocha"]
   --mocha-chip-accent: #fb58e2;
 }
 
-html:is(.dark, :not([data-mocha-skin="default"]))[data-mocha-look="mocha"]
+html[data-mocha-skin][data-mocha-look="mocha"]
   [data-slot="context-chip"][data-chip-shape="inline"]:is(
     [data-chip-kind="thread"],
     [data-chip-kind="terminal"],
@@ -853,12 +956,12 @@ html:is(.dark, :not([data-mocha-skin="default"]))[data-mocha-look="mocha"]
   --mocha-chip-accent: #14e900;
 }
 
-html:is(.dark, :not([data-mocha-skin="default"]))[data-mocha-look="mocha"]
+html[data-mocha-skin][data-mocha-look="mocha"]
   [data-slot="context-chip"][data-chip-shape="inline"][data-chip-kind="environment"] {
   --mocha-chip-accent: #a3e635;
 }
 
-html:is(.dark, :not([data-mocha-skin="default"]))[data-mocha-look="mocha"]
+html[data-mocha-skin][data-mocha-look="mocha"]
   [data-slot="context-chip"][data-chip-shape="inline"]:is(
     [data-chip-kind="citation"],
     [data-chip-kind="element"],
@@ -868,12 +971,12 @@ html:is(.dark, :not([data-mocha-skin="default"]))[data-mocha-look="mocha"]
   --mocha-chip-accent: #ffd200;
 }
 
-html:is(.dark, :not([data-mocha-skin="default"]))[data-mocha-look="mocha"]
+html[data-mocha-skin][data-mocha-look="mocha"]
   [data-slot="context-chip"][data-chip-shape="inline"][data-chip-kind="pr-draft"] {
   --mocha-chip-accent: #b8b8b8;
 }
 
-html:is(.dark, :not([data-mocha-skin="default"]))[data-mocha-look="mocha"]
+html[data-mocha-skin][data-mocha-look="mocha"]
   [data-slot="context-chip"][data-chip-shape="inline"]:is(
     [data-chip-kind="pr-closed"],
     [data-state="invalid"]
@@ -881,7 +984,7 @@ html:is(.dark, :not([data-mocha-skin="default"]))[data-mocha-look="mocha"]
   --mocha-chip-accent: #f2423c;
 }
 
-html:is(.dark, :not([data-mocha-skin="default"]))[data-mocha-look="mocha"]
+html[data-mocha-skin][data-mocha-look="mocha"]
   [data-slot="context-chip"][data-chip-shape="inline"][data-state="unresolved"] {
   --mocha-chip-accent: #b8b8b8;
   border-style: dashed;
@@ -916,7 +1019,7 @@ html[data-mocha-look="t3"]
   border-color: color-mix(in srgb, var(--mocha-chip-accent) 26%, transparent);
 }
 
-html:is([data-mocha-look="t3"], :not([data-mocha-skin="default"]):not(.dark))
+html:is([data-mocha-look="t3"], [data-mocha-skin]:not(.dark))
   [data-slot="context-chip"][data-chip-shape="inline"]:is(
     [data-mocha-attachment="image"],
     [data-chip-kind="image"]
@@ -932,7 +1035,7 @@ html.dark[data-mocha-look="t3"]
   --mocha-chip-accent: #30c3f8;
 }
 
-html:is([data-mocha-look="t3"], :not([data-mocha-skin="default"]):not(.dark))
+html:is([data-mocha-look="t3"], [data-mocha-skin]:not(.dark))
   [data-slot="context-chip"][data-chip-shape="inline"]:is(
     [data-mocha-attachment="file"],
     [data-chip-kind="file"]
@@ -948,7 +1051,7 @@ html.dark[data-mocha-look="t3"]
   --mocha-chip-accent: #ffd200;
 }
 
-html:is([data-mocha-look="t3"], :not([data-mocha-skin="default"]):not(.dark))
+html:is([data-mocha-look="t3"], [data-mocha-skin]:not(.dark))
   [data-slot="context-chip"][data-chip-shape="inline"]:is(
     [data-mocha-attachment="video"],
     [data-chip-kind="video"]
@@ -964,7 +1067,7 @@ html.dark[data-mocha-look="t3"]
   --mocha-chip-accent: #ff8a3d;
 }
 
-html:is([data-mocha-look="t3"], :not([data-mocha-skin="default"]):not(.dark))
+html:is([data-mocha-look="t3"], [data-mocha-skin]:not(.dark))
   [data-slot="context-chip"][data-chip-shape="inline"][data-chip-kind="mention"] {
   --mocha-chip-accent: #0369a1;
 }
@@ -974,7 +1077,7 @@ html.dark[data-mocha-look="t3"]
   --mocha-chip-accent: #5cd6ff;
 }
 
-html:is([data-mocha-look="t3"], :not([data-mocha-skin="default"]):not(.dark))
+html:is([data-mocha-look="t3"], [data-mocha-skin]:not(.dark))
   [data-slot="context-chip"][data-chip-shape="inline"]:is(
     [data-chip-kind="model"],
     [data-chip-kind="skill"],
@@ -992,7 +1095,7 @@ html.dark[data-mocha-look="t3"]
   --mocha-chip-accent: #fb58e2;
 }
 
-html:is([data-mocha-look="t3"], :not([data-mocha-skin="default"]):not(.dark))
+html:is([data-mocha-look="t3"], [data-mocha-skin]:not(.dark))
   [data-slot="context-chip"][data-chip-shape="inline"]:is(
     [data-chip-kind="thread"],
     [data-chip-kind="terminal"],
@@ -1012,7 +1115,7 @@ html.dark[data-mocha-look="t3"]
   --mocha-chip-accent: #14e900;
 }
 
-html:is([data-mocha-look="t3"], :not([data-mocha-skin="default"]):not(.dark))
+html:is([data-mocha-look="t3"], [data-mocha-skin]:not(.dark))
   [data-slot="context-chip"][data-chip-shape="inline"][data-chip-kind="environment"] {
   --mocha-chip-accent: #4d7c0f;
 }
@@ -1022,7 +1125,7 @@ html.dark[data-mocha-look="t3"]
   --mocha-chip-accent: #a3e635;
 }
 
-html:is([data-mocha-look="t3"], :not([data-mocha-skin="default"]):not(.dark))
+html:is([data-mocha-look="t3"], [data-mocha-skin]:not(.dark))
   [data-slot="context-chip"][data-chip-shape="inline"]:is(
     [data-chip-kind="citation"],
     [data-chip-kind="element"],
@@ -1042,7 +1145,7 @@ html.dark[data-mocha-look="t3"]
   --mocha-chip-accent: #ffd200;
 }
 
-html:is([data-mocha-look="t3"], :not([data-mocha-skin="default"]):not(.dark))
+html:is([data-mocha-look="t3"], [data-mocha-skin]:not(.dark))
   [data-slot="context-chip"][data-chip-shape="inline"][data-chip-kind="pr-draft"] {
   --mocha-chip-accent: #71717a;
 }
@@ -1052,7 +1155,7 @@ html.dark[data-mocha-look="t3"]
   --mocha-chip-accent: #b8b8b8;
 }
 
-html:is([data-mocha-look="t3"], :not([data-mocha-skin="default"]):not(.dark))
+html:is([data-mocha-look="t3"], [data-mocha-skin]:not(.dark))
   [data-slot="context-chip"][data-chip-shape="inline"]:is(
     [data-chip-kind="pr-closed"],
     [data-state="invalid"]
@@ -1068,7 +1171,7 @@ html.dark[data-mocha-look="t3"]
   --mocha-chip-accent: #f2423c;
 }
 
-html:is([data-mocha-look="t3"], :not([data-mocha-skin="default"]):not(.dark))
+html:is([data-mocha-look="t3"], [data-mocha-skin]:not(.dark))
   [data-slot="context-chip"][data-chip-shape="inline"][data-state="unresolved"] {
   --mocha-chip-accent: #71717a;
   border-style: dashed;
@@ -1324,8 +1427,7 @@ html[data-mocha-look="mocha"] [data-thread-terminal-drawer] aside .text-2xs:not(
 }
 
 /* Files: the code sits on the pane's own ground, so a short file has no cut-off plate under it. */
-html:is(.dark, :not([data-mocha-skin="default"]))[data-mocha-look="mocha"]
-  .file-preview-virtualizer {
+html[data-mocha-skin][data-mocha-look="mocha"] .file-preview-virtualizer {
   --code-background: var(--background);
 }
 

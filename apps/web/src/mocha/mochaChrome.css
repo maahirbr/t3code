@@ -311,6 +311,24 @@ html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
   box-shadow: inset 1px 1px 3px var(--chrome-well-shade);
 }
 
+/* Chat: the grid stops short of the text column. An empty chat has no text, so it fills the canvas. */
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"] [data-mocha-chat-margins] {
+  display: block;
+  background-image:
+    linear-gradient(var(--mocha-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--mocha-grid) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"] [data-mocha-chat-margins="chat"] {
+  mask-image: linear-gradient(
+    90deg,
+    #000 calc(var(--mocha-column-start) - 28px),
+    transparent var(--mocha-column-start) var(--mocha-column-end),
+    #000 calc(var(--mocha-column-end) + 28px)
+  );
+}
+
 /* Home: the grid replaces the drawn floor plan. The selected card is a raised plate, the rest sit
    back in the canvas. */
 html[data-mocha-look="mocha"][data-mocha-skin="chrome"] [data-mocha-floor-plan] {

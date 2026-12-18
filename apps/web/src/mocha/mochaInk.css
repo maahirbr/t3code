@@ -71,7 +71,6 @@ html[data-mocha-look="mocha"][data-mocha-skin="ink"] {
   --radius: 4px;
   --control-radius: 3px;
   --mocha-bar-height: 10px;
-  --mocha-grid: transparent;
   --mocha-sweep-tip: transparent;
   --mocha-line-strong: var(--ink-edge);
   --mocha-line-heavy: var(--ink-line);
@@ -268,6 +267,43 @@ html[data-mocha-look="mocha"][data-mocha-skin="ink"]
     var(--blank) 11px 0 / 1px 100%;
   background-repeat: no-repeat;
   box-shadow: none;
+}
+
+/* A running sidebar row steps its blank across the three places, so it always counts two. Three
+   repaints a cycle, the budget of the Default skin's ticker. */
+html[data-mocha-look="mocha"][data-mocha-skin="ink"]
+  [data-mocha-mark="working"]:has([data-mocha-mark-ticker])
+  [data-mocha-mark-dot] {
+  animation: mocha-ink-step 1.2s step-end infinite;
+}
+
+@keyframes mocha-ink-step {
+  0% {
+    background:
+      var(--slot) 0 0 / 3px 100% no-repeat,
+      var(--slot) 5px 0 / 3px 100% no-repeat,
+      var(--blank) 11px 0 / 1px 100% no-repeat;
+  }
+  33.33% {
+    background:
+      var(--blank) 1px 0 / 1px 100% no-repeat,
+      var(--slot) 5px 0 / 3px 100% no-repeat,
+      var(--slot) 10px 0 / 3px 100% no-repeat;
+  }
+  66.67% {
+    background:
+      var(--slot) 0 0 / 3px 100% no-repeat,
+      var(--blank) 6px 0 / 1px 100% no-repeat,
+      var(--slot) 10px 0 / 3px 100% no-repeat;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-mocha-look="mocha"][data-mocha-skin="ink"]
+    [data-mocha-mark="working"]:has([data-mocha-mark-ticker])
+    [data-mocha-mark-dot] {
+    animation: none;
+  }
 }
 
 /* The slots already say running, and an unread row already has a bold title. */

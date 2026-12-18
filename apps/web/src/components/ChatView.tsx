@@ -369,6 +369,7 @@ import { sideThreadComposer, sideThreadKindOf } from "@t3tools/client-runtime/si
 import { useOpenSurfaceInMainView } from "../hooks/useOpenSurfaceInMainView";
 import { useRemoteOpenState } from "~/remoteOpen";
 import { ChatHeaderTrace } from "~/mocha/ChatActivity"; // mocha-layer: look-lines
+import { ChatGround } from "~/mocha/ChatGround"; // mocha-layer: chat-ground
 import { DraftFloorPlan } from "~/mocha/DraftFloorPlan"; // mocha-layer: draft-plan
 import { useNoteContextReading } from "~/mocha/contextReadings"; // mocha-layer: suggested
 import { shouldShowOpenInPicker } from "./chat/OpenInPicker.logic";
@@ -4111,6 +4112,7 @@ export default function ChatView(props: ChatViewProps) {
               {...conversationArea}
               className="relative flex min-h-0 flex-1 flex-col bg-background"
             >
+              <ChatGround isDraft={isDraftHeroState} /> {/* mocha-layer: chat-ground */}
               <WorkspaceMutationIdContext value={workspaceMutationId}>
                 <ThreadTimeline
                   pendingApprovals={pendingApprovals}
@@ -4229,7 +4231,6 @@ export default function ChatView(props: ChatViewProps) {
                     : { historyControls: threadHistoryControls })}
                 />
               </WorkspaceMutationIdContext>
-
               {showScrollToBottom && !isThreadFindActive && (
                 <ScrollToEndButton
                   bottom={scrollToEndClearance + 4}

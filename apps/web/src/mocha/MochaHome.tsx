@@ -9,7 +9,6 @@ import { T, useGT } from "gt-react";
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
 
 import { isCommandPaletteOpen } from "../commandPaletteBus";
-import { openSkillCandidates } from "./skillCandidates.logic";
 import { SidebarInset } from "../components/ui/sidebar";
 import { toastManager } from "../components/ui/toast";
 import { WorkspacePageHeader } from "../components/WorkspacePageHeader";
@@ -59,9 +58,9 @@ import {
   openMochaKeybinds,
   useMochaKeybinds,
 } from "./mochaKeybinds";
-import { type HomeSection, MochaSectionsMenu, useHomeSections } from "./MochaHomeSections";
+import { type HomeSection, useHomeSections } from "./MochaHomeSections";
 import { MochaLinks } from "./MochaLinks";
-import { setMochaLook, setMochaSkin, useMochaLook, useMochaSkin } from "./mochaLook";
+import { useMochaLook } from "./mochaLook";
 import { MochaMailPeek } from "./MochaMailPeek";
 import { useNeedsYouActions } from "./MochaNeedsYouActions";
 import { MochaGuidedReviewHost, MochaReviewTurnButton } from "./MochaGuidedReview";
@@ -524,64 +523,6 @@ function ResetReadouts({ now }: { readonly now: number }) {
   );
 }
 
-function PickSwitch<Value extends string>(props: {
-  readonly label: string;
-  readonly options: ReadonlyArray<{ readonly value: Value; readonly name: string }>;
-  readonly value: Value;
-  readonly onPick: (value: Value) => void;
-}) {
-  return (
-    <div role="group" aria-label={props.label} className="flex items-center">
-      {props.options.map(({ value, name }) => (
-        <button
-          key={value}
-          type="button"
-          aria-pressed={value === props.value}
-          onClick={() => props.onPick(value)}
-          className={cn(ACTION, value === props.value && "text-foreground")}
-        >
-          {name}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-/** The skin sits left of the look, so Mocha / T3 stays put when the T3 look hides the skins. */
-function MochaLookSwitch() {
-  const gt = useGT();
-  const look = useMochaLook();
-  const skin = useMochaSkin();
-  return (
-    <>
-      {look === "mocha" ? (
-        <div className="hidden items-center gap-(--mocha-space-mark) lg:flex">
-          <PickSwitch
-            label={gt`Skin`}
-            options={[
-              { value: "default", name: gt`Default` },
-              { value: "chrome", name: "Chrome" },
-              { value: "ink", name: "Ink" },
-            ]}
-            value={skin}
-            onPick={setMochaSkin}
-          />
-          <i aria-hidden className="h-3 w-px shrink-0 bg-border" />
-        </div>
-      ) : null}
-      <PickSwitch
-        label={gt`Look`}
-        options={[
-          { value: "mocha", name: "Mocha" },
-          { value: "t3", name: "T3" },
-        ]}
-        value={look}
-        onPick={setMochaLook}
-      />
-    </>
-  );
-}
-
 /** Header pill while Focus mode trims Home; a click brings the full view back. */
 function MochaFocusPill() {
   const gt = useGT();
@@ -833,24 +774,8 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
               <ResetReadouts now={now} />
             </div>
             <div className="min-w-0 flex-1" />
-            <div
-              data-workspace-titlebar-controls
-              className={cn(
-                MOCHA_MONO_LABEL,
-                "flex items-center gap-(--mocha-space-mark) [-webkit-app-region:no-drag]",
-              )}
-            >
-              <button type="button" className={ACTION} onClick={focusCapture}>
-                <T>+ Inbox</T>
-              </button>
-              <MochaSectionsMenu sections={sections} now={now} className={ACTION} />
-              <button type="button" className={ACTION} onClick={openSkillCandidates}>
-                <T>Skills</T>
-              </button>
-              <MochaLookSwitch />
-            </div>
+            <MochaHomeControls sections={sections} now={now} onCapture={focusCapture} />
           </WorkspacePageHeader>
-          <MochaHomeControls />
 
           <div className="scrollbar-gutter-both min-h-0 flex-1 overflow-y-auto">
             <div className="relative isolate min-h-full">

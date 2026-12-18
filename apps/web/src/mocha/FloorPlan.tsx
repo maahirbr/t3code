@@ -83,7 +83,7 @@ export function FloorPlan({
   readonly ground?: string;
   readonly line?: string;
 }) {
-  const line = lineColor ?? `color-mix(in srgb, #fff 7.5%, ${ground})`;
+  const line = lineColor ?? "var(--mocha-plan-line)";
   const look = useMochaLook();
   const hostRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);

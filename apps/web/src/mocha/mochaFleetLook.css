@@ -21,11 +21,45 @@ html[data-mocha-look="mocha"] #t3-fleet {
   --mocha-news: #30c3f8;
   --mocha-remote: #fb58e2;
   --mocha-ink: #0a0a0a;
+  --fleet-grid: rgba(255, 255, 255, 0.04);
+  --fleet-wire: rgba(255, 255, 255, 0.14);
+  --fleet-hover: rgba(255, 255, 255, 0.24);
+  --fleet-frame: rgba(255, 255, 255, 0.015);
+  --fleet-scrim: rgba(12, 12, 12, 0.8);
+  --fleet-tone-2: #a6a6a6;
   --mocha-sans: "Inter Tight", "Helvetica Neue", -apple-system, BlinkMacSystemFont, sans-serif;
   --mocha-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
   --mocha-ease: cubic-bezier(0.23, 1, 0.32, 1);
   font-family: var(--mocha-sans);
   background: var(--bg);
+}
+/* Every other skin and appearance: Fleet's roles on the app's own tokens, so it follows the switch. */
+html[data-mocha-look="mocha"]:is([data-mocha-skin="chrome"], [data-mocha-skin="ink"], :not(.dark))
+  #t3-fleet {
+  --bg: var(--background);
+  --fg: var(--foreground);
+  --muted: var(--muted-foreground);
+  --faint: var(--mocha-mark-muted);
+  --line: var(--border);
+  --edge-line: color-mix(in srgb, var(--foreground) 18%, transparent);
+  --ground: var(--background);
+  --panel: var(--card);
+  --raise: var(--secondary);
+  --hot: var(--mocha-hue-opus);
+  --mocha-live: var(--mocha-hue-opus);
+  --mocha-attention: var(--mocha-hue-sonnet);
+  --mocha-danger: var(--mocha-hue-failed);
+  --mocha-news: var(--mocha-hue-neon);
+  --mocha-remote: var(--mocha-hue-fable);
+  --mocha-ink: var(--mocha-hue-ink);
+  --mocha-sans: var(--font-sans);
+  --mocha-mono: var(--font-mono);
+  --fleet-grid: color-mix(in srgb, var(--foreground) 6%, transparent);
+  --fleet-wire: color-mix(in srgb, var(--foreground) 26%, transparent);
+  --fleet-hover: color-mix(in srgb, var(--foreground) 42%, transparent);
+  --fleet-frame: color-mix(in srgb, var(--foreground) 2%, transparent);
+  --fleet-scrim: color-mix(in srgb, var(--background) 80%, transparent);
+  --fleet-tone-2: var(--muted-foreground);
 }
 html[data-mocha-look="mocha"] #t3-fleet::before {
   background: none;
@@ -85,8 +119,8 @@ html[data-mocha-look="mocha"]
 /* Grid: flat hairlines, no glow. fleet.js sets background-size inline as it zooms. */
 html[data-mocha-look="mocha"] #t3-fleet .grid {
   background-image:
-    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+    linear-gradient(var(--fleet-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--fleet-grid) 1px, transparent 1px);
 }
 
 /* Buttons and focus */
@@ -215,22 +249,22 @@ html[data-mocha-look="mocha"] #t3-fleet .chip[data-state="Failed"] i {
 
 /* Host tones mark which machine a card belongs to: small marks only, never chrome. */
 html[data-mocha-look="mocha"] #t3-fleet [data-color="0"] {
-  --tone: #30c3f8;
+  --tone: var(--mocha-news);
 }
 html[data-mocha-look="mocha"] #t3-fleet [data-color="1"] {
-  --tone: #fb58e2;
+  --tone: var(--mocha-remote);
 }
 html[data-mocha-look="mocha"] #t3-fleet [data-color="2"] {
-  --tone: #a6a6a6;
+  --tone: var(--fleet-tone-2);
 }
 html[data-mocha-look="mocha"] #t3-fleet [data-color="3"] {
-  --tone: #f2f2f2;
+  --tone: var(--fg);
 }
 
 /* Wires: a floor plan in neutral hairline, green when a run is live. */
 html[data-mocha-look="mocha"] #t3-fleet .wires path {
-  stroke: #fff;
-  stroke-opacity: 0.14;
+  stroke: var(--fleet-wire);
+  stroke-opacity: 1;
   stroke-width: 1;
   stroke-linecap: square;
 }
@@ -296,7 +330,7 @@ html[data-mocha-look="mocha"] #t3-fleet .node[data-state="Done"] {
 }
 html[data-mocha-look="mocha"] #t3-fleet .node:hover {
   background: var(--raise);
-  border-color: rgba(255, 255, 255, 0.24);
+  border-color: var(--fleet-hover);
   box-shadow: none;
 }
 html[data-mocha-look="mocha"]
@@ -422,7 +456,7 @@ html[data-mocha-look="mocha"] #t3-fleet :is(.frame, .tile) {
 html[data-mocha-look="mocha"] #t3-fleet .frame {
   border-radius: 6px;
   border-color: var(--line);
-  background: rgba(255, 255, 255, 0.015);
+  background: var(--fleet-frame);
 }
 html[data-mocha-look="mocha"] #t3-fleet .bar {
   color: var(--fg);
@@ -549,7 +583,7 @@ html[data-mocha-look="mocha"] #t3-fleet .tile.pop {
   animation-timing-function: var(--mocha-ease);
 }
 html[data-mocha-look="mocha"] #t3-fleet :is(.pop-scrim, .peek-scrim) {
-  background: rgba(12, 12, 12, 0.8);
+  background: var(--fleet-scrim);
   backdrop-filter: none;
 }
 html[data-mocha-look="mocha"] #t3-fleet .usage .bar {
@@ -741,7 +775,7 @@ html[data-mocha-look="mocha"] #t3-fleet .pv-msgs p.empty {
   box-shadow: none;
 }
 html[data-mocha-look="mocha"] #t3-fleet .chip-preview:hover {
-  border-color: rgba(255, 255, 255, 0.24);
+  border-color: var(--fleet-hover);
 }
 
 /* Empty state */
@@ -759,6 +793,54 @@ html[data-mocha-look="mocha"] #t3-fleet .empty button {
   font-size: 11px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+}
+
+/* Stock Fleet sets these for a dark board only. */
+html[data-mocha-look="mocha"] #t3-fleet :is(.canvas-tools svg, .shelf-toggle, .shelf-toggle svg) {
+  color: var(--muted);
+}
+html[data-mocha-look="mocha"] #t3-fleet .summary button svg {
+  color: inherit;
+}
+html[data-mocha-look="mocha"] #t3-fleet :is(.hub, .host-title) i:not(.offline) {
+  background: var(--mocha-live);
+}
+
+/* Chrome: the toolbar is the same brushed bar as the app's, and cards are raised plates. */
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"] #t3-fleet header {
+  border-bottom-color: var(--chrome-edge);
+  background: var(--chrome-brush);
+  box-shadow: inset 0 1px 0 var(--chrome-light);
+}
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"] #t3-fleet :is(.hub, .node) {
+  box-shadow: inset 0 1px 0 var(--chrome-light);
+}
+
+/* Ink: a plain sheet. The toolbar tears off at a fold, and only a card with a state has an edge. */
+html[data-mocha-look="mocha"][data-mocha-skin="ink"] #t3-fleet {
+  --fleet-grid: transparent;
+}
+html[data-mocha-look="mocha"][data-mocha-skin="ink"] #t3-fleet header {
+  border-bottom-color: transparent;
+}
+html[data-mocha-look="mocha"][data-mocha-skin="ink"] #t3-fleet header::after {
+  content: "";
+  position: absolute;
+  inset: auto 12px -2px;
+  height: 4px;
+  background: var(--ink-fold);
+  pointer-events: none;
+}
+html[data-mocha-look="mocha"][data-mocha-skin="ink"] #t3-fleet .hub,
+html[data-mocha-look="mocha"][data-mocha-skin="ink"]
+  #t3-fleet
+  .node[data-state="Done"]:not(.unread, :hover) {
+  border-color: transparent;
+}
+html[data-mocha-look="mocha"][data-mocha-skin="ink"] #t3-fleet :is(.status i, .chip i, .scope i) {
+  width: 3px;
+  height: 10px;
+  border-radius: 0;
 }
 
 /* Sidebar footer trigger, next to the QuotaMeter */
