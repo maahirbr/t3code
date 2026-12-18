@@ -61,8 +61,7 @@ import {
 } from "./mochaKeybinds";
 import { type HomeSection, MochaSectionsMenu, useHomeSections } from "./MochaHomeSections";
 import { MochaLinks } from "./MochaLinks";
-import { setMochaSkin, useMochaLook, useMochaSkin } from "./mochaLook";
-import { MOCHA_SKINS } from "./mochaLookPalette";
+import { setMochaLook, setMochaSkin, useMochaLook, useMochaSkin } from "./mochaLook";
 import { MochaMailPeek } from "./MochaMailPeek";
 import { useNeedsYouActions } from "./MochaNeedsYouActions";
 import { MochaGuidedReviewHost, MochaReviewTurnButton } from "./MochaGuidedReview";
@@ -522,23 +521,60 @@ function ResetReadouts({ now }: { readonly now: number }) {
   );
 }
 
-function MochaLookSwitch() {
-  const gt = useGT();
-  const current = useMochaSkin();
+function PickSwitch<Value extends string>(props: {
+  readonly label: string;
+  readonly options: ReadonlyArray<{ readonly value: Value; readonly name: string }>;
+  readonly value: Value;
+  readonly onPick: (value: Value) => void;
+}) {
   return (
-    <div role="group" aria-label={gt`Look`} className="flex items-center">
-      {MOCHA_SKINS.map(({ skin, name }) => (
+    <div role="group" aria-label={props.label} className="flex items-center">
+      {props.options.map(({ value, name }) => (
         <button
-          key={skin}
+          key={value}
           type="button"
-          aria-pressed={skin === current}
-          onClick={() => setMochaSkin(skin)}
-          className={cn(ACTION, skin === current && "text-foreground")}
+          aria-pressed={value === props.value}
+          onClick={() => props.onPick(value)}
+          className={cn(ACTION, value === props.value && "text-foreground")}
         >
           {name}
         </button>
       ))}
     </div>
+  );
+}
+
+/** The skin sits left of the look, so Mocha / T3 stays put when the T3 look hides the skins. */
+function MochaLookSwitch() {
+  const gt = useGT();
+  const look = useMochaLook();
+  const skin = useMochaSkin();
+  return (
+    <>
+      {look === "mocha" ? (
+        <>
+          <PickSwitch
+            label={gt`Skin`}
+            options={[
+              { value: "default", name: gt`Default` },
+              { value: "chrome", name: "Chrome" },
+            ]}
+            value={skin}
+            onPick={setMochaSkin}
+          />
+          <i aria-hidden className="h-3 w-px shrink-0 bg-border" />
+        </>
+      ) : null}
+      <PickSwitch
+        label={gt`Look`}
+        options={[
+          { value: "mocha", name: "Mocha" },
+          { value: "t3", name: "T3" },
+        ]}
+        value={look}
+        onPick={setMochaLook}
+      />
+    </>
   );
 }
 
@@ -774,7 +810,9 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
           <WorkspacePageHeader electron={isElectron} className="bg-background">
             <h1
               className={
-                isMochaLook ? cn(MOCHA_MONO_LABEL, "text-foreground") : "text-sm font-medium"
+                isMochaLook
+                  ? cn(MOCHA_MONO_LABEL, "shrink-0 whitespace-nowrap text-foreground")
+                  : "text-sm font-medium"
               }
             >
               {isMochaLook ? gt`[ Mocha // Home ]` : <T>Mocha Home</T>}

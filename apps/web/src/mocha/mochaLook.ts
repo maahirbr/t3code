@@ -2,36 +2,34 @@ import { useSyncExternalStore } from "react";
 
 /** "t3" leaves T3's own look untouched. Components branch on this, never on the skin. */
 export type MochaLook = "mocha" | "t3";
-/** What the user picks. "chrome" is the Mocha look in the materials of `mochaChrome.css`. */
-export type MochaSkin = MochaLook | "chrome";
+/** The material of the Mocha look. "chrome" is `mochaChrome.css`. The T3 look has no skins. */
+export type MochaSkin = "default" | "chrome";
 
 const MOCHA_LOOK_STORAGE_KEY = "mocha:look:v1";
-const DEFAULT_MOCHA_SKIN: MochaSkin = "mocha";
+const MOCHA_SKIN_STORAGE_KEY = "mocha:skin:v1";
 
 const listeners = new Set<() => void>();
-let skin: MochaSkin = DEFAULT_MOCHA_SKIN;
+let look: MochaLook = "mocha";
+let skin: MochaSkin = "default";
 
-function parse(raw: string | null): MochaSkin {
-  // Saves made before the rename hold "sim", the old name of the Mocha look.
-  if (raw === "sim") return "mocha";
-  return raw === "t3" || raw === "mocha" || raw === "chrome" ? raw : DEFAULT_MOCHA_SKIN;
-}
-
-function applyToDocument(next: MochaSkin) {
+function applyToDocument() {
   if (typeof document === "undefined") return;
   const root = document.documentElement;
-  root.dataset.mochaLook = readMochaLook();
-  root.dataset.mochaSkin = next;
+  root.dataset.mochaLook = look;
+  root.dataset.mochaSkin = skin;
   // Open terminals re-read their colours only when <html>'s class or style changes.
-  root.style.setProperty("--mocha-look", next);
+  root.style.setProperty("--mocha-look", `${look} ${skin}`);
 }
 
-function load(): MochaSkin {
-  if (typeof window === "undefined") return skin;
+function load() {
+  if (typeof window === "undefined") return;
   try {
-    skin = parse(window.localStorage.getItem(MOCHA_LOOK_STORAGE_KEY));
+    const savedLook = window.localStorage.getItem(MOCHA_LOOK_STORAGE_KEY);
+    const savedSkin = window.localStorage.getItem(MOCHA_SKIN_STORAGE_KEY);
+    look = savedLook === "t3" ? "t3" : "mocha";
+    // The first Chrome build saved its skin under the look key.
+    skin = (savedSkin ?? savedLook) === "chrome" ? "chrome" : "default";
   } catch {}
-  return skin;
 }
 
 function emit() {
@@ -43,36 +41,53 @@ function readMochaSkin(): MochaSkin {
 }
 
 export function readMochaLook(): MochaLook {
-  return skin === "t3" ? "t3" : "mocha";
+  return look;
+}
+
+function save(nextLook: MochaLook, nextSkin: MochaSkin) {
+  try {
+    window.localStorage.setItem(MOCHA_LOOK_STORAGE_KEY, nextLook);
+    window.localStorage.setItem(MOCHA_SKIN_STORAGE_KEY, nextSkin);
+  } catch {}
+  const changed = nextLook !== look || nextSkin !== skin;
+  look = nextLook;
+  skin = nextSkin;
+  applyToDocument();
+  if (changed) emit();
+}
+
+/** Keeps the skin, so a visit to the T3 look comes back to the same Mocha. */
+export function setMochaLook(next: MochaLook): void {
+  save(next, skin);
 }
 
 export function setMochaSkin(next: MochaSkin): void {
-  try {
-    window.localStorage.setItem(MOCHA_LOOK_STORAGE_KEY, next);
-  } catch {}
-  const before = skin;
-  skin = next;
-  applyToDocument(next);
-  if (next !== before) emit();
+  save(look, next);
 }
 
-/** Steps Mocha, Chrome, T3 and round again, for the look shortcut. */
-export function cycleMochaSkin(): void {
-  setMochaSkin(skin === "mocha" ? "chrome" : skin === "chrome" ? "t3" : "mocha");
+export function toggleMochaLook(): void {
+  setMochaLook(look === "mocha" ? "t3" : "mocha");
 }
 
 let unsubscribeStorage: (() => void) | null = null;
 
 function onStorage(event: StorageEvent) {
-  if (event.key !== MOCHA_LOOK_STORAGE_KEY && event.key !== null) return;
-  const before = skin;
-  applyToDocument(load());
-  if (skin !== before) emit();
+  if (
+    event.key !== MOCHA_LOOK_STORAGE_KEY &&
+    event.key !== MOCHA_SKIN_STORAGE_KEY &&
+    event.key !== null
+  )
+    return;
+  const before = `${look} ${skin}`;
+  load();
+  applyToDocument();
+  if (`${look} ${skin}` !== before) emit();
 }
 
-/** Reads the saved look, stamps it on <html>, and follows other tabs. Call once before mount. */
+/** Reads the saved look and skin, stamps them on <html>, and follows other tabs. Call once before mount. */
 export function initMochaLook(): () => void {
-  applyToDocument(load());
+  load();
+  applyToDocument();
   if (unsubscribeStorage === null && typeof window !== "undefined") {
     window.addEventListener("storage", onStorage);
     unsubscribeStorage = () => window.removeEventListener("storage", onStorage);

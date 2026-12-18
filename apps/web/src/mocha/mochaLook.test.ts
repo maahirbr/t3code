@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 const KEY = "mocha:look:v1";
+const SKIN_KEY = "mocha:skin:v1";
 
 let store: Map<string, string>;
 let dataset: Record<string, string>;
@@ -60,28 +61,46 @@ describe("mochaLook", () => {
     expect(dataset.mochaLook).toBe("t3");
   });
 
-  it("steps through the looks, persists, syncs the attributes and notifies once per change", async () => {
+  it("persists look and skin, syncs the attributes and notifies once per change", async () => {
     const look = await import("./mochaLook");
     look.initMochaLook();
     const listener = vi.fn();
     const unsubscribe = look.subscribeMochaLook(listener);
 
-    look.cycleMochaSkin();
-    expect(store.get(KEY)).toBe("chrome");
+    look.setMochaSkin("chrome");
+    expect(store.get(SKIN_KEY)).toBe("chrome");
     // Chrome is the Mocha layout in another material, so components keep their Mocha branch.
     expect(dataset).toEqual({ mochaLook: "mocha", mochaSkin: "chrome" });
     expect(look.readMochaLook()).toBe("mocha");
 
-    look.cycleMochaSkin();
+    look.toggleMochaLook();
     expect(store.get(KEY)).toBe("t3");
-    expect(dataset).toEqual({ mochaLook: "t3", mochaSkin: "t3" });
-    look.setMochaSkin("t3");
+    expect(dataset.mochaLook).toBe("t3");
+    look.setMochaLook("t3");
     expect(listener).toHaveBeenCalledTimes(2);
 
-    look.cycleMochaSkin();
-    expect(dataset).toEqual({ mochaLook: "mocha", mochaSkin: "mocha" });
+    look.toggleMochaLook();
+    expect(dataset).toEqual({ mochaLook: "mocha", mochaSkin: "chrome" });
     expect(listener).toHaveBeenCalledTimes(3);
     unsubscribe();
+  });
+
+  it("reads Chrome saved under the look key, until a skin is picked", async () => {
+    store.set(KEY, "chrome");
+    const look = await import("./mochaLook");
+    look.initMochaLook();
+    expect(dataset).toEqual({ mochaLook: "mocha", mochaSkin: "chrome" });
+    look.setMochaSkin("default");
+    look.initMochaLook();
+    expect(dataset).toEqual({ mochaLook: "mocha", mochaSkin: "default" });
+  });
+
+  it("follows a skin picked in another tab", async () => {
+    const look = await import("./mochaLook");
+    look.initMochaLook();
+    store.set(SKIN_KEY, "chrome");
+    for (const onStorage of storageListeners) onStorage({ key: SKIN_KEY });
+    expect(dataset.mochaSkin).toBe("chrome");
   });
 
   it("follows another tab through the storage event", async () => {
