@@ -164,17 +164,24 @@ export function MochaSettleNote(props: {
       {capture}
       {/* The actions share the label's line, so revealing them adds no row below the note. */}
       <div className="flex min-w-0 items-baseline justify-between gap-(--mocha-space-row)">
-        <span className={MOCHA_MONO_LABEL}>
+        <span className={cn(MOCHA_MONO_LABEL, "shrink-0 whitespace-nowrap")}>
           <T>Settle note</T>
         </span>
         {editing ? null : (
-          <div className={cn(MOCHA_MONO_LABEL, MOCHA_REVEAL, "flex gap-(--mocha-space-row)")}>
+          <div
+            className={cn(
+              MOCHA_MONO_LABEL,
+              MOCHA_REVEAL,
+              "flex whitespace-nowrap gap-(--mocha-space-row)",
+            )}
+          >
             {reviewed === undefined ? null : (
               <MochaReviewTurnButton
                 threadRef={{
                   environmentId: reviewed.environmentId,
                   threadId: reviewed.threadId,
                 }}
+                compact
                 threadTitle={reviewed.title}
                 className={QUIET_ACTION}
               />
