@@ -1135,7 +1135,9 @@ html[data-mocha-look="mocha"] .preview-loading-progress {
   box-shadow: none !important;
 }
 
+/* The control strip reads as part of the bar above it, which already draws the hairline. */
 html[data-mocha-look="mocha"] [data-server-browser-surface] > :first-child {
+  border-bottom-width: 0;
   padding: var(--mocha-space-row) var(--mocha-space-body);
 }
 
@@ -1155,9 +1157,28 @@ html[data-mocha-look="mocha"] [data-preview-view] div:has(> h2) > svg {
   display: none;
 }
 
+/* Recent pages and servers are plain rows on hairlines, flush with their label. */
 html[data-mocha-look="mocha"] [data-preview-view] div:has(> h2) + .rounded-xl {
-  border-color: var(--border);
-  border-radius: 4px;
+  border-width: 0;
+  border-radius: 0;
+  background-color: transparent;
+}
+
+html[data-mocha-look="mocha"]
+  [data-preview-view]
+  div:has(> h2)
+  + .rounded-xl
+  button:has(> :nth-child(2)) {
+  padding-inline-start: 0;
+}
+
+html[data-mocha-look="mocha"]
+  [data-preview-view]
+  div:has(> h2)
+  + .rounded-xl
+  button:has(> :nth-child(2))
+  > :first-child {
+  display: none;
 }
 
 html[data-mocha-look="mocha"]
@@ -1226,6 +1247,7 @@ html[data-mocha-look="mocha"]
   border-radius: 4px;
   background-color: var(--card);
   box-shadow: none;
+  gap: 2px;
 }
 
 html[data-mocha-look="mocha"]
