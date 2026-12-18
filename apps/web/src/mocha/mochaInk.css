@@ -1,0 +1,563 @@
+/* mocha-layer: mocha-look
+   The ink skin: one folded sheet of paper, with holes punched in it. Two marks carry it. Round dots
+   divide: they are folds and tear lines. Slots count: state, quota, progress and minutes waited.
+   Only the decision you are on has a fill. Loaded after mochaLook.css at its specificity. Hue still
+   means model and form still means state. */
+
+/* Light: paper. */
+html[data-mocha-look="mocha"][data-mocha-skin="ink"] {
+  --ink-canvas: #fbfbfa;
+  --ink-ink: #292927;
+  --ink-quiet: #5a5a56;
+  --ink-well: #eceff2;
+  --ink-well-quiet: #54575b;
+  --ink-pressed: #e0e4e8;
+  --ink-warm: #f0ede5;
+  --ink-hole: #a9aeb3;
+  --ink-print: #b4b1a6;
+  --ink-edge: #85857f;
+  --ink-line: rgb(41 41 39 / 14%);
+  --ink-field: #85857f;
+  --ink-red: #b3261e;
+  --ink-amber: #7a5600;
+
+  --mocha-hue-fable: #b8189e;
+  --mocha-hue-neon: #0077a6;
+  --mocha-hue-sonnet: #8a6500;
+  --mocha-hue-opus: #1a7a08;
+  --mocha-hue-failed: #b3261e;
+  --mocha-hue-neutral: #54575b;
+  --mocha-mark-muted: #7d8288;
+  --mocha-hue-ink: #ffffff;
+  --mocha-terminal-palette: #292927 #b3261e #1d6b2a #7a5600 #1f55a8 #8a2f85 #0b6478 #54575b #5f6368
+    #b92a20 #1f702c #7f5b00 #2660b8 #96358f #0c697e #3c3e41;
+}
+
+/* Dark: carbon. */
+html.dark[data-mocha-look="mocha"][data-mocha-skin="ink"] {
+  --ink-canvas: #151515;
+  --ink-ink: #ecebe6;
+  --ink-quiet: #a3a29c;
+  --ink-well: #1d1f21;
+  --ink-well-quiet: #a2a6ab;
+  --ink-pressed: #2b2e31;
+  --ink-warm: #29261f;
+  --ink-hole: #50545a;
+  --ink-print: #57524a;
+  --ink-edge: #77756e;
+  --ink-line: rgb(236 235 230 / 12%);
+  --ink-field: rgb(236 235 230 / 34%);
+  --ink-red: #f2605a;
+  --ink-amber: #e0bd4f;
+
+  --mocha-hue-fable: #fb58e2;
+  --mocha-hue-neon: #30c3f8;
+  --mocha-hue-sonnet: #ffd200;
+  --mocha-hue-opus: #14e900;
+  --mocha-hue-failed: #f2605a;
+  --mocha-hue-neutral: #a2a6ab;
+  --mocha-mark-muted: #6e747b;
+  --mocha-hue-ink: #0a0a0a;
+  --mocha-terminal-palette: #33363a #f2605a #6fcf7c #e0bd4f #6ea8fe #d98ad4 #5cc8e0 #d5d4cf #8f9398
+    #ff7d77 #93e39d #ffd76b #94c0ff #eeaae9 #8bdcf0 #ecebe6;
+}
+
+/* Both appearances: T3's roles on the palette. */
+html[data-mocha-look="mocha"][data-mocha-skin="ink"] {
+  --font-sans:
+    "Geist", "Inter Tight", "Inter Variable", "Helvetica Neue", -apple-system, BlinkMacSystemFont,
+    sans-serif;
+  --font-mono: "Geist Mono", "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --radius: 4px;
+  --control-radius: 3px;
+  --mocha-bar-height: 10px;
+  --mocha-grid: transparent;
+  --mocha-sweep-tip: transparent;
+  --mocha-line-strong: var(--ink-edge);
+  --mocha-line-heavy: var(--ink-line);
+  --mocha-composer-line: transparent;
+  --mocha-composer-line-focus: var(--ink-edge);
+  --mocha-menu: var(--ink-canvas);
+  --mocha-menu-hover: var(--ink-well);
+  --mocha-approve: var(--ink-ink);
+  --mocha-approve-ink: var(--ink-canvas);
+  --mocha-chip-ground: var(--ink-well);
+  --mocha-send-fallback: var(--ink-ink);
+  --mocha-settle: var(--mocha-hue-opus);
+  --mocha-settle-rest: var(--ink-ink);
+  --ink-under: var(--ink-canvas);
+  --ink-fold: radial-gradient(circle, var(--ink-hole) 1.3px, transparent 1.8px) 0 0 / 10px 4px round;
+  --background: var(--ink-canvas);
+  --app-chrome-background: var(--ink-canvas);
+  --toolbar-background: var(--ink-canvas);
+  --toolbar-foreground: var(--ink-ink);
+  --toolbar-border: var(--ink-line);
+  --toolbar-control: var(--ink-well);
+  --toolbar-control-foreground: var(--ink-ink);
+  --toolbar-control-hover: var(--ink-pressed);
+  --surface-raised: var(--ink-canvas);
+  --foreground: var(--ink-ink);
+  --card: var(--ink-well);
+  --card-foreground: var(--ink-ink);
+  --popover: var(--ink-canvas);
+  --popover-foreground: var(--ink-ink);
+  --primary: var(--ink-ink);
+  --primary-foreground: var(--ink-canvas);
+  --secondary: var(--ink-well);
+  --secondary-foreground: var(--ink-ink);
+  --muted: var(--ink-well);
+  --muted-foreground: var(--ink-quiet);
+  --placeholder: var(--ink-quiet);
+  --secondary-label: var(--ink-quiet);
+  --icon-muted: var(--ink-quiet);
+  --accent: var(--ink-well);
+  --accent-foreground: var(--ink-ink);
+  --message-surface: var(--ink-well);
+  --message-foreground: var(--ink-ink);
+  --message-action: var(--ink-ink);
+  --message-action-foreground: var(--ink-canvas);
+  --message-action-hover: color-mix(in srgb, var(--ink-ink) 88%, transparent);
+  --error: var(--ink-red);
+  --error-foreground: var(--ink-red);
+  --tool-error-icon: var(--ink-red);
+  --error-surface: color-mix(in srgb, var(--ink-red) 12%, transparent);
+  --destructive: var(--ink-red);
+  --destructive-foreground: var(--ink-red);
+  --warning: var(--ink-amber);
+  --warning-foreground: var(--ink-amber);
+  --border: var(--ink-line);
+  --input: var(--ink-field);
+  --ring: var(--ink-ink);
+  --code-background: var(--ink-well);
+  --code-foreground: var(--ink-ink);
+  --terminal-background: var(--ink-well);
+  --terminal-foreground: var(--ink-ink);
+  --terminal-cursor: var(--ink-ink);
+  --terminal-selection-background: color-mix(in srgb, var(--ink-ink) 18%, transparent);
+  --sidebar: var(--ink-well);
+  --sidebar-foreground: var(--ink-ink);
+  --sidebar-muted-foreground: var(--ink-well-quiet);
+  --sidebar-control-surface: var(--ink-canvas);
+  --sidebar-row-hover: var(--ink-pressed);
+  --sidebar-row-active: var(--ink-canvas);
+  --sidebar-row-selected: var(--ink-canvas);
+  --sidebar-border: transparent;
+  --sidebar-stage-fade: var(--ink-well);
+  background-color: var(--ink-canvas);
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="ink"] [data-app-sidebar] {
+  --ink-under: var(--ink-well);
+  --background: var(--ink-canvas);
+  --foreground: var(--ink-ink);
+  --card: var(--ink-well);
+  --card-foreground: var(--ink-ink);
+  --accent: var(--ink-pressed);
+  --accent-foreground: var(--ink-ink);
+  --muted: var(--ink-pressed);
+  --muted-foreground: var(--ink-well-quiet);
+  --secondary-label: var(--ink-well-quiet);
+  --border: var(--ink-line);
+  --input: var(--ink-field);
+  --sidebar: var(--ink-well);
+  --sidebar-foreground: var(--ink-ink);
+  --sidebar-muted-foreground: var(--ink-well-quiet);
+  --sidebar-control-surface: var(--ink-canvas);
+  --sidebar-row-hover: var(--ink-pressed);
+  --sidebar-row-active: var(--ink-canvas);
+  --sidebar-row-selected: var(--ink-canvas);
+  --sidebar-border: transparent;
+  --sidebar-stage-fade: var(--ink-well);
+  border-color: transparent;
+}
+
+/* Nightly and dev builds print art on the brand bar, under white type, and on the send key. The
+   sheet has no art, so the type is ink. */
+html[data-mocha-look="mocha"][data-mocha-skin="ink"]
+  :is(.sidebar-stage-backdrop, button[type="submit"] [data-stage-art]) {
+  display: none;
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="ink"]
+  :is([data-sidebar-brand-bar], [data-sidebar-control])
+  :is(.text-white, [class*="text-white/"]) {
+  color: var(--ink-ink);
+}
+
+/* Folds. The sidebar folds off the sheet, and a file name folds off its code. */
+html[data-mocha-look="mocha"][data-mocha-skin="ink"] [data-app-sidebar]::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  right: -2px;
+  z-index: 11;
+  width: 4px;
+  background: radial-gradient(circle, var(--ink-hole) 1.3px, transparent 1.8px) 0 4px / 4px 10px;
+  pointer-events: none;
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="ink"]
+  :is([data-chat-header], [data-right-panel-tabbar]) {
+  border-bottom-color: transparent;
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="ink"]
+  :is(.chat-markdown, .composer-tiptap)
+  .chat-markdown-codeblock {
+  border-color: transparent;
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="ink"]
+  :is(.chat-markdown, .composer-tiptap)
+  .chat-markdown-codeblock-header {
+  position: relative;
+  padding-bottom: 6px;
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="ink"]
+  :is(.chat-markdown, .composer-tiptap)
+  .chat-markdown-codeblock-header::after {
+  content: "";
+  position: absolute;
+  inset: auto 12px -2px;
+  height: 4px;
+  background: var(--ink-fold);
+}
+
+/* Slots for state: three need you, two are running, one is done, none is muted. */
+html[data-mocha-look="mocha"][data-mocha-skin="ink"] [data-mocha-mark-dot] {
+  --slot: linear-gradient(var(--mocha-mark-hue) 0 0);
+  --blank: linear-gradient(var(--mocha-mark-muted) 0 0);
+  width: 13px;
+  height: 12px;
+  border-radius: 0;
+  background:
+    var(--slot) 0 0 / 3px 100%,
+    var(--blank) 6px 0 / 1px 100%,
+    var(--blank) 11px 0 / 1px 100%;
+  background-repeat: no-repeat;
+  box-shadow: none;
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="ink"]
+  [data-mocha-mark="need"]
+  [data-mocha-mark-dot] {
+  background:
+    var(--slot) 0 0 / 3px 100%,
+    var(--slot) 5px 0 / 3px 100%,
+    var(--slot) 10px 0 / 3px 100%;
+  background-repeat: no-repeat;
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="ink"]
+  [data-mocha-mark="working"]
+  [data-mocha-mark-dot] {
+  background:
+    var(--slot) 0 0 / 3px 100%,
+    var(--slot) 5px 0 / 3px 100%,
+    var(--blank) 11px 0 / 1px 100%;
+  background-repeat: no-repeat;
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="ink"]
+  [data-mocha-mark="muted"]
+  [data-mocha-mark-dot] {
+  background:
+    var(--blank) 1px 0 / 1px 100%,
+    var(--blank) 6px 0 / 1px 100%,
+    var(--blank) 11px 0 / 1px 100%;
+  background-repeat: no-repeat;
+  box-shadow: none;
+}
+
+/* The slots already say running, and an unread row already has a bold title. */
+html[data-mocha-look="mocha"][data-mocha-skin="ink"]
+  :is([data-mocha-mark-ticker], [data-mocha-mark-unread]) {
+  display: none;
+}
+
+/* Slots for quota and runs: used is punched, the rest is a printed line. The fill keeps its own
+   colour under the gaps, so a partly used lane always ends on a whole slot. */
+html[data-mocha-look="mocha"][data-mocha-skin="ink"]
+  :is([data-mocha-bar], [data-mocha-running-bar]) {
+  border-radius: 0 !important;
+  background-image: repeating-linear-gradient(90deg, transparent 0 3px, var(--ink-under) 3px 6px);
+  background-size: auto;
+  clip-path: inset(0 mod(100%, 6px) 0 0);
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="ink"] [data-mocha-running-bar] {
+  background: repeating-linear-gradient(
+    90deg,
+    var(--mocha-home-hue) 0 3px,
+    var(--ink-under) 3px 6px
+  );
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="ink"]
+  :has(> :is([data-mocha-bar], [data-mocha-running-bar]))
+  > .bg-border {
+  top: 0;
+  height: 100%;
+  transform: none;
+  translate: none;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0 1px,
+    var(--ink-hole) 1px 2px,
+    transparent 2px 6px
+  );
+}
+
+/* Project cards are a fill, so the gaps between their slots take that ground. */
+html[data-mocha-look="mocha"][data-mocha-skin="ink"] .bg-card {
+  --ink-under: var(--ink-well);
+}
+
+/* A lane that is out is two rails. */
+html[data-mocha-look="mocha"][data-mocha-skin="ink"] [data-mocha-bar][style*="transparent"] {
+  background-color: var(--ink-under) !important;
+  background-image: none;
+  clip-path: inset(0 1px);
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="ink"] [data-mocha-quota] {
+  border-top: 0;
+}
+
+/* Home: cards are parts of one sheet, with a fold between them. */
+html[data-mocha-look="mocha"][data-mocha-skin="ink"] [data-mocha-floor-plan] {
+  display: none;
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="ink"] [data-mocha-card] {
+  position: relative;
+  margin-inline: calc(var(--mocha-space-plate) * -1);
+  border-color: transparent;
+  border-radius: 0;
+  background: none;
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="ink"] [data-mocha-card] + [data-mocha-card]::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--mocha-space-plate) / -2 - 2px) var(--mocha-space-plate) auto;
+  height: 4px;
+  background: var(--ink-fold);
+}
+
+/* The kind of request is a plain word beside its three slots. */
+html[data-mocha-look="mocha"][data-mocha-skin="ink"] [data-mocha-kind] {
+  gap: var(--mocha-space-row);
+  padding-inline: 0;
+  background: none !important;
+  color: var(--ink-ink) !important;
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="ink"]
+  [data-mocha-card]:not([aria-current="true"])
+  [data-mocha-kind]::before {
+  content: "";
+  width: 13px;
+  height: 12px;
+  background: repeating-linear-gradient(90deg, var(--mocha-wait-hue) 0 3px, transparent 3px 5px);
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="ink"]
+  [data-mocha-card-foot]
+  > :is(svg, [data-mocha-card-tab]),
+html[data-mocha-look="mocha"][data-mocha-skin="ink"] [data-mocha-card-foot] > span > i {
+  display: none;
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="ink"] [data-mocha-card-foot] > span {
+  top: 8px;
+}
+
+/* The decision: warm stock with a cut corner. Its top row is one hour, one slot punched a minute. */
+html[data-mocha-look="mocha"][data-mocha-skin="ink"]
+  :is([data-mocha-card][aria-current="true"], [data-mocha-ask]) {
+  --ink-row: round(down, 100% - 32px, 60px);
+  --ink-punch: var(--mocha-wait-hue);
+  position: relative;
+  padding-top: 38px;
+  border-color: transparent;
+  border-radius: 0;
+  background: var(--ink-warm);
+  clip-path: polygon(14px 0, 100% 0, 100% 100%, 0 100%, 0 14px);
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="ink"]
+  :is([data-mocha-card][aria-current="true"], [data-mocha-ask])::before,
+html[data-mocha-look="mocha"][data-mocha-skin="ink"]
+  :is([data-mocha-card][aria-current="true"], [data-mocha-ask])::after {
+  content: "";
+  position: absolute;
+  inset: 13px auto auto 16px;
+  width: var(--ink-row);
+  height: 13px;
+  background: linear-gradient(90deg, transparent 0 1px, var(--ink-print) 1px 2px, transparent 2px) 0
+    0 / calc(100% / 60) 100%;
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="ink"]
+  :is([data-mocha-card][aria-current="true"], [data-mocha-ask])::after {
+  width: calc(var(--ink-row) * var(--mocha-wait, 0) / 60);
+  background: linear-gradient(90deg, var(--ink-punch) 0 60%, var(--ink-warm) 60%) 0 0 /
+    calc(100% / max(1, var(--mocha-wait, 0))) 100%;
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="ink"]
+  [data-mocha-card][aria-current="true"]
+  + [data-mocha-card]::before {
+  display: none;
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="ink"]
+  [data-mocha-card][aria-current="true"]
+  p.text-sm.text-foreground {
+  font-weight: 600;
+}
+
+/* The fold above the stub. Once you answer, the row turns to ink and the stub pulls away. */
+html[data-mocha-look="mocha"][data-mocha-skin="ink"]
+  :is([data-mocha-card][aria-current="true"] [data-mocha-card-foot], [data-mocha-ask-foot]) {
+  position: relative;
+  transition: transform 200ms var(--mocha-ease);
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="ink"]
+  :is([data-mocha-card][aria-current="true"] [data-mocha-card-foot], [data-mocha-ask-foot])::before,
+html[data-mocha-look="mocha"][data-mocha-skin="ink"]
+  :is([data-mocha-card][aria-current="true"] [data-mocha-card-foot], [data-mocha-ask-foot])::after {
+  content: "";
+  position: absolute;
+  inset: -2px 16px auto;
+  height: 4px;
+  background: var(--ink-fold);
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="ink"]
+  :is([data-mocha-card][aria-current="true"] [data-mocha-card-foot], [data-mocha-ask-foot])::after {
+  inset: -5px 0 auto;
+  height: 5px;
+  background: var(--ink-canvas);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 200ms var(--mocha-ease);
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="ink"]
+  :is(
+    [data-mocha-card][aria-current="true"]:has([data-mocha-approve][aria-busy="true"]),
+    [data-mocha-ask][aria-busy="true"]
+  ) {
+  --ink-punch: var(--ink-ink);
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="ink"]
+  :is(
+    [data-mocha-card]:has([data-mocha-approve][aria-busy="true"]) [data-mocha-card-foot],
+    [data-mocha-ask][aria-busy="true"] [data-mocha-ask-foot]
+  ) {
+  transform: translateY(5px);
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="ink"]
+  :is(
+    [data-mocha-card]:has([data-mocha-approve][aria-busy="true"]) [data-mocha-card-foot],
+    [data-mocha-ask][aria-busy="true"] [data-mocha-ask-foot]
+  )::after {
+  transform: none;
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="ink"]
+  :is(
+    [data-mocha-card]:has([data-mocha-approve][aria-busy="true"]) [data-mocha-card-foot],
+    [data-mocha-ask][aria-busy="true"] [data-mocha-ask-foot]
+  )::before {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-mocha-look="mocha"][data-mocha-skin="ink"]
+    :is([data-mocha-card-foot], [data-mocha-ask-foot]),
+  html[data-mocha-look="mocha"][data-mocha-skin="ink"]
+    :is([data-mocha-card-foot], [data-mocha-ask-foot])::after {
+    transition: none;
+  }
+}
+
+/* Keys: an outline, and one solid ink key for the press that acts. */
+html[data-mocha-look="mocha"][data-mocha-skin="ink"] [data-mocha-key] {
+  background: none;
+  color: var(--ink-ink);
+  box-shadow: inset 0 0 0 1px var(--ink-edge);
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="ink"] [data-mocha-key]:hover:not(:disabled) {
+  background: var(--ink-pressed);
+  color: var(--ink-ink);
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="ink"] [data-mocha-key]:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--ink-ink);
+}
+
+/* State words are plain ink beside the mark, which already carries the hue. Failed stays red. */
+html[data-mocha-look="mocha"][data-mocha-skin="ink"]
+  [data-sidebar-row]
+  :is(
+    .text-warning-foreground,
+    .text-success-foreground,
+    .text-info-foreground,
+    .text-guest-foreground,
+    .text-indigo-600
+  ) {
+  color: var(--ink-ink);
+}
+
+/* T3 fades secondary text with alpha, which drops it under 4.5:1 on this palette. Solid ink here. */
+html[data-mocha-look="mocha"][data-mocha-skin="ink"]
+  :is(
+    [class~="text-muted-foreground/60"],
+    [class~="text-muted-foreground/65"],
+    [class~="text-muted-foreground/70"],
+    [class~="text-muted-foreground/75"],
+    [class~="text-muted-foreground/80"],
+    [class~="text-sidebar-muted-foreground/75"],
+    [class~="text-sidebar-muted-foreground/80"]
+  ):not(:hover, [data-popup-open], .group\/subagent:hover *) {
+  color: var(--muted-foreground);
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="ink"] [data-slot="composer-shell"]::before {
+  border-radius: 4px;
+}
+
+/* The details card is a fill on the sheet, so it needs no outline. */
+html[data-mocha-look="mocha"][data-mocha-skin="ink"]
+  [data-thread-details-panel="inline"]
+  > .dropdown-glass {
+  border-color: transparent;
+}
+
+/* Chat: the request stands on the warm stock, so its box goes. */
+html[data-mocha-look="mocha"][data-mocha-skin="ink"] [data-user-message-bubble].bg-message {
+  border-radius: 4px;
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="ink"] [data-mocha-ask] {
+  padding-inline: 16px;
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="ink"] [data-mocha-ask-body] {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="ink"] [data-mocha-ask-foot] {
+  margin: 2px -16px -12px;
+  padding: 12px 16px;
+}

@@ -2,8 +2,8 @@ import { useSyncExternalStore } from "react";
 
 /** "t3" leaves T3's own look untouched. Components branch on this, never on the skin. */
 export type MochaLook = "mocha" | "t3";
-/** The material of the Mocha look. "chrome" is `mochaChrome.css`. The T3 look has no skins. */
-export type MochaSkin = "default" | "chrome";
+/** The material of the Mocha look, one stylesheet each: `mochaChrome.css`, `mochaInk.css`. The T3 look has no skins. */
+export type MochaSkin = "default" | "chrome" | "ink";
 
 const MOCHA_LOOK_STORAGE_KEY = "mocha:look:v1";
 const MOCHA_SKIN_STORAGE_KEY = "mocha:skin:v1";
@@ -28,7 +28,8 @@ function load() {
     const savedSkin = window.localStorage.getItem(MOCHA_SKIN_STORAGE_KEY);
     look = savedLook === "t3" ? "t3" : "mocha";
     // The first Chrome build saved its skin under the look key.
-    skin = (savedSkin ?? savedLook) === "chrome" ? "chrome" : "default";
+    const saved = savedSkin ?? savedLook;
+    skin = saved === "chrome" || saved === "ink" ? saved : "default";
   } catch {}
 }
 

@@ -5,6 +5,7 @@ import "@fontsource-variable/inter";
 import "./index.css";
 import "./mocha/mochaLook.css"; // mocha-layer: mocha-look
 import "./mocha/mochaChrome.css"; // mocha-layer: mocha-look
+import "./mocha/mochaInk.css"; // mocha-layer: mocha-look
 
 import { trackKeyboardLayout } from "./keyboardLayout";
 import { hasCloudPublicConfig, resolveCloudPublicConfig } from "./cloud/publicConfig";

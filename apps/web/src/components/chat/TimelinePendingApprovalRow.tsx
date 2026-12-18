@@ -8,6 +8,7 @@ import { msg, T, useMessages, type Msg } from "gt-react";
 import { ShieldIcon } from "lucide-react";
 import { memo, use } from "react";
 import { type PendingApproval } from "../../session-logic";
+import { useMochaWait } from "../../mocha/mochaWait"; // mocha-layer: mocha-look
 import { InlineButton } from "../ui/button";
 import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
 import { ApprovalText } from "./ApprovalText";
@@ -32,7 +33,9 @@ export const TimelinePendingApprovalRow = memo(function TimelinePendingApprovalR
 }: {
   approval: PendingApproval;
 }) {
-  const { respondingRequestIds, canOperateThread, onRespondToApproval } = use(TimelineRowCtx);
+  const { respondingRequestIds, canOperateThread, onRespondToApproval, threadRef } =
+    use(TimelineRowCtx);
+  const wait = useMochaWait(threadRef, approval.createdAt); // mocha-layer: mocha-look
   const m = useMessages();
   const presentation = APPROVAL_PRESENTATION[approval.requestKind];
   // T3 Code's own question reads as the app asking: a plain sentence, then what it names.
@@ -44,6 +47,9 @@ export const TimelinePendingApprovalRow = memo(function TimelinePendingApprovalR
       role="group"
       aria-label={m(label)}
       data-v2-item-type="approval_request"
+      data-mocha-ask="" // mocha-layer: mocha-look
+      aria-busy={respondingRequestIds.includes(approval.requestId) || undefined} // mocha-layer: mocha-look
+      style={wait} // mocha-layer: mocha-look
       className="my-1.5 flex min-w-0 flex-col gap-2.5 rounded-xl border border-border/60 bg-card p-3 text-xs"
     >
       <div className="flex min-w-0 flex-wrap items-start gap-x-2 gap-y-1">
@@ -76,7 +82,10 @@ export const TimelinePendingApprovalRow = memo(function TimelinePendingApprovalR
           </span>
         ) : null}
       </div>
-      <div className="flex min-w-0 flex-col gap-2 rounded-lg border border-border bg-background px-2.5 py-2">
+      <div
+        data-mocha-ask-body="" // mocha-layer: mocha-look
+        className="flex min-w-0 flex-col gap-2 rounded-lg border border-border bg-background px-2.5 py-2"
+      >
         {pushHooks ? (
           <>
             <span className="block min-w-0 text-foreground select-text! wrap-anywhere">
@@ -99,7 +108,10 @@ export const TimelinePendingApprovalRow = memo(function TimelinePendingApprovalR
       ) : null}
       {canRespond ? (
         onRespondToApproval ? (
-          <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
+          <div
+            data-mocha-ask-foot="" // mocha-layer: mocha-look
+            className="flex min-w-0 flex-wrap items-center justify-end gap-2"
+          >
             <ComposerPendingApprovalActions
               requestId={approval.requestId}
               disabled={!canOperateThread}

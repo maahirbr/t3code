@@ -94,6 +94,7 @@ import { deriveQuotaMeterSnapshot } from "./quotaMeter.logic";
 import { FloorPlan, type FloorPlanSpec } from "./FloorPlan";
 import { clearThreadMute, setThreadMute } from "./threadMute";
 import { HUE_INK } from "./threadStatusMark.logic";
+import { mochaWaitStyle } from "./mochaWait";
 import { suggestedThreadKeys } from "./suggestions.logic";
 import { remindAboutThread } from "./threadRemind";
 import { useMochaHomeThreads, useOpenMochaThread } from "./useMochaHomeThreads";
@@ -179,6 +180,7 @@ function KindTag({ kind, hue }: { readonly kind: NeedsYouKind; readonly hue: str
   const isMochaLook = useMochaLook() === "mocha";
   return (
     <span
+      data-mocha-kind=""
       className={cn(
         "inline-flex shrink-0 items-center whitespace-nowrap",
         isMochaLook
@@ -279,6 +281,7 @@ function NeedsYouCard(props: {
     <article
       data-mocha-card=""
       aria-current={props.selected ? "true" : undefined}
+      style={mochaWaitStyle(props.item.waitingMinutes, hue)}
       onClick={props.onSelect}
       className={cn(
         "group/reveal min-w-0 rounded-(--radius) border bg-card px-(--mocha-space-plate) pt-(--mocha-space-plate) transition-[border-color] duration-200",
@@ -558,6 +561,7 @@ function MochaLookSwitch() {
             options={[
               { value: "default", name: gt`Default` },
               { value: "chrome", name: "Chrome" },
+              { value: "ink", name: "Ink" },
             ]}
             value={skin}
             onPick={setMochaSkin}

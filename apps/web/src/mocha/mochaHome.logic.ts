@@ -241,7 +241,7 @@ export function modelLabel(thread: Pick<MochaHomeThread, "family" | "model">): s
   return FAMILY_NAMES[thread.family] ?? thread.model;
 }
 
-function minutesSince(iso: string | null, now: number): number {
+export function minutesSince(iso: string | null, now: number): number {
   const at = parseIsoMs(iso);
   return at === null ? 0 : minutesBetween(at, now);
 }

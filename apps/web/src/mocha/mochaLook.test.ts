@@ -95,6 +95,16 @@ describe("mochaLook", () => {
     expect(dataset).toEqual({ mochaLook: "mocha", mochaSkin: "default" });
   });
 
+  it("restores a saved Ink skin and ignores an unknown one", async () => {
+    const look = await import("./mochaLook");
+    store.set(SKIN_KEY, "ink");
+    look.initMochaLook();
+    expect(dataset.mochaSkin).toBe("ink");
+    store.set(SKIN_KEY, "brass");
+    look.initMochaLook();
+    expect(dataset.mochaSkin).toBe("default");
+  });
+
   it("follows a skin picked in another tab", async () => {
     const look = await import("./mochaLook");
     look.initMochaLook();

@@ -279,6 +279,7 @@ export function useNeedsYouActions(props: {
                 !isMochaLook && "bg-primary text-primary-foreground",
               )}
               data-mocha-approve=""
+              aria-busy={approval.busy || undefined}
               style={isMochaLook ? APPROVE_STYLE : undefined}
             >
               {pickedOption ? (

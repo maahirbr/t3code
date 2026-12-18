@@ -12,6 +12,7 @@ const LOOKS = [
 const SKINS = [
   { skin: "default", title: msg("Switch to Default skin") },
   { skin: "chrome", title: msg("Switch to Chrome skin") },
+  { skin: "ink", title: msg("Switch to Ink skin") },
 ] as const;
 
 /** One action for the look and, in the Mocha look, one for each skin that is not on screen. */
@@ -22,7 +23,7 @@ export function useMochaLookPaletteItems(): Array<CommandPaletteActionItem> {
   const item = (id: string, title: string, pick: () => void): CommandPaletteActionItem => ({
     kind: "action",
     value: `action:mocha-look:${id}`,
-    searchTerms: ["look", "skin", "mocha", "chrome", "t3", "theme", "native", "ui"],
+    searchTerms: ["look", "skin", "mocha", "chrome", "ink", "t3", "theme", "native", "ui"],
     title: resolve(title),
     icon: <PaletteIcon className={ITEM_ICON_CLASS} />,
     run: async () => pick(),
