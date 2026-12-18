@@ -17,10 +17,10 @@
 > **Unofficial.** Mocha is an unofficial custom frontend and fork based on the MIT-licensed [T3 Code](https://github.com/pingdotgg/t3code) source code. It is not affiliated with, endorsed by, or maintained by T3 Tools, Inc. See [TRADEMARK.md](./TRADEMARK.md).
 
 <p align="center">
-  <img src="./.github/mocha/mocha-home.webp" width="100%" alt="Mocha Home with two running threads, the Launch deck, today's momentum and quota bars in the sidebar" />
+  <img src="./.github/mocha/mocha-home.webp" width="100%" alt="Mocha Home in the Default skin, with one approval card under Needs You, three suggestions below it, and last week, today, the Launch deck and the vault on the right" />
 </p>
 
-Mocha adds a home desk for your agent threads: what needs you, what is running, what is ready to review. It also adds Quick Launch, per-thread mute, quota bars, inline subagents, an app deck and a dark HEX x Sim look. [MOCHA.md](./MOCHA.md) has the full list.
+Mocha adds a home desk for your agent threads: what needs you, what is running, what is ready to review. It also adds Quick Launch, per-thread mute, quota bars, inline subagents, a deck for your apps, and three skins (Default, Chrome and Ink), each with a light and a dark mode. [MOCHA.md](./MOCHA.md) has the full list.
 
 ## Quick install
 
@@ -30,7 +30,7 @@ Mocha runs inside the T3 Code desktop app as a custom frontend. Download `mocha-
 mkdir -p ~/.t3/frontends/mocha && tar -xzf mocha-frontend.tar.gz -C ~/.t3/frontends/mocha
 ```
 
-Open T3 Code, go to **Settings > Custom Frontend**, pick `~/.t3/frontends/mocha`, then press `Cmd+R`. To build from source, see [MOCHA.md](./MOCHA.md#build-from-source).
+You need T3 Code 0.1.16 or later. In T3 Code, open the **View** menu and choose **Use Custom Frontend**. Enter the full path to that folder, then choose **Trust and Use**. A custom frontend can run commands with your permissions, so only use one you trust. To build from source, see [MOCHA.md](./MOCHA.md#build-from-source).
 
 ## Built on T3 Code
 
