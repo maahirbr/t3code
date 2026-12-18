@@ -16,7 +16,6 @@ import {
   useMochaBrand,
   type MochaBrandVariant,
 } from "./mochaBrand";
-import { useMochaLook } from "./mochaLook";
 import { MODEL_HUES } from "./threadStatusMark.logic";
 
 // Fable, Neon, Sonnet, Opus: the four model hues the sidebar rows already use.
@@ -202,10 +201,8 @@ function MarkFace({ variant, label }: { variant: MochaBrandVariant; label: strin
 }
 
 /** The brand as the sidebar shows it, without interaction; the width probe measures this. */
-export function MochaBrandFace({ fallback }: { fallback: ReactNode }) {
-  const look = useMochaLook();
+export function MochaBrandFace() {
   const brand = useMochaBrand();
-  if (look === "t3") return fallback;
   return <MarkFace variant={brand.variant} label={brand.label} />;
 }
 
@@ -293,23 +290,15 @@ function BrandPicker() {
 }
 
 /**
- * Mocha look: left-click opens / (new thread); right-click or Alt+click opens the brand picker.
- * T3 look: renders `fallback` untouched.
+ * Left-click opens / (new thread); right-click or Alt+click opens the brand picker. Both looks show
+ * it: TRADEMARK.md asks a fork to replace the T3 Code wordmark.
  */
-export function MochaBrandMark({
-  onBackdrop,
-  fallback,
-}: {
-  onBackdrop: boolean;
-  fallback: ReactNode;
-}) {
-  const look = useMochaLook();
+export function MochaBrandMark({ onBackdrop }: { onBackdrop: boolean }) {
   const brand = useMochaBrand();
   const router = useRouter();
   const gt = useGT();
   const anchorRef = useRef<HTMLButtonElement>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
-  if (look === "t3") return fallback;
 
   const onClick = (event: MouseEvent) => {
     if (event.altKey) {
