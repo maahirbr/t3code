@@ -23,6 +23,8 @@
 ## What it adds
 
 - **Mocha Home.** One desk for every thread. Needs You lists threads waiting on you, sorted by urgent, newest or oldest, with approve, reply, mute and settle right on the card. Ready to Review holds finished work. Running shows a striped bar per live thread, and Momentum counts what closed today.
+- **Suggested.** Up to three rows under Needs You, each with its reason: a reminder that is due, a flight while a project still has unpushed work, a quota window that came back, a thread near its context limit, an email that may need a reply. Fixed rules, no AI. A row opens something or fills a draft. It never sends, commits or runs anything. Mark a kind Not useful twice and it ranks lower for 14 days. Reset that in Sections.
+- **Reminders.** Remind yourself about a thread or any text from Home (`T`), a thread's right-click menu, Scratch or the command palette. They are kept in `state/mocha-reminders.json` in the Mocha project, or in the browser when there is none. A thread reminder does not snooze or mute the thread.
 - **Quick Launch.** Start a thread from Home with a project and model picker. Chat is pinned, and a Chat prompt goes to the open thread it matches instead of starting a new one.
 - **Launch deck.** A grid of your apps with their own SVG icons. Edit it from Home.
 - **Per-thread mute.** Silence one noisy thread: just its sound, until it needs you, until it is done, or fully.
@@ -101,6 +103,26 @@ Mail and calendar come from `~/Code/mocha/state/workspace-feed.json`. Write it f
 ```
 
 `url`, `endsAt` and `joinUrl` are optional. A bad row is skipped and the rest still show.
+
+Suggested can also show a morning brief from `~/Code/mocha/state/morning-brief.json`:
+
+```json
+{
+  "version": 1,
+  "generatedAt": "2026-12-14T07:00:00Z",
+  "items": [
+    {
+      "id": "b1",
+      "text": "Send the invoice",
+      "why": "It is due on Friday",
+      "kind": "money",
+      "url": "https://example.com/invoice"
+    }
+  ]
+}
+```
+
+Use at most 3 items, and at most 160 characters in `text` and `why`. `url` is optional and must be https. So is `threadId`, which must be the id of a thread on Home. A brief older than 20 hours is ignored, and so is a file that breaks this shape.
 
 ## License
 
