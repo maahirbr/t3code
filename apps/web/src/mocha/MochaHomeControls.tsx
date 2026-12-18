@@ -73,6 +73,7 @@ function MoreMenu(props: {
       <MenuPopup align="end">
         <MenuItem className="lg:hidden" onClick={() => openReminders()}>
           {gt`Remind me`}
+          <MenuShortcut>{formatKeySpec(keybinds.remind)}</MenuShortcut>
         </MenuItem>
         <MochaSectionsSubmenu sections={props.sections} now={props.now} />
         <MenuItem onClick={openSkillCandidates}>
@@ -179,7 +180,7 @@ function AppearanceButton() {
   );
 }
 
-function Group(props: { readonly label?: string; readonly children: ReactNode }) {
+function Group(props: { readonly label: string; readonly children: ReactNode }) {
   return (
     <div
       role="group"
@@ -198,6 +199,7 @@ export function MochaHomeControls(props: {
   readonly onCapture: () => void;
 }) {
   const gt = useGT();
+  const keybinds = useMochaKeybinds();
   const look = useMochaLook();
   return (
     <div
@@ -217,14 +219,17 @@ export function MochaHomeControls(props: {
           onClick={() => openReminders()}
         >
           {gt`Remind me`}
+          <span aria-hidden className="ml-(--mocha-space-mark) hidden opacity-60 2xl:inline">
+            {formatKeySpec(keybinds.remind)}
+          </span>
         </button>
         <MoreMenu sections={props.sections} now={props.now} />
       </Group>
-      <Group label={gt`Look`}>
+      <Group label={gt`Skin`}>
         {look === "mocha" ? <SkinMenu /> : null}
         <AppearanceButton />
       </Group>
-      <Group>
+      <Group label={gt`Look`}>
         {LOOKS.map(({ value, name }) => (
           <button
             key={value}

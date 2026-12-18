@@ -133,6 +133,9 @@ html[data-mocha-look="mocha"][data-mocha-skin="default"]:not(.dark) {
   --mocha-menu: #ffffff;
   --mocha-menu-hover: #ececec;
   --mocha-chip-ground: #ffffff;
+  --mocha-send-fallback: #161616;
+  --mocha-approve: #1a7a08;
+  --mocha-approve-ink: #ffffff;
   --mocha-hue-fable: #b8189e;
   --mocha-hue-neon: #0077a6;
   --mocha-hue-sonnet: #8a6500;
