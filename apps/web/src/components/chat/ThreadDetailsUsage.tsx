@@ -424,7 +424,10 @@ export function UsageRow({
           {label}
         </span>
         {fill !== null ? (
-          <span className="relative h-[3px] rounded-full bg-muted-foreground/30 dark:bg-muted-foreground/20 forced-colors:outline">
+          <span
+            data-mocha-tube="" // mocha-layer: mocha-look
+            className="relative h-[3px] rounded-full bg-muted-foreground/30 dark:bg-muted-foreground/20 forced-colors:outline"
+          >
             {fill > 0 ? (
               <span
                 className={cn(

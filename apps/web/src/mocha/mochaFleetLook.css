@@ -812,8 +812,269 @@ html[data-mocha-look="mocha"][data-mocha-skin="chrome"] #t3-fleet header {
   background: var(--chrome-brush);
   box-shadow: inset 0 1px 0 var(--chrome-light);
 }
-html[data-mocha-look="mocha"][data-mocha-skin="chrome"] #t3-fleet :is(.hub, .node) {
+
+/* Cards and panels are windows with a metal edge: polished and lit while live, dull when done. */
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
+  #t3-fleet
+  :is(.hub, .node, .usage, .peek-frame, .ctx, .chip-preview, .tile.pop, div.notice) {
+  border: 2px solid transparent;
+  border-radius: 5px;
+  background:
+    linear-gradient(var(--chrome-plate), var(--chrome-plate)) padding-box,
+    var(--chrome-polish) border-box;
+}
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"] #t3-fleet .node:not(:hover) {
+  background:
+    linear-gradient(var(--chrome-plate), var(--chrome-plate)) padding-box,
+    var(--chrome-dull) border-box;
+}
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
+  #t3-fleet
+  .node:is(
+    [data-state="Running"],
+    [data-state="Waiting"],
+    [data-state="Approval"],
+    [data-state="Input"],
+    [data-state="Limited"],
+    [data-state="Failed"]
+  ) {
+  border-color: transparent;
+  background:
+    linear-gradient(var(--chrome-plate), var(--chrome-plate)) padding-box,
+    var(--chrome-polish) border-box;
+  animation: mocha-chrome-glint 700ms var(--mocha-ease);
+}
+/* A second ring in the state's hue, so needs you and failed differ from running by shape too. */
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
+  #t3-fleet
+  .node:is(
+    [data-state="Approval"],
+    [data-state="Input"],
+    [data-state="Limited"],
+    [data-state="Failed"]
+  ) {
+  box-shadow:
+    0 0 0 2px var(--chrome-canvas),
+    0 0 0 3.5px var(--state);
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"] #t3-fleet .node {
+  padding-top: 0;
+}
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"] #t3-fleet .node .meta {
+  height: 28px;
+  margin: 0 -17px 9px;
+  padding: 0 7px 0 11px;
+  border-bottom: 1px solid var(--chrome-edge);
+  border-radius: 3px 3px 0 0;
+  background: var(--chrome-hover);
   box-shadow: inset 0 1px 0 var(--chrome-light);
+}
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"] #t3-fleet .node.unread .meta {
+  padding-right: 30px;
+}
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
+  #t3-fleet
+  .node:is(
+    [data-state="Running"],
+    [data-state="Waiting"],
+    [data-state="Approval"],
+    [data-state="Input"],
+    [data-state="Limited"],
+    [data-state="Failed"]
+  )
+  .meta,
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"] #t3-fleet :is(.usage, .tile.pop) > .bar,
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"] #t3-fleet .peek-bar {
+  border-bottom: 1px solid var(--chrome-gloss-edge);
+  background: var(--chrome-gloss);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 45%);
+  color: #ffffff;
+}
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
+  #t3-fleet
+  .node:is(
+    [data-state="Running"],
+    [data-state="Waiting"],
+    [data-state="Approval"],
+    [data-state="Input"],
+    [data-state="Limited"],
+    [data-state="Failed"]
+  )
+  .meta
+  :is(.status, time),
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
+  #t3-fleet
+  :is(.usage, .tile.pop)
+  > .bar
+  > :is(strong, small, svg),
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"] #t3-fleet .peek-bar > :is(strong, small) {
+  color: #ffffff;
+}
+/* The gloss is dark in both appearances, so the state mark on it keeps the bright hue. */
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
+  #t3-fleet
+  .node[data-state="Running"]
+  .status
+  i {
+  background: #14e900;
+}
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
+  #t3-fleet
+  .node:is(
+    [data-state="Waiting"],
+    [data-state="Approval"],
+    [data-state="Input"],
+    [data-state="Limited"]
+  )
+  .status
+  i {
+  background: #ffd200;
+}
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
+  #t3-fleet
+  .node[data-state="Failed"]
+  .status
+  i {
+  background: #ff7d77;
+}
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
+  #t3-fleet
+  :is(.node .meta, .usage > .bar, .tile.pop > .bar, .tile.pop > .bar .bar-tools, .peek-bar)
+  > button {
+  border: 1px solid var(--chrome-edge);
+  border-radius: 3px;
+  background: var(--chrome-key);
+  box-shadow: inset 0 1px 0 var(--chrome-light);
+  color: var(--chrome-key-ink);
+}
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"] #t3-fleet .node .meta > button {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 18px;
+  padding: 0;
+}
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"] #t3-fleet .node .meta > button svg {
+  width: 12px;
+  height: 12px;
+  color: var(--chrome-key-ink);
+}
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"] #t3-fleet .usage > .bar {
+  min-height: 0;
+  height: 36px;
+  padding-block: 0;
+  font-size: 13px;
+}
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"] #t3-fleet .usage > .bar > button {
+  height: 22px;
+  min-height: 0;
+}
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"] #t3-fleet .foot {
+  border-top-color: transparent;
+}
+
+/* The usage views are tabs: the open one joins the page below it. */
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"] #t3-fleet .report-modes {
+  gap: 0;
+  padding: 10px 12px 0;
+  border-bottom: 1px solid var(--chrome-edge);
+  background: var(--chrome-case);
+}
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"] #t3-fleet .report-modes button {
+  margin: 2px -1px 0 0;
+  padding: 5px 12px;
+  border: 1px solid var(--chrome-edge);
+  border-bottom: 0;
+  border-radius: 3px 3px 0 0;
+  background: var(--chrome-key);
+  box-shadow: inset 0 1px 0 var(--chrome-light);
+  color: var(--chrome-key-ink);
+}
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
+  #t3-fleet
+  .report-modes
+  button[aria-pressed="true"] {
+  position: relative;
+  z-index: 1;
+  margin: 0 -1px -1px 0;
+  padding-top: 7px;
+  border-color: var(--chrome-edge);
+  background: var(--chrome-plate);
+  color: var(--fg);
+}
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"] #t3-fleet .report .week {
+  padding-inline: 0;
+  border: 0;
+  background: none;
+}
+
+/* Meters: mercury in a glass tube, and the last drop carries the level. */
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
+  #t3-fleet
+  :is(.load-meter .track, .week-track) {
+  height: 10px;
+  padding: 1px;
+  border: 1px solid var(--chrome-well-edge);
+  border-radius: 5px;
+  background: var(--chrome-well);
+  box-shadow:
+    inset 0 2px 2px var(--chrome-well-shade),
+    0 1px 0 var(--chrome-light);
+}
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
+  #t3-fleet
+  :is(.load-meter:not(.missing) .track > div, .week-track div) {
+  min-width: 6px;
+  border-radius: 3px;
+  background: var(--chrome-mercury) no-repeat 0 0 / calc(100% - 9px) 100% var(--level);
+}
+
+/* Wires are rods, and a card plugs in with a ball joint. */
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"] #t3-fleet .wires path {
+  stroke: var(--chrome-rod);
+  stroke-width: 2.25;
+}
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"] #t3-fleet .wires path.lit {
+  stroke: color-mix(in srgb, var(--mocha-live) 70%, var(--chrome-rod));
+  stroke-opacity: 1;
+}
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"] #t3-fleet .node::before {
+  top: calc(50% - 6px);
+  left: -8px;
+  width: 13px;
+  height: 13px;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 35% 28%,
+    #ffffff,
+    #b7c5d9 28%,
+    #4a5a71 62%,
+    #1c2430 86%,
+    #8496ae
+  );
+}
+
+@media (forced-colors: none) {
+  html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
+    #t3-fleet
+    .ctx
+    button:is(.hot, [aria-expanded="true"]),
+  html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
+    #t3-fleet
+    .ctx
+    button:is(.hot, [aria-expanded="true"])
+    :is(svg, small) {
+    color: #ffffff;
+  }
+  html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
+    #t3-fleet
+    .ctx
+    button:is(.hot, [aria-expanded="true"]) {
+    background: var(--chrome-gloss);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 40%);
+  }
 }
 
 /* Ink: a plain sheet. The toolbar tears off at a fold, and only a card with a state has an edge. */

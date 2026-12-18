@@ -34,6 +34,27 @@ html[data-mocha-look="mocha"][data-mocha-skin="chrome"] {
   --chrome-brush:
     repeating-linear-gradient(90deg, rgb(255 255 255 / 22%) 0 1px, transparent 1px 3px),
     linear-gradient(180deg, #eaeef4, #d3dbe6);
+  --chrome-polish: linear-gradient(
+    135deg,
+    #aab8ca,
+    #46566d 20%,
+    #b9c6d7 38%,
+    #4a5a72 56%,
+    #b3c1d3 72%,
+    #4f6078 86%,
+    #a9b7c9
+  );
+  --chrome-dull: linear-gradient(135deg, #c6cfdc, #b1bdcc);
+  --chrome-mercury: linear-gradient(
+    180deg,
+    #c3cfde,
+    #8c9cb3 26%,
+    #4f6079 54%,
+    #7e8fa7 68%,
+    #c9d4e1 90%,
+    #7c8ca4
+  );
+  --chrome-rod: #8a9ab0;
   --chrome-red: #a3261f;
   --chrome-amber: #6b4b00;
   --success-foreground: #00684a;
@@ -85,6 +106,27 @@ html.dark[data-mocha-look="mocha"][data-mocha-skin="chrome"] {
   --chrome-brush:
     repeating-linear-gradient(90deg, rgb(255 255 255 / 3.5%) 0 1px, transparent 1px 3px),
     linear-gradient(180deg, #2a3341, #1a212c);
+  --chrome-polish: linear-gradient(
+    135deg,
+    #dfe8f4,
+    #52627a 22%,
+    #b4c3d8 38%,
+    #2c3747 56%,
+    #8c9db5 72%,
+    #39465a 86%,
+    #c9d6e8
+  );
+  --chrome-dull: linear-gradient(135deg, #46536a, #2a3443 50%, #3a475b);
+  --chrome-mercury: linear-gradient(
+    180deg,
+    #f3f8ff,
+    #b9c7da 26%,
+    #55657d 52%,
+    #8fa1ba 66%,
+    #dfe9f6 88%,
+    #77879e
+  );
+  --chrome-rod: #75869f;
   --chrome-red: #f2605a;
   --chrome-amber: #e0bd4f;
   --success-foreground: var(--color-emerald-400);
@@ -351,22 +393,64 @@ html[data-mocha-look="mocha"][data-mocha-skin="chrome"] [data-workspace-area="mo
 
 html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
   [data-workspace-area="mocha-home"]
-  .bg-card:not(.border, :focus-visible, :focus-within) {
+  .bg-card:not(.border, article, :focus-visible, :focus-within) {
   box-shadow: inset 0 0 0 1px var(--chrome-line);
 }
 
-html[data-mocha-look="mocha"][data-mocha-skin="chrome"] [data-mocha-card] {
-  border-color: color-mix(in srgb, var(--chrome-well-edge) 60%, transparent);
-  border-radius: 3px;
-  background: var(--chrome-plate-sunk);
+/* A card's edge is the metal: dull at rest, polished while it is selected or has a live run. */
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
+  :is([data-mocha-card], [data-mocha-ask], [data-workspace-area="mocha-home"] article.bg-card) {
+  --chrome-face: var(--chrome-plate);
+  border: 2px solid transparent;
+  border-radius: 4px;
+  background:
+    linear-gradient(var(--chrome-face), var(--chrome-face)) padding-box,
+    var(--chrome-dull) border-box;
+  box-shadow: none;
 }
 
-html[data-mocha-look="mocha"][data-mocha-skin="chrome"] [data-mocha-card][aria-current="true"] {
-  border-color: var(--chrome-plate-edge);
-  background: var(--chrome-plate);
-  box-shadow:
-    inset 1px 1px 0 var(--chrome-light),
-    0 1px 0 var(--chrome-edge);
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
+  [data-mocha-card]:not([aria-current="true"]) {
+  --chrome-face: color-mix(in srgb, var(--chrome-plate) 55%, var(--chrome-canvas));
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
+  :is(
+    [data-mocha-card][aria-current="true"],
+    [data-mocha-ask],
+    [data-workspace-area="mocha-home"] article.bg-card:has([data-mocha-running-bar])
+  ) {
+  background:
+    linear-gradient(var(--chrome-face), var(--chrome-face)) padding-box,
+    var(--chrome-polish) border-box;
+  animation: mocha-chrome-glint 700ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* Light crosses a newly polished edge once. The face has no image to move, so only the edge runs. */
+@keyframes mocha-chrome-glint {
+  from {
+    background-size:
+      100% 100%,
+      300% 300%;
+    background-position:
+      0 0,
+      100% 100%;
+  }
+  to {
+    background-size:
+      100% 100%,
+      300% 300%;
+    background-position:
+      0 0,
+      0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
+    :is([data-mocha-card], [data-mocha-ask], article.bg-card) {
+    animation: none;
+  }
 }
 
 /* The card foot is two sunken panes here, so the drawn tab line goes. */
@@ -400,15 +484,53 @@ html[data-mocha-look="mocha"][data-mocha-skin="chrome"] [data-mocha-card-foot]::
   width: auto;
 }
 
-/* Meters: 5px cells on a 7px pitch, cut by a still mask. A lane that is out keeps its two rails. */
+/* Meters: mercury in a glass tube. The inline fill is the hue, and it shows as the last drop. */
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
+  :is(:has(> :is([data-mocha-bar], [data-mocha-running-bar])), [data-mocha-tube]) {
+  height: 10px !important;
+  border: 1px solid var(--chrome-well-edge);
+  border-radius: 5px;
+  background: var(--chrome-well);
+  box-shadow:
+    inset 0 2px 2px var(--chrome-well-shade),
+    0 1px 0 var(--chrome-light);
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
+  :has(> :is([data-mocha-bar], [data-mocha-running-bar]))
+  > .bg-border {
+  display: none;
+}
+
 html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
   :is([data-mocha-bar], [data-mocha-running-bar]) {
-  border-radius: 0 !important;
-  mask: repeating-linear-gradient(90deg, #000 0 5px, transparent 5px 7px);
+  top: 1px;
+  height: 6px !important;
+  border-radius: 3px !important;
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
+  :is([data-mocha-bar]:not([style*="transparent"]), [data-mocha-running-bar]) {
+  min-width: 6px;
+  background-image: var(--chrome-mercury);
+  background-repeat: no-repeat;
+  background-size: calc(100% - 9px) 100%;
 }
 
 html[data-mocha-look="mocha"][data-mocha-skin="chrome"] [data-mocha-running-bar] {
-  background: var(--mocha-home-hue);
+  background-color: var(--mocha-home-hue);
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"] [data-mocha-tube] > .rounded-full {
+  inset-block: 1px;
+  background-image: var(--chrome-mercury);
+  background-repeat: no-repeat;
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
+  [data-mocha-tube]
+  > :is(.bg-error, .bg-warning) {
+  background-size: calc(100% - 9px) 100%;
 }
 
 /* The quota box is an etched groove in the case. */
@@ -493,4 +615,215 @@ html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
 
 html[data-mocha-look="mocha"][data-mocha-skin="chrome"] [data-thread-terminal-drawer] {
   border-color: var(--chrome-edge);
+}
+
+/* Title bars, as on a window: gloss on the one that is live or selected, flat on the rest. */
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
+  :is(
+    [data-mocha-card] > :first-child,
+    [data-mocha-ask] > :first-child,
+    [data-workspace-area="mocha-home"] article.bg-card:not([data-mocha-card]) > :first-child
+  ) {
+  border-bottom: 1px solid var(--chrome-edge);
+  border-radius: 2px 2px 0 0;
+  background: var(--chrome-hover);
+  box-shadow: inset 0 1px 0 var(--chrome-light);
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
+  :is([data-mocha-card], [data-workspace-area="mocha-home"] article.bg-card:not([data-mocha-card]))
+  > :first-child {
+  margin: calc(-1 * var(--mocha-space-plate)) calc(-1 * var(--mocha-space-plate)) 0;
+  padding: 7px calc(var(--mocha-space-plate) - 2px);
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"] [data-mocha-card] > :first-child {
+  margin-bottom: var(--mocha-space-row);
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"] [data-mocha-ask] > :first-child {
+  margin: -12px -12px 0;
+  padding: 6px 12px;
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
+  :is(
+    [data-mocha-card][aria-current="true"] > :first-child,
+    [data-mocha-ask] > :first-child,
+    [data-workspace-area="mocha-home"] article.bg-card:has([data-mocha-running-bar]) > :first-child,
+    [data-mocha-project-section] > button,
+    [data-thread-details-panel] section > div:first-child:has(> h3),
+    [data-sidebar-row].bg-sidebar-row-active:not(.bg-linear-to-b)
+  ) {
+  --foreground: #ffffff;
+  --muted-foreground: #ffffff;
+  --sidebar-foreground: #ffffff;
+  --sidebar-muted-foreground: #ffffff;
+  --icon-muted: #ffffff;
+  --contrast-foreground: #ffffff;
+  --contrast-muted-foreground: #ffffff;
+  --contrast-sidebar-foreground: #ffffff;
+  --contrast-sidebar-muted-foreground: #ffffff;
+  --contrast-accent: rgb(255 255 255 / 18%);
+  --contrast-accent-foreground: #ffffff;
+  --contrast-icon-muted: #ffffff;
+  --contrast-secondary-label: #ffffff;
+  --chrome-case-ink: #ffffff;
+  --warning: #ffd200;
+  --accent: rgb(255 255 255 / 18%);
+  --accent-foreground: #ffffff;
+  /* The gloss is dark in both appearances, so marks on it keep the bright hues. */
+  --mocha-hue-fable: initial;
+  --mocha-hue-neon: initial;
+  --mocha-hue-sonnet: initial;
+  --mocha-hue-opus: initial;
+  --mocha-hue-neutral: #d5dfec;
+  --mocha-hue-ink: initial;
+  border-color: var(--chrome-gloss-edge);
+  background: var(--chrome-gloss);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 40%);
+  color: #ffffff;
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"] [data-mocha-project-section] {
+  padding-top: 0;
+  border-color: var(--chrome-gloss-edge);
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"] [data-mocha-project-section] > button {
+  width: calc(100% + 16px);
+  min-height: 26px;
+  margin-inline: -8px;
+  padding-inline: 18px;
+  border-radius: 0;
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
+  [data-sidebar-row].bg-sidebar-row-active:not(.bg-linear-to-b)
+  button {
+  color: #ffffff;
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
+  [data-sidebar-row].bg-sidebar-row-active:not(.bg-linear-to-b)
+  svg.fill-black {
+  fill: #ffffff;
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
+  [data-sidebar-row].bg-sidebar-row-active:not(.bg-linear-to-b)
+  svg.font-mono {
+  /* The tint is an inline colour, so the plate is an image over it. */
+  background-image: linear-gradient(var(--chrome-plate), var(--chrome-plate));
+}
+
+/* Whatever opens over the page is a window: a polished edge, a gloss title bar where it has a
+   title, and a gloss band on the row you are on. */
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
+  :is(
+    [data-slot="menu-popup"],
+    [data-slot="menu-sub-content"],
+    [data-slot="select-popup"] .dropdown-glass,
+    [data-slot="combobox-popup"],
+    [data-slot="autocomplete-popup"],
+    [data-slot="popover-popup"]:not(.bg-transparent),
+    [data-slot="command-dialog-popup"],
+    [data-slot="alert-dialog-popup"],
+    [data-slot="dialog-popup"]:not(.bg-transparent),
+    [data-slot="toast-popup"],
+    [data-context-menu="true"],
+    [data-thread-details-panel="inline"] > *
+  ) {
+  border: 2px solid transparent !important;
+  border-radius: 5px !important;
+  background:
+    linear-gradient(var(--chrome-plate), var(--chrome-plate)) padding-box,
+    var(--chrome-polish) border-box !important;
+}
+
+@media (forced-colors: none) {
+  html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
+    :is(
+      [data-slot="select-item"],
+      [data-slot="menu-item"]:not([data-variant="destructive"]),
+      [data-slot="menu-checkbox-item"],
+      [data-slot="menu-radio-item"],
+      [data-slot="menu-sub-trigger"],
+      [data-slot="combobox-item"],
+      [data-slot="autocomplete-item"],
+      [data-slot="command-item"]
+    )[data-highlighted],
+  html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
+    [data-context-menu="true"]
+    button[role^="menuitem"]:not(:disabled):not(.text-destructive-foreground):is(:hover, :focus) {
+    --foreground: #ffffff;
+    --muted-foreground: #ffffff;
+    --contrast-foreground: #ffffff;
+    --contrast-muted-foreground: #ffffff;
+    --contrast-icon-muted: #ffffff;
+    --contrast-placeholder: #ffffff;
+    --contrast-secondary-label: #ffffff;
+    --icon-muted: #ffffff;
+    --placeholder: #ffffff;
+    border-radius: 3px;
+    background: var(--chrome-gloss) !important;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 40%);
+    color: #ffffff !important;
+  }
+}
+
+/* The title fills the top of its dialog. Titles that share a row with other things stay plain. */
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
+  :is([data-slot="dialog-header"], [data-slot="alert-dialog-header"])
+  > :is([data-slot="dialog-title"], [data-slot="alert-dialog-title"]):first-child:not(.sr-only),
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"] [data-mocha-quota-header] {
+  border-bottom: 1px solid var(--chrome-gloss-edge);
+  background: var(--chrome-gloss);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 45%);
+  color: #ffffff;
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
+  :is([data-slot="dialog-header"], [data-slot="alert-dialog-header"])
+  > :is([data-slot="dialog-title"], [data-slot="alert-dialog-title"]):first-child:not(.sr-only) {
+  margin: -24px -24px 12px;
+  padding: 7px 44px 7px 14px;
+  border-radius: 3px 3px 0 0;
+  font-size: 13px;
+  line-height: 18px;
+  text-align: start;
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
+  [data-slot="dialog-popup"]:has(
+    [data-slot="dialog-header"] > [data-slot="dialog-title"]:first-child:not(.sr-only)
+  )
+  > button.absolute {
+  top: 6px;
+  width: 22px;
+  height: 20px;
+  min-height: 0;
+  border: 1px solid var(--chrome-edge);
+  border-radius: 3px;
+  background: var(--chrome-key);
+  color: var(--chrome-key-ink);
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"] [data-mocha-quota-header] {
+  --foreground: #ffffff;
+  --muted-foreground: #ffffff;
+  --contrast-foreground: #ffffff;
+  --contrast-muted-foreground: #ffffff;
+  margin: -8px calc(-1 * var(--viewport-inline-padding)) 0;
+  padding: 6px 10px;
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"] [data-mocha-quota-header] .opacity-70 {
+  opacity: 1;
+}
+
+/* Wide enough for the tubes to read. */
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
+  [data-slot="popover-popup"]:has([data-mocha-quota-header]) {
+  width: 408px;
 }
