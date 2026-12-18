@@ -2,7 +2,7 @@ import type { ScopedThreadRef } from "@t3tools/contracts";
 import type { CSSProperties } from "react";
 
 import { useNowMinute } from "../hooks/useNowMinute";
-import { useThreadShell } from "../state/entities";
+import { useQuietThreadShell } from "../state/entities";
 import { minutesSince } from "./mochaHome.logic";
 import { resolveModelFamily, resolveModelHue } from "./threadStatusMark.logic";
 
@@ -13,7 +13,7 @@ export function mochaWaitStyle(minutes: number, hue: string): CSSProperties {
 
 export function useMochaWait(threadRef: ScopedThreadRef | null, since: string): CSSProperties {
   const now = Date.parse(`${useNowMinute()}:00Z`);
-  const thread = useThreadShell(threadRef);
+  const thread = useQuietThreadShell(threadRef);
   const family = resolveModelFamily(
     thread?.modelSelection.model,
     thread?.runtime?.providerInstanceId ?? thread?.modelSelection.instanceId,

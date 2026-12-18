@@ -46,7 +46,7 @@ html.dark[data-mocha-look="mocha"][data-mocha-skin="ink"] {
   --ink-print: #57524a;
   --ink-edge: #77756e;
   --ink-line: rgb(236 235 230 / 12%);
-  --ink-field: rgb(236 235 230 / 34%);
+  --ink-field: rgb(236 235 230 / 44%);
   --ink-red: #f2605a;
   --ink-amber: #e0bd4f;
 
@@ -277,13 +277,14 @@ html[data-mocha-look="mocha"][data-mocha-skin="ink"]
 }
 
 /* Slots for quota and runs: used is punched, the rest is a printed line. The fill keeps its own
-   colour under the gaps, so a partly used lane always ends on a whole slot. */
+   colour under the gaps, so a lane ends on a whole slot and a
+   barely used one still shows its first. */
 html[data-mocha-look="mocha"][data-mocha-skin="ink"]
   :is([data-mocha-bar], [data-mocha-running-bar]) {
   border-radius: 0 !important;
   background-image: repeating-linear-gradient(90deg, transparent 0 3px, var(--ink-under) 3px 6px);
   background-size: auto;
-  clip-path: inset(0 mod(100%, 6px) 0 0);
+  clip-path: inset(0 min(mod(100%, 6px), max(0px, 100% - 3px)) 0 0);
 }
 
 html[data-mocha-look="mocha"][data-mocha-skin="ink"] [data-mocha-running-bar] {
@@ -457,7 +458,8 @@ html[data-mocha-look="mocha"][data-mocha-skin="ink"]
 
 html[data-mocha-look="mocha"][data-mocha-skin="ink"]
   :is(
-    [data-mocha-card]:has([data-mocha-approve][aria-busy="true"]) [data-mocha-card-foot],
+    [data-mocha-card][aria-current="true"]:has([data-mocha-approve][aria-busy="true"])
+      [data-mocha-card-foot],
     [data-mocha-ask][aria-busy="true"] [data-mocha-ask-foot]
   ) {
   transform: translateY(5px);
@@ -465,7 +467,8 @@ html[data-mocha-look="mocha"][data-mocha-skin="ink"]
 
 html[data-mocha-look="mocha"][data-mocha-skin="ink"]
   :is(
-    [data-mocha-card]:has([data-mocha-approve][aria-busy="true"]) [data-mocha-card-foot],
+    [data-mocha-card][aria-current="true"]:has([data-mocha-approve][aria-busy="true"])
+      [data-mocha-card-foot],
     [data-mocha-ask][aria-busy="true"] [data-mocha-ask-foot]
   )::after {
   transform: none;
@@ -473,7 +476,8 @@ html[data-mocha-look="mocha"][data-mocha-skin="ink"]
 
 html[data-mocha-look="mocha"][data-mocha-skin="ink"]
   :is(
-    [data-mocha-card]:has([data-mocha-approve][aria-busy="true"]) [data-mocha-card-foot],
+    [data-mocha-card][aria-current="true"]:has([data-mocha-approve][aria-busy="true"])
+      [data-mocha-card-foot],
     [data-mocha-ask][aria-busy="true"] [data-mocha-ask-foot]
   )::before {
   opacity: 0;
@@ -500,8 +504,11 @@ html[data-mocha-look="mocha"][data-mocha-skin="ink"] [data-mocha-key]:hover:not(
   color: var(--ink-ink);
 }
 
-html[data-mocha-look="mocha"][data-mocha-skin="ink"] [data-mocha-key]:focus-visible {
-  box-shadow: inset 0 0 0 2px var(--ink-ink);
+/* The inset ring is ink, which a solid ink key would hide. */
+html[data-mocha-look="mocha"][data-mocha-skin="ink"]
+  :is([data-mocha-key], [data-mocha-approve]):focus-visible {
+  outline: 2px solid var(--ink-ink);
+  outline-offset: 2px;
 }
 
 /* State words are plain ink beside the mark, which already carries the hue. Failed stays red. */
@@ -520,11 +527,16 @@ html[data-mocha-look="mocha"][data-mocha-skin="ink"]
 /* T3 fades secondary text with alpha, which drops it under 4.5:1 on this palette. Solid ink here. */
 html[data-mocha-look="mocha"][data-mocha-skin="ink"]
   :is(
+    [class~="text-muted-foreground/45"],
+    [class~="text-muted-foreground/50"],
+    [class~="text-muted-foreground/55"],
     [class~="text-muted-foreground/60"],
     [class~="text-muted-foreground/65"],
     [class~="text-muted-foreground/70"],
+    [class~="text-muted-foreground/72"],
     [class~="text-muted-foreground/75"],
     [class~="text-muted-foreground/80"],
+    [class~="text-muted-foreground/85"],
     [class~="text-sidebar-muted-foreground/75"],
     [class~="text-sidebar-muted-foreground/80"]
   ):not(:hover, [data-popup-open], .group\/subagent:hover *) {
