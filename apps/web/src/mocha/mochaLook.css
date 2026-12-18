@@ -343,7 +343,7 @@ html[data-mocha-look="mocha"] [data-mocha-quota-header] {
   background: var(--mocha-mark-hue);
 }
 
-/* Running reads as streaming stripes; only working squares carry motion. */
+/* Running reads as still stripes: a moving background repaints for as long as a thread runs. */
 [data-mocha-mark="working"] [data-mocha-mark-dot] {
   background: repeating-linear-gradient(
     -45deg,
@@ -351,7 +351,6 @@ html[data-mocha-look="mocha"] [data-mocha-quota-header] {
     color-mix(in srgb, var(--mocha-mark-hue) 35%, transparent) 2px 4px
   );
   background-size: 5.657px 5.657px;
-  animation: mocha-stripe 1.4s steps(4) infinite;
 }
 
 [data-mocha-mark="muted"] [data-mocha-mark-dot] {
@@ -411,17 +410,7 @@ html[data-mocha-focus] [data-mocha-t3-unread] {
   }
 }
 
-@keyframes mocha-stripe {
-  to {
-    background-position: 5.657px 0;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  [data-mocha-mark="working"] [data-mocha-mark-dot] {
-    animation: none;
-  }
-
   [data-mocha-mark-ticker] i {
     animation: none;
     opacity: 1;

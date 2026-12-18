@@ -1,6 +1,6 @@
 /* mocha-layer: home
-   Run bars and squares for Mocha Home. Hue comes in through --mocha-home-hue. Stripes stream only in
-   the Mocha look, in steps so a bar repaints a few times a second, and never with reduced motion. */
+   Run bars and squares for Mocha Home. Hue comes in through --mocha-home-hue. The stripes
+   are still: a moving background repaints for as long as a thread runs. */
 
 [data-mocha-home-stripes] {
   background: repeating-linear-gradient(
@@ -9,20 +9,4 @@
     color-mix(in oklab, var(--mocha-home-hue) 45%, var(--background)) 4px 8px
   );
   background-size: 11.314px 11.314px;
-}
-
-html[data-mocha-look="mocha"] [data-mocha-home-stripes] {
-  animation: mocha-home-stream 1.4s steps(4) infinite;
-}
-
-@keyframes mocha-home-stream {
-  to {
-    background-position: 11.314px 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html[data-mocha-look="mocha"] [data-mocha-home-stripes] {
-    animation: none;
-  }
 }
