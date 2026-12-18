@@ -76,7 +76,7 @@ The [Features page](https://mocha.kagaz.page/features.html) has the shortcut and
 
 ## Install
 
-Mocha runs inside the T3 Code desktop app as a custom frontend. Install T3 Code first.
+Mocha runs inside the T3 Code desktop app as a custom frontend. You need T3 Code 0.1.16 or later.
 
 ### Pre-built download (30 seconds)
 
@@ -87,7 +87,7 @@ Mocha runs inside the T3 Code desktop app as a custom frontend. Install T3 Code 
    mkdir -p ~/.t3/frontends/mocha && tar -xzf mocha-frontend.tar.gz -C ~/.t3/frontends/mocha
    ```
 
-3. In T3 Code, open the **View** menu and choose **Use Custom Frontend**. Enter the full path to that folder, then choose **Trust and Use**.
+3. In T3 Code, open the **View** menu and choose **Use Custom Frontend**. Enter the full path to that folder, then choose **Trust and Use**. A custom frontend can run commands with your permissions, so only use one you trust.
 
 To go back, open the **View** menu and choose **Restore Bundled Frontend**.
 

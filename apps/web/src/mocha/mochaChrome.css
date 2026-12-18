@@ -6,52 +6,52 @@
 
 /* Light: silver. Every text and hue value holds 4.5:1 on the grounds it sits on. */
 html[data-mocha-look="mocha"][data-mocha-skin="chrome"] {
-  --chrome-canvas: #f6f8fb;
-  --chrome-ink: #132033;
-  --chrome-quiet: #4c5d74;
-  --chrome-case: #e6ebf3;
-  --chrome-case-ink: #141c28;
-  --chrome-case-quiet: #47566b;
-  --chrome-plate: #ffffff;
-  --chrome-plate-sunk: rgb(255 255 255 / 55%);
-  --chrome-plate-edge: #234a82;
-  --chrome-pressed: #dfe7f3;
-  --chrome-hover: #ecf1f8;
-  --chrome-well: #ffffff;
+  --chrome-canvas: #e8ecf2;
+  --chrome-ink: #1d2a3d;
+  --chrome-quiet: #47566c;
+  --chrome-case: #d9e0ea;
+  --chrome-case-ink: #1e2735;
+  --chrome-case-quiet: #3f4d61;
+  --chrome-plate: #f3f5f9;
+  --chrome-plate-sunk: rgb(243 245 249 / 55%);
+  --chrome-plate-edge: #4a6a96;
+  --chrome-pressed: #d2dbe8;
+  --chrome-hover: #e0e6ef;
+  --chrome-well: #f1f4f8;
   --chrome-well-edge: #a3b1c4;
   --chrome-well-shade: rgb(40 62 94 / 22%);
-  --chrome-light: #ffffff;
+  --chrome-light: rgb(255 255 255 / 65%);
   --chrome-edge: #97a6bb;
   --chrome-line: rgb(19 32 51 / 15%);
-  --chrome-groove: #d5dde8;
-  --chrome-gloss: linear-gradient(180deg, #4b77b4, #3a68a8 49%, #2a5797 50%, #3f6eb0);
-  --chrome-gloss-edge: #234a82;
-  --chrome-key: linear-gradient(180deg, #ffffff, #eef2f7 49%, #dbe3ee 50%, #eef3f9);
+  --chrome-groove: #cad3df;
+  --chrome-gloss: linear-gradient(180deg, #56789f, #466a96 49%, #395d8a 50%, #4a6f9c);
+  --chrome-gloss-edge: #33527c;
+  --chrome-key: linear-gradient(180deg, #f5f7fa, #e6ebf2 49%, #d5dde8 50%, #e6ecf3);
   --chrome-key-ink: #141c28;
   --chrome-key-hover: brightness(0.96);
-  --chrome-act: linear-gradient(180deg, #4b77b4, #3a68a8 49%, #2a5797 50%, #3f6eb0);
-  --chrome-act-edge: #234a82;
+  --chrome-act: linear-gradient(180deg, #4e719b, #426691 49%, #365a87 50%, #446995);
+  --chrome-act-edge: #33527c;
   --chrome-brush:
-    repeating-linear-gradient(90deg, rgb(255 255 255 / 45%) 0 1px, transparent 1px 3px),
-    linear-gradient(180deg, #f8fafc, #dde4ee);
-  --chrome-red: #b3261e;
-  --chrome-amber: #7a5600;
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 22%) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, #eaeef4, #d3dbe6);
+  --chrome-red: #a3261f;
+  --chrome-amber: #6b4b00;
 
-  --mocha-hue-fable: #b8189e;
-  --mocha-hue-neon: #0077a6;
-  --mocha-hue-sonnet: #8a6500;
-  --mocha-hue-opus: #1a7a08;
-  --mocha-hue-failed: #b3261e;
-  --mocha-hue-neutral: #5b6a7f;
+  --mocha-hue-fable: #a3188c;
+  --mocha-hue-neon: #00658e;
+  --mocha-hue-sonnet: #755600;
+  --mocha-hue-opus: #1b6b0d;
+  --mocha-hue-failed: #a3261f;
+  --mocha-hue-neutral: #4d5b70;
   --mocha-mark-muted: #8593a8;
   --mocha-hue-ink: #ffffff;
-  --mocha-grid: rgb(52 98 166 / 7.5%);
+  --mocha-grid: rgb(52 98 166 / 6%);
   --mocha-sweep-tip: transparent;
-  --mocha-settle: #1a7a08;
-  --terminal-cursor: #132033;
+  --mocha-settle: #1b6b0d;
+  --terminal-cursor: #1d2a3d;
   --terminal-selection-background: rgb(58 104 168 / 24%);
-  --mocha-terminal-palette: #132033 #b3261e #1d6b2a #7a5600 #1f55a8 #8a2f85 #0b6478 #55657b #5b6a7f
-    #c22f26 #22762f #856000 #2a66c2 #9c3a96 #0d7088 #3b4a5f;
+  --mocha-terminal-palette: #1d2a3d #a3261f #1b5f27 #6b4b00 #1f4f9c #7f2b7a #0a5a6c #4b5a70 #4d5b70
+    #a8281f #1c6328 #6e4f00 #2357a6 #86307f #0b5d70 #3b4a5f;
 }
 
 /* Dark: titanium. */
@@ -219,6 +219,11 @@ html[data-mocha-look="mocha"][data-mocha-skin="chrome"] [data-sidebar-brand-bar]
   background: var(--chrome-gloss);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 45%);
   color: #ffffff;
+}
+
+/* Nightly and dev art is a bright blue. On silver it sinks into the band. */
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"]:not(.dark) .sidebar-stage-backdrop {
+  opacity: 0.35;
 }
 
 html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
