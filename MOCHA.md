@@ -17,25 +17,61 @@
 > **Unofficial.** Mocha is an unofficial custom frontend and fork based on the MIT-licensed [T3 Code](https://github.com/pingdotgg/t3code) source code. It is not affiliated with, endorsed by, or maintained by T3 Tools, Inc. See [TRADEMARK.md](./TRADEMARK.md).
 
 <p align="center">
-  <img src="./.github/mocha/mocha-home.webp" width="100%" alt="Mocha Home with two running threads, the Launch deck, today's momentum and quota bars in the sidebar" />
+  <img src="./.github/mocha/mocha-home.webp" width="100%" alt="Mocha Home with one approval card under Needs You, three suggestions below it, and last week, today, the Launch deck and the vault on the right" />
 </p>
 
 ## What it adds
 
-- **Mocha Home.** One desk for every thread. Needs You lists threads waiting on you, sorted by urgent, newest or oldest, with approve, reply, mute and settle right on the card. Ready to Review holds finished work. Running shows a striped bar per live thread, and Momentum counts what closed today.
-- **Suggested.** Up to three rows under Needs You, each with its reason: a reminder that is due, a flight while a project still has unpushed work, a quota window that came back, a thread near its context limit, an email that may need a reply. Fixed rules, no AI. A row opens something or fills a draft. It never sends, commits or runs anything. Mark a kind Not useful twice and it ranks lower for 14 days. Reset that in Sections. The flight row reads the project cards, so it needs the Projects section shown.
-- **Reminders.** Remind yourself about a thread or any text from Home (`T`), a thread's right-click menu, Scratch or the command palette. They are kept in `state/mocha-reminders.json` in the Mocha project, or in the browser when there is none. A thread reminder does not snooze or mute the thread.
-- **Quick Launch.** Start a thread from Home with a project and model picker. Chat is pinned, and a Chat prompt goes to the open thread it matches instead of starting a new one.
-- **Launch deck.** A grid of your apps with their own SVG icons. Edit it from Home.
-- **Per-thread mute.** Silence one noisy thread: just its sound, until it needs you, until it is done, or fully.
-- **Quota bars.** The sidebar shows how much of each provider's window you have used and when it resets.
+The [Features page](https://mocha.kagaz.page/features.html) has the shortcut and the limits of each one.
+
+**Answer what is waiting**
+
+- **Needs You.** Every thread that waits on you is a card on Mocha Home. You can approve, answer, reply, settle or mute from the card. The first card is the one where waiting costs the most. Urgent, newest and oldest are the other orders.
+- **Suggested.** Up to three rows under Needs You, each with its reason: a reminder that is due, a trip while a project still has unpushed work, a usage limit that came back, a thread near its context limit, an email that may need a reply, a thread that went quiet. Fixed rules, no AI. A row opens something or fills a draft. It never sends, commits or runs anything. Mark a kind Not useful twice and it ranks lower for 14 days. Reset that in Sections. The trip row reads the project cards, so it needs the Projects section shown.
+- **Reminders.** Remind yourself about a thread or any text from Home (`T`), a thread's right-click menu, a Needs You card, Scratch or the command palette. They are kept in `state/mocha-reminders.json` in the Mocha project, or in the browser when there is none. A thread reminder does not snooze or mute the thread.
+- **Approve alike.** Approve the same command in several threads at once, after a list of each one.
+- **Decided.** Your last ten decisions. A settle, a mute or a planned resume can be undone.
+- **Interrupts.** A small notice when a thread asks or fails while you are away from Home.
+
+**Start work**
+
+- **Quick Launch.** Start a thread from Home with a project and model picker. Chat is pinned, and a Chat prompt goes to the open thread it matches instead of starting a new one. Jev can pick the chat when the match is not sure. It is off by default and needs your own TypeSafe key.
+- **Quota warning and run at reset.** Quick Launch tells you when a model is nearly out, and a prompt can wait for the limit to reset.
+
+**Keep the noise down**
+
+- **Focus.** Leaves the waiting cards, a due reminder and the running threads, and mutes the rest until they need you.
+- **Per-thread mute.** Silence one noisy thread: just its sound, until it needs you, until it finishes, or fully.
 - **Subagent branch.** A thread's subagents open inline from its sidebar row.
-- **Ambient Glance.** GitHub pushes and CI, mail and calendar, and Mac health, read from local JSON feeds.
+- **Gone quiet.** Open threads that nobody has touched for two days.
+
+**Share your screen**
+
+- **Broadcast.** Blurs mail, machine names, quota and cost numbers, notes and links, and masks common secrets in chat. It is a privacy aid and not a security boundary.
+
+**Check the work**
+
+- **Ready to Review and guided review.** Finished threads, with a long diff split into sections you read in order.
+- **Held comments and settle notes.** A count of the comments that go out with your next message, and a note on what is left when you settle a thread.
+
+**Watch limits and projects**
+
+- **Quota bars.** How much of each Claude and Antigravity limit is used, when it resets, and when it is likely to run out.
+- **Today, the 14 day strip and the weekly receipt.** Events, resets and releases ahead, and a summary of last week.
+- **Project cards and worktree cleanup.** Running threads and unpushed work for each project, and a list of idle worktrees you can remove.
+
+**Keep things close**
+
+- **Links, Scratch, Vault and Launch deck.** Web links, a scratch pad, notes from an Obsidian vault, and buttons for your apps.
+- **Ambient Glance.** GitHub pushes and CI, mail and calendar, read from local JSON feeds.
+
+**Make it yours**
+
 - **Keybinds.** See and change Mocha's shortcuts with `Cmd+Option+K` or `?`.
-- **Look.** The dark Mocha look, with a one-click `Mocha / T3` switch back to the stock look. An optional Fleet skin is also included.
+- **Look.** The dark Mocha look, with a one-click `Mocha / T3` switch back to the stock look. Sections hides what you do not use on Home. An optional Fleet skin can be built from source.
 
 <p align="center">
-  <img src="./.github/mocha/mocha-triage.webp" width="100%" alt="Mocha Home with one thread in Needs You, showing reply, mute and open on the card" />
+  <img src="./.github/mocha/mocha-triage.webp" width="100%" alt="Mocha Home with Focus on: one approval card, a reminder that is due and two running threads" />
 </p>
 
 ## Install
