@@ -19,6 +19,7 @@ import { m } from "../i18n/messages";
 import { getFormattingLocale } from "../i18n/runtime";
 import { readThreadShell } from "../state/entities";
 import { formatWhen } from "./localTime.logic";
+import { readMochaLook } from "./mochaLook";
 import { addReminder, openReminders, reminderPresets } from "./mochaReminders";
 import {
   applyThreadMuteMenuAction,
@@ -54,7 +55,6 @@ function remindMenu(): ContextMenuItem<RemindMenuId> {
   return {
     id: "remind",
     label: m(msg("Remind me")),
-    icon: "clock",
     children: [
       // The id carries the time the user read, so a slow click never moves it.
       ...reminderPresets(new Date()).map((preset) => ({
@@ -68,6 +68,43 @@ function remindMenu(): ContextMenuItem<RemindMenuId> {
       },
     ],
   };
+}
+
+/** T3 sends its thread menu as text only, so the T3 look keeps it that way. */
+const THREAD_MENU_ICONS: Readonly<Record<string, string>> = {
+  pin: "pin",
+  unpin: "pin-off",
+  snooze: "clock",
+  unsnooze: "clock",
+  remind: "timer",
+  mute: "bell-off",
+  settle: "circle-check",
+  unsettle: "circle-check",
+  "mark-unread": "message-square",
+  rename: "pencil",
+  "regenerate-title": "refresh-cw",
+  organize: "list-tree",
+  group: "list-tree",
+  ungroup: "ungroup",
+  "move-workspace": "folder",
+  "turn-into-project": "folder-plus",
+  popout: "app-window",
+  "hand-off": "monitor-up",
+  "continue-elsewhere": "monitor-up",
+  "share-guest": "user-plus",
+  copy: "copy",
+  archive: "archive",
+  delete: "trash",
+};
+
+function withThreadMenuIcons<T extends string>(
+  items: ReadonlyArray<ContextMenuItem<T>>,
+): ReadonlyArray<ContextMenuItem<T>> {
+  if (readMochaLook() !== "mocha") return items;
+  return items.map((item) => {
+    const icon = THREAD_MENU_ICONS[item.id];
+    return icon ? { ...item, icon } : item;
+  });
 }
 
 /** Wraps a thread menu's `show` so it gains Mocha's Mute and Remind me submenus. */
@@ -86,7 +123,11 @@ export function showWithMochaThreadMenu(
   ) => {
     const withMute: Array<ContextMenuItem<T | MochaThreadMenuId>> = withThreadMuteMenu(items, ref);
     const at = withMute.findIndex((item) => item.id === "mute");
-    return show([...withMute.slice(0, at), remindMenu(), ...withMute.slice(at)], position, source);
+    return show(
+      withThreadMenuIcons([...withMute.slice(0, at), remindMenu(), ...withMute.slice(at)]),
+      position,
+      source,
+    );
   };
 }
 

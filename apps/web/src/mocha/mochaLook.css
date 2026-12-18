@@ -774,6 +774,11 @@ html[data-mocha-look="mocha"]:not(.dark) [data-context-menu="true"] {
   backdrop-filter: none !important;
 }
 
+/* The desktop title bar takes the clicks of anything drawn over it that is not marked no-drag. */
+html[data-mocha-look="mocha"] [data-context-menu="true"] {
+  -webkit-app-region: no-drag;
+}
+
 html[data-mocha-look="mocha"] [data-context-menu="true"] button[role^="menuitem"] {
   border-radius: 4px !important;
 }
@@ -1589,4 +1594,15 @@ html[data-mocha-broadcast] [data-mocha-broadcast-cover]:not([data-mocha-peek])::
   [data-mocha-notify-item][data-leaving] {
     animation-duration: 1ms;
   }
+}
+
+/* mocha-layer: look-light-contrast
+   T3's added-line count and project initials are tuned for white. On the light Mocha grounds they
+   fall under 4.5:1. The blue and orange diff colours stay the user's own. */
+html[data-mocha-look="mocha"]:not(.dark):not([data-diff-color-scheme="blue-orange"]) {
+  --diff-addition-foreground: #00684a;
+}
+
+html[data-mocha-look="mocha"]:not(.dark) [data-slot="project-monogram"] text {
+  fill: color-mix(in srgb, currentColor 58%, black);
 }

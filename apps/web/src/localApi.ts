@@ -11,6 +11,7 @@ import { requestConfirmDialog } from "./confirmDialog";
 import { dismissContextMenu, showContextMenuFallback } from "./contextMenuFallback";
 import { readBrowserClientSettings, writeBrowserClientSettings } from "./clientPersistenceStorage";
 import { m } from "./i18n/messages";
+import { mochaDrawsContextMenu } from "./mocha/mochaContextMenu"; // mocha-layer: desktop-context-menu
 
 let cachedApi: LocalApi | undefined;
 
@@ -63,16 +64,15 @@ export function createLocalApi(): LocalApi {
         position?: { x: number; y: number },
         source?: ContextMenuSource,
       ): Promise<T | null> => {
-        if (window.desktopBridge) {
+        // mocha-layer: desktop-context-menu
+        if (window.desktopBridge && !mochaDrawsContextMenu()) {
           return window.desktopBridge.showContextMenu(items, position, source) as Promise<T | null>;
         }
         return showContextMenuFallback(items, position, source);
       },
       // Unlike native menus, the DOM fallback needs dismissal when underlying state disappears.
       close: async () => {
-        if (!window.desktopBridge) {
-          dismissContextMenu();
-        }
+        dismissContextMenu(); // mocha-layer: desktop-context-menu
       },
     },
     persistence: {
