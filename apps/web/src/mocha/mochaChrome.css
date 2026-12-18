@@ -772,6 +772,60 @@ html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
   }
 }
 
+/* Menus wear a thin gloss cap, like a tool window. Icons sit on a brushed rail down the side, and
+   rows without one line up with the rest. */
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
+  :is([data-slot="menu-popup"], [data-slot="menu-sub-content"], [data-context-menu="true"])[class] {
+  padding-top: 8px;
+  background:
+    linear-gradient(var(--chrome-gloss-edge), var(--chrome-gloss-edge)) 0 7px / 100% 1px no-repeat
+      padding-box,
+    var(--chrome-gloss) 0 0 / 100% 7px no-repeat padding-box,
+    linear-gradient(var(--chrome-plate), var(--chrome-plate)) padding-box,
+    var(--chrome-polish) border-box !important;
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"] [data-context-menu="true"] > div {
+  max-height: calc(100vh - 24px) !important;
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
+  [data-context-menu="true"]:has(button > svg:first-child)
+  > div {
+  background:
+    linear-gradient(var(--chrome-plate), var(--chrome-plate)) 35px 0 no-repeat,
+    linear-gradient(var(--chrome-line), var(--chrome-line)) 34px 0 / 1px 100% no-repeat,
+    var(--chrome-brush);
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
+  [data-context-menu="true"]:has(button > svg:first-child)
+  button:not(:has(> :is(svg, img):first-child)):not([role="menuitemradio"]) {
+  padding-left: 40px !important;
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
+  [data-context-menu="true"]:has(button > svg:first-child)
+  button
+  > :is(svg, img):first-child {
+  margin-right: 8px;
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
+  [data-context-menu="true"]
+  [data-context-menu-separator="true"] {
+  height: 2px !important;
+  margin: 5px 4px !important;
+  border-top: 1px solid var(--chrome-line);
+  background: var(--chrome-light) !important;
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
+  [data-context-menu="true"]:has(button > svg:first-child)
+  [data-context-menu-separator="true"] {
+  margin-left: 38px !important;
+}
+
 /* The title fills the top of its dialog. Titles that share a row with other things stay plain. */
 html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
   :is([data-slot="dialog-header"], [data-slot="alert-dialog-header"])
