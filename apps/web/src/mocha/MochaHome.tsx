@@ -552,7 +552,7 @@ function MochaLookSwitch() {
   return (
     <>
       {look === "mocha" ? (
-        <>
+        <div className="hidden items-center gap-(--mocha-space-mark) lg:flex">
           <PickSwitch
             label={gt`Skin`}
             options={[
@@ -563,7 +563,7 @@ function MochaLookSwitch() {
             onPick={setMochaSkin}
           />
           <i aria-hidden className="h-3 w-px shrink-0 bg-border" />
-        </>
+        </div>
       ) : null}
       <PickSwitch
         label={gt`Look`}
@@ -811,7 +811,7 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
             <h1
               className={
                 isMochaLook
-                  ? cn(MOCHA_MONO_LABEL, "shrink-0 whitespace-nowrap text-foreground")
+                  ? cn(MOCHA_MONO_LABEL, "truncate text-foreground sm:shrink-0")
                   : "text-sm font-medium"
               }
             >
