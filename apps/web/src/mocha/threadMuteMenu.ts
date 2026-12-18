@@ -54,7 +54,6 @@ export function withThreadMuteMenu<T extends string>(
   const mute: ContextMenuItem<ThreadMuteMenuId> = {
     id: "mute",
     label: resolve(msg({ context: "verb, silence a thread's notifications" })`Mute`),
-    icon: "bell-off",
     children: [
       ...THREAD_MUTE_LEVELS.map((level) => ({
         id: `mute:${level}` as const,
