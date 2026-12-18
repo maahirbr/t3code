@@ -67,7 +67,6 @@ import {
   quotaBadge,
   rankProjectsByActivity,
 } from "./mochaHome.logic";
-import { useMochaLook } from "./mochaLook";
 import { MochaQueuedLaunches } from "./MochaQueuedLaunches";
 import { MOCHA_LINE_ACTION, MOCHA_MONO_LABEL } from "./MochaSectionLabel";
 import {
@@ -134,7 +133,6 @@ export function MochaQuickLaunch({
 }) {
   const gt = useGT();
   const navigate = useNavigate();
-  const isMochaLook = useMochaLook() === "mocha";
   const { scratchWorkspaceRootFor } = useScratchProject();
   const activeProjects = useProjects().filter((project) => !project.archivedAt);
   const threadShells = useQuietThreadShells();
@@ -507,11 +505,7 @@ export function MochaQuickLaunch({
   return (
     <form
       aria-label={gt`Start a thread`}
-      className={cn(
-        "flex min-w-0 flex-col gap-(--mocha-space-mark) rounded border border-border px-(--mocha-space-body) py-(--mocha-space-row)",
-        !isMochaLook && "bg-card",
-      )}
-      style={isMochaLook ? { backgroundColor: "var(--mocha-launch, #1b1b1b)" } : undefined}
+      className="flex min-w-0 flex-col gap-(--mocha-space-mark) rounded border border-border bg-card px-(--mocha-space-body) py-(--mocha-space-row)"
       onSubmit={(event) => {
         event.preventDefault();
         void launch();

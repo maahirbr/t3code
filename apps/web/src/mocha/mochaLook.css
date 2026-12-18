@@ -238,6 +238,13 @@ html:is(.dark, [data-mocha-skin="chrome"])[data-mocha-look="mocha"] [data-chat-c
   background-size: 28px 28px;
 }
 
+/* The conversation paints its own ground, which would cover the grid. */
+html:is(.dark, [data-mocha-skin="chrome"])[data-mocha-look="mocha"]
+  [data-chat-canvas]
+  [data-workspace-area="conversation"] {
+  background-color: transparent;
+}
+
 /* Own stacking context, so the draft floor plan sits behind the hero headline and composer. */
 html[data-mocha-look="mocha"] [data-chat-composer-overlay="true"] {
   isolation: isolate;

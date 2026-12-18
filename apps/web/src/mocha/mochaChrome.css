@@ -118,7 +118,6 @@ html[data-mocha-look="mocha"][data-mocha-skin="chrome"] {
   --mocha-menu-hover: var(--chrome-pressed);
   --mocha-approve: var(--chrome-act);
   --mocha-approve-ink: #ffffff;
-  --mocha-launch: var(--chrome-plate);
   --mocha-chip-ground: var(--chrome-plate);
   --mocha-send-fallback: var(--chrome-ink);
   --mocha-settle-rest: var(--chrome-ink);
@@ -422,13 +421,6 @@ html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
     [class~="text-sidebar-muted-foreground/80"]
   ):not(:hover, [data-popup-open], .group\/subagent:hover *) {
   color: var(--muted-foreground);
-}
-
-/* The conversation paints its own ground over the canvas grid. */
-html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
-  [data-chat-canvas]
-  [data-workspace-area="conversation"] {
-  background-color: transparent;
 }
 
 /* Chat: your message is a raised plate, code sits in a well, the composer is a well too. */
