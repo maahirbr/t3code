@@ -31,6 +31,7 @@ import {
   deriveFailedReleases,
   deriveProjectCards,
   isIdleCard,
+  openWork,
   projectRepoRef,
   type FailedCiSummary,
   type ProjectCard,
@@ -115,13 +116,10 @@ export function UnpushedWork(props: {
       input: { cwd: props.cwd, includeRemote: false },
     }),
   ).data;
-  if (status === null || !status.isRepo) return null;
-  const files = status.hasWorkingTreeChanges
-    ? (status.workingTree.fileCount ?? status.workingTree.files.length)
-    : 0;
+  const { unpushed, uncommitted } = openWork(status);
   const parts = [
-    status.aheadCount > 0 ? gt`${{ count: status.aheadCount }} unpushed` : null,
-    files > 0 ? gt`${{ count: files }} uncommitted` : null,
+    unpushed > 0 ? gt`${{ count: unpushed }} unpushed` : null,
+    uncommitted > 0 ? gt`${{ count: uncommitted }} uncommitted` : null,
   ].filter((text) => text !== null);
   if (parts.length === 0) return null;
   return (
@@ -251,7 +249,7 @@ function TodayCount({ momentum }: { readonly momentum: Momentum }) {
   );
 }
 
-interface HomeProject extends ProjectCardInput {
+export interface HomeProject extends ProjectCardInput {
   readonly environmentId: EnvironmentId;
   readonly workspaceRoot: string;
 }
@@ -322,14 +320,13 @@ function ProjectCardView(props: {
   );
 }
 
-/** One card per active project: its runs, today's count, and work that has not left the machine. */
-export function MochaProjectCards(props: {
+/** Home's project cards. Nothing while the section is hidden, so nothing reads their folders. */
+export function useProjectCards(input: {
+  readonly shown: boolean;
   readonly threads: ReadonlyArray<MochaHomeThread>;
   readonly github: GithubFeed | null;
   readonly now: number;
-  readonly onOpen: (thread: MochaHomeThread) => void;
-}) {
-  const gt = useGT();
+}): ReadonlyArray<ProjectCard<HomeProject>> {
   const projects = useProjects()
     .filter((project) => !project.archivedAt)
     .map((project) => ({
@@ -339,12 +336,24 @@ export function MochaProjectCards(props: {
       environmentId: project.environmentId,
       workspaceRoot: project.workspaceRoot,
     }));
-  const cards = deriveProjectCards({
+  if (!input.shown) return [];
+  return deriveProjectCards({
     projects,
-    threads: props.threads,
-    github: props.github,
-    now: props.now,
+    threads: input.threads,
+    github: input.github,
+    now: input.now,
   });
+}
+
+/** One card per active project: its runs, today's count, and work that has not left the machine. */
+export function MochaProjectCards(props: {
+  readonly cards: ReadonlyArray<ProjectCard<HomeProject>>;
+  readonly threads: ReadonlyArray<MochaHomeThread>;
+  readonly now: number;
+  readonly onOpen: (thread: MochaHomeThread) => void;
+}) {
+  const gt = useGT();
+  const { cards } = props;
   return (
     <section aria-labelledby="mocha-projects" className={MOCHA_SECTION}>
       <MochaSectionLabel id="mocha-projects">

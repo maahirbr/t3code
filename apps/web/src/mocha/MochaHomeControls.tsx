@@ -9,6 +9,7 @@ import { setMochaBroadcast, useMochaBroadcast } from "./mochaBroadcast";
 import { setMochaFocus, useMochaFocus } from "./mochaFocus";
 import { formatKeySpec, openMochaKeybinds, useMochaKeybinds } from "./mochaKeybinds";
 import { useMochaLook } from "./mochaLook";
+import { openReminders } from "./mochaReminders";
 import { MOCHA_LINE_ACTION, MOCHA_MONO_LABEL } from "./MochaSectionLabel";
 import { openWorktreeJanitor } from "./worktreeJanitorOpen";
 
@@ -92,6 +93,11 @@ export function MochaHomeControls() {
         onClick={() => setAskJev(!askJev)}
       />
       <span className="min-w-0 flex-1" />
+      <Control
+        label={gt`Remind me`}
+        hint={formatKeySpec(keybinds.remind)}
+        onClick={() => openReminders()}
+      />
       <Control label={gt`Clean up worktrees`} hint={null} onClick={openWorktreeJanitor} />
       <Control
         label={gt`Keys`}

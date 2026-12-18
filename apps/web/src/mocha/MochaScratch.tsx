@@ -14,7 +14,10 @@ import {
 const SCRATCH_STORAGE_KEY = "mocha:scratch:v1";
 
 /** Loose notes kept in this browser. Sending fills Quick Launch and leaves the note here. */
-export function MochaScratch(props: { readonly onSendToChat: (text: string) => void }) {
+export function MochaScratch(props: {
+  readonly onSendToChat: (text: string) => void;
+  readonly onRemind: (text: string) => void;
+}) {
   const gt = useGT();
   const [text, setText] = useLocalStorage(SCRATCH_STORAGE_KEY, "", Schema.String);
   return (
@@ -23,14 +26,23 @@ export function MochaScratch(props: { readonly onSendToChat: (text: string) => v
         <MochaSectionLabel id="mocha-scratch">
           <T>Scratch</T>
         </MochaSectionLabel>
-        <button
-          type="button"
-          disabled={text.trim() === ""}
-          onClick={() => props.onSendToChat(text.trim())}
-          className={cn(MOCHA_MONO_LABEL, MOCHA_LINE_ACTION)}
-        >
-          <T>Send to Chat</T>
-        </button>
+        <div className="flex gap-(--mocha-space-body)">
+          <button
+            type="button"
+            onClick={() => props.onRemind(text.trim())}
+            className={cn(MOCHA_MONO_LABEL, MOCHA_LINE_ACTION)}
+          >
+            <T>Remind me</T>
+          </button>
+          <button
+            type="button"
+            disabled={text.trim() === ""}
+            onClick={() => props.onSendToChat(text.trim())}
+            className={cn(MOCHA_MONO_LABEL, MOCHA_LINE_ACTION)}
+          >
+            <T>Send to Chat</T>
+          </button>
+        </div>
       </div>
       <textarea
         data-mocha-sensitive={text === "" ? undefined : ""}

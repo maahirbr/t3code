@@ -68,9 +68,17 @@ import { MochaGuidedReviewHost, MochaReviewTurnButton } from "./MochaGuidedRevie
 import { MochaHeldMark } from "./MochaHeldMark";
 import { NeedsYouDoing } from "./MochaNeedsYouContext";
 import { MochaPlannerStrip } from "./MochaPlannerStrip";
-import { MochaProjectCards, MochaReleaseBanner, RunLanes, useGithubFeed } from "./MochaProjects";
+import {
+  MochaProjectCards,
+  MochaReleaseBanner,
+  RunLanes,
+  useGithubFeed,
+  useProjectCards,
+} from "./MochaProjects";
 import { MochaQuickLaunch, type QuickLaunchHandle } from "./MochaQuickLaunch";
+import { openReminders, useReminders } from "./mochaReminders";
 import { MochaScratch } from "./MochaScratch";
+import { MochaSuggested } from "./MochaSuggested";
 import {
   MOCHA_ACTION as ACTION,
   MOCHA_FLUSH_END as FLUSH_END,
@@ -85,7 +93,10 @@ import { MochaWeeklyReceipt } from "./MochaWeeklyReceipt";
 import { deriveQuotaMeterSnapshot } from "./quotaMeter.logic";
 import { FloorPlan, type FloorPlanSpec } from "./FloorPlan";
 import { clearThreadMute, setThreadMute } from "./threadMute";
+import { suggestedThreadKeys } from "./suggestions.logic";
+import { remindAboutThread } from "./threadRemind";
 import { useMochaHomeThreads, useOpenMochaThread } from "./useMochaHomeThreads";
+import { useSuggestions } from "./useSuggestions";
 import { VaultInboxPanel } from "./VaultInboxPanel";
 import { mochaBroadcastText } from "./mochaBroadcast";
 import { isDialogOpen } from "./needsYouShared";
@@ -249,6 +260,7 @@ function NeedsYouCard(props: {
   readonly onOpen: () => void;
   readonly onSettle: () => void;
   readonly onToggleMute: () => void;
+  readonly onRemind: () => void;
 }) {
   const gt = useGT();
   const { thread, kind, hue } = props.item;
@@ -310,6 +322,14 @@ function NeedsYouCard(props: {
             className={cn(MOCHA_MONO_LABEL, ACTION)}
           >
             {muted ? <T>Muted</T> : <T>Mute</T>}
+          </button>
+          <button
+            type="button"
+            onClick={props.onRemind}
+            aria-label={gt`Remind me`}
+            className={cn(MOCHA_MONO_LABEL, ACTION)}
+          >
+            <T context="verb, set a reminder">Remind</T>
           </button>
         </span>
         <button
@@ -542,6 +562,16 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
   const { settleThread } = useThreadActions();
   const running = deriveRunning(threads, now);
   const github = useGithubFeed();
+  const cards = useProjectCards({ shown: shows("projects"), threads, github, now });
+  const { reminders } = useReminders();
+  const suggestions = useSuggestions({
+    mode: !sections.shows("suggested") ? "off" : focus ? "reminders" : "all",
+    now,
+    threads,
+    reminders,
+    cards,
+    quotaKey,
+  });
   const openThread = useOpenMochaThread();
   const captureRef = useRef<HTMLInputElement>(null);
   const launchRef = useRef<HTMLTextAreaElement>(null);
@@ -578,6 +608,15 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
     setMochaFocus(false);
     sections.setShown("vault", true);
     requestAnimationFrame(() => captureRef.current?.focus());
+  };
+  // Both need Quick Launch, which Focus takes off the page.
+  const focusLaunch = () => {
+    setMochaFocus(false);
+    requestAnimationFrame(() => launchRef.current?.focus());
+  };
+  const draftForChat = (text: string) => {
+    setMochaFocus(false);
+    requestAnimationFrame(() => quickLaunch.current?.draftForChat(text));
   };
   const openItem = (item: { thread: NeedsYouItem["thread"] }) =>
     openThread({ environmentId: item.thread.environmentId, threadId: item.thread.threadId });
@@ -640,8 +679,13 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
     }
     if (is(keybinds.launch)) {
       event.preventDefault();
-      setMochaFocus(false);
-      requestAnimationFrame(() => launchRef.current?.focus());
+      focusLaunch();
+      return;
+    }
+    if (is(keybinds.remind)) {
+      if (event.repeat) return;
+      event.preventDefault();
+      openReminders();
       return;
     }
     if (is(keybinds.undo)) {
@@ -731,7 +775,7 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
               <button type="button" className={ACTION} onClick={focusCapture}>
                 <T>+ Inbox</T>
               </button>
-              <MochaSectionsMenu sections={sections} className={ACTION} />
+              <MochaSectionsMenu sections={sections} now={now} className={ACTION} />
               <button type="button" className={ACTION} onClick={openSkillCandidates}>
                 <T>Skills</T>
               </button>
@@ -810,12 +854,31 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
                                 onOpen={() => openItem(item)}
                                 onSettle={() => settleItem(item)}
                                 onToggleMute={() => toggleMute(item)}
+                                onRemind={() =>
+                                  remindAboutThread({
+                                    environmentId: item.thread.environmentId,
+                                    threadId: item.thread.threadId,
+                                  })
+                                }
                               />
                             ))}
                           </div>
                         </>
                       )}
                     </section>
+                  ) : null}
+
+                  {sections.shows("suggested") ? (
+                    <MochaSuggested
+                      suggestions={suggestions}
+                      reminders={reminders}
+                      now={now}
+                      actions={{
+                        openThread: (thread) => openItem({ thread }),
+                        draftForChat,
+                        focusLaunch,
+                      }}
+                    />
                   ) : null}
 
                   {shows("needs-you") ? (
@@ -841,8 +904,8 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
 
                   {shows("projects") ? (
                     <MochaProjectCards
+                      cards={cards}
                       threads={threads}
-                      github={github}
                       now={now}
                       onOpen={(thread) => openItem({ thread })}
                     />
@@ -865,6 +928,7 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
                     <MochaGoneQuiet
                       threads={threads}
                       now={now}
+                      except={suggestedThreadKeys(suggestions)}
                       onResume={(thread) => openItem({ thread })}
                       onSettle={(thread) => settleItem({ thread })}
                     />
@@ -888,6 +952,7 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
                     {shows("scratch") ? (
                       <MochaScratch
                         onSendToChat={(text) => quickLaunch.current?.draftForChat(text)}
+                        onRemind={(text) => openReminders({ thread: null, text })}
                       />
                     ) : null}
                     {shows("mail") ? <MochaMailPeek /> : null}

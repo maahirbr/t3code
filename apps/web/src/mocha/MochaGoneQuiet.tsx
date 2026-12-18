@@ -28,6 +28,8 @@ const NO_SNOOZES: GoneQuietSnoozes = {};
 export function MochaGoneQuiet(props: {
   readonly threads: ReadonlyArray<MochaHomeThread>;
   readonly now: number;
+  /** Threads Suggested already shows. */
+  readonly except: ReadonlySet<string>;
   readonly onResume: (thread: MochaHomeThread) => void;
   readonly onSettle: (thread: MochaHomeThread) => void;
 }) {
@@ -38,7 +40,9 @@ export function MochaGoneQuiet(props: {
     GoneQuietSnoozesSchema,
   );
   const [expanded, setExpanded] = useState(false);
-  const items = deriveGoneQuiet(props.threads, props.now, snoozes);
+  const items = deriveGoneQuiet(props.threads, props.now, snoozes).filter(
+    ({ thread }) => !props.except.has(thread.key),
+  );
   if (items.length === 0) return null;
   const shown = expanded ? items : items.slice(0, GONE_QUIET_LIMIT);
   const hidden = items.length - shown.length;

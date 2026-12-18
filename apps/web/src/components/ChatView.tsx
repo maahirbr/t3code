@@ -370,6 +370,7 @@ import { useOpenSurfaceInMainView } from "../hooks/useOpenSurfaceInMainView";
 import { useRemoteOpenState } from "~/remoteOpen";
 import { ChatHeaderTrace } from "~/mocha/ChatActivity"; // mocha-layer: look-lines
 import { DraftFloorPlan } from "~/mocha/DraftFloorPlan"; // mocha-layer: draft-plan
+import { useNoteContextReading } from "~/mocha/contextReadings"; // mocha-layer: suggested
 import { shouldShowOpenInPicker } from "./chat/OpenInPicker.logic";
 import { useOpenFavoriteEditorShortcut } from "./chat/OpenInPickerShortcut";
 import {
@@ -1810,6 +1811,7 @@ export default function ChatView(props: ChatViewProps) {
     activeThreadLiveTokenUsage,
     activeProviderThread,
   );
+  useNoteContextReading(activeThreadRef, activeContextWindow?.usedPercentage); // mocha-layer: suggested
   const pendingBackgroundTasks = deriveThreadPendingBackgroundTasks(
     serverProjection,
     serverThreadShell,
