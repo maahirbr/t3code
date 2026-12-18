@@ -49,9 +49,9 @@ Mocha runs inside the T3 Code desktop app as a custom frontend. Install T3 Code 
    mkdir -p ~/.t3/frontends/mocha && tar -xzf mocha-frontend.tar.gz -C ~/.t3/frontends/mocha
    ```
 
-3. Open T3 Code, go to **Settings > Custom Frontend**, pick `~/.t3/frontends/mocha`, then press `Cmd+R`.
+3. In T3 Code, open the **View** menu and choose **Use Custom Frontend**. Enter the full path to that folder, then choose **Trust and Use**.
 
-To go back, clear the custom frontend in the same setting.
+To go back, open the **View** menu and choose **Restore Bundled Frontend**.
 
 ### Build from source
 

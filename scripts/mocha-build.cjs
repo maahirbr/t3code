@@ -114,7 +114,7 @@ try {
     console.log(`Mocha (${commit}) installed\n${target}\n`);
   }
   console.log(
-    `Open T3 Code -> Settings -> Custom Frontend -> ${flags.tarball ? "~/.t3/frontends/mocha" : target}`,
+    `Open T3 Code -> View -> Use Custom Frontend -> ${flags.tarball ? "~/.t3/frontends/mocha" : target}`,
   );
 } finally {
   if (fs.existsSync(stage)) fs.rmSync(stage, { recursive: true });
