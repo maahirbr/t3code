@@ -618,6 +618,7 @@ export function MochaQuickLaunch({
                     </span>
                     {option.badge ? (
                       <span
+                        data-mocha-sensitive=""
                         className={cn(
                           "shrink-0 tabular-nums text-2xs",
                           option.badge === "OUT" ? "text-destructive" : "text-muted-foreground",
@@ -634,6 +635,7 @@ export function MochaQuickLaunch({
         </div>
         {selected?.badge ? (
           <span
+            data-mocha-sensitive=""
             className={cn(
               MOCHA_MONO_LABEL,
               "shrink-0",
@@ -716,6 +718,7 @@ export function MochaQuickLaunch({
         <div className="flex min-w-0 flex-wrap items-center gap-x-(--mocha-space-plate) gap-y-(--mocha-space-mark) whitespace-nowrap px-(--mocha-space-mark)">
           <span
             role="status"
+            data-mocha-sensitive=""
             className={cn(
               MOCHA_MONO_LABEL,
               "mr-auto min-w-0 whitespace-normal",

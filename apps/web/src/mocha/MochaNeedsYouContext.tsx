@@ -52,9 +52,13 @@ const lastLineAtom = Atom.family((key: string) => {
   }).pipe(Atom.setIdleTTL(0));
 });
 
-function ContextRow(props: { readonly label: string; readonly children: ReactNode }) {
+function ContextRow(props: {
+  readonly label: string;
+  readonly className?: string;
+  readonly children: ReactNode;
+}) {
   return (
-    <div className="flex min-w-0 items-baseline gap-(--mocha-space-row)">
+    <div className={cn("flex min-w-0 items-baseline gap-(--mocha-space-row)", props.className)}>
       <span className={cn(MOCHA_MONO_LABEL, "w-12 shrink-0")}>{props.label}</span>
       <div className="min-w-0 flex-1 text-xs text-muted-foreground">{props.children}</div>
     </div>
@@ -69,7 +73,7 @@ function AgentLastLine(props: { readonly thread: MochaHomeThread }) {
   );
   if (line === null) return null;
   return (
-    <ContextRow label={gt`Doing`}>
+    <ContextRow label={gt`Doing`} className="mt-(--mocha-space-body)">
       <p className="truncate">
         <MochaBroadcastText text={line} />
       </p>
@@ -92,7 +96,7 @@ export function NeedsYouDoing(props: {
   }
   if ((props.kind === "failed" || props.kind === "limited") && props.thread.lastError !== null) {
     return (
-      <ContextRow label={gt`Doing`}>
+      <ContextRow label={gt`Doing`} className="mt-(--mocha-space-body)">
         <p className="truncate text-destructive">
           <MochaBroadcastText text={props.thread.lastError} />
         </p>

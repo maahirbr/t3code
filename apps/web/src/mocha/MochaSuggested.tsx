@@ -111,11 +111,19 @@ function Sentence({ fact, now }: { readonly fact: SuggestionFact; readonly now: 
         </T>
       );
     case "lane-low":
-      return fact.exhaustsAt === null
-        ? gt`${{ lane: fact.lane }} is ${{ percent: fact.usedPercent }}% used and resets ${{ time: when(fact.resetsAt) }}.`
-        : gt`${{ lane: fact.lane }} is ${{ percent: fact.usedPercent }}% used. At this pace it runs out ${{ out: when(fact.exhaustsAt) }}, before its reset ${{ time: when(fact.resetsAt) }}.`;
+      return (
+        <Private>
+          {fact.exhaustsAt === null
+            ? gt`${{ lane: fact.lane }} is ${{ percent: fact.usedPercent }}% used and resets ${{ time: when(fact.resetsAt) }}.`
+            : gt`${{ lane: fact.lane }} is ${{ percent: fact.usedPercent }}% used. At this pace it runs out ${{ out: when(fact.exhaustsAt) }}, before its reset ${{ time: when(fact.resetsAt) }}.`}
+        </Private>
+      );
     case "lane-spare":
-      return gt`${{ lane: fact.lane }} has ${{ percent: fact.leftPercent }}% left and resets ${{ time: when(fact.resetsAt) }}.`;
+      return (
+        <Private>
+          {gt`${{ lane: fact.lane }} has ${{ percent: fact.leftPercent }}% left and resets ${{ time: when(fact.resetsAt) }}.`}
+        </Private>
+      );
     case "context":
       return (
         <T>
