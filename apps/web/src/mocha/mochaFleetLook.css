@@ -832,7 +832,6 @@ html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
   #t3-fleet
   .node:is(
     [data-state="Running"],
-    [data-state="Waiting"],
     [data-state="Approval"],
     [data-state="Input"],
     [data-state="Limited"],
@@ -843,6 +842,9 @@ html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
     linear-gradient(var(--chrome-plate), var(--chrome-plate)) padding-box,
     var(--chrome-polish) border-box;
   animation: mocha-chrome-glint 700ms var(--mocha-ease);
+}
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"] #t3-fleet .node.unread {
+  box-shadow: 0 0 0 1.5px var(--mocha-news);
 }
 /* A second ring in the state's hue, so needs you and failed differ from running by shape too. */
 html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
@@ -1024,7 +1026,10 @@ html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
 }
 html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
   #t3-fleet
-  :is(.load-meter:not(.missing) .track > div, .week-track div) {
+  :is(.load-meter:not(.missing) .track > div, .week-track div):not(
+    [style*="width:0%"],
+    [style*="width: 0%"]
+  ) {
   min-width: 6px;
   border-radius: 3px;
   background: var(--chrome-mercury) no-repeat 0 0 / calc(100% - 9px) 100% var(--level);

@@ -423,10 +423,20 @@ html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
   background:
     linear-gradient(var(--chrome-face), var(--chrome-face)) padding-box,
     var(--chrome-polish) border-box;
-  animation: mocha-chrome-glint 700ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-/* Light crosses a newly polished edge once. The face has no image to move, so only the edge runs. */
+/* Light crosses a newly polished edge once. The face has no image to move, so only the edge runs.
+   Approvals stay still: the chat mounts them again on every scroll. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
+    :is(
+      [data-mocha-card][aria-current="true"],
+      [data-workspace-area="mocha-home"] article.bg-card:has([data-mocha-running-bar])
+    ) {
+    animation: mocha-chrome-glint 700ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+}
+
 @keyframes mocha-chrome-glint {
   from {
     background-size:
@@ -443,13 +453,6 @@ html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
     background-position:
       0 0,
       0 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
-    :is([data-mocha-card], [data-mocha-ask], article.bg-card) {
-    animation: none;
   }
 }
 
@@ -510,7 +513,9 @@ html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
 }
 
 html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
-  :is([data-mocha-bar]:not([style*="transparent"]), [data-mocha-running-bar]) {
+  :is([data-mocha-bar]:not([style*="transparent"]), [data-mocha-running-bar]):not(
+    [style*="width: 0%"]
+  ) {
   min-width: 6px;
   background-image: var(--chrome-mercury);
   background-repeat: no-repeat;
@@ -531,6 +536,11 @@ html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
   [data-mocha-tube]
   > :is(.bg-error, .bg-warning) {
   background-size: calc(100% - 9px) 100%;
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"] [data-mocha-tube] > .w-px {
+  top: -2px;
+  height: 12px;
 }
 
 /* The quota box is an etched groove in the case. */
@@ -685,6 +695,15 @@ html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
   color: #ffffff;
 }
 
+/* The app's focus ring is blue, and so is the gloss. */
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
+  :is(
+    [data-mocha-project-section] > button,
+    [data-sidebar-row].bg-sidebar-row-active:not(.bg-linear-to-b)
+  ):focus-visible {
+  box-shadow: inset 0 0 0 2px #ffffff;
+}
+
 html[data-mocha-look="mocha"][data-mocha-skin="chrome"] [data-mocha-project-section] {
   padding-top: 0;
   border-color: var(--chrome-gloss-edge);
@@ -801,14 +820,16 @@ html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
 html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
   [data-context-menu="true"]:has(button > svg:first-child)
   button:not(:has(> :is(svg, img):first-child)):not([role="menuitemradio"]) {
-  padding-left: 40px !important;
+  padding-inline-start: 40px !important;
 }
 
 html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
   [data-context-menu="true"]:has(button > svg:first-child)
   button
-  > :is(svg, img):first-child {
-  margin-right: 8px;
+  > :is(svg, img, [aria-hidden]):first-child {
+  width: 16px;
+  height: 16px;
+  margin-inline-end: 8px;
 }
 
 html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
@@ -823,7 +844,26 @@ html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
 html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
   [data-context-menu="true"]:has(button > svg:first-child)
   [data-context-menu-separator="true"] {
-  margin-left: 38px !important;
+  margin-inline-start: 38px !important;
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
+  [data-context-menu="true"]:has(button > svg:first-child)
+  div:not([role]):not(:has(*)) {
+  padding-inline-start: 40px;
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
+  [data-context-menu="true"]:has(button > svg:first-child)
+  > div:dir(rtl) {
+  background-position:
+    right 35px top 0,
+    right 34px top 0,
+    0 0;
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"] [data-slot="menu-popup"] > div {
+  max-height: calc(var(--available-height) - 12px);
 }
 
 /* The title fills the top of its dialog. Titles that share a row with other things stay plain. */
@@ -841,7 +881,8 @@ html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
   :is([data-slot="dialog-header"], [data-slot="alert-dialog-header"])
   > :is([data-slot="dialog-title"], [data-slot="alert-dialog-title"]):first-child:not(.sr-only) {
   margin: -24px -24px 12px;
-  padding: 7px 44px 7px 14px;
+  padding-block: 7px;
+  padding-inline: 14px 44px;
   border-radius: 3px 3px 0 0;
   font-size: 13px;
   line-height: 18px;
