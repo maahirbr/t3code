@@ -4,6 +4,7 @@ import { useState } from "react";
 import { SharedTooltipTrigger } from "../components/ui/shared-tooltip";
 import { useLocalStorage } from "../hooks/useLocalStorage";
 import { cn } from "../lib/utils";
+import { useMochaBroadcast } from "./mochaBroadcast";
 import {
   addLink,
   countLinkClick,
@@ -61,6 +62,7 @@ function AddLinkForm(props: { readonly links: Links; readonly onAdded: (links: L
         placeholder="https://"
         aria-label={gt`Link address`}
         aria-invalid={error !== null}
+        data-mocha-sensitive={url === "" ? undefined : ""}
         className={FIELD}
       />
       <input
@@ -68,6 +70,7 @@ function AddLinkForm(props: { readonly links: Links; readonly onAdded: (links: L
         onChange={(event) => setLabel(event.currentTarget.value)}
         placeholder={gt`Name`}
         aria-label={gt`Link name`}
+        data-mocha-sensitive={label === "" ? undefined : ""}
         className={FIELD}
       />
       <button type="submit" className={cn(MOCHA_MONO_LABEL, MOCHA_LINE_ACTION)}>
@@ -87,6 +90,7 @@ export function MochaLinks() {
   const gt = useGT();
   const [links, setLinks] = useLocalStorage(LINKS_STORAGE_KEY, NO_LINKS, MochaLinksSchema);
   const [adding, setAdding] = useState(false);
+  const broadcast = useMochaBroadcast();
   return (
     <section aria-labelledby="mocha-links" className={MOCHA_SECTION}>
       <div className={MOCHA_SECTION_HEADER}>
@@ -116,10 +120,12 @@ export function MochaLinks() {
           {orderLinks(links).map((link) => (
             <li key={link.url} className="group relative flex min-w-0 items-baseline">
               <SharedTooltipTrigger
-                label={link.label}
+                // The tooltip renders outside the blurred row, so it would show the name again.
+                label={broadcast ? gt`Broadcast mode` : link.label}
                 render={
                   <a
                     href={link.url}
+                    data-mocha-sensitive=""
                     target="_blank"
                     rel="noreferrer"
                     onClick={() => setLinks((current) => countLinkClick(current, link.url))}

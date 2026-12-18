@@ -187,6 +187,7 @@ export function VaultInboxPanel({
       >
         <input
           ref={inputRef}
+          data-mocha-sensitive={draft === "" ? undefined : ""}
           value={draft}
           disabled={!canWrite || unreadable}
           onChange={(event) => {
@@ -213,7 +214,11 @@ export function VaultInboxPanel({
         </span>
       </form>
 
-      <div role="tabpanel" className="max-h-56 overflow-y-auto text-xs leading-5">
+      <div
+        role="tabpanel"
+        data-mocha-sensitive=""
+        className="max-h-56 overflow-y-auto text-xs leading-5"
+      >
         {unreadable ? (
           <p className="text-muted-foreground">
             {access.error ?? gt`This connection cannot read host files.`}

@@ -33,6 +33,7 @@ export function MochaScratch(props: { readonly onSendToChat: (text: string) => v
         </button>
       </div>
       <textarea
+        data-mocha-sensitive={text === "" ? undefined : ""}
         value={text}
         rows={3}
         onChange={(event) => setText(event.currentTarget.value)}
