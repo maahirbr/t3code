@@ -133,6 +133,8 @@ export function lastUserRequest(turnItems: ReadonlyArray<OrchestrationV2TurnItem
   for (let index = turnItems.length - 1; index >= 0; index -= 1) {
     const item = turnItems[index];
     if (item?.type !== "user_message" || item.text === RETRY_PROMPT) continue;
+    // A steer corrects the request, and an answered question comes back as a message of its own.
+    if (item.inputIntent === "steer" || item.messageId.startsWith("async-answer:")) continue;
     const shown = resolveUserMessagePresentation({ ...item, id: item.messageId, role: "user" });
     if (shown.attribution !== null) continue;
     const text = replaceComposerContextReferences(shown.text, (reference) => reference.label)

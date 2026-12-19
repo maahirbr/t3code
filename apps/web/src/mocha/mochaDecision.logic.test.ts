@@ -122,7 +122,7 @@ describe("lastUserRequest", () => {
     }) as never;
   const goal = said("Show how many seats are left\n on each sailing");
 
-  it("passes over short replies, Mocha's own retry and messages agents or schedules sent", () => {
+  it("passes over short replies, Mocha's own retry, answers, steers and messages agents or schedules sent", () => {
     expect(
       lastUserRequest([
         goal,
@@ -130,6 +130,8 @@ describe("lastUserRequest", () => {
         said("Check the winter timetable every morning", { scheduledTaskId: "task" }),
         said("The child thread finished its part of the work", { createdBy: "agent" }),
         said(RETRY_PROMPT),
+        said("Which version should win?\nKeep the newest edit", { messageId: "async-answer:1" }),
+        said("No new packages, a plain filter is enough", { inputIntent: "steer" }),
         { type: "assistant_message", text: "Which database should I use for the seats?" } as never,
       ]),
     ).toBe("Show how many seats are left on each sailing");
