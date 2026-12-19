@@ -2,6 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 
 import {
   DECIDED_MAX,
+  decidedOutcomes,
   latestUndoable,
   markUndone,
   parseDecided,
@@ -152,5 +153,38 @@ describe("undoReadiness", () => {
       "changed",
     );
     expect(undoReadiness(limit, idle)).toBe("changed");
+  });
+});
+
+describe("decidedOutcomes", () => {
+  const at = "2026-12-19T10:00:00.000Z";
+  const after = "2026-12-19T10:01:00.000Z";
+  const before = "2026-12-19T09:59:00.000Z";
+  type Thread =
+    Parameters<typeof decidedOutcomes>[1] extends ReadonlyMap<string, infer T> ? T : never;
+  const read = (thread: Partial<Thread>, log = [entry(at)]) => [
+    ...decidedOutcomes(
+      log,
+      new Map([["env:t", { status: "ready", planReady: false, runCompletedAt: after, ...thread }]]),
+    ),
+  ];
+
+  it("follows the thread after a sent decision", () => {
+    expect(read({ status: "working" })).toEqual([[0, "working"]]);
+    expect(read({ status: "approval" })).toEqual([[0, "asks"]]);
+    expect(read({ planReady: true })).toEqual([[0, "asks"]]);
+    expect(read({ status: "failed" })).toEqual([[0, "failed"]]);
+    expect(read({})).toEqual([[0, "finished"]]);
+  });
+
+  it("claims nothing from a run that ended before the decision", () => {
+    expect(read({ runCompletedAt: before })).toEqual([]);
+    expect(read({ status: "failed", runCompletedAt: before })).toEqual([]);
+    expect(read({ runCompletedAt: null })).toEqual([]);
+  });
+
+  it("gives only the newest sent decision of a thread an outcome", () => {
+    const mute = entry(after, { kind: "mute", decision: "muted" });
+    expect(read({}, [mute, entry(at), entry(before)])).toEqual([[1, "finished"]]);
   });
 });

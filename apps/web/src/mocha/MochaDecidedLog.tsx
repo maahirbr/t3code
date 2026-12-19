@@ -1,3 +1,4 @@
+import { useAtomValue } from "@effect/atom-react";
 import { parseScopedThreadKey } from "@t3tools/client-runtime/environment";
 import * as ThreadUndo from "@t3tools/client-runtime/state/thread-undo";
 import { RunId } from "@t3tools/contracts";
@@ -11,8 +12,15 @@ import { threadEnvironment } from "../state/threads";
 import { useOrchestrationCommand } from "../state/use-orchestration-command";
 import { MochaBroadcastText } from "./MochaBroadcastUi";
 import { markDecisionUndone, useDecidedLog } from "./mochaDecided";
-import { undoReadiness, type DecidedEntry } from "./mochaDecided.logic";
+import {
+  decidedOutcomes,
+  undoReadiness,
+  type DecidedEntry,
+  type DecidedOutcome,
+} from "./mochaDecided.logic";
+import { resultLine } from "./mochaDecision.logic";
 import { formatWaiting, type MochaHomeThread } from "./mochaHome.logic";
+import { threadLineFamily } from "./MochaNeedsYouContext";
 import { MOCHA_MONO_LABEL, MOCHA_SECTION, MochaSectionLabel } from "./MochaSectionLabel";
 import { NEEDS_YOU_BUTTON } from "./needsYouShared";
 import { clearThreadMute, readThreadMute, setThreadMute } from "./threadMute";
@@ -115,6 +123,38 @@ function useDecidedLabel() {
   };
 }
 
+const resultAtom = threadLineFamily(resultLine);
+/** Each result holds a thread's detail stream open, so only the newest few read one. */
+const RESULT_MAX = 3;
+
+function ResultText(props: { readonly thread: MochaHomeThread }) {
+  const gt = useGT();
+  const line = useAtomValue(
+    resultAtom(JSON.stringify([props.thread.environmentId, props.thread.threadId])),
+  );
+  return line === null ? gt`Finished` : <MochaBroadcastText text={line} />;
+}
+
+/** What came of a sent decision, under its thread's title. */
+function Outcome(props: {
+  readonly outcome: DecidedOutcome;
+  readonly thread: MochaHomeThread;
+  readonly reads: boolean;
+}) {
+  const gt = useGT();
+  const text = {
+    working: gt`Working`,
+    asks: gt`Needs you again`,
+    failed: gt`Stopped before it finished`,
+    finished: props.reads ? <ResultText thread={props.thread} /> : gt`Finished`,
+  }[props.outcome];
+  return (
+    <span className="block truncate text-xs text-muted-foreground" data-mocha-decided-result="">
+      {text}
+    </span>
+  );
+}
+
 /** The last ten Home decisions. Sent ones are final; settle, mute and auto-resume can go back. */
 export function MochaDecidedLog(props: {
   readonly threads: ReadonlyArray<MochaHomeThread>;
@@ -125,23 +165,36 @@ export function MochaDecidedLog(props: {
   const log = useDecidedLog();
   const label = useDecidedLabel();
   if (log.length === 0) return null;
-  const titles = new Map(props.threads.map((thread) => [thread.key, thread.title]));
+  const threads = new Map(props.threads.map((thread) => [thread.key, thread]));
+  const outcomes = decidedOutcomes(log, threads);
+  const reads = new Set(
+    [...outcomes]
+      .filter(([, outcome]) => outcome === "finished")
+      .slice(0, RESULT_MAX)
+      .map(([index]) => index),
+  );
   return (
     <section aria-labelledby="mocha-decided" className={MOCHA_SECTION}>
       <MochaSectionLabel id="mocha-decided">{gt`Decided · ${{ count: log.length }}`}</MochaSectionLabel>
       <ul className="grid grid-cols-[3rem_minmax(0,1fr)_auto_auto] items-baseline gap-x-(--mocha-space-row) gap-y-(--mocha-space-row)">
-        {log.map((entry) => {
-          const title = titles.get(entry.threadKey);
+        {log.map((entry, index) => {
+          const thread = threads.get(entry.threadKey);
+          const outcome = outcomes.get(index);
           const minutes = minutesBetween(Date.parse(entry.at), props.now);
           return (
             <li key={`${entry.at}:${entry.threadKey}:${entry.kind}`} className="contents">
               <span className={cn(MOCHA_MONO_LABEL, "text-right")}>{formatWaiting(minutes)}</span>
-              <span className="min-w-0 truncate text-sm text-foreground">
-                {title === undefined ? (
-                  <span className="text-muted-foreground">{gt`A thread no longer listed`}</span>
-                ) : (
-                  <MochaBroadcastText text={title} />
-                )}
+              <span className="min-w-0 text-sm text-foreground">
+                <span className="block truncate">
+                  {thread === undefined ? (
+                    <span className="text-muted-foreground">{gt`A thread no longer listed`}</span>
+                  ) : (
+                    <MochaBroadcastText text={thread.title} />
+                  )}
+                </span>
+                {thread !== undefined && outcome !== undefined ? (
+                  <Outcome outcome={outcome} thread={thread} reads={reads.has(index)} />
+                ) : null}
               </span>
               <span className={MOCHA_MONO_LABEL}>{label(entry)}</span>
               {entry.undoPlan !== undefined ? (

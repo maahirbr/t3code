@@ -30,6 +30,7 @@ import { useMochaBroadcastText } from "./mochaBroadcast";
 import {
   approvalFileChanges,
   lastAssistantLine,
+  lastUserReply,
   lastUserRequest,
   limitToggle,
   RETRY_PROMPT,
@@ -45,7 +46,7 @@ import {
 } from "./needsYouShared";
 
 // The full thread only re-renders the card when the line read from it changes.
-const threadLineFamily = (
+export const threadLineFamily = (
   read: (turnItems: ReadonlyArray<OrchestrationV2TurnItem>) => string | null,
 ) =>
   Atom.family((key: string) => {
@@ -57,6 +58,7 @@ const threadLineFamily = (
   });
 const lastLineAtom = threadLineFamily(lastAssistantLine);
 const lastRequestAtom = threadLineFamily(lastUserRequest);
+const lastReplyAtom = threadLineFamily(lastUserReply);
 
 function ContextRow(props: {
   readonly label: string;
@@ -87,6 +89,22 @@ function YouAsked(props: { readonly thread: MochaHomeThread }) {
   );
 }
 
+/** The person's last word since the request, so a second ask does not look like the first. */
+function YouSaid(props: { readonly thread: MochaHomeThread }) {
+  const gt = useGT();
+  const text = useAtomValue(
+    lastReplyAtom(JSON.stringify([props.thread.environmentId, props.thread.threadId])),
+  );
+  if (text === null) return null;
+  return (
+    <ContextRow label={gt`You said`} className="mt-(--mocha-space-body)">
+      <p className="line-clamp-2 wrap-anywhere text-foreground">
+        <MochaBroadcastText text={text} />
+      </p>
+    </ContextRow>
+  );
+}
+
 /** The agent's last line, read only where the card already holds the thread's detail. */
 function AgentLastLine(props: { readonly thread: MochaHomeThread }) {
   const gt = useGT();
@@ -104,7 +122,7 @@ function AgentLastLine(props: { readonly thread: MochaHomeThread }) {
 }
 
 /**
- * You asked, then Doing: what the agent last said, or the error a failed run left. Approvals,
+ * You asked, what you said since, then Doing: what the agent last said, or the error a failed run left. Approvals,
  * questions and waits already hold the thread's detail. The other kinds read the request only on
  * the selected card, so at most one card opens a stream for it.
  */
@@ -117,6 +135,7 @@ export function NeedsYouLines(props: {
     return (
       <>
         <YouAsked thread={props.thread} />
+        <YouSaid thread={props.thread} />
         <AgentLastLine thread={props.thread} />
       </>
     );

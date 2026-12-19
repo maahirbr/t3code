@@ -224,7 +224,9 @@ export function isParked(
 }
 
 /** What a thread asks of you, or null. A ready plan only counts once nothing else is going on. */
-function needsYouKind(thread: Pick<MochaHomeThread, "status" | "planReady">): NeedsYouKind | null {
+export function needsYouKind(
+  thread: Pick<MochaHomeThread, "status" | "planReady">,
+): NeedsYouKind | null {
   if (NEEDS_YOU_STATUSES.has(thread.status)) return thread.status as NeedsYouKind;
   return thread.status === "ready" && thread.planReady ? "plan" : null;
 }

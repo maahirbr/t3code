@@ -5,10 +5,12 @@ import {
   activeProposedPlan,
   approvalFileChanges,
   lastAssistantLine,
+  lastUserReply,
   lastUserRequest,
   RETRY_PROMPT,
   wrongQuestionAnswer,
   limitToggle,
+  resultLine,
   needsYouCost,
   needsYouKindWeight,
 } from "./mochaDecision.logic";
@@ -160,6 +162,56 @@ describe("lastUserRequest", () => {
     expect(lastUserRequest([said("Fix the map"), said("go on")])).toBe("go on");
     expect(lastUserRequest([])).toBe(null);
     expect(lastUserRequest([said("x".repeat(4000))])).toHaveLength(2000);
+  });
+});
+
+describe("lastUserReply", () => {
+  const said = (text: string, over: object = {}) =>
+    ({
+      type: "user_message",
+      messageId: "m",
+      text,
+      createdBy: "user",
+      creationSource: "web",
+      ...over,
+    }) as never;
+  const answered = (answer: string) =>
+    ({ type: "user_input_request", questionAnswer: { answers: { q: answer } } }) as never;
+  const goal = said("Create test.txt on the Desktop with one line");
+
+  it("reads the newest reply, steer or answer after the request", () => {
+    const steer = said("Use the Documents folder instead.", { inputIntent: "steer" });
+    expect(lastUserReply([goal, steer])).toBe("Use the Documents folder instead.");
+    expect(lastUserReply([goal, said("yes, do both")])).toBe("yes, do both");
+    const copy = said("Which one?\nBlue", { messageId: "async-answer:1" });
+    expect(lastUserReply([goal, answered("Blue"), copy])).toBe("Blue");
+  });
+
+  it("stays out when the request is the last word, or an open question has no answer yet", () => {
+    expect(lastUserReply([goal])).toBe(null);
+    expect(lastUserReply([goal, { type: "user_input_request" } as never])).toBe(null);
+    expect(lastUserReply([])).toBe(null);
+  });
+
+  it("gives the note of a wrong question, not Mocha's prompt", () => {
+    expect(lastUserReply([goal, answered(wrongQuestionAnswer("It is for the crew."))])).toBe(
+      "It is for the crew.",
+    );
+    expect(lastUserReply([goal, answered(wrongQuestionAnswer(""))])).toBe(
+      "This is the wrong question.",
+    );
+  });
+});
+
+describe("resultLine", () => {
+  it("opens with the outcome of the final answer", () => {
+    const answer = {
+      type: "assistant_message",
+      text: "**Done.** It is in Documents.\n\nAnything else?",
+    };
+    expect(resultLine([{ type: "user_message", text: "yes" }, answer])).toBe(
+      "Done. It is in Documents.",
+    );
   });
 });
 

@@ -1,5 +1,7 @@
 import type { ThreadUndoPlan } from "@t3tools/client-runtime/state/thread-undo";
 
+import { parseIsoMs } from "./localTime.logic";
+import { isRunning, needsYouKind, type MochaHomeThread } from "./mochaHome.logic";
 import type { ThreadMuteLevel } from "./threadMute";
 
 export const DECIDED_STORAGE_KEY = "mocha:decided:v1";
@@ -163,4 +165,51 @@ export function undoReadiness(
 /** The newest entry that can still be taken back, for the undo key. */
 export function latestUndoable(log: ReadonlyArray<DecidedEntry>): DecidedEntry | null {
   return log.find((entry) => entry.undoPlan !== undefined) ?? null;
+}
+
+const SENT_KINDS: ReadonlySet<DecidedKind> = new Set<DecidedKind>([
+  "approval",
+  "answer",
+  "plan",
+  "reply",
+  "retry",
+  "resume",
+]);
+
+/** Where a thread got to after a decision was sent to it. */
+export type DecidedOutcome = "working" | "asks" | "failed" | "finished";
+
+/**
+ * The outcome for the newest decision sent to each thread, by log index. An older decision in the
+ * same thread has none: what the thread shows now followed the newer one.
+ */
+export function decidedOutcomes(
+  log: ReadonlyArray<DecidedEntry>,
+  threads: ReadonlyMap<string, Pick<MochaHomeThread, "status" | "planReady" | "runCompletedAt">>,
+): ReadonlyMap<number, DecidedOutcome> {
+  const outcomes = new Map<number, DecidedOutcome>();
+  const seen = new Set<string>();
+  for (const [index, entry] of log.entries()) {
+    if (!SENT_KINDS.has(entry.kind) || seen.has(entry.threadKey)) continue;
+    seen.add(entry.threadKey);
+    const thread = threads.get(entry.threadKey);
+    if (thread === undefined) continue;
+    const outcome = decidedOutcome(entry, thread);
+    if (outcome !== null) outcomes.set(index, outcome);
+  }
+  return outcomes;
+}
+
+function decidedOutcome(
+  entry: DecidedEntry,
+  thread: Pick<MochaHomeThread, "status" | "planReady" | "runCompletedAt">,
+): DecidedOutcome | null {
+  if (isRunning(thread)) return "working";
+  const kind = needsYouKind(thread);
+  if (kind !== null && kind !== "failed" && kind !== "limited") return "asks";
+  // The run on screen must have ended after the decision, or it is not what the decision led to.
+  const completedAt = parseIsoMs(thread.runCompletedAt);
+  if (completedAt === null || completedAt < Date.parse(entry.at)) return null;
+  if (kind !== null) return "failed";
+  return thread.status === "ready" ? "finished" : null;
 }

@@ -97,7 +97,7 @@ const LINE_MAX = 160;
  * The last non-empty line the agent wrote since the person last spoke, without Markdown marks,
  * whitespace folded, cut near the limit. An older line would describe work the reply replaced. Text
  * sent with `send_to_user` gives its first line: it is written to stand alone, so it opens with the
- * point and often ends in a list.
+ * point and often ends in a list. `first` reads a finished answer the same way.
  */
 export function lastAssistantLine(
   turnItems: ReadonlyArray<{
@@ -106,6 +106,7 @@ export function lastAssistantLine(
     readonly toolName?: string | null;
     readonly output?: unknown;
   }>,
+  pick: "first" | "last" = "last",
 ): string | null {
   for (let index = turnItems.length - 1; index >= 0; index -= 1) {
     const item = turnItems[index];
@@ -127,11 +128,16 @@ export function lastAssistantLine(
           .trim(),
       )
       .filter((part) => part !== "");
-    const line = sent === undefined ? lines.at(-1) : lines[0];
+    const line = sent === undefined && pick === "last" ? lines.at(-1) : lines[0];
     if (line === undefined) continue;
     return line.length <= LINE_MAX ? line : `${line.slice(0, LINE_MAX - 1)}…`;
   }
   return null;
+}
+
+/** What a finished run came to: agents open their final answer with the outcome. */
+export function resultLine(turnItems: Parameters<typeof lastAssistantLine>[0]): string | null {
+  return lastAssistantLine(turnItems, "first");
 }
 
 // Agent-facing, so these stay English.
@@ -150,6 +156,20 @@ const ASKED_MAX = 2000;
 /** Shorter messages ("yes, do both") rarely say what the thread is for. */
 const ASKED_MIN = 24;
 
+const cutAsked = (text: string) =>
+  text.length <= ASKED_MAX ? text : `${text.slice(0, ASKED_MAX - 1)}…`;
+
+/** A message a person wrote, whitespace folded; null for agents, schedules and Mocha's own retry. */
+function personText(item: OrchestrationV2TurnItem & { readonly type: "user_message" }) {
+  if (item.text === RETRY_PROMPT) return null;
+  const shown = resolveUserMessagePresentation({ ...item, id: item.messageId, role: "user" });
+  if (shown.attribution !== null) return null;
+  const text = replaceComposerContextReferences(shown.text, (reference) => reference.label)
+    .replace(/\s+/g, " ")
+    .trim();
+  return text === "" ? null : text;
+}
+
 /**
  * What the person last asked this thread for, whitespace folded and cut. Skips messages agents and
  * schedules sent, and passes over short replies while an earlier message says more.
@@ -158,20 +178,51 @@ export function lastUserRequest(turnItems: ReadonlyArray<OrchestrationV2TurnItem
   let short: string | null = null;
   for (let index = turnItems.length - 1; index >= 0; index -= 1) {
     const item = turnItems[index];
-    if (item?.type !== "user_message" || item.text === RETRY_PROMPT) continue;
+    if (item?.type !== "user_message") continue;
     // A steer corrects the request, and an answered question comes back as a message of its own.
     if (item.inputIntent === "steer" || item.messageId.startsWith("async-answer:")) continue;
-    const shown = resolveUserMessagePresentation({ ...item, id: item.messageId, role: "user" });
-    if (shown.attribution !== null) continue;
-    const text = replaceComposerContextReferences(shown.text, (reference) => reference.label)
-      .replace(/\s+/g, " ")
-      .trim();
-    if (text.length >= ASKED_MIN) {
-      return text.length <= ASKED_MAX ? text : `${text.slice(0, ASKED_MAX - 1)}…`;
-    }
-    if (text !== "") short ??= text;
+    const text = personText(item);
+    if (text === null) continue;
+    if (text.length >= ASKED_MIN) return cutAsked(text);
+    short ??= text;
   }
   return short;
+}
+
+/** The answers to a question card on one line; "Wrong question" gives its note, else its opening. */
+function answerText(answers: Readonly<Record<string, unknown>>): string | null {
+  const parts = Object.values(answers)
+    .flat()
+    .filter((answer): answer is string => typeof answer === "string")
+    .map((answer) =>
+      answer.startsWith(WRONG_QUESTION_PROMPT)
+        ? answer.slice(WRONG_QUESTION_PROMPT.length).trim() || "This is the wrong question."
+        : answer,
+    )
+    .map((answer) => answer.replace(/\s+/g, " ").trim())
+    .filter((answer) => answer !== "");
+  return parts.length === 0 ? null : parts.join(", ");
+}
+
+/**
+ * What the person last told the thread: a reply, a steer, a reason for a decline or an answer, so a
+ * follow-up card does not look like the one before it. Null while that is the request itself.
+ */
+export function lastUserReply(turnItems: ReadonlyArray<OrchestrationV2TurnItem>): string | null {
+  for (let index = turnItems.length - 1; index >= 0; index -= 1) {
+    const item = turnItems[index];
+    if (item?.type === "user_input_request") {
+      const answer = item.questionAnswer ? answerText(item.questionAnswer.answers) : null;
+      if (answer !== null) return cutAsked(answer);
+    }
+    // The question itself holds this answer, without the question's own text.
+    if (item?.type !== "user_message" || item.messageId.startsWith("async-answer:")) continue;
+    const text = personText(item);
+    if (text === null) continue;
+    const reply = cutAsked(text);
+    return reply === lastUserRequest(turnItems) ? null : reply;
+  }
+  return null;
 }
 
 export interface LimitToggle {
