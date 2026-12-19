@@ -33,6 +33,7 @@ const sensitive = new RegExp(
     /\b(?:sk[-_]|gh[pousr]_|github_pat_|glpat-|xox[baprs]-|AIza|AKIA|npm_|hf_)[\w-]{8,}/,
     /\b(?:bearer\s+|[\w-]{0,64}(?:api[_-]?key|token|password|secret)\b["']?\s*[:=]\s*["']?)[\w.+/%=~-]{6,}/,
     /(?:US\$|[$€£])\s?\d[\d,.\u00a0\u202f]*|\b\d[\d,.\u00a0\u202f]{0,32}\s?(?:US\$|\$US\b|[$€£]|USD\b)/,
+    /[\\/]Users[\\/][^\\/\s"'`<>()[\]{},;:]+/, // mocha-layer: home folder names
   ]
     .map((pattern) => pattern.source)
     .join("|"),

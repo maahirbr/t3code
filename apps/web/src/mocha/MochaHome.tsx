@@ -390,10 +390,16 @@ function NeedsYouSortControl(props: {
     <div
       role="radiogroup"
       aria-label={gt`Sort Needs you`}
-      className={cn(MOCHA_MONO_LABEL, "flex items-center gap-(--mocha-space-row)")}
+      className={cn(
+        MOCHA_MONO_LABEL,
+        "flex items-center gap-(--mocha-space-mark) sm:gap-(--mocha-space-row)",
+      )}
     >
       {NEEDS_YOU_SORTS.map((sort, index) => (
-        <span key={sort} className="flex items-center gap-(--mocha-space-row)">
+        <span
+          key={sort}
+          className="flex items-center gap-(--mocha-space-mark) sm:gap-(--mocha-space-row)"
+        >
           {index > 0 ? <span aria-hidden>·</span> : null}
           <button
             type="button"

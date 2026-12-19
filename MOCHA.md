@@ -47,7 +47,7 @@ The [Features page](https://mocha.kagaz.page/features.html) has the shortcut and
 
 **Share your screen**
 
-- **Broadcast.** Blurs mail, machine names, quota and cost numbers, notes and links, and masks common secrets in chat. It is a privacy aid and not a security boundary.
+- **Broadcast.** The same switch as Broadcast mode in T3 Code, which masks common secrets and amounts of money. Mocha also masks home folder names, and blurs mail, machine names, quota and cost numbers, notes and links. It is a privacy aid and not a security boundary.
 
 **Check the work**
 
@@ -76,7 +76,7 @@ The [Features page](https://mocha.kagaz.page/features.html) has the shortcut and
 
 ## Install
 
-Mocha runs inside the T3 Code desktop app as a custom frontend. You need T3 Code 0.1.16 or later.
+Mocha runs inside the T3 Code desktop app as a custom frontend. You need T3 Code 0.1.17 or later.
 
 ### Pre-built download (30 seconds)
 

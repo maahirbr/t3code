@@ -217,7 +217,7 @@ function calendarSuggestions(
     .toSorted((a, b) => a.at - b.at)[0];
   if (soon !== undefined) {
     const asking = deriveNeedsYou(input.threads, now)
-      .filter((item) => item.kind === "approval" || item.kind === "input")
+      .filter(({ kind }) => kind === "approval" || kind === "input" || kind === "action")
       .map(({ thread }) => {
         const startedAt = parseIsoMs(thread.runStartedAt);
         return { thread, runMinutes: startedAt === null ? 0 : minutesBetween(startedAt, now) };

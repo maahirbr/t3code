@@ -1,9 +1,9 @@
 import { useSyncExternalStore } from "react";
 
 import {
-  ensureClientSettingsHydrated,
   getClientSettings,
   isClientSettingsHydrated,
+  persistClientSettingsUpdate,
   subscribeClientSettings,
   subscribeClientSettingsHydration,
   updateClientSettings,
@@ -13,15 +13,19 @@ import { redactSensitiveTextCached } from "./redact.logic";
 /** Before T3 Code had its own Broadcast mode, Mocha saved the switch here. */
 const OLD_STORAGE_KEY = "mocha:broadcast:v1";
 
+/** True from start until the old switch is saved in T3 Code's setting, so nothing shows in between. */
+let oldSwitchOn = false;
+
 /**
  * T3 Code's own Broadcast setting. Its mask covers emails, addresses, keys and money in every
  * window; Mocha adds blurred panes and slots, and home paths in chat. On until settings load.
  */
 export function readMochaBroadcast(): boolean {
-  return !isClientSettingsHydrated() || getClientSettings().broadcastMode;
+  return oldSwitchOn || !isClientSettingsHydrated() || getClientSettings().broadcastMode;
 }
 
 export function setMochaBroadcast(next: boolean): void {
+  oldSwitchOn = false;
   void updateClientSettings({ broadcastMode: next });
 }
 
@@ -46,16 +50,20 @@ async function adoptOldSwitch() {
   try {
     const saved = window.localStorage.getItem(OLD_STORAGE_KEY);
     if (saved === null) return;
-    await ensureClientSettingsHydrated();
-    if (saved === "1" || saved === "true") await updateClientSettings({ broadcastMode: true });
+    oldSwitchOn = saved === "1" || saved === "true";
+    // Throws when the save fails. The key then stays, and the next start tries again.
+    if (oldSwitchOn) {
+      await persistClientSettingsUpdate((current) => ({ ...current, broadcastMode: true }));
+      oldSwitchOn = false;
+    }
     window.localStorage.removeItem(OLD_STORAGE_KEY);
   } catch {}
 }
 
 /** Stamps `html[data-mocha-broadcast]` and keeps it in step with the setting. */
 export function initMochaBroadcast(): () => void {
-  stampDocument();
   void adoptOldSwitch();
+  stampDocument();
   return subscribeMochaBroadcast(stampDocument);
 }
 

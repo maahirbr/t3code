@@ -506,8 +506,7 @@ html[data-mocha-look="mocha"] [data-mocha-quota-header] {
 }
 
 /* Focus mode keeps rows quiet: no unread marks pulling the eye to other threads, in either look. */
-html[data-mocha-focus] [data-mocha-mark-unread],
-html[data-mocha-focus] [data-mocha-t3-unread] {
+html[data-mocha-focus] [data-mocha-mark-unread] {
   display: none;
 }
 

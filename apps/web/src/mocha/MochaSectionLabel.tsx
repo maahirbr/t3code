@@ -14,7 +14,7 @@ export const MOCHA_SECTION = "grid min-w-0 grid-cols-1 gap-(--mocha-space-body)"
 
 /** A label row with controls at its right edge. Fixed height, so a control never moves the body. */
 export const MOCHA_SECTION_HEADER =
-  "flex h-3.75 items-center justify-between gap-(--mocha-space-plate)";
+  "flex min-h-3.75 flex-wrap items-center justify-between gap-x-(--mocha-space-plate) gap-y-(--mocha-space-row) *:whitespace-nowrap sm:h-3.75 sm:flex-nowrap";
 
 /** A padded text action: Settle, Open and the like on Home's cards and rows. */
 export const MOCHA_ACTION =

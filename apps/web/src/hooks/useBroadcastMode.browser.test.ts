@@ -56,6 +56,8 @@ it("masks pasted and streamed credentials without editing the underlying message
   await expectMasked("12.50", " USD");
   amount.data = "8.00";
   await expectMasked("8.00", " USD");
+  shadow.textContent = "cd /Users/demo/notes";
+  await expectMasked("/Users/demo");
   shadow.textContent = "192.0.2.1";
   await expectMasked("192.0.2.1");
   preview.remove();

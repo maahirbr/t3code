@@ -42,6 +42,7 @@ import {
 } from "lucide-react";
 import { cn } from "~/lib/utils";
 import { textDirection } from "~/textDirection";
+import { useMochaFocus } from "~/mocha/mochaFocus"; // mocha-layer: focus
 import { playSettleTick } from "~/mocha/settleTick"; // mocha-layer: settle-tick
 import { ThreadGroupIcon } from "../ProjectFavicon";
 import { projectIconTintClassName } from "../../projectIconColors";
@@ -318,6 +319,7 @@ export function SidebarThreadGroup(props: {
   const headingStatus = localLastVisitedAtById
     ? resolveHeadingStatus(members, localLastVisitedAtById)
     : null;
+  const mochaFocus = useMochaFocus(); // mocha-layer: focus
   const status = headingStatus
     ? resolveThreadStatusPresentation(gt, { ...headingStatus, woke: false })
     : null;
@@ -440,17 +442,12 @@ export function SidebarThreadGroup(props: {
             menuOpen && "not-any-pointer-coarse:opacity-0",
           )}
         >
-          {status ? (
+          {status && !(mochaFocus && status.icon === "done") ? ( // mocha-layer: focus
             <>
-              <span
-                data-mocha-t3-unread={status.icon === "done" ? "" : undefined} // mocha-layer: focus
-                className="contents"
-              >
-                <TopStatusIcon
-                  icon={status.icon}
-                  className={status.icon === "waiting" ? "text-info-foreground" : status.className}
-                />
-              </span>
+              <TopStatusIcon
+                icon={status.icon}
+                className={status.icon === "waiting" ? "text-info-foreground" : status.className}
+              />
               <span className="sr-only">{status.label}</span>
             </>
           ) : (
