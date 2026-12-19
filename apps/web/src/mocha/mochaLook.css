@@ -1531,7 +1531,7 @@ html[data-mocha-broadcast] [data-mocha-broadcast-cover]:not([data-mocha-peek])::
 @keyframes mocha-notify-in {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(-8px);
   }
 }
 

@@ -1,6 +1,6 @@
 import { scopedThreadKey } from "@t3tools/client-runtime/environment";
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
-import { useNavigate, useParams } from "@tanstack/react-router";
+import { useLocation, useNavigate, useParams } from "@tanstack/react-router";
 import { useGT } from "gt-react";
 import { XIcon } from "lucide-react";
 import { useEffect, useState, type CSSProperties } from "react";
@@ -42,23 +42,25 @@ function hueStyle(thread: MochaHomeThread): CSSProperties {
 }
 
 /**
- * The Mocha look's Needs-you toasts, bottom right. T3's own toasts stay top right. The live region
- * stays mounted while empty, so screen readers announce the first toast.
+ * The Mocha look's Needs-you toasts, top right under the top bar, clear of the composer. T3's own
+ * short toasts show over them. Home already lists every ask, so it shows none. The live region stays
+ * mounted while empty, so screen readers announce the first toast.
  */
 export function MochaInterruptToasts() {
   const gt = useGT();
   const { queue } = useMochaInterrupts();
   const isMochaLook = useMochaLook() === "mocha";
   const inApp = useClientSettings((settings) => settings.inAppNotificationsEnabled);
+  const onHome = useLocation({ select: (location) => location.pathname === "/mocha" });
   if (!isMochaLook || !inApp) return null;
   return (
     <section
       aria-label={gt`Notifications`}
       aria-live="polite"
       data-mocha-notify=""
-      className="fixed right-4 bottom-4 z-50 flex w-[min(22rem,calc(100vw-2rem))] flex-col gap-(--mocha-space-row)"
+      className="fixed top-[calc(var(--workspace-topbar-height)+1rem)] right-4 z-50 flex w-[min(22rem,calc(100vw-2rem))] flex-col gap-(--mocha-space-row)"
     >
-      {queue.length > 0 ? <InterruptStack /> : null}
+      {queue.length > 0 && !onHome ? <InterruptStack /> : null}
     </section>
   );
 }
