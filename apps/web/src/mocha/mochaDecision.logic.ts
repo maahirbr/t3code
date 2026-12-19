@@ -92,16 +92,26 @@ export function needsYouCost(input: CostInput, quota: "ok" | "out" | null): Need
 
 const LINE_MAX = 160;
 
-/** The last non-empty line the agent wrote, whitespace folded, cut near the limit. */
+/**
+ * The last non-empty line the agent wrote since the person last spoke, without Markdown marks,
+ * whitespace folded, cut near the limit. An older line would describe work the reply replaced.
+ */
 export function lastAssistantLine(
   turnItems: ReadonlyArray<{ readonly type: string; readonly text?: string }>,
 ): string | null {
   for (let index = turnItems.length - 1; index >= 0; index -= 1) {
     const item = turnItems[index];
+    if (item?.type === "user_message") return null;
     if (item?.type !== "assistant_message" || typeof item.text !== "string") continue;
     const line = item.text
       .split(/\r?\n/)
-      .map((part) => part.replace(/\s+/g, " ").trim())
+      .map((part) =>
+        part
+          .replace(/^\s*(?:#{1,6}|[-*+]|>)\s+/, "")
+          .replace(/(\*\*|__|`)(.+?)\1/g, "$2")
+          .replace(/\s+/g, " ")
+          .trim(),
+      )
       .findLast((part) => part !== "");
     if (line === undefined) continue;
     return line.length <= LINE_MAX ? line : `${line.slice(0, LINE_MAX - 1)}…`;
@@ -112,7 +122,7 @@ export function lastAssistantLine(
 // Agent-facing, so these stay English.
 export const RETRY_PROMPT = "The last step failed. Please retry it.";
 const WRONG_QUESTION_PROMPT =
-  "This is the wrong question. Stop, and do not continue from any of its options. Restate my goal in one sentence, list what you assumed, then ask me a better question with the same question tool, not as plain text.";
+  "This is the wrong question. Stop, and do not continue from any of its options. First write a short message that restates my goal in one sentence and lists what you assumed. Then ask me a better question with the same question tool, not as plain text.";
 
 /** The answer "Wrong question" sends, with the person's own note when there is one. */
 export function wrongQuestionAnswer(note: string): string {

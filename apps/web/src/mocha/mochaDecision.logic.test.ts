@@ -108,6 +108,12 @@ describe("lastAssistantLine", () => {
     expect(long).toHaveLength(160);
     expect(long?.endsWith("…")).toBe(true);
   });
+
+  it("drops Markdown marks and lines from before the person's last message", () => {
+    const old = { type: "assistant_message", text: "**Better question:** what does `Save` do?" };
+    expect(lastAssistantLine([old])).toBe("Better question: what does Save do?");
+    expect(lastAssistantLine([old, { type: "user_message", text: "It saves." }])).toBe(null);
+  });
 });
 
 describe("lastUserRequest", () => {
