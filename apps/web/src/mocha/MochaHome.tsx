@@ -608,14 +608,18 @@ export function MochaHome(props: {
   const quickLaunch = useRef<QuickLaunchHandle>(null);
   // By key: the cost order moves cards on its own, and `a` must act on the card on screen.
   const [rawSelection, setSelection] = useState<NeedsYouSelection>({
-    key: props.card,
+    key: null,
     index: 0,
   });
+  const cardLanded = needsYou.some((item) => item.thread.key === props.card);
   const selection = resolveSelection(
     needsYou.map((item) => item.thread.key),
-    rawSelection,
+    // Once it is listed, not on mount: Home may be open already, or still loading its threads.
+    cardLanded ? { ...rawSelection, key: props.card } : rawSelection,
   );
-  if (selection !== rawSelection) setSelection(selection);
+  if (selection.key !== rawSelection.key || selection.index !== rawSelection.index) {
+    setSelection(selection);
+  }
   const selected = selection.index;
   const select = (index: number) =>
     setSelection({ key: needsYou[index]?.thread.key ?? null, index });
@@ -780,7 +784,6 @@ export function MochaHome(props: {
     void navigate({ to: "/mocha", search: {}, replace: true });
   }, [capture, navigate]);
 
-  const cardLanded = needsYou.some((item) => item.thread.key === props.card);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- `?card` is one-shot too: left in the URL, the page would jump again each time that card mounts.
   useEffect(() => {
     if (cardLanded) void navigate({ to: "/mocha", search: {}, replace: true });
