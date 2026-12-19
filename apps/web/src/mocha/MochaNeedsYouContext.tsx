@@ -414,7 +414,8 @@ export function ApprovalContext(props: {
             onSend={() => void sendReason()}
             onClose={() => props.onReasonOpenChange(false)}
           />
-          <div className="flex items-center justify-end gap-(--mocha-space-row)">
+          {/* At the start: the card's own Decline and Approve come back at the end, under a second click. */}
+          <div className="flex items-center justify-start gap-(--mocha-space-row)">
             <button
               type="button"
               disabled={busy}

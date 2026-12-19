@@ -123,7 +123,7 @@ export function lastAssistantLine(
       .map((part) =>
         part
           .replace(/^\s*(?:#{1,6}|[-*+]|>)\s+/, "")
-          .replace(/(\*\*|__|`)(.+?)\1/g, "$2")
+          .replace(/(\*\*|`)(.+?)\1/g, "$2")
           .replace(/\s+/g, " ")
           .trim(),
       )
@@ -148,6 +148,7 @@ export function resultLine(turnItems: Parameters<typeof lastAssistantLine>[0]): 
 
 // Agent-facing, so these stay English.
 export const RETRY_PROMPT = "The last step failed. Please retry it.";
+const WRONG_QUESTION_OPENING = "This is the wrong question.";
 const WRONG_QUESTION_PROMPT =
   "This is the wrong question. Stop, and do not continue from any of its options. First write a short message that restates my goal in one sentence and lists what you assumed. Then ask me a better question with the same question tool, not as plain text.";
 
@@ -201,8 +202,9 @@ function answerText(answers: Readonly<Record<string, unknown>>): string | null {
     .flat()
     .filter((answer): answer is string => typeof answer === "string")
     .map((answer) =>
-      answer.startsWith(WRONG_QUESTION_PROMPT)
-        ? answer.slice(WRONG_QUESTION_PROMPT.length).trim() || "This is the wrong question."
+      // By its opening and the blank line before the note, so answers sent with older wording match.
+      answer.startsWith(WRONG_QUESTION_OPENING)
+        ? answer.split("\n\n").slice(1).join(" ").trim() || WRONG_QUESTION_OPENING
         : answer,
     )
     .map((answer) => answer.replace(/\s+/g, " ").trim())

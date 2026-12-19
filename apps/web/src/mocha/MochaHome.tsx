@@ -780,6 +780,12 @@ export function MochaHome(props: {
     void navigate({ to: "/mocha", search: {}, replace: true });
   }, [capture, navigate]);
 
+  const cardLanded = needsYou.some((item) => item.thread.key === props.card);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- `?card` is one-shot too: left in the URL, the page would jump again each time that card mounts.
+  useEffect(() => {
+    if (cardLanded) void navigate({ to: "/mocha", search: {}, replace: true });
+  }, [cardLanded, navigate]);
+
   return (
     <MochaGuidedReviewHost>
       <SidebarInset

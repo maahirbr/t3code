@@ -26,12 +26,12 @@ The [Features page](https://mocha.kagaz.page/features.html) has the shortcut and
 
 **Answer what is waiting**
 
-- **Needs You.** Every thread that waits on you is a card on Mocha Home. You can approve, answer, reply, settle or mute from the card. A card shows what you asked for above what the agent asks, so you can tell when it is on the wrong track. **Wrong question** makes the agent restate your goal, list what it assumed and ask again. **Decline with reason** tells it why. The first card is the one where waiting costs the most. Urgent, newest and oldest are the other orders.
+- **Needs You.** Every thread that waits on you is a card on Mocha Home. You can approve, answer, reply, settle or mute from the card. A card shows what you asked for above what the agent asks, so you can tell when it is on the wrong track. It also shows your last reply. **Wrong question** makes the agent restate your goal, list what it assumed and ask again. **Decline with reason** tells it why. The first card is the one where waiting costs the most. Urgent, newest and oldest are the other orders.
 - **Suggested.** Up to three rows under Needs You, each with its reason: a reminder that is due, a trip while a project still has unpushed work, a usage limit that came back, a thread near its context limit, an email that may need a reply, a thread that went quiet. Fixed rules, no AI. A row opens something or fills a draft. It never sends, commits or runs anything. Mark a kind Not useful twice and it ranks lower for 14 days. Reset that in Sections. The trip row reads the project cards, so it needs the Projects section shown.
 - **Reminders.** Remind yourself about a thread or any text from Home (`T`), a thread's right-click menu, a Needs You card, Scratch or the command palette. They are kept in `state/mocha-reminders.json` in the Mocha project, or in the browser when there is none. A thread reminder does not snooze or mute the thread.
 - **Approve alike.** Approve the same command in several threads at once, after a list of each one.
-- **Decided.** Your last ten decisions. A settle, a mute or a planned resume can be undone.
-- **Interrupts.** A small notice when a thread asks or fails while you are away from Home.
+- **Decided.** Your last ten decisions, and what came of the newest answer to each thread. A settle, a mute or a planned resume can be undone.
+- **Interrupts.** A small notice at the top right when a thread asks or fails while you are away from Home. Click it to open its card.
 
 **Start work**
 

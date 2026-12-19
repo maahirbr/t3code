@@ -141,6 +141,8 @@ export function useNeedsYouActions(props: {
       ? picked.index
       : options.findIndex((option) => option.decision === "accept");
   const pickedOption = options[pickedIndex];
+  // Selecting the card again must not reopen the form: it takes focus, and Enter would decline.
+  if (!props.selected && reasonFor !== null) setReasonFor(null);
   const reasonOpen =
     props.selected && action.type === "approve" && reasonFor === action.approval.requestId;
 

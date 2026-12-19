@@ -139,7 +139,8 @@ export function toMochaHomeThread(
     waitingSince: shell.pendingUserInputAt ?? shell.runtime?.updatedAt ?? shell.updatedAt,
     runStartedAt: shell.runtime?.activityStartedAt ?? run?.startedAt ?? run?.requestedAt ?? null,
     runCompletedAt: run?.completedAt ?? null,
-    runStopped: run?.status === "interrupted" || run?.status === "cancelled",
+    runStopped:
+      run?.status === "interrupted" || run?.status === "cancelled" || run?.status === "failed",
     latestMessageAt: shell.latestUserMessageAt,
     createdAt: shell.createdAt,
     updatedAt: shell.updatedAt,
