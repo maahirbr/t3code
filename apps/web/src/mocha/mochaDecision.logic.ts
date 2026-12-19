@@ -120,7 +120,8 @@ export function wrongQuestionAnswer(note: string): string {
   return trimmed === "" ? WRONG_QUESTION_PROMPT : `${WRONG_QUESTION_PROMPT}\n\n${trimmed}`;
 }
 
-const ASKED_MAX = 240;
+// Far past the two lines a card shows, so a cut never leaves half a secret for Broadcast to miss.
+const ASKED_MAX = 2000;
 /** Shorter messages ("yes, do both") rarely say what the thread is for. */
 const ASKED_MIN = 24;
 

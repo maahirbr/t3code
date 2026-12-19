@@ -235,6 +235,7 @@ export function useNeedsYouActions(props: {
       headerButton: null,
       body: (
         <MochaQuestionBody
+          key={action.input.requestId}
           thread={thread}
           input={action.input}
           question={action.question}

@@ -140,7 +140,7 @@ describe("lastUserRequest", () => {
   it("uses a short message when nothing longer is loaded, and cuts long ones", () => {
     expect(lastUserRequest([said("Fix the map"), said("go on")])).toBe("go on");
     expect(lastUserRequest([])).toBe(null);
-    expect(lastUserRequest([said("x".repeat(400))])).toHaveLength(240);
+    expect(lastUserRequest([said("x".repeat(4000))])).toHaveLength(2000);
   });
 });
 

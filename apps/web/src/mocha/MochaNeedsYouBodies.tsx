@@ -156,6 +156,9 @@ export function MochaQuestionBody(props: {
       if (value === null) return;
       event.preventDefault();
       toggle(value);
+    } else if (wrongOpen) {
+      // The note replaces the answer row, so the keys for that row must not send an answer.
+      return;
     } else if (matchesKeySpec(event, keybinds.approve)) {
       event.preventDefault();
       if (armed) void submit();
