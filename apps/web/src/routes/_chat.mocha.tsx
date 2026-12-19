@@ -4,15 +4,20 @@ import { MochaHome } from "../mocha/MochaHome";
 
 export interface MochaHomeSearch {
   readonly capture?: boolean;
+  /** The thread key of the Needs you card to select. */
+  readonly card?: string;
 }
 
 function validateMochaHomeSearch(search: Record<string, unknown>): MochaHomeSearch {
-  return search.capture === true || search.capture === "true" ? { capture: true } : {};
+  return {
+    ...(search.capture === true || search.capture === "true" ? { capture: true } : {}),
+    ...(typeof search.card === "string" ? { card: search.card } : {}),
+  };
 }
 
 function MochaHomeRoute() {
-  const { capture } = Route.useSearch();
-  return <MochaHome capture={capture === true} />;
+  const { capture, card } = Route.useSearch();
+  return <MochaHome capture={capture === true} card={card ?? null} />;
 }
 
 export const Route = createFileRoute("/_chat/mocha")({

@@ -264,6 +264,7 @@ function CostChip({ item }: { readonly item: NeedsYouItem }) {
 
 function NeedsYouCard(props: {
   readonly item: NeedsYouItem;
+  readonly cardRef: ((card: HTMLElement | null) => void) | undefined;
   readonly now: number;
   readonly selected: boolean;
   readonly onSelect: () => void;
@@ -284,6 +285,7 @@ function NeedsYouCard(props: {
   const route = [thread.branch, modelLabel(thread)].filter(Boolean).join(" · ");
   return (
     <article
+      ref={props.cardRef}
       data-mocha-card=""
       aria-current={props.selected ? "true" : undefined}
       style={mochaWaitStyle(props.item.waitingMinutes, hue)}
@@ -560,8 +562,16 @@ function MochaFocusPill() {
   );
 }
 
+// Stable, so React calls it once, when the card an alert opened Home for mounts.
+const scrollToCard = (card: HTMLElement | null) => card?.scrollIntoView({ block: "center" });
+
 /** `/mocha`: what needs you first, then what runs, then today's count, with the vault beside it. */
-export function MochaHome({ capture }: { readonly capture: boolean }) {
+export function MochaHome(props: {
+  readonly capture: boolean;
+  /** The thread key of the Needs you card an alert opened Home for. */
+  readonly card: string | null;
+}) {
+  const { capture } = props;
   const gt = useGT();
   const navigate = useNavigate();
   const look = useMochaLook();
@@ -597,7 +607,10 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
   const launchRef = useRef<HTMLTextAreaElement>(null);
   const quickLaunch = useRef<QuickLaunchHandle>(null);
   // By key: the cost order moves cards on its own, and `a` must act on the card on screen.
-  const [rawSelection, setSelection] = useState<NeedsYouSelection>({ key: null, index: 0 });
+  const [rawSelection, setSelection] = useState<NeedsYouSelection>({
+    key: props.card,
+    index: 0,
+  });
   const selection = resolveSelection(
     needsYou.map((item) => item.thread.key),
     rawSelection,
@@ -848,6 +861,7 @@ export function MochaHome({ capture }: { readonly capture: boolean }) {
                               <NeedsYouCard
                                 key={item.thread.key}
                                 item={item}
+                                cardRef={item.thread.key === props.card ? scrollToCard : undefined}
                                 now={now}
                                 selected={index === selected}
                                 onSelect={() => {

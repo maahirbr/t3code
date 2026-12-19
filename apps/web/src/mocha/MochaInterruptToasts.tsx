@@ -186,6 +186,11 @@ function InterruptCard(props: { readonly item: MochaInterrupt; readonly thread: 
     }).then(() => requestAnimationFrame(dispatchSnapShotComposerFocus));
   };
 
+  const openHome = () => {
+    leaveMochaInterrupt(item.key);
+    void navigate({ to: "/mocha", search: { card: item.key } });
+  };
+
   const approve = async () => {
     const approved = await approval.decide("accept");
     // A newer ask from the same thread replaces this toast; leave only the one that was clicked.
@@ -215,18 +220,25 @@ function InterruptCard(props: { readonly item: MochaInterrupt; readonly thread: 
           type="button"
           aria-label={gt`Dismiss`}
           onClick={() => leaveMochaInterrupt(item.key)}
-          className={cn(MOCHA_ACTION, "-mr-(--mocha-space-row) text-muted-foreground")}
+          className={cn(MOCHA_ACTION, "relative z-1 -mr-(--mocha-space-row) text-muted-foreground")}
         >
           <XIcon aria-hidden className="size-3" />
         </button>
       </div>
-      <p className="truncate text-sm font-medium">{title}</p>
+      {/* Its hit area is the whole card; the other buttons sit above it. */}
+      <button
+        type="button"
+        onClick={openHome}
+        className="block w-full cursor-pointer truncate text-start text-sm font-medium outline-none after:absolute after:inset-0 after:rounded-(--control-radius) focus-visible:after:ring-1 focus-visible:after:ring-ring focus-visible:after:ring-inset"
+      >
+        {title}
+      </button>
       {action.type === "approve" ? (
         <p className="mt-(--mocha-space-mark) font-mono text-xs wrap-anywhere text-muted-foreground">
           {preview}
         </p>
       ) : null}
-      <div className="mt-(--mocha-space-row) flex items-center justify-end gap-(--mocha-space-mark)">
+      <div className="pointer-events-none relative z-1 mt-(--mocha-space-row) flex items-center justify-end gap-(--mocha-space-mark) *:pointer-events-auto">
         {canApprove ? (
           <button
             type="button"
