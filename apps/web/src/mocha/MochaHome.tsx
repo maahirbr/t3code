@@ -65,7 +65,7 @@ import { MochaMailPeek } from "./MochaMailPeek";
 import { useNeedsYouActions } from "./MochaNeedsYouActions";
 import { MochaGuidedReviewHost, MochaReviewTurnButton } from "./MochaGuidedReview";
 import { MochaHeldMark } from "./MochaHeldMark";
-import { NeedsYouDoing } from "./MochaNeedsYouContext";
+import { NeedsYouLines } from "./MochaNeedsYouContext";
 import { MochaPlannerStrip } from "./MochaPlannerStrip";
 import {
   MochaProjectCards,
@@ -358,7 +358,7 @@ function NeedsYouCard(props: {
           <T>Open</T>
         </button>
       </div>
-      <NeedsYouDoing thread={thread} kind={kind} />
+      <NeedsYouLines thread={thread} kind={kind} selected={props.selected} />
       {actions.body}
       <MochaDiffPeek
         threadRef={{ environmentId: thread.environmentId, threadId: thread.threadId }}

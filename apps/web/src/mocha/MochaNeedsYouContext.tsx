@@ -18,6 +18,8 @@ import { useGT, useMessages } from "gt-react";
 import { useState, type ReactNode } from "react";
 
 import { ApprovalText } from "../components/chat/ApprovalText";
+import { toastManager } from "../components/ui/toast";
+import { useComposerDraftStore } from "../composerDraftStore";
 import { cn, newMessageId } from "../lib/utils";
 import { useTurnItemDetail } from "../state/queries";
 import { environmentThreadDetails, threadEnvironment } from "../state/threads";
@@ -28,7 +30,9 @@ import { useMochaBroadcastText } from "./mochaBroadcast";
 import {
   approvalFileChanges,
   lastAssistantLine,
+  lastUserRequest,
   limitToggle,
+  RETRY_PROMPT,
   type LimitToggle,
 } from "./mochaDecision.logic";
 import type { MochaHomeThread, NeedsYouKind } from "./mochaHome.logic";
@@ -40,17 +44,19 @@ import {
   NEEDS_YOU_QUIET,
 } from "./needsYouShared";
 
-// Agent-facing, so it stays English.
-const RETRY_PROMPT = "The last step failed. Please retry it.";
-
-// The full thread only re-renders the card when the agent's last line changes.
-const lastLineAtom = Atom.family((key: string) => {
-  const [environmentId, threadId] = JSON.parse(key) as [EnvironmentId, ThreadId];
-  return Atom.make((get) => {
-    const thread = get(environmentThreadDetails.threadAtom({ environmentId, threadId }));
-    return thread === null ? null : lastAssistantLine(thread.projection.turnItems);
-  }).pipe(Atom.setIdleTTL(0));
-});
+// The full thread only re-renders the card when the line read from it changes.
+const threadLineFamily = (
+  read: (turnItems: ReadonlyArray<OrchestrationV2TurnItem>) => string | null,
+) =>
+  Atom.family((key: string) => {
+    const [environmentId, threadId] = JSON.parse(key) as [EnvironmentId, ThreadId];
+    return Atom.make((get) => {
+      const thread = get(environmentThreadDetails.threadAtom({ environmentId, threadId }));
+      return thread === null ? null : read(thread.projection.turnItems);
+    }).pipe(Atom.setIdleTTL(0));
+  });
+const lastLineAtom = threadLineFamily(lastAssistantLine);
+const lastRequestAtom = threadLineFamily(lastUserRequest);
 
 function ContextRow(props: {
   readonly label: string;
@@ -59,9 +65,25 @@ function ContextRow(props: {
 }) {
   return (
     <div className={cn("flex min-w-0 items-baseline gap-(--mocha-space-row)", props.className)}>
-      <span className={cn(MOCHA_MONO_LABEL, "w-12 shrink-0")}>{props.label}</span>
+      <span className={cn(MOCHA_MONO_LABEL, "w-20 shrink-0")}>{props.label}</span>
       <div className="min-w-0 flex-1 text-xs text-muted-foreground">{props.children}</div>
     </div>
+  );
+}
+
+/** The request the thread works on, so a question is read next to the goal it serves. */
+function YouAsked(props: { readonly thread: MochaHomeThread }) {
+  const gt = useGT();
+  const text = useAtomValue(
+    lastRequestAtom(JSON.stringify([props.thread.environmentId, props.thread.threadId])),
+  );
+  if (text === null || text === props.thread.title) return null;
+  return (
+    <ContextRow label={gt`You asked`} className="mt-(--mocha-space-body)">
+      <p className="line-clamp-2 wrap-anywhere text-foreground">
+        <MochaBroadcastText text={text} />
+      </p>
+    </ContextRow>
   );
 }
 
@@ -82,18 +104,33 @@ function AgentLastLine(props: { readonly thread: MochaHomeThread }) {
 }
 
 /**
- * Doing: what the agent last said, or the error a failed run left. Approvals, questions
- * and waits already hold the thread's detail; a failure reads the error from the shell, so no card opens
- * a stream for this line.
+ * You asked, then Doing: what the agent last said, or the error a failed run left. Approvals,
+ * questions and waits already hold the thread's detail. The other kinds read the request only on
+ * the selected card, so at most one card opens a stream for it.
  */
-export function NeedsYouDoing(props: {
+export function NeedsYouLines(props: {
   readonly thread: MochaHomeThread;
   readonly kind: NeedsYouKind;
+  readonly selected: boolean;
 }) {
-  const gt = useGT();
   if (props.kind === "approval" || props.kind === "input" || props.kind === "action") {
-    return <AgentLastLine thread={props.thread} />;
+    return (
+      <>
+        <YouAsked thread={props.thread} />
+        <AgentLastLine thread={props.thread} />
+      </>
+    );
   }
+  return (
+    <>
+      {props.selected ? <YouAsked thread={props.thread} /> : null}
+      <FailureLine thread={props.thread} kind={props.kind} />
+    </>
+  );
+}
+
+function FailureLine(props: { readonly thread: MochaHomeThread; readonly kind: NeedsYouKind }) {
+  const gt = useGT();
   if ((props.kind === "failed" || props.kind === "limited") && props.thread.lastError !== null) {
     return (
       <ContextRow label={gt`Doing`} className="mt-(--mocha-space-body)">
@@ -208,6 +245,45 @@ function ApprovalExact(props: {
   );
 }
 
+/** The one-line field a quiet card action opens: Enter sends, Escape closes it. */
+export function NeedsYouNoteForm(props: {
+  readonly value: string;
+  readonly busy: boolean;
+  readonly placeholder: string;
+  readonly label: string;
+  readonly onChange: (value: string) => void;
+  readonly onSend: () => void;
+  readonly onClose: () => void;
+}) {
+  const gt = useGT();
+  return (
+    <form
+      className={NEEDS_YOU_FIELD}
+      onSubmit={(event) => {
+        event.preventDefault();
+        props.onSend();
+      }}
+    >
+      <input
+        autoFocus
+        data-mocha-sensitive=""
+        value={props.value}
+        disabled={props.busy}
+        onChange={(event) => props.onChange(event.currentTarget.value)}
+        onKeyDown={(event) => {
+          if (event.key !== "Escape") return;
+          event.preventDefault();
+          props.onClose();
+        }}
+        placeholder={props.placeholder}
+        aria-label={props.label}
+        className={NEEDS_YOU_INPUT}
+      />
+      <span className={cn(MOCHA_MONO_LABEL, "shrink-0")}>{props.busy ? gt`Sending` : "↵"}</span>
+    </form>
+  );
+}
+
 /**
  * What it asks and the two outcomes, for the selected approval card. Provider options speak for
  * themselves; without them each request kind has fixed copy.
@@ -218,6 +294,8 @@ export function ApprovalContext(props: {
   readonly picked: { readonly label: string; readonly warning?: string | undefined } | null;
   readonly canOperate: boolean;
   readonly respond: ApprovalResponder;
+  /** Steers the thread with a message; true once sent. */
+  readonly steer: (text: string) => Promise<boolean>;
 }) {
   const gt = useGT();
   const outcome = useOutcomeCopy()(props.approval.requestKind);
@@ -245,13 +323,37 @@ export function ApprovalContext(props: {
   );
 
   const sendReason = async () => {
+    const text = reason.trim();
+    if (text === "" || busy) return;
     setBusy(true);
-    const sent = await sendApprovalFeedback(props.approval, reason, props.respond);
+    const sent =
+      props.approval.supportsFeedback === true
+        ? await sendApprovalFeedback(props.approval, text, props.respond)
+        : await declineThenTell(text);
     setBusy(false);
     if (sent) {
       setReason("");
       setReasonOpen(false);
     }
+  };
+
+  // Most providers take no reason with a decline, so it follows as a message. The card is gone by
+  // then: a message that fails goes to the composer, so the reason is not lost.
+  const declineThenTell = async (text: string) => {
+    const declined = await props.respond(props.approval.requestId, "decline");
+    if (declined?._tag !== "Success") return false;
+    if (!(await props.steer(text))) {
+      const ref = { environmentId: props.thread.environmentId, threadId: props.thread.threadId };
+      const store = useComposerDraftStore.getState();
+      const current = store.getComposerDraft(ref)?.prompt ?? "";
+      store.setPrompt(ref, current.trim() === "" ? text : `${current}\n\n${text}`);
+      toastManager.add({
+        type: "error",
+        title: gt`Declined, but the reason was not sent`,
+        description: gt`It is in the thread's composer.`,
+      });
+    }
+    return true;
   };
 
   return (
@@ -280,44 +382,28 @@ export function ApprovalContext(props: {
       <ContextRow label={gt`On no`}>
         <p className="sm:truncate">{no}</p>
       </ContextRow>
-      {props.approval.supportsFeedback === true ? (
-        reasonOpen ? (
-          <form
-            className={NEEDS_YOU_FIELD}
-            onSubmit={(event) => {
-              event.preventDefault();
-              void sendReason();
-            }}
+      {reasonOpen ? (
+        <NeedsYouNoteForm
+          value={reason}
+          busy={busy}
+          placeholder={gt`Why not? The agent reads this…`}
+          label={gt`Reason for declining`}
+          onChange={setReason}
+          onSend={() => void sendReason()}
+          onClose={() => setReasonOpen(false)}
+        />
+      ) : (
+        <div>
+          <button
+            type="button"
+            disabled={!props.canOperate}
+            onClick={() => setReasonOpen(true)}
+            className={cn(NEEDS_YOU_QUIET, "-ml-(--mocha-space-row)")}
           >
-            <input
-              autoFocus
-              value={reason}
-              disabled={busy}
-              onChange={(event) => setReason(event.currentTarget.value)}
-              onKeyDown={(event) => {
-                if (event.key !== "Escape") return;
-                event.preventDefault();
-                setReasonOpen(false);
-              }}
-              placeholder={gt`Why not? The agent reads this…`}
-              aria-label={gt`Reason for declining`}
-              className={NEEDS_YOU_INPUT}
-            />
-            <span className={cn(MOCHA_MONO_LABEL, "shrink-0")}>{busy ? gt`Sending` : "↵"}</span>
-          </form>
-        ) : (
-          <div>
-            <button
-              type="button"
-              disabled={!props.canOperate}
-              onClick={() => setReasonOpen(true)}
-              className={cn(NEEDS_YOU_QUIET, "-ml-(--mocha-space-row)")}
-            >
-              {gt`Decline with reason`}
-            </button>
-          </div>
-        )
-      ) : null}
+            {gt`Decline with reason`}
+          </button>
+        </div>
+      )}
     </div>
   );
 }

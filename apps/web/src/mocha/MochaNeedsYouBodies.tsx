@@ -30,10 +30,11 @@ import { useOrchestrationCommand } from "../state/use-orchestration-command";
 import { MochaBroadcastText } from "./MochaBroadcastUi";
 import { mochaBroadcastText, useMochaBroadcastText } from "./mochaBroadcast";
 import { recordDecision } from "./mochaDecided";
-import { activeProposedPlan } from "./mochaDecision.logic";
+import { activeProposedPlan, wrongQuestionAnswer } from "./mochaDecision.logic";
 import { digitOf, questionOptionValue, type MochaHomeThread } from "./mochaHome.logic";
 import { matchesKeySpec, useMochaKeybinds } from "./mochaKeybinds";
 import { useMochaLook } from "./mochaLook";
+import { NeedsYouNoteForm } from "./MochaNeedsYouContext";
 import { MOCHA_MONO_LABEL } from "./MochaSectionLabel";
 import {
   failureMessage,
@@ -120,17 +121,31 @@ export function MochaQuestionBody(props: {
   const toggle = (value: string) =>
     write(togglePendingUserInputOptionSelection(question, draft, value));
 
-  const submit = async () => {
-    if (answers === null || busy || !props.canOperate) return;
+  // Only a choice the agent offered can be the wrong one. A bare text field may be a form value.
+  const wrongAnswers = (text: string) =>
+    question.options.length === 0
+      ? null
+      : buildPendingUserInputAnswers([question], {
+          [question.id]: setPendingUserInputCustomAnswer(question, undefined, text),
+        });
+  const canSayWrong = allowsCustom && wrongAnswers(wrongQuestionAnswer("")) !== null;
+  const [wrongOpen, setWrongOpen] = useState(false);
+  const [note, setNote] = useState("");
+
+  const submit = async (
+    sent: ReturnType<typeof buildPendingUserInputAnswers> = answers,
+    decision: "sent" | "wrong" = "sent",
+  ) => {
+    if (sent === null || busy || !props.canOperate) return;
     setBusy(true);
     setError(null);
     const result = await respondToUserInput({
       environmentId: thread.environmentId,
-      input: { threadId: thread.threadId, requestId: input.requestId, answers },
+      input: { threadId: thread.threadId, requestId: input.requestId, answers: sent },
     });
     setError(failureMessage(result, gt`Failed to submit user input.`));
     setBusy(false);
-    if (result._tag === "Success") recordDecision(thread, { kind: "answer", decision: "sent" });
+    if (result._tag === "Success") recordDecision(thread, { kind: "answer", decision });
   };
 
   useCardKeys(props.selected, input.requestId, (event, armed) => {
@@ -205,42 +220,75 @@ export function MochaQuestionBody(props: {
           })}
         </div>
       ) : null}
-      <div className="flex items-center gap-(--mocha-space-row)">
-        {allowsCustom ? (
-          <form
-            className={cn(NEEDS_YOU_FIELD, "min-w-0 flex-1")}
-            onSubmit={(event) => {
-              event.preventDefault();
-              void submit();
-            }}
-          >
-            <input
-              ref={customRef}
-              data-mocha-sensitive=""
-              value={draft?.customAnswer ?? ""}
-              disabled={busy}
-              onChange={(event) =>
-                write(setPendingUserInputCustomAnswer(question, draft, event.currentTarget.value))
-              }
-              onKeyDown={(event) => {
-                if (event.key !== "Escape") return;
-                event.preventDefault();
-                event.currentTarget.blur();
-              }}
-              placeholder={question.options.length > 0 ? gt`Or type an answer…` : gt`Answer…`}
-              aria-label={gt`Answer the question`}
-              className={NEEDS_YOU_INPUT}
+      {wrongOpen ? (
+        <>
+          <p className="text-xs text-muted-foreground">
+            {gt`The agent restates your goal, lists what it assumed and asks again.`}
+          </p>
+          <NeedsYouNoteForm
+            value={note}
+            busy={busy}
+            placeholder={gt`What did it miss? Optional…`}
+            label={gt`What the question missed`}
+            onChange={setNote}
+            onSend={() => void submit(wrongAnswers(wrongQuestionAnswer(note)), "wrong")}
+            onClose={() => setWrongOpen(false)}
+          />
+        </>
+      ) : (
+        <>
+          <div className="flex items-center gap-(--mocha-space-row)">
+            {allowsCustom ? (
+              <form
+                className={cn(NEEDS_YOU_FIELD, "min-w-0 flex-1")}
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  void submit();
+                }}
+              >
+                <input
+                  ref={customRef}
+                  data-mocha-sensitive=""
+                  value={draft?.customAnswer ?? ""}
+                  disabled={busy}
+                  onChange={(event) =>
+                    write(
+                      setPendingUserInputCustomAnswer(question, draft, event.currentTarget.value),
+                    )
+                  }
+                  onKeyDown={(event) => {
+                    if (event.key !== "Escape") return;
+                    event.preventDefault();
+                    event.currentTarget.blur();
+                  }}
+                  placeholder={question.options.length > 0 ? gt`Or type an answer…` : gt`Answer…`}
+                  aria-label={gt`Answer the question`}
+                  className={NEEDS_YOU_INPUT}
+                />
+              </form>
+            ) : (
+              <div className="flex-1" />
+            )}
+            <PrimaryButton
+              label={busy ? gt`Sending` : gt`Submit`}
+              disabled={answers === null || busy || !props.canOperate}
+              onClick={() => void submit()}
             />
-          </form>
-        ) : (
-          <div className="flex-1" />
-        )}
-        <PrimaryButton
-          label={busy ? gt`Sending` : gt`Submit`}
-          disabled={answers === null || busy || !props.canOperate}
-          onClick={() => void submit()}
-        />
-      </div>
+          </div>
+          {canSayWrong ? (
+            <div>
+              <button
+                type="button"
+                disabled={busy || !props.canOperate}
+                onClick={() => setWrongOpen(true)}
+                className={cn(NEEDS_YOU_QUIET, "-ml-(--mocha-space-row)")}
+              >
+                {gt`Wrong question`}
+              </button>
+            </div>
+          ) : null}
+        </>
+      )}
       <ErrorLine error={error} />
     </div>
   );

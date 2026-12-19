@@ -1,5 +1,7 @@
 import type { ThreadStructure } from "@t3tools/client-runtime/state/models";
-import type { PlanId } from "@t3tools/contracts";
+import { resolveUserMessagePresentation } from "@t3tools/client-runtime/user-message";
+import type { OrchestrationV2TurnItem, PlanId } from "@t3tools/contracts";
+import { replaceComposerContextReferences } from "@t3tools/shared/composerContextReferences";
 
 export interface ActiveProposedPlan {
   readonly planId: PlanId;
@@ -105,6 +107,43 @@ export function lastAssistantLine(
     return line.length <= LINE_MAX ? line : `${line.slice(0, LINE_MAX - 1)}…`;
   }
   return null;
+}
+
+// Agent-facing, so these stay English.
+export const RETRY_PROMPT = "The last step failed. Please retry it.";
+const WRONG_QUESTION_PROMPT =
+  "This is the wrong question. Stop, and do not continue from any of its options. Restate my goal in one sentence, list what you assumed, then ask me a better question.";
+
+/** The answer "Wrong question" sends, with the person's own note when there is one. */
+export function wrongQuestionAnswer(note: string): string {
+  const trimmed = note.trim();
+  return trimmed === "" ? WRONG_QUESTION_PROMPT : `${WRONG_QUESTION_PROMPT}\n\n${trimmed}`;
+}
+
+const ASKED_MAX = 240;
+/** Shorter messages ("yes, do both") rarely say what the thread is for. */
+const ASKED_MIN = 24;
+
+/**
+ * What the person last asked this thread for, whitespace folded and cut. Skips messages agents and
+ * schedules sent, and passes over short replies while an earlier message says more.
+ */
+export function lastUserRequest(turnItems: ReadonlyArray<OrchestrationV2TurnItem>): string | null {
+  let short: string | null = null;
+  for (let index = turnItems.length - 1; index >= 0; index -= 1) {
+    const item = turnItems[index];
+    if (item?.type !== "user_message" || item.text === RETRY_PROMPT) continue;
+    const shown = resolveUserMessagePresentation({ ...item, id: item.messageId, role: "user" });
+    if (shown.attribution !== null) continue;
+    const text = replaceComposerContextReferences(shown.text, (reference) => reference.label)
+      .replace(/\s+/g, " ")
+      .trim();
+    if (text.length >= ASKED_MIN) {
+      return text.length <= ASKED_MAX ? text : `${text.slice(0, ASKED_MAX - 1)}…`;
+    }
+    if (text !== "") short ??= text;
+  }
+  return short;
 }
 
 export interface LimitToggle {

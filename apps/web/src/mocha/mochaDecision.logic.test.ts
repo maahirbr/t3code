@@ -5,6 +5,9 @@ import {
   activeProposedPlan,
   approvalFileChanges,
   lastAssistantLine,
+  lastUserRequest,
+  RETRY_PROMPT,
+  wrongQuestionAnswer,
   limitToggle,
   needsYouCost,
   needsYouKindWeight,
@@ -104,6 +107,45 @@ describe("lastAssistantLine", () => {
     const long = lastAssistantLine([{ type: "assistant_message", text: "x".repeat(400) }]);
     expect(long).toHaveLength(160);
     expect(long?.endsWith("…")).toBe(true);
+  });
+});
+
+describe("lastUserRequest", () => {
+  const said = (text: string, over: object = {}) =>
+    ({
+      type: "user_message",
+      messageId: "m",
+      text,
+      createdBy: "user",
+      creationSource: "web",
+      ...over,
+    }) as never;
+  const goal = said("Show how many seats are left\n on each sailing");
+
+  it("passes over short replies, Mocha's own retry and messages agents or schedules sent", () => {
+    expect(
+      lastUserRequest([
+        goal,
+        said("yes, do both"),
+        said("Check the winter timetable every morning", { scheduledTaskId: "task" }),
+        said("The child thread finished its part of the work", { createdBy: "agent" }),
+        said(RETRY_PROMPT),
+        { type: "assistant_message", text: "Which database should I use for the seats?" } as never,
+      ]),
+    ).toBe("Show how many seats are left on each sailing");
+  });
+
+  it("uses a short message when nothing longer is loaded, and cuts long ones", () => {
+    expect(lastUserRequest([said("Fix the map"), said("go on")])).toBe("go on");
+    expect(lastUserRequest([])).toBe(null);
+    expect(lastUserRequest([said("x".repeat(400))])).toHaveLength(240);
+  });
+});
+
+describe("wrongQuestionAnswer", () => {
+  it("adds the note only when there is one", () => {
+    expect(wrongQuestionAnswer("  ")).not.toContain("\n");
+    expect(wrongQuestionAnswer(" It is for the crew. ")).toMatch(/\n\nIt is for the crew\.$/);
   });
 });
 

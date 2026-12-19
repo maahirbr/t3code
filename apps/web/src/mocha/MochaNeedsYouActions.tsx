@@ -141,9 +141,7 @@ export function useNeedsYouActions(props: {
       : options.findIndex((option) => option.decision === "accept");
   const pickedOption = options[pickedIndex];
 
-  const sendReply = async () => {
-    const text = draft.trim();
-    if (text === "" || busy || !canOperate) return;
+  const sendMessage = async (text: string, dispatchMode: "auto" | "steer"): Promise<boolean> => {
     setBusy(true);
     setError(null);
     const result = await startTurn({
@@ -153,12 +151,19 @@ export function useNeedsYouActions(props: {
         message: { messageId: newMessageId(), role: "user", text, attachments: [] },
         runtimeMode: thread.runtimeMode,
         interactionMode: thread.interactionMode,
+        dispatchMode,
         createdAt: new Date().toISOString(),
       },
     });
     setError(failureMessage(result, gt`Reply not sent.`));
     setBusy(false);
-    if (result._tag === "Success") {
+    return result._tag === "Success";
+  };
+
+  const sendReply = async () => {
+    const text = draft.trim();
+    if (text === "" || busy || !canOperate) return;
+    if (await sendMessage(text, "auto")) {
       recordDecision(ref, { kind: "reply", decision: "sent" });
       setDraft("");
       setReplyOpen(false);
@@ -253,6 +258,7 @@ export function useNeedsYouActions(props: {
               picked={pickedOption ?? null}
               canOperate={canOperate}
               respond={approval.respond}
+              steer={(text) => sendMessage(text, "steer")}
             />
           ) : null}
           <div className="mt-(--mocha-space-row) flex items-center justify-end gap-(--mocha-space-row) max-sm:flex-wrap">

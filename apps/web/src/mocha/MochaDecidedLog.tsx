@@ -96,7 +96,7 @@ function useDecidedLabel() {
               ? gt`Approved`
               : gt`Approved for longer`;
       case "answer":
-        return gt`Answered`;
+        return entry.decision === "wrong" ? gt`Asked for a better question` : gt`Answered`;
       case "plan":
         return entry.decision === "refine" ? gt`Asked for a plan change` : gt`Implemented plan`;
       case "reply":
