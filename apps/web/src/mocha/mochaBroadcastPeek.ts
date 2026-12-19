@@ -1,6 +1,5 @@
-import { msg, onCurrentMessagesChange } from "gt-react";
+import { getMessages, msg, onLocaleChange } from "gt-react";
 
-import { m } from "../i18n/messages";
 import { readMochaBroadcast, subscribeMochaBroadcast } from "./mochaBroadcast";
 
 const COVER_SELECTOR = "[data-mocha-broadcast-cover]";
@@ -38,7 +37,8 @@ function startPeek(event: PointerEvent) {
   }, HOLD_MS);
 }
 
-function writeLabel() {
+async function writeLabel() {
+  const m = await getMessages();
   // CSS `content` reads this as a quoted string; JSON quoting is valid CSS for plain labels.
   document.documentElement.style.setProperty(
     "--mocha-broadcast-peek-label",
@@ -47,8 +47,8 @@ function writeLabel() {
 }
 
 function attach(): () => void {
-  writeLabel();
-  const stopLabel = onCurrentMessagesChange(writeLabel);
+  void writeLabel();
+  const stopLabel = onLocaleChange(() => void writeLabel());
   document.addEventListener("pointerdown", startPeek, true);
   window.addEventListener("pointerup", endPeek, true);
   window.addEventListener("pointercancel", endPeek, true);

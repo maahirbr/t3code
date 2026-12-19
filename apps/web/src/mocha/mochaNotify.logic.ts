@@ -8,7 +8,13 @@ import { isParked, type MochaHomeThread } from "./mochaHome.logic";
 export type MochaNotifyTier = "interrupt" | "ambient";
 
 /** A thread that needs the user: an approval, a question, a guest's message, or a run that failed. */
-const ASKS: ReadonlySet<ThreadListStatus> = new Set(["approval", "input", "request", "failed"]);
+const ASKS: ReadonlySet<ThreadListStatus> = new Set([
+  "approval",
+  "input",
+  "action",
+  "request",
+  "failed",
+]);
 
 export function resolveMochaNotifyTier(
   kind: ThreadNotificationKind,

@@ -160,11 +160,16 @@ const NeedsYouSortSchema = Schema.Literals(["cost", "urgent", "newest", "oldest"
 const READY_TO_REVIEW_CAP = 5;
 
 function KindLabel({ kind }: { readonly kind: NeedsYouKind }) {
+  const gt = useGT();
   switch (kind) {
     case "approval":
       return <T>Approval</T>;
     case "input":
       return <T>Question</T>;
+    case "action":
+      return gt({
+        context: "thread status: the agent waits until the user does something outside the thread",
+      })`Needs you`;
     case "request":
       return <T>Guest</T>;
     case "plan":

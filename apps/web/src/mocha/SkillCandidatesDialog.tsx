@@ -2,12 +2,11 @@ import { useAtomValue } from "@effect/atom-react";
 import { scopeProjectRef } from "@t3tools/client-runtime/environment";
 import type { ProjectReadFileResult } from "@t3tools/contracts";
 import { AsyncResult, Atom } from "effect/reactivity";
-import { msg, part, plural, T, useGT, Var } from "gt-react";
+import { msg, part, plural, T, useGT, useMessages, Var } from "gt-react";
 import { ChevronRightIcon, SquarePenIcon } from "lucide-react";
 
 import { useComposerDraftStore } from "~/composerDraftStore";
 import { useNewThreadHandler } from "~/hooks/useHandleNewThread";
-import { m } from "~/i18n/messages";
 import { useFilesystemReadAccess } from "~/state/filesystem";
 import { projectEnvironment } from "~/state/projects";
 import { DialogWindow } from "../components/DialogWindow";
@@ -63,6 +62,7 @@ function SkillCandidatesDialog() {
       : IDLE_READ_ATOM,
   );
   const newThread = useNewThreadHandler();
+  const m = useMessages();
 
   const file = AsyncResult.getOrElse(read, () => null);
   const report = file && file.exists !== false ? parseSkillCandidates(file.contents) : null;

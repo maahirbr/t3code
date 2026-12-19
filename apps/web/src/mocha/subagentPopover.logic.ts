@@ -53,6 +53,7 @@ export interface SubagentSlice {
 const ATTENTION: ReadonlySet<ThreadListStatus> = new Set([
   "approval",
   "input",
+  "action",
   "request",
   "failed",
   "limited",

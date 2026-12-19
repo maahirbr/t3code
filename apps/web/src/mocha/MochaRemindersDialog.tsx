@@ -3,7 +3,7 @@ import {
   localSnoozeTime,
   resolveCustomSnooze,
 } from "@t3tools/client-runtime/state/thread-settled";
-import { T, useGT, Var } from "gt-react";
+import { T, useGT, useMessages, Var } from "gt-react";
 import { CalendarIcon } from "lucide-react";
 import { useId, useState } from "react";
 
@@ -49,6 +49,7 @@ const startOfDay = (at: number) => new Date(new Date(at).setHours(0, 0, 0, 0));
 
 export function MochaRemindersDialog({ draft }: { readonly draft: ReminderDraft }) {
   const gt = useGT();
+  const m = useMessages();
   const id = useId();
   const locale = useFormattingLocale();
   const now = Date.parse(`${useNowMinute()}:00Z`);
@@ -153,7 +154,7 @@ export function MochaRemindersDialog({ draft }: { readonly draft: ReminderDraft 
                 />
               </Label>
               <div className="flex flex-wrap gap-2">
-                {reminderPresets(new Date(now)).map((preset) => {
+                {reminderPresets(new Date(now), m).map((preset) => {
                   const at = new Date(preset.snoozedUntil);
                   const chosen =
                     localSnoozeDate(at) === localSnoozeDate(date) && localSnoozeTime(at) === time;

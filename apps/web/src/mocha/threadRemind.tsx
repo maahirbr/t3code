@@ -5,7 +5,7 @@ import type {
   ScopedThreadRef,
 } from "@t3tools/contracts";
 import { AlarmClockIcon } from "lucide-react";
-import { msg, useMessages } from "gt-react";
+import { getMessages, msg, useMessages } from "gt-react";
 
 import {
   ADDON_ICON_CLASS,
@@ -15,7 +15,7 @@ import {
 } from "../components/CommandPalette.logic";
 import { toastManager } from "../components/ui/toast";
 import { useNowMinute } from "../hooks/useNowMinute";
-import { m } from "../i18n/messages";
+import type { MessageResolver } from "../i18n/messages";
 import { getFormattingLocale } from "../i18n/runtime";
 import { readThreadShell } from "../state/entities";
 import { formatWhen } from "./localTime.logic";
@@ -34,6 +34,7 @@ export function remindAboutThread(thread: ScopedThreadRef): void {
 }
 
 async function remindAt(thread: ScopedThreadRef, dueAt: string): Promise<void> {
+  const m = await getMessages();
   const place = await addReminder({ thread, dueAt, text: readThreadShell(thread)?.title ?? "" });
   if (place === null) {
     toastManager.add({ type: "error", title: m(msg("Reminder not saved")) });
@@ -51,13 +52,13 @@ async function remindAt(thread: ScopedThreadRef, dueAt: string): Promise<void> {
 type RemindMenuId = "remind" | "remind:custom" | `remind:${string}`;
 export type MochaThreadMenuId = ThreadMuteMenuId | RemindMenuId;
 
-function remindMenu(): ContextMenuItem<RemindMenuId> {
+function remindMenu(m: MessageResolver): ContextMenuItem<RemindMenuId> {
   return {
     id: "remind",
     label: m(msg("Remind me")),
     children: [
       // The id carries the time the user read, so a slow click never moves it.
-      ...reminderPresets(new Date()).map((preset) => ({
+      ...reminderPresets(new Date(), m).map((preset) => ({
         id: `remind:${preset.snoozedUntil}` as const,
         label: preset.whenLabel === "" ? preset.label : `${preset.label} · ${preset.whenLabel}`,
       })),
@@ -115,18 +116,26 @@ export function showWithMochaThreadMenu(
   items: ReadonlyArray<ContextMenuItem<T>>,
   position?: { x: number; y: number },
   source?: ContextMenuSource,
+  options?: { minWidth: number },
 ) => Promise<T | MochaThreadMenuId | null> {
-  return <T extends string>(
+  return async <T extends string>(
     items: ReadonlyArray<ContextMenuItem<T>>,
     position?: { x: number; y: number },
     source?: ContextMenuSource,
+    options?: { minWidth: number },
   ) => {
-    const withMute: Array<ContextMenuItem<T | MochaThreadMenuId>> = withThreadMuteMenu(items, ref);
+    const m = await getMessages();
+    const withMute: Array<ContextMenuItem<T | MochaThreadMenuId>> = withThreadMuteMenu(
+      items,
+      ref,
+      m,
+    );
     const at = withMute.findIndex((item) => item.id === "mute");
     return show(
-      withThreadMenuIcons([...withMute.slice(0, at), remindMenu(), ...withMute.slice(at)]),
+      withThreadMenuIcons([...withMute.slice(0, at), remindMenu(m), ...withMute.slice(at)]),
       position,
       source,
+      options,
     );
   };
 }

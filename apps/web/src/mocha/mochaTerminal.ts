@@ -1,4 +1,4 @@
-import type { GhosttyColor } from "~/terminal/ghostty/core";
+import type { GhosttyColor } from "@t3tools/terminal-ghostty/core";
 import { useMochaLook } from "./mochaLook";
 
 // The terminal draws on a canvas, which rejects the `ui-monospace` in the look's --font-mono.

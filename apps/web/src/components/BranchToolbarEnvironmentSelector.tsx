@@ -28,6 +28,7 @@ import {
   SelectValue,
 } from "./ui/select";
 import { SharedTooltipTrigger } from "./ui/shared-tooltip";
+import { textDirection } from "~/textDirection";
 
 interface BranchToolbarEnvironmentSelectorProps {
   autoEnvironmentLabel?: string | undefined;
@@ -92,7 +93,12 @@ export const BranchToolbarEnvironmentSelector = memo(function BranchToolbarEnvir
           className="size-3 shrink-0"
         />
         <ComposerContextLabel>
-          <span data-mocha-sensitive="" /* mocha-layer: broadcast */>
+          <span
+            data-mocha-sensitive=""
+            /* mocha-layer: broadcast */ dir={
+              activeEnvironment ? textDirection(activeEnvironment.label) : undefined
+            }
+          >
             {activeEnvironment?.label ?? gt`Run on`}
           </span>
         </ComposerContextLabel>
@@ -103,6 +109,7 @@ export const BranchToolbarEnvironmentSelector = memo(function BranchToolbarEnvir
     );
   }
 
+  const triggerLabel = autoEnvironmentLabel ?? activeEnvironment?.label;
   return (
     <Select
       modal={false}
@@ -146,7 +153,12 @@ export const BranchToolbarEnvironmentSelector = memo(function BranchToolbarEnvir
           />
         )}
         <ComposerContextLabel>
-          <span data-mocha-sensitive="" /* mocha-layer: broadcast */>
+          <span
+            data-mocha-sensitive=""
+            /* mocha-layer: broadcast */ dir={
+              triggerLabel ? textDirection(triggerLabel) : undefined
+            }
+          >
             <SelectValue />
           </span>
         </ComposerContextLabel>
@@ -200,8 +212,9 @@ export const BranchToolbarEnvironmentSelector = memo(function BranchToolbarEnvir
                   <span className="flex w-full min-w-0 items-center gap-1.5">
                     <EnvironmentMachineIcon kind={env.machine} className="size-3 shrink-0" />
                     <span
-                      data-mocha-sensitive="" // mocha-layer: broadcast
-                      className="min-w-0 flex-1 truncate"
+                      data-mocha-sensitive=""
+                      /* mocha-layer: broadcast */ className="min-w-0 flex-1 truncate"
+                      dir={textDirection(env.label)}
                     >
                       {env.label}
                     </span>

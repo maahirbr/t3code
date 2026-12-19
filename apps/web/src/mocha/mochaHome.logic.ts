@@ -184,7 +184,8 @@ export function tallyChild(
     return;
   }
   const running = RUNNING.has(status);
-  const asking = status === "approval" || status === "input" || status === "request";
+  const asking =
+    status === "approval" || status === "input" || status === "action" || status === "request";
   if (!running && !asking) return;
   const key = scopedThreadKey({ environmentId: shell.environmentId, threadId: parentThreadId });
   const counts = tally.get(key) ?? { running: 0, asking: 0 };
@@ -194,11 +195,19 @@ export function tallyChild(
   });
 }
 
-export type NeedsYouKind = "approval" | "input" | "request" | "plan" | "failed" | "limited";
+export type NeedsYouKind =
+  | "approval"
+  | "input"
+  | "action"
+  | "request"
+  | "plan"
+  | "failed"
+  | "limited";
 
 const NEEDS_YOU_STATUSES: ReadonlySet<ThreadListStatus> = new Set<ThreadListStatus>([
   "approval",
   "input",
+  "action",
   "request",
   "failed",
   "limited",
@@ -260,7 +269,11 @@ export const NEEDS_YOU_SORTS: ReadonlyArray<NeedsYouSort> = ["cost", "urgent", "
 export const NEEDS_YOU_SORT_STORAGE_KEY = "mocha:home-sort:v1";
 
 const isAsk = (kind: NeedsYouKind) =>
-  kind === "approval" || kind === "input" || kind === "request" || kind === "plan";
+  kind === "approval" ||
+  kind === "input" ||
+  kind === "action" ||
+  kind === "request" ||
+  kind === "plan";
 
 /** Which quota lanes are out, as one string, so a subscriber re-renders only when a lane flips. */
 export function quotaStatesKey(readouts: ReadonlyArray<ResetReadout>): string {

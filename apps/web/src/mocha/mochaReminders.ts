@@ -7,7 +7,7 @@ import { AuthFilesystemWriteScope, type ScopedThreadRef } from "@t3tools/contrac
 import { Atom } from "effect/reactivity";
 import { useSyncExternalStore } from "react";
 
-import { m, type MessageResolver } from "../i18n/messages";
+import type { MessageResolver } from "../i18n/messages";
 import { getFormattingLocale } from "../i18n/runtime";
 import { randomUUID } from "../lib/utils";
 import { appAtomRegistry } from "../rpc/atomRegistry";
@@ -180,10 +180,7 @@ export function useReminders(): RemindersView {
 }
 
 /** T3 resolves the times and labels, so a reminder reads like a snooze in the same menu. */
-export function reminderPresets(
-  now: Date,
-  resolve: MessageResolver = m,
-): ReadonlyArray<SnoozePreset> {
+export function reminderPresets(now: Date, resolve: MessageResolver): ReadonlyArray<SnoozePreset> {
   return resolveSnoozePresets(
     now,
     {

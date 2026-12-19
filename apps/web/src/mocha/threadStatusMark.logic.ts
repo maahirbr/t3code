@@ -58,6 +58,7 @@ export interface StatusMarkInput {
 const NEEDS_YOU: ReadonlySet<ThreadListStatus> = new Set([
   "approval",
   "input",
+  "action",
   "request",
   "limited",
   "failed",

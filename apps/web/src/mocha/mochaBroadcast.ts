@@ -1,82 +1,62 @@
 import { useSyncExternalStore } from "react";
 
+import {
+  ensureClientSettingsHydrated,
+  getClientSettings,
+  isClientSettingsHydrated,
+  subscribeClientSettings,
+  subscribeClientSettingsHydration,
+  updateClientSettings,
+} from "../hooks/useSettings";
 import { redactSensitiveTextCached } from "./redact.logic";
 
-const MOCHA_BROADCAST_STORAGE_KEY = "mocha:broadcast:v1";
+/** Before T3 Code had its own Broadcast mode, Mocha saved the switch here. */
+const OLD_STORAGE_KEY = "mocha:broadcast:v1";
 
-const listeners = new Set<() => void>();
-let broadcast = false;
-
-function parse(raw: string | null): boolean {
-  return raw === "1" || raw === "true";
-}
-
-function applyToDocument(next: boolean) {
-  if (typeof document === "undefined") return;
-  if (next) document.documentElement.dataset.mochaBroadcast = "";
-  else delete document.documentElement.dataset.mochaBroadcast;
-}
-
-function load(): boolean {
-  if (typeof window === "undefined") return broadcast;
-  try {
-    broadcast = parse(window.localStorage.getItem(MOCHA_BROADCAST_STORAGE_KEY));
-  } catch {}
-  return broadcast;
-}
-
-function emit() {
-  for (const listener of listeners) listener();
-}
-
+/**
+ * T3 Code's own Broadcast setting. Its mask covers emails, addresses, keys and money in every
+ * window; Mocha adds blurred panes and slots, and home paths in chat. On until settings load.
+ */
 export function readMochaBroadcast(): boolean {
-  return broadcast;
+  return !isClientSettingsHydrated() || getClientSettings().broadcastMode;
 }
 
 export function setMochaBroadcast(next: boolean): void {
-  try {
-    if (next) window.localStorage.setItem(MOCHA_BROADCAST_STORAGE_KEY, "1");
-    else window.localStorage.removeItem(MOCHA_BROADCAST_STORAGE_KEY);
-  } catch {}
-  applyToDocument(next);
-  if (next === broadcast) return;
-  broadcast = next;
-  emit();
+  void updateClientSettings({ broadcastMode: next });
 }
 
 export function toggleMochaBroadcast(): boolean {
-  const next = !broadcast;
+  const next = !readMochaBroadcast();
   setMochaBroadcast(next);
   return next;
 }
 
-let unsubscribeStorage: (() => void) | null = null;
-
-function onStorage(event: StorageEvent) {
-  if (event.key !== MOCHA_BROADCAST_STORAGE_KEY && event.key !== null) return;
-  const before = broadcast;
-  applyToDocument(load());
-  if (broadcast !== before) emit();
-}
-
-/** Reads saved Broadcast state, stamps `html[data-mocha-broadcast]`, and follows other tabs. */
-export function initMochaBroadcast(): () => void {
-  applyToDocument(load());
-  if (unsubscribeStorage === null && typeof window !== "undefined") {
-    window.addEventListener("storage", onStorage);
-    unsubscribeStorage = () => window.removeEventListener("storage", onStorage);
-  }
-  return () => {
-    unsubscribeStorage?.();
-    unsubscribeStorage = null;
-  };
-}
-
 export function subscribeMochaBroadcast(listener: () => void): () => void {
-  listeners.add(listener);
+  const stops = [subscribeClientSettings(listener), subscribeClientSettingsHydration(listener)];
   return () => {
-    listeners.delete(listener);
+    for (const stop of stops) stop();
   };
+}
+
+function stampDocument() {
+  document.documentElement.toggleAttribute("data-mocha-broadcast", readMochaBroadcast());
+}
+
+async function adoptOldSwitch() {
+  try {
+    const saved = window.localStorage.getItem(OLD_STORAGE_KEY);
+    if (saved === null) return;
+    await ensureClientSettingsHydrated();
+    if (saved === "1" || saved === "true") await updateClientSettings({ broadcastMode: true });
+    window.localStorage.removeItem(OLD_STORAGE_KEY);
+  } catch {}
+}
+
+/** Stamps `html[data-mocha-broadcast]` and keeps it in step with the setting. */
+export function initMochaBroadcast(): () => void {
+  stampDocument();
+  void adoptOldSwitch();
+  return subscribeMochaBroadcast(stampDocument);
 }
 
 export function useMochaBroadcast(): boolean {
@@ -85,7 +65,7 @@ export function useMochaBroadcast(): boolean {
 
 /** Non-React read for text shown outside the tree (window titles, notifications). */
 export function mochaBroadcastText(text: string): string {
-  return broadcast ? redactSensitiveTextCached(text) : text;
+  return readMochaBroadcast() ? redactSensitiveTextCached(text) : text;
 }
 
 /** Zero-cost passthrough when Broadcast is off; cached redaction when on. */

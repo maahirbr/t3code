@@ -243,6 +243,7 @@ export const PROJECT_PANEL_COLLAPSED_STORAGE_KEY = "mocha:right-panel-project-co
 const NEEDS_YOU_STATUSES: ReadonlySet<MochaHomeThread["status"]> = new Set([
   "approval",
   "input",
+  "action",
   "request",
   "failed",
   "limited",

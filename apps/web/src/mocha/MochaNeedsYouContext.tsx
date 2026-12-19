@@ -82,8 +82,8 @@ function AgentLastLine(props: { readonly thread: MochaHomeThread }) {
 }
 
 /**
- * Doing: what the agent last said, or the error a failed run left. Approvals and questions
- * already hold the thread's detail; a failure reads the error from the shell, so no card opens
+ * Doing: what the agent last said, or the error a failed run left. Approvals, questions
+ * and waits already hold the thread's detail; a failure reads the error from the shell, so no card opens
  * a stream for this line.
  */
 export function NeedsYouDoing(props: {
@@ -91,7 +91,7 @@ export function NeedsYouDoing(props: {
   readonly kind: NeedsYouKind;
 }) {
   const gt = useGT();
-  if (props.kind === "approval" || props.kind === "input") {
+  if (props.kind === "approval" || props.kind === "input" || props.kind === "action") {
     return <AgentLastLine thread={props.thread} />;
   }
   if ((props.kind === "failed" || props.kind === "limited") && props.thread.lastError !== null) {

@@ -173,7 +173,7 @@ function AppearanceButton() {
             className={cn(ACTION, "text-foreground")}
             onClick={() => {
               const next = APPEARANCE_OPTIONS[(index + 1) % APPEARANCE_OPTIONS.length]!;
-              if (!setAppearanceMode(next.mode)) notifyThemeSaveFailure();
+              if (!setAppearanceMode(next.mode)) notifyThemeSaveFailure(m);
             }}
           />
         }

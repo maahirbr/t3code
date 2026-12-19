@@ -1,12 +1,7 @@
-import type {
-  ContextMenuItem,
-  ContextMenuSource,
-  LocalApi,
-  ScopedThreadRef,
-} from "@t3tools/contracts";
+import type { ContextMenuItem, ScopedThreadRef } from "@t3tools/contracts";
 import { msg } from "gt-react";
 
-import { m, type MessageResolver } from "../i18n/messages";
+import type { MessageResolver } from "../i18n/messages";
 import {
   clearThreadMute,
   readThreadMute,
@@ -17,7 +12,7 @@ import {
 
 export type ThreadMuteMenuId = "mute" | `mute:${ThreadMuteLevel}` | "unmute";
 
-export function threadMuteLevelLabel(level: ThreadMuteLevel, resolve: MessageResolver = m) {
+export function threadMuteLevelLabel(level: ThreadMuteLevel, resolve: MessageResolver) {
   switch (level) {
     case "sound":
       return resolve(msg("Sound only"));
@@ -31,7 +26,7 @@ export function threadMuteLevelLabel(level: ThreadMuteLevel, resolve: MessageRes
 }
 
 /** The muted row's tooltip and accessible name. */
-export function threadMuteStatusLabel(level: ThreadMuteLevel, resolve: MessageResolver = m) {
+export function threadMuteStatusLabel(level: ThreadMuteLevel, resolve: MessageResolver) {
   switch (level) {
     case "sound":
       return resolve(msg("Muted: sound only"));
@@ -48,7 +43,7 @@ export function threadMuteStatusLabel(level: ThreadMuteLevel, resolve: MessageRe
 export function withThreadMuteMenu<T extends string>(
   items: ReadonlyArray<ContextMenuItem<T>>,
   ref: ScopedThreadRef,
-  resolve: MessageResolver = m,
+  resolve: MessageResolver,
 ): Array<ContextMenuItem<T | ThreadMuteMenuId>> {
   const active = readThreadMute(ref);
   const mute: ContextMenuItem<ThreadMuteMenuId> = {
@@ -74,18 +69,6 @@ export function withThreadMuteMenu<T extends string>(
   const index = items.findIndex((item) => item.id === "snooze" || item.id === "unsnooze");
   const at = index < 0 ? items.length : index + 1;
   return [...items.slice(0, at), mute, ...items.slice(at)];
-}
-
-/** Wraps a context menu's `show` so the menu it opens gains the Mute submenu. */
-export function showWithThreadMuteMenu(
-  show: LocalApi["contextMenu"]["show"],
-  ref: ScopedThreadRef,
-): <T extends string>(
-  items: ReadonlyArray<ContextMenuItem<T>>,
-  position?: { x: number; y: number },
-  source?: ContextMenuSource,
-) => Promise<T | ThreadMuteMenuId | null> {
-  return (items, position, source) => show(withThreadMuteMenu(items, ref), position, source);
 }
 
 export function isThreadMuteMenuId(id: string): id is ThreadMuteMenuId {

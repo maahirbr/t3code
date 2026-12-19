@@ -1,5 +1,6 @@
 import type { ContextMenuItem } from "@t3tools/contracts";
 import { EnvironmentId, ThreadId } from "@t3tools/contracts";
+import { getMessages } from "gt-react";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import { act, render } from "../../test/render";
@@ -19,9 +20,9 @@ import {
 import {
   applyThreadMuteMenuAction,
   isThreadMuteMenuId,
-  showWithThreadMuteMenu,
   withThreadMuteMenu,
 } from "./threadMuteMenu";
+import { showWithMochaThreadMenu } from "./threadRemind";
 
 const ref = (environmentId: string, threadId: string) => ({
   environmentId: EnvironmentId.make(environmentId),
@@ -119,9 +120,9 @@ describe("thread mute menu", () => {
     { id: "rename", label: "Rename" },
   ];
 
-  it("adds Mute right after Snooze with the four levels and no Unmute while unmuted", () => {
+  it("adds Mute right after Snooze with the four levels and no Unmute while unmuted", async () => {
     using _mutes = cleanMutes();
-    const menu = withThreadMuteMenu(items, local);
+    const menu = withThreadMuteMenu(items, local, await getMessages());
     expect(menu.map((item) => item.id)).toEqual(["pin", "snooze", "mute", "rename"]);
     expect(menu[2]!.children!.map((item) => item.id)).toEqual([
       "mute:sound",
@@ -132,19 +133,23 @@ describe("thread mute menu", () => {
     expect(menu[2]!.children!.some((item) => item.checked)).toBe(false);
   });
 
-  it("checks the active level and offers Unmute", () => {
+  it("checks the active level and offers Unmute", async () => {
     using _mutes = cleanMutes();
     setThreadMute(local, "until-needs-me");
-    const children = withThreadMuteMenu(items, local)[2]!.children!;
+    const children = withThreadMuteMenu(items, local, await getMessages())[2]!.children!;
     expect(children.filter((item) => item.checked).map((item) => item.id)).toEqual([
       "mute:until-needs-me",
     ]);
     expect(children.at(-1)).toMatchObject({ id: "unmute", separatorBefore: true });
   });
 
-  it("appends Mute when the menu has no Snooze", () => {
+  it("appends Mute when the menu has no Snooze", async () => {
     using _mutes = cleanMutes();
-    const menu = withThreadMuteMenu([{ id: "rename", label: "Rename" }], local);
+    const menu = withThreadMuteMenu(
+      [{ id: "rename", label: "Rename" }],
+      local,
+      await getMessages(),
+    );
     expect(menu.map((item) => item.id)).toEqual(["rename", "mute"]);
   });
 
@@ -161,12 +166,15 @@ describe("thread mute menu", () => {
   it("hands the wrapped items, position and source to the real show", async () => {
     using _mutes = cleanMutes();
     const show = vi.fn(async () => "mute:sound" as never);
-    const picked = await showWithThreadMuteMenu(show, local)(items, { x: 1, y: 2 }, "keyboard");
+    const picked = await showWithMochaThreadMenu(show, local)(items, { x: 1, y: 2 }, "keyboard", {
+      minWidth: 176,
+    });
     expect(picked).toBe("mute:sound");
     expect(show).toHaveBeenCalledWith(
       expect.arrayContaining([expect.objectContaining({ id: "mute" })]),
       { x: 1, y: 2 },
       "keyboard",
+      { minWidth: 176 },
     );
   });
 });

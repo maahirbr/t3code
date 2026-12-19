@@ -33,8 +33,13 @@ export const TimelinePendingApprovalRow = memo(function TimelinePendingApprovalR
 }: {
   approval: PendingApproval;
 }) {
-  const { respondingRequestIds, canOperateThread, onRespondToApproval, threadRef } =
-    use(TimelineRowCtx);
+  const {
+    respondingRequestIds,
+    canOperateThread,
+    onRespondToApproval,
+    activeThreadEnvironmentId,
+    threadRef,
+  } = use(TimelineRowCtx);
   const wait = useMochaWait(threadRef, approval.createdAt); // mocha-layer: mocha-look
   const m = useMessages();
   const presentation = APPROVAL_PRESENTATION[approval.requestKind];
@@ -113,6 +118,7 @@ export const TimelinePendingApprovalRow = memo(function TimelinePendingApprovalR
             className="flex min-w-0 flex-wrap items-center justify-end gap-2"
           >
             <ComposerPendingApprovalActions
+              environmentId={activeThreadEnvironmentId}
               requestId={approval.requestId}
               disabled={!canOperateThread}
               isResponding={respondingRequestIds.includes(approval.requestId)}
@@ -123,7 +129,7 @@ export const TimelinePendingApprovalRow = memo(function TimelinePendingApprovalR
           </div>
         ) : null
       ) : (
-        <p className="text-warning">
+        <p className="text-warning-foreground">
           <T>Provider process is gone. Interrupt or restart the run to respond.</T>
         </p>
       )}

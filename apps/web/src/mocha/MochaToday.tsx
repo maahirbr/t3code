@@ -1,3 +1,4 @@
+import { useAtomValue } from "@effect/atom-react";
 import { Link } from "@tanstack/react-router";
 import { scopedProjectKey } from "@t3tools/client-runtime/environment";
 import type { ProjectFolderCost } from "@t3tools/shared/usageMerge";
@@ -6,7 +7,8 @@ import { T, useGT } from "gt-react";
 import { useState } from "react";
 
 import { cn } from "../lib/utils";
-import { useProjects, useThreadShells } from "../state/entities";
+import { useProjects } from "../state/entities";
+import { environmentThreadShells } from "../state/threads";
 import { formatGlanceTime, safeExternalUrl, type GlanceEvent } from "./ambientGlance.logic";
 import { MochaBroadcastText } from "./MochaBroadcastUi";
 import { deriveAgenda, feedMoment } from "./mochaPlanner.logic";
@@ -70,7 +72,7 @@ const percent = new Intl.NumberFormat(undefined, { style: "percent", maximumFrac
 function ProjectCostList({ folders }: { readonly folders: readonly ProjectFolderCost[] }) {
   const gt = useGT();
   const projects = useProjects();
-  const shells = useThreadShells();
+  const shells = useAtomValue(environmentThreadShells.quietThreadShellsAtom);
   const breakdown = deriveProjectCostBreakdown({
     folders,
     projects: projects.map((project) => ({

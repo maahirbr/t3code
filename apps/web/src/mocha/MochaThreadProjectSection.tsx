@@ -40,6 +40,10 @@ function peerStatusLabel(peer: MochaHomeThread, gt: ReturnType<typeof useGT>): s
       return gt({ context: "thread status" })`Approval`;
     case "input":
       return gt({ context: "thread status" })`Question`;
+    case "action":
+      return gt({
+        context: "thread status: the agent waits until the user does something outside the thread",
+      })`Needs you`;
     case "request":
       return gt({ context: "thread status" })`Guest`;
     case "limited":

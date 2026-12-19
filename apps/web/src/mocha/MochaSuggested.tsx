@@ -1,4 +1,4 @@
-import { part, plural, T, useGT, Var } from "gt-react";
+import { part, plural, T, useGT, useMessages, Var } from "gt-react";
 import { useId, useState, type ReactNode } from "react";
 
 import { useComposerDraftStore } from "../composerDraftStore";
@@ -237,11 +237,12 @@ function SuggestionRow(props: {
   readonly onNotUseful: () => void;
 }) {
   const gt = useGT();
+  const m = useMessages();
   const { suggestion, now } = props;
   const sentenceId = useId();
   const quiet = cn(MOCHA_MONO_LABEL, MOCHA_LINE_ACTION);
   // "In 1 hour" is for a new reminder: Later means past the current stretch of work.
-  const later = reminderPresets(new Date(now)).filter(({ id }) => !id.startsWith("after:"));
+  const later = reminderPresets(new Date(now), m).filter(({ id }) => !id.startsWith("after:"));
   return (
     <li className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-(--mocha-space-plate) gap-y-(--mocha-space-mark)">
       <p id={sentenceId} className="line-clamp-3 min-w-0 text-sm wrap-anywhere text-foreground">

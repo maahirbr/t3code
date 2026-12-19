@@ -1,3 +1,4 @@
+import { useAtomValue } from "@effect/atom-react";
 import { scopedProjectKey } from "@t3tools/client-runtime/environment";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import {
@@ -34,8 +35,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../components/ui/select";
-import { m } from "../i18n/messages";
-import { readThreadShell, useProjects, useThreadShells } from "../state/entities";
+import { readThreadShell, useProjects } from "../state/entities";
+import { environmentThreadShells } from "../state/threads";
 import { filesystemEnvironment } from "../state/filesystem";
 import { orchestrationEnvironment } from "../state/orchestration";
 import { reviewEnvironment } from "../state/review";
@@ -180,7 +181,8 @@ function JanitorRowView(props: {
 function JanitorContent(props: { readonly onRemovingChange: (removing: boolean) => void }) {
   const gt = useGT();
   const projects = useProjects();
-  const shells = useThreadShells();
+  const m = useMessages();
+  const shells = useAtomValue(environmentThreadShells.quietThreadShellsAtom);
   const listWorktrees = useAtomCommand(vcsEnvironment.listWorktrees, { reportFailure: false });
   const removeWorktree = useAtomCommand(vcsEnvironment.removeWorktree, { reportFailure: false });
   const readRefs = useAtomCommand(vcsEnvironment.readRefs, { reportFailure: false });

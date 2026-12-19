@@ -1,9 +1,12 @@
 import "./mochaLook.css";
 
+import { DEFAULT_CLIENT_SETTINGS } from "@t3tools/contracts/settings";
+import { getMessages } from "gt-react";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import { act, fakeTimers, render } from "../../test/render";
-import { setMochaBroadcast } from "./mochaBroadcast";
+import { __setClientSettingsForTests } from "../hooks/useSettings";
+import { initMochaBroadcast, setMochaBroadcast } from "./mochaBroadcast";
 import { initMochaBroadcastPeek } from "./mochaBroadcastPeek";
 import { MochaBroadcastText } from "./MochaBroadcastUi";
 
@@ -12,8 +15,9 @@ const KEY = "sk-ant-api03-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
 /** Starts the peek listener with Broadcast in the given state and a covered pane; disposal resets all of it. */
 function setup(options: { broadcast: boolean; cover?: string }) {
   const clock = fakeTimers();
+  __setClientSettingsForTests({ ...DEFAULT_CLIENT_SETTINGS, broadcastMode: options.broadcast });
+  const stopStamp = initMochaBroadcast();
   const stopPeek = initMochaBroadcastPeek();
-  setMochaBroadcast(options.broadcast);
   const cover = document.createElement("div");
   cover.dataset.mochaBroadcastCover = options.cover ?? "";
   const header = document.createElement("div");
@@ -28,8 +32,9 @@ function setup(options: { broadcast: boolean; cover?: string }) {
     body,
     inner,
     [Symbol.dispose]() {
-      stopPeek();
       setMochaBroadcast(false);
+      stopPeek();
+      stopStamp();
       document.documentElement.style.removeProperty("--mocha-broadcast-peek-label");
       cover.remove();
       clock[Symbol.dispose]();
@@ -62,9 +67,11 @@ describe("mochaBroadcastPeek", () => {
     expect(label()).toBe("");
   });
 
-  it("blurs covered panes and lifts the blur only while held", () => {
+  it("blurs covered panes and lifts the blur only while held", async () => {
     using pane = setup({ broadcast: true });
     expect(getComputedStyle(pane.body).filter).toContain("blur");
+    await getMessages();
+    await Promise.resolve();
     expect(label()).toBe('"BROADCAST · HOLD TO PEEK"');
 
     hold(pane.inner);
@@ -118,6 +125,7 @@ describe("mochaBroadcastPeek", () => {
 
 describe("MochaBroadcastText", () => {
   it("passes text through while off and masks it while on", async () => {
+    __setClientSettingsForTests(DEFAULT_CLIENT_SETTINGS);
     await using screen = await render(<MochaBroadcastText text={`Rotate ${KEY}`} />);
     expect(screen.container.textContent).toContain(KEY);
 

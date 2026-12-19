@@ -2,7 +2,7 @@ import { useAtomValue } from "@effect/atom-react";
 import type { ThreadCheckpointSummary } from "@t3tools/client-runtime/state/thread-checkpoints";
 import type { ScopedThreadRef } from "@t3tools/contracts";
 import * as Option from "effect/Option";
-import { part, plural, T, useGT } from "gt-react";
+import { part, plural, T, useGT, useMessages } from "gt-react";
 import { useState } from "react";
 
 import { StyledDiffCodeView } from "../components/diffs/StyledDiffCodeView";
@@ -14,6 +14,7 @@ import { cn } from "../lib/utils";
 import { useThreadCheckpointSummaries } from "../state/entities";
 import { useEnvironment } from "../state/environments";
 import { useCheckpointDiff } from "../state/queries";
+import { threadErrorText } from "@t3tools/client-runtime/state/threads";
 import { environmentThreadDetails } from "../state/threads";
 import { buildGuidedReview, type GuidedReviewSection } from "./guidedReview.logic";
 import { MochaBroadcastText } from "./MochaBroadcastUi";
@@ -72,6 +73,7 @@ export default function MochaGuidedReviewBody(props: {
     environmentThreadDetails.stateAtom(threadRef),
     (state) => state.status === "live" && Option.isSome(state.data),
   );
+  const m = useMessages();
   const threadError = useAtomValue(environmentThreadDetails.errorAtom(threadRef));
   const online = useEnvironment(threadRef.environmentId)?.connection.phase === "connected";
   const thread = useAtomValue(environmentThreadDetails.threadAtom(threadRef));
@@ -105,7 +107,7 @@ export default function MochaGuidedReviewBody(props: {
   const status =
     threadError !== null ? (
       <span className="text-destructive">
-        <MochaBroadcastText text={threadError} />
+        <MochaBroadcastText text={threadErrorText(threadError, m)} />
       </span>
     ) : !loaded && !online ? (
       <T>The server is offline, so the turn's changes can't load.</T>

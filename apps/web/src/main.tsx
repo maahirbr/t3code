@@ -1,3 +1,4 @@
+import "./i18n/initializeI18n";
 import React from "react";
 import ReactDOM from "react-dom/client";
 
@@ -7,7 +8,7 @@ import "./mocha/mochaLook.css"; // mocha-layer: mocha-look
 import "./mocha/mochaChrome.css"; // mocha-layer: mocha-look
 import "./mocha/mochaInk.css"; // mocha-layer: mocha-look
 
-import { trackKeyboardLayout } from "./keyboardLayout";
+import { trackKeyboardLayout } from "@t3tools/shared/keyboardLayout";
 import { hasCloudPublicConfig, resolveCloudPublicConfig } from "./cloud/publicConfig";
 import { isElectron } from "./env";
 import { startAppServices } from "./appInit";

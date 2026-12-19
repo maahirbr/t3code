@@ -6,19 +6,22 @@ import {
   type SearchMatchHint,
   type SearchRange,
 } from "@t3tools/shared/paletteSearch";
-import { useMochaBroadcastText } from "../mocha/mochaBroadcast"; // mocha-layer: broadcast
+import { textDirection } from "~/textDirection";
 
 /** `text` with each range in semibold foreground. */
 function HighlightedSearchText(props: { text: string; ranges: ReadonlyArray<SearchRange> }) {
-  if (props.ranges.length === 0) return props.text;
-  return splitSearchText(props.text, props.ranges).map((part) =>
-    part.highlighted ? (
-      <mark className="bg-transparent font-semibold text-foreground" key={part.start}>
-        {part.text}
-      </mark>
-    ) : (
-      part.text
-    ),
+  return (
+    <bdi dir={textDirection(props.text)}>
+      {splitSearchText(props.text, props.ranges).map((part) =>
+        part.highlighted ? (
+          <mark className="bg-transparent font-semibold text-foreground" key={part.start}>
+            {part.text}
+          </mark>
+        ) : (
+          part.text
+        ),
+      )}
+    </bdi>
   );
 }
 
@@ -44,15 +47,14 @@ export function ThreadSearchMatchExcerpt(props: {
   };
 }) {
   const isUser = props.match.source === "user";
-  const snippet = useMochaBroadcastText(props.match.snippet); // mocha-layer: broadcast
   return (
     <span className="truncate text-xs text-muted-foreground/85">
       <span className={isUser ? "text-info-foreground" : "text-success-foreground"}>
         {isUser ? <T>You:</T> : <T>Agent:</T>}
       </span>{" "}
       <HighlightedSearchText
-        text={snippet}
-        ranges={findSearchTokenRanges(snippet, props.match.query)}
+        text={props.match.snippet}
+        ranges={findSearchTokenRanges(props.match.snippet, props.match.query)}
       />
     </span>
   );
