@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 
 import {
+  ensureClientSettingsHydrated,
   getClientSettings,
   isClientSettingsHydrated,
   persistClientSettingsUpdate,
@@ -51,10 +52,14 @@ async function adoptOldSwitch() {
     const saved = window.localStorage.getItem(OLD_STORAGE_KEY);
     if (saved === null) return;
     oldSwitchOn = saved === "1" || saved === "true";
-    // Throws when the save fails. The key then stays, and the next start tries again.
     if (oldSwitchOn) {
-      await persistClientSettingsUpdate((current) => ({ ...current, broadcastMode: true }));
+      await ensureClientSettingsHydrated();
+      // Shows in memory at once, so T3 Code's own mask stays on even when the save fails.
+      const saving = updateClientSettings({ broadcastMode: true });
       oldSwitchOn = false;
+      await saving;
+      // Saves again only to learn if it worked. A throw keeps the key, and the next start retries.
+      await persistClientSettingsUpdate((current) => current);
     }
     window.localStorage.removeItem(OLD_STORAGE_KEY);
   } catch {}

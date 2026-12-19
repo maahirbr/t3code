@@ -67,4 +67,19 @@ describe("mochaBroadcast", () => {
     expect(readMochaBroadcast()).toBe(true);
     stop();
   });
+
+  it("keeps every mask on, and the old switch, when the save fails", async () => {
+    settings.__setClientSettingsForTests(DEFAULT_CLIENT_SETTINGS);
+    store.set(OLD_KEY, "1");
+    const save = vi
+      .spyOn(settings, "persistClientSettingsUpdate")
+      .mockRejectedValue(new Error("disk full"));
+    const stop = initMochaBroadcast();
+    await vi.waitFor(() => expect(save).toHaveBeenCalled());
+    expect(settings.getClientSettings().broadcastMode).toBe(true);
+    expect(stamped).toBe(true);
+    expect(store.has(OLD_KEY)).toBe(true);
+    stop();
+    save.mockRestore();
+  });
 });
