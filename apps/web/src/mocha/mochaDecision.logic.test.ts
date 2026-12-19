@@ -114,6 +114,19 @@ describe("lastAssistantLine", () => {
     expect(lastAssistantLine([old])).toBe("Better question: what does Save do?");
     expect(lastAssistantLine([old, { type: "user_message", text: "It saves." }])).toBe(null);
   });
+
+  it("opens with the point of text the agent sent with send_to_user", () => {
+    const sentMessage = "**Your goal:** pick a colour.\n\n**What I assumed:**\n- A page exists.";
+    const sent = {
+      type: "dynamic_tool",
+      toolName: "mcp__t3-code__send_to_user",
+      output: { structuredContent: { sentMessage }, content: [] },
+    };
+    const question = { type: "user_input_request" };
+    expect(lastAssistantLine([{ type: "user_message", text: "Wrong" }, sent, question])).toBe(
+      "Your goal: pick a colour.",
+    );
+  });
 });
 
 describe("lastUserRequest", () => {

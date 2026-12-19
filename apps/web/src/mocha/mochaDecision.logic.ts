@@ -2,6 +2,7 @@ import type { ThreadStructure } from "@t3tools/client-runtime/state/models";
 import { resolveUserMessagePresentation } from "@t3tools/client-runtime/user-message";
 import type { OrchestrationV2TurnItem, PlanId } from "@t3tools/contracts";
 import { replaceComposerContextReferences } from "@t3tools/shared/composerContextReferences";
+import { sentMessageFromToolItem } from "@t3tools/shared/toolOutput";
 
 export interface ActiveProposedPlan {
   readonly planId: PlanId;
@@ -94,16 +95,29 @@ const LINE_MAX = 160;
 
 /**
  * The last non-empty line the agent wrote since the person last spoke, without Markdown marks,
- * whitespace folded, cut near the limit. An older line would describe work the reply replaced.
+ * whitespace folded, cut near the limit. An older line would describe work the reply replaced. Text
+ * sent with `send_to_user` gives its first line: it is written to stand alone, so it opens with the
+ * point and often ends in a list.
  */
 export function lastAssistantLine(
-  turnItems: ReadonlyArray<{ readonly type: string; readonly text?: string }>,
+  turnItems: ReadonlyArray<{
+    readonly type: string;
+    readonly text?: string;
+    readonly toolName?: string | null;
+    readonly output?: unknown;
+  }>,
 ): string | null {
   for (let index = turnItems.length - 1; index >= 0; index -= 1) {
     const item = turnItems[index];
-    if (item?.type === "user_message") return null;
-    if (item?.type !== "assistant_message" || typeof item.text !== "string") continue;
-    const line = item.text
+    if (item === undefined) continue;
+    if (item.type === "user_message") return null;
+    const sent =
+      item.type === "dynamic_tool"
+        ? sentMessageFromToolItem({ toolName: item.toolName, output: item.output })
+        : undefined;
+    const text = item.type === "assistant_message" ? item.text : sent;
+    if (text === undefined) continue;
+    const lines = text
       .split(/\r?\n/)
       .map((part) =>
         part
@@ -112,7 +126,8 @@ export function lastAssistantLine(
           .replace(/\s+/g, " ")
           .trim(),
       )
-      .findLast((part) => part !== "");
+      .filter((part) => part !== "");
+    const line = sent === undefined ? lines.at(-1) : lines[0];
     if (line === undefined) continue;
     return line.length <= LINE_MAX ? line : `${line.slice(0, LINE_MAX - 1)}…`;
   }
