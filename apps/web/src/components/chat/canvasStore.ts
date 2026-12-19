@@ -37,6 +37,9 @@ export interface ChatCanvasMeasurements {
   readonly maxChatWidth: number;
   readonly maxHtmlPreviewWidth: number;
   readonly minChatWidth: number;
+  // mocha-layer: details-card
+  /** How narrow the chat may get to keep an open details card beside it, when that differs. */
+  readonly minChatWidthBesideCard?: number;
   readonly detailsCardWidth: number;
   readonly composerHeight: number;
   readonly timelineGutter: number;
@@ -78,6 +81,11 @@ const sameEdges = (a: CanvasEdges | null, b: CanvasEdges | null) =>
   a === b ||
   (a !== null && b !== null && a.left === b.left && a.right === b.right && a.bottom === b.bottom);
 
+const cardLane = (measurements: ChatCanvasMeasurements) => ({
+  padding: measurements.padding,
+  minChatWidth: measurements.minChatWidthBesideCard ?? measurements.minChatWidth,
+});
+
 const sameMeasurements = (a: ChatCanvasMeasurements, b: ChatCanvasMeasurements) =>
   a.width === b.width &&
   a.narrowestWidth === b.narrowestWidth &&
@@ -90,6 +98,7 @@ const sameMeasurements = (a: ChatCanvasMeasurements, b: ChatCanvasMeasurements) 
   a.maxChatWidth === b.maxChatWidth &&
   a.maxHtmlPreviewWidth === b.maxHtmlPreviewWidth &&
   a.minChatWidth === b.minChatWidth &&
+  a.minChatWidthBesideCard === b.minChatWidthBesideCard &&
   a.detailsCardWidth === b.detailsCardWidth &&
   a.composerHeight === b.composerHeight &&
   a.timelineGutter === b.timelineGutter &&
@@ -163,7 +172,7 @@ export function resolveChatCanvasModel({
   const container = { width: measurements.width, height: measurements.height };
   const { findBar } = measurements;
   const detailsCardTopInset = findBar?.bottom ?? 0;
-  const lane = { padding: measurements.padding, minChatWidth: measurements.minChatWidth };
+  const lane = cardLane(measurements);
   // The preview avoids where an open inline card would sit, whether or not a
   // preview overlap has pushed the card itself into popover mode.
   const preferredDetailsCard = resolveThreadDetailsCardLayout({
@@ -278,7 +287,7 @@ function settledCardLane(measurements: ChatCanvasMeasurements, width: number): C
   const card = resolveThreadDetailsCardLayout({
     container: { width, height: measurements.height },
     width: measurements.detailsCardWidth,
-    lane: { padding: measurements.padding, minChatWidth: measurements.minChatWidth },
+    lane: cardLane(measurements),
     frame: null,
     topInset: measurements.findBar?.bottom ?? 0,
   });

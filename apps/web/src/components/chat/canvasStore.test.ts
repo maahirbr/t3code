@@ -39,6 +39,21 @@ describe("chat canvas model", () => {
     expect(resolve(1400, 900)).toBe("popover");
   });
 
+  it("keeps the card inline over a narrower chat when the look allows it", () => {
+    const resolve = (width: number) =>
+      resolveChatCanvasModel({
+        measurements: { ...measurements(width), minChatWidthBesideCard: 480 },
+        detailsCardMeasurement: null,
+        threadRef,
+        preview: null,
+        detailsCardInlineOpen: true,
+      });
+    const { detailsCardMode, layout, detailsCardPlacement } = resolve(985);
+    expect(detailsCardMode).toBe("inline");
+    expect(layout.chat.left + layout.chat.width).toBeLessThan(detailsCardPlacement!.x);
+    expect(resolve(800).detailsCardMode).toBe("popover");
+  });
+
   it("gives a closed card the presentation it opens in beside a dragged preview", () => {
     const resolve = (detailsCardInlineOpen: boolean, fullContentHeight: number | null = 400) =>
       resolveChatCanvasModel({

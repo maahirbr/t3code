@@ -10,6 +10,7 @@ import {
   type ChatCanvasStore,
 } from "./canvasStore";
 import { selectThreadPanelOpen, useRightPanelStore } from "../../rightPanelStore";
+import { useMochaLook } from "../../mocha/mochaLook"; // mocha-layer: details-card
 import { observeResize } from "../../lib/observeResize";
 import type { ScopedThreadRef } from "@t3tools/contracts";
 
@@ -75,6 +76,7 @@ export function ChatCanvas({
   detailsCardTopInset?: number;
 }) {
   const elementRef = useRef<HTMLDivElement | null>(null);
+  const isMochaLook = useMochaLook() === "mocha"; // mocha-layer: details-card
   const widthProbeRef = useRef<HTMLDivElement | null>(null);
   const htmlPreviewWidthProbeRef = useRef<HTMLDivElement | null>(null);
   const detailsCardWidthProbeRef = useRef<HTMLDivElement | null>(null);
@@ -151,6 +153,11 @@ export function ChatCanvas({
           maxChatWidth: Number.parseFloat(styles.width),
           maxHtmlPreviewWidth: Number.parseFloat(getComputedStyle(htmlPreviewProbe).width),
           minChatWidth: Number.parseFloat(styles.minWidth),
+          // mocha-layer: details-card
+          // Mocha narrows the chat to 30rem before the card has to cover it.
+          ...(isMochaLook && {
+            minChatWidthBesideCard: Number.parseFloat(styles.minWidth) * 0.75,
+          }),
           detailsCardWidth: Number.parseFloat(getComputedStyle(detailsCardProbe).width),
           composerHeight: composerOverlayElement?.getBoundingClientRect().height ?? 0,
           timelineGutter: timelineElement
@@ -180,7 +187,14 @@ export function ChatCanvas({
       stopObserving();
       stopObservingComposer?.();
     };
-  }, [store, composerOverlayElement, timelineElement, detailsCardTopInset, rightPanelOpen]);
+  }, [
+    store,
+    composerOverlayElement,
+    timelineElement,
+    detailsCardTopInset,
+    rightPanelOpen,
+    isMochaLook,
+  ]);
   const detailsCardInlineOpen = useRightPanelStore((state) =>
     threadRef === null
       ? false
