@@ -239,6 +239,8 @@ ${deviceCode}`,
   for (const name of [
     "assets/" + revisedEntry,
     "assets/" + revisedMain,
+    "assets/" + path.basename(devicePath),
+    ...(authName ? ["assets/" + authName] : []),
     "board-" + revision + ".js",
     ...modules.map((id) => id + "-" + revision + ".js"),
   ]) {
