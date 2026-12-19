@@ -53,6 +53,8 @@ export interface MochaHomeThread {
   /** When the current run started; null when nothing runs. */
   readonly runStartedAt: string | null;
   readonly runCompletedAt: string | null;
+  /** The latest run was stopped before its end. */
+  readonly runStopped: boolean;
   readonly latestMessageAt: string | null;
   readonly createdAt: string;
   readonly updatedAt: string;
@@ -137,6 +139,7 @@ export function toMochaHomeThread(
     waitingSince: shell.pendingUserInputAt ?? shell.runtime?.updatedAt ?? shell.updatedAt,
     runStartedAt: shell.runtime?.activityStartedAt ?? run?.startedAt ?? run?.requestedAt ?? null,
     runCompletedAt: run?.completedAt ?? null,
+    runStopped: run?.status === "interrupted" || run?.status === "cancelled",
     latestMessageAt: shell.latestUserMessageAt,
     createdAt: shell.createdAt,
     updatedAt: shell.updatedAt,

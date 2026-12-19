@@ -165,7 +165,19 @@ describe("decidedOutcomes", () => {
   const read = (thread: Partial<Thread>, log = [entry(at)]) => [
     ...decidedOutcomes(
       log,
-      new Map([["env:t", { status: "ready", planReady: false, runCompletedAt: after, ...thread }]]),
+      new Map([
+        [
+          "env:t",
+          {
+            status: "ready",
+            planReady: false,
+            runCompletedAt: after,
+            runStopped: false,
+            latestMessageAt: at,
+            ...thread,
+          },
+        ],
+      ]),
     ),
   ];
 
@@ -174,6 +186,7 @@ describe("decidedOutcomes", () => {
     expect(read({ status: "approval" })).toEqual([[0, "asks"]]);
     expect(read({ planReady: true })).toEqual([[0, "asks"]]);
     expect(read({ status: "failed" })).toEqual([[0, "failed"]]);
+    expect(read({ runStopped: true })).toEqual([[0, "failed"]]);
     expect(read({})).toEqual([[0, "finished"]]);
   });
 
@@ -181,6 +194,10 @@ describe("decidedOutcomes", () => {
     expect(read({ runCompletedAt: before })).toEqual([]);
     expect(read({ status: "failed", runCompletedAt: before })).toEqual([]);
     expect(read({ runCompletedAt: null })).toEqual([]);
+  });
+
+  it("claims nothing once a later message moved the thread on", () => {
+    expect(read({ latestMessageAt: "2026-12-19T10:05:00.000Z" })).toEqual([]);
   });
 
   it("gives only the newest sent decision of a thread an outcome", () => {

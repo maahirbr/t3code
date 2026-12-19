@@ -29,6 +29,7 @@ function thread(id: string, projectKey: string, settledAt: string | null): Mocha
     waitingSince: "2026-12-17T10:00:00.000Z",
     runStartedAt: null,
     runCompletedAt: null,
+    runStopped: false,
     latestMessageAt: null,
     createdAt: "2026-12-17T09:00:00.000Z",
     updatedAt: "2026-12-17T10:00:00.000Z",

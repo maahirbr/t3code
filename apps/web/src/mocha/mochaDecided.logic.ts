@@ -176,6 +176,14 @@ const SENT_KINDS: ReadonlySet<DecidedKind> = new Set<DecidedKind>([
   "resume",
 ]);
 
+type OutcomeThread = Pick<
+  MochaHomeThread,
+  "status" | "planReady" | "runCompletedAt" | "runStopped" | "latestMessageAt"
+>;
+
+// A reply, or the reason sent with a decline, lands around the decision itself.
+const OWN_MESSAGE_MS = 60_000;
+
 /** Where a thread got to after a decision was sent to it. */
 export type DecidedOutcome = "working" | "asks" | "failed" | "finished";
 
@@ -185,7 +193,7 @@ export type DecidedOutcome = "working" | "asks" | "failed" | "finished";
  */
 export function decidedOutcomes(
   log: ReadonlyArray<DecidedEntry>,
-  threads: ReadonlyMap<string, Pick<MochaHomeThread, "status" | "planReady" | "runCompletedAt">>,
+  threads: ReadonlyMap<string, OutcomeThread>,
 ): ReadonlyMap<number, DecidedOutcome> {
   const outcomes = new Map<number, DecidedOutcome>();
   const seen = new Set<string>();
@@ -200,16 +208,16 @@ export function decidedOutcomes(
   return outcomes;
 }
 
-function decidedOutcome(
-  entry: DecidedEntry,
-  thread: Pick<MochaHomeThread, "status" | "planReady" | "runCompletedAt">,
-): DecidedOutcome | null {
+function decidedOutcome(entry: DecidedEntry, thread: OutcomeThread): DecidedOutcome | null {
+  const decidedAt = Date.parse(entry.at);
+  // A message sent in the thread since then moved it on, so its state is not this decision's.
+  if ((parseIsoMs(thread.latestMessageAt) ?? 0) > decidedAt + OWN_MESSAGE_MS) return null;
   if (isRunning(thread)) return "working";
   const kind = needsYouKind(thread);
   if (kind !== null && kind !== "failed" && kind !== "limited") return "asks";
   // The run on screen must have ended after the decision, or it is not what the decision led to.
   const completedAt = parseIsoMs(thread.runCompletedAt);
-  if (completedAt === null || completedAt < Date.parse(entry.at)) return null;
-  if (kind !== null) return "failed";
+  if (completedAt === null || completedAt < decidedAt) return null;
+  if (kind !== null || thread.runStopped) return "failed";
   return thread.status === "ready" ? "finished" : null;
 }

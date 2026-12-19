@@ -149,7 +149,10 @@ function Outcome(props: {
     finished: props.reads ? <ResultText thread={props.thread} /> : gt`Finished`,
   }[props.outcome];
   return (
-    <span className="block truncate text-xs text-muted-foreground" data-mocha-decided-result="">
+    <span
+      data-mocha-decided-result=""
+      className="col-span-3 col-start-2 -mt-(--mocha-space-mark) truncate text-xs text-muted-foreground"
+    >
       {text}
     </span>
   );
@@ -184,17 +187,12 @@ export function MochaDecidedLog(props: {
           return (
             <li key={`${entry.at}:${entry.threadKey}:${entry.kind}`} className="contents">
               <span className={cn(MOCHA_MONO_LABEL, "text-right")}>{formatWaiting(minutes)}</span>
-              <span className="min-w-0 text-sm text-foreground">
-                <span className="block truncate">
-                  {thread === undefined ? (
-                    <span className="text-muted-foreground">{gt`A thread no longer listed`}</span>
-                  ) : (
-                    <MochaBroadcastText text={thread.title} />
-                  )}
-                </span>
-                {thread !== undefined && outcome !== undefined ? (
-                  <Outcome outcome={outcome} thread={thread} reads={reads.has(index)} />
-                ) : null}
+              <span className="min-w-0 truncate text-sm text-foreground">
+                {thread === undefined ? (
+                  <span className="text-muted-foreground">{gt`A thread no longer listed`}</span>
+                ) : (
+                  <MochaBroadcastText text={thread.title} />
+                )}
               </span>
               <span className={MOCHA_MONO_LABEL}>{label(entry)}</span>
               {entry.undoPlan !== undefined ? (
@@ -218,6 +216,9 @@ export function MochaDecidedLog(props: {
                       : gt`sent`}
                 </span>
               )}
+              {thread !== undefined && outcome !== undefined ? (
+                <Outcome outcome={outcome} thread={thread} reads={reads.has(index)} />
+              ) : null}
             </li>
           );
         })}

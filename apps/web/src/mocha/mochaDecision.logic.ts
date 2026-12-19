@@ -135,9 +135,15 @@ export function lastAssistantLine(
   return null;
 }
 
-/** What a finished run came to: agents open their final answer with the outcome. */
+const ASKS: ReadonlySet<string> = new Set(["approval_request", "user_input_request"]);
+
+/**
+ * What a finished run came to: agents open their final answer with the outcome. Null when the agent
+ * said nothing after its last request, since an older line describes work from before the answer.
+ */
 export function resultLine(turnItems: Parameters<typeof lastAssistantLine>[0]): string | null {
-  return lastAssistantLine(turnItems, "first");
+  const asked = turnItems.findLastIndex((item) => ASKS.has(item.type));
+  return lastAssistantLine(turnItems.slice(asked + 1), "first");
 }
 
 // Agent-facing, so these stay English.

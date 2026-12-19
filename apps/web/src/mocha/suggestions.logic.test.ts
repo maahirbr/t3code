@@ -47,6 +47,7 @@ function thread(id: string, overrides: Partial<MochaHomeThread> = {}): MochaHome
     waitingSince: iso(NOW - HOUR),
     runStartedAt: iso(NOW - 2 * HOUR),
     runCompletedAt: iso(NOW - HOUR),
+    runStopped: false,
     latestMessageAt: iso(NOW - 2 * HOUR),
     createdAt: iso(NOW - 60 * DAY),
     updatedAt: iso(NOW - HOUR),

@@ -387,6 +387,11 @@ html[data-mocha-skin][data-mocha-look="mocha"]
   box-shadow: none;
 }
 
+/* In a narrow window the card floats over the chat: a clear margin keeps the text off its edge. */
+html[data-mocha-skin][data-mocha-look="mocha"] [data-thread-details-panel="popover"] > * {
+  box-shadow: 0 0 0 8px var(--background);
+}
+
 html[data-mocha-skin][data-mocha-look="mocha"] [data-thread-details-panel] section {
   border-color: var(--border);
 }
@@ -687,7 +692,7 @@ html[data-mocha-skin][data-mocha-look="mocha"]
     [data-slot="menu-popup"],
     [data-slot="menu-sub-content"],
     [data-slot="combobox-popup"],
-    [data-slot="popover-popup"],
+    [data-slot="popover-popup"]:not(.bg-transparent),
     [data-slot="autocomplete-popup"],
     [data-slot="command-dialog-popup"]
   ) {

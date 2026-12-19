@@ -751,7 +751,7 @@ html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
     [data-slot="dialog-popup"]:not(.bg-transparent),
     [data-slot="toast-popup"],
     [data-context-menu="true"],
-    [data-thread-details-panel="inline"] > *
+    [data-thread-details-panel] > *
   ) {
   border: 2px solid transparent !important;
   border-radius: 5px !important;

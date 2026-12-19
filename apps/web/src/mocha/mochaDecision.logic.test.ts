@@ -213,6 +213,11 @@ describe("resultLine", () => {
       "Done. It is in Documents.",
     );
   });
+
+  it("claims nothing when the agent said nothing after the request", () => {
+    const before = { type: "assistant_message", text: "I will install it first." };
+    expect(resultLine([before, { type: "approval_request" }])).toBe(null);
+  });
 });
 
 describe("wrongQuestionAnswer", () => {
