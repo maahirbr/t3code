@@ -264,7 +264,7 @@ function CostChip({ item }: { readonly item: NeedsYouItem }) {
 
 function NeedsYouCard(props: {
   readonly item: NeedsYouItem;
-  readonly cardRef: ((card: HTMLElement | null) => void) | undefined;
+  readonly scrollTo: boolean;
   readonly now: number;
   readonly selected: boolean;
   readonly onSelect: () => void;
@@ -285,7 +285,7 @@ function NeedsYouCard(props: {
   const route = [thread.branch, modelLabel(thread)].filter(Boolean).join(" · ");
   return (
     <article
-      ref={props.cardRef}
+      ref={props.scrollTo ? scrollToCard : undefined}
       data-mocha-card=""
       aria-current={props.selected ? "true" : undefined}
       style={mochaWaitStyle(props.item.waitingMinutes, hue)}
@@ -867,7 +867,7 @@ export function MochaHome(props: {
                               <NeedsYouCard
                                 key={item.thread.key}
                                 item={item}
-                                cardRef={item.thread.key === props.card ? scrollToCard : undefined}
+                                scrollTo={item.thread.key === props.card}
                                 now={now}
                                 selected={index === selected}
                                 onSelect={() => {
