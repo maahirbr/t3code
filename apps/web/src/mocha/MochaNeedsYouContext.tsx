@@ -287,10 +287,11 @@ export function NeedsYouNoteForm(props: {
         autoFocus
         data-mocha-sensitive=""
         value={props.value}
-        disabled={props.busy}
+        // Not disabled: that drops the focus, and after a failed send Enter would open the thread.
+        readOnly={props.busy}
         onChange={(event) => props.onChange(event.currentTarget.value)}
         onKeyDown={(event) => {
-          if (event.key !== "Escape") return;
+          if (event.key !== "Escape" || props.busy) return;
           event.preventDefault();
           props.onClose();
         }}

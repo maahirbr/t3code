@@ -253,7 +253,7 @@ export function MochaQuestionBody(props: {
                   ref={customRef}
                   data-mocha-sensitive=""
                   value={draft?.customAnswer ?? ""}
-                  disabled={busy}
+                  readOnly={busy}
                   onChange={(event) =>
                     write(
                       setPendingUserInputCustomAnswer(question, draft, event.currentTarget.value),
@@ -477,7 +477,7 @@ export function MochaPlanBody(props: {
         <input
           ref={commentRef}
           value={comment}
-          disabled={busy}
+          readOnly={busy}
           onChange={(event) => {
             setComment(event.currentTarget.value);
             setHeld(false);

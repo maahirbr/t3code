@@ -371,7 +371,7 @@ export function useNeedsYouActions(props: {
           <input
             ref={replyRef}
             value={draft}
-            disabled={busy}
+            readOnly={busy}
             onChange={(event) => setDraft(event.currentTarget.value)}
             onKeyDown={(event) => {
               if (event.key !== "Escape") return;
