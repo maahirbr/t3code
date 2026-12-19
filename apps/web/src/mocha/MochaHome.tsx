@@ -565,6 +565,26 @@ function MochaFocusPill() {
 // Stable, so React calls it once, when the card an alert opened Home for mounts.
 const scrollToCard = (card: HTMLElement | null) => card?.scrollIntoView({ block: "center" });
 
+/**
+ * Answering a card removes the control that had focus. T3 would then focus the nearest button, such
+ * as Settle on the next card, so Enter would act there. Home itself takes the focus instead.
+ */
+const keepCardFocus = (home: HTMLElement | null) => {
+  if (home === null) return;
+  const onFocusOut = (event: FocusEvent) => {
+    const lost = event.target;
+    if (event.relatedTarget !== null || !(lost instanceof HTMLElement)) return;
+    if (lost.closest("[data-mocha-card]") === null) return;
+    // Queued before T3's own recovery, which listens on the document.
+    requestAnimationFrame(() => {
+      if (document.activeElement !== document.body || !document.hasFocus()) return;
+      if (!lost.isConnected || lost.matches(":disabled")) home.focus({ preventScroll: true });
+    });
+  };
+  home.addEventListener("focusout", onFocusOut);
+  return () => home.removeEventListener("focusout", onFocusOut);
+};
+
 /** `/mocha`: what needs you first, then what runs, then today's count, with the vault beside it. */
 export function MochaHome(props: {
   readonly capture: boolean;
@@ -795,7 +815,11 @@ export function MochaHome(props: {
         {...workspaceAreaProps("mocha-home", 1)}
         className="h-dvh min-h-0 overflow-hidden overscroll-y-none"
       >
-        <div className="flex min-h-0 flex-1 flex-col bg-background">
+        <div
+          ref={keepCardFocus}
+          tabIndex={-1}
+          className="flex min-h-0 flex-1 flex-col bg-background outline-none"
+        >
           <WorkspacePageHeader electron={isElectron} className="bg-background">
             <h1
               className={
