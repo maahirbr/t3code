@@ -180,7 +180,8 @@ export function useNeedsYouActions(props: {
   };
 
   const armKey = action.type === "approve" ? action.approval.requestId : null;
-  useCardKeys(props.selected, armKey, (event, armed) => {
+  // Closing the reason re-arms the delay, so keys typed into it cannot approve.
+  useCardKeys(props.selected, reasonOpen ? null : armKey, (event, armed) => {
     if (action.type === "approve") {
       if (reasonOpen) return;
       const digit = digitOf(event.key);
@@ -265,7 +266,13 @@ export function useNeedsYouActions(props: {
               respond={approval.respond}
               steer={(text) => sendMessage(text, "steer")}
               reasonOpen={reasonOpen}
-              onReasonOpenChange={(open) => setReasonFor(open ? action.approval.requestId : null)}
+              onReasonOpenChange={(open) => {
+                // A slow decline can close its form after the next request opened one of its own.
+                const { requestId } = action.approval;
+                setReasonFor((current) =>
+                  open ? requestId : current === requestId ? null : current,
+                );
+              }}
             />
           ) : null}
           {reasonOpen ? null : (
