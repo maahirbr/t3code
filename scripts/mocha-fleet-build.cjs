@@ -86,20 +86,73 @@ const previous = stage + "-previous";
 try {
   copyAssets(source, stage);
   const revision = Date.now().toString(36);
+  // Since 0.1.17 the bundler can fold ServerUpdateAction into main. Fleet's bridge needs a file of
+  // that name, so it reads a copy of main, which then becomes a re-export: same names, one instance.
+  const assets = path.join(stage, "assets");
+  const chunks = fs.readdirSync(assets);
+  const mainChunk = chunks.find((name) => /^main-[\w-]+\.js$/.test(name));
+  const serverStandIn = chunks.some((name) => /^ServerUpdateAction-.*\.js$/.test(name))
+    ? null
+    : path.join(assets, `ServerUpdateAction-${revision}.js`);
+  if (serverStandIn) {
+    const staged = path.join(assets, mainChunk);
+    let code = fs.readFileSync(staged, "utf8");
+    // Main does not export the scratch project action, and Fleet drops the feature without it.
+    const scratch = code
+      .slice(code.lastIndexOf("function ", code.indexOf("startScratchThread:async")))
+      .match(/^function ([\w$]+)\(/)?.[1];
+    const exportAt = code.lastIndexOf("export{") + "export{".length;
+    if (scratch)
+      code = `${code.slice(0, exportAt)}${scratch} as mochaScratch,${code.slice(exportAt)}`;
+    fs.writeFileSync(staged, code);
+    fs.writeFileSync(serverStandIn, code);
+  }
+  // Fleet finds the terminal renderer by `theme` being its first option. 0.1.17 put `host` first.
+  const authName = chunks.find((name) => /^ProviderAuthTerminal-[\w-]+\.js$/.test(name));
+  if (authName) {
+    const authPath = path.join(assets, authName);
+    fs.writeFileSync(
+      authPath,
+      fs
+        .readFileSync(authPath, "utf8")
+        .replace(/(\.create\([\w$]+,\{)(host:[\w$]+),(theme:[\w$]+\([\w$]+\))/, "$1$3,$2"),
+    );
+  }
+  // Since 0.1.17 a device stream needs a `resolve` for its messages, which Fleet does not pass.
+  // The comment is the call shape Fleet's bridge looks for, so it binds this wrapper instead.
+  const devicePath = path.join(
+    assets,
+    chunks.find((name) => /^DeviceStreamView-[\w-]+\.js$/.test(name)),
+  );
+  const deviceCode = fs.readFileSync(devicePath, "utf8");
+  const streamAtom = deviceCode.match(
+    /([\w$]+)\(\{resolve:[\w$]+,environmentId:[\w$]+\.environmentId,hostId:/,
+  )?.[1];
+  if (streamAtom) {
+    fs.writeFileSync(
+      devicePath,
+      `/*mochaStream({environmentId:e.environmentId,hostId:e.hostId,platform:e.platform,deviceId:e.deviceId,access:*/
+const mochaText = (m) => typeof m === "string" ? m : Array.isArray(m) ? m.map(mochaText).join("") : mochaText(m?.$_tree ?? "");
+const mochaStream = (key) => ${streamAtom}({ resolve: mochaText, ...key });
+${deviceCode}`,
+    );
+  }
   const { entry, revisedEntry, revisedMain } = require(path.join(fleet, "bridge.cjs"))(
     stage,
     revision,
     html,
   );
-  // Fleet's bridge.cjs looks for `local as export` anywhere in collapsible-*.js, so an inner
+  if (serverStandIn) fs.writeFileSync(serverStandIn, `export * from "./${revisedMain}";\n`);
+  // Fleet's bridge.cjs looks for `local as export` anywhere in its shared chunk, so an inner
   // `import{local as cssVar}` before the bottom `export{...}` can hijack `detail` or `terminal`.
   const mainPath = path.join(stage, "assets", revisedMain);
   const mainCode = fs.readFileSync(mainPath, "utf8");
   const tailStart = mainCode.lastIndexOf(';Promise.all([import("/board-');
   if (tailStart < 0) throw Error(`Missing Fleet bootstrapper in ${revisedMain}`);
   let tail = mainCode.slice(tailStart);
-  const chunkMatch = tail.match(/import\("\.\/(collapsible-[\w-]+\.js)"\)/);
-  if (chunkMatch) {
+  const chunkMatch = tail.match(/import\("\/board-[^"]+"\), import\("\.\/([\w-]+\.js)"\)/);
+  if (!chunkMatch) throw Error(`Missing Fleet shared chunk in ${revisedMain}`);
+  {
     const depsCode = fs.readFileSync(path.join(stage, "assets", chunkMatch[1]), "utf8");
     const exportAt = depsCode.lastIndexOf("export{");
     if (exportAt < 0) throw Error(`Missing export block in ${chunkMatch[1]}`);
@@ -180,6 +233,9 @@ try {
           "  </head>",
       ),
   );
+  // Fleet hides these without a word when it cannot find them in a new T3 version.
+  for (const feature of ["terminal", "loadTerminal", "newThread", "scratch"])
+    if (!new RegExp(`\\b${feature}:`).test(tail)) console.warn(`Fleet lost its ${feature} feature`);
   for (const name of [
     "assets/" + revisedEntry,
     "assets/" + revisedMain,
