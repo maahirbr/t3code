@@ -93,6 +93,7 @@ const THREAD_MENU_ICONS: Readonly<Record<string, string>> = {
   "hand-off": "monitor-up",
   "continue-elsewhere": "monitor-up",
   "share-guest": "user-plus",
+  "copy-thread": "link",
   copy: "copy",
   archive: "archive",
   delete: "trash",
