@@ -14,7 +14,7 @@ import type {
   TurnItemId,
 } from "@t3tools/contracts";
 import { Atom } from "effect/reactivity";
-import { useGT, useMessages } from "gt-react";
+import { T, useGT, useMessages } from "gt-react";
 import { useState, type ReactNode } from "react";
 
 import { ApprovalText } from "../components/chat/ApprovalText";
@@ -296,12 +296,14 @@ export function ApprovalContext(props: {
   readonly respond: ApprovalResponder;
   /** Steers the thread with a message; true once sent. */
   readonly steer: (text: string) => Promise<boolean>;
+  /** While the reason is open, the card hides its own buttons and keys, so only this form decides. */
+  readonly reasonOpen: boolean;
+  readonly onReasonOpenChange: (open: boolean) => void;
 }) {
   const gt = useGT();
   const outcome = useOutcomeCopy()(props.approval.requestKind);
   const options = props.approval.options ?? [];
   const decline = options.find((option) => option.decision === "decline");
-  const [reasonOpen, setReasonOpen] = useState(false);
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
   const m = useMessages();
@@ -333,7 +335,7 @@ export function ApprovalContext(props: {
     setBusy(false);
     if (sent) {
       setReason("");
-      setReasonOpen(false);
+      props.onReasonOpenChange(false);
     }
   };
 
@@ -382,22 +384,43 @@ export function ApprovalContext(props: {
       <ContextRow label={gt`On no`}>
         <p className="sm:truncate">{no}</p>
       </ContextRow>
-      {reasonOpen ? (
-        <NeedsYouNoteForm
-          value={reason}
-          busy={busy}
-          placeholder={gt`Why not? The agent reads this…`}
-          label={gt`Reason for declining`}
-          onChange={setReason}
-          onSend={() => void sendReason()}
-          onClose={() => setReasonOpen(false)}
-        />
+      {props.reasonOpen ? (
+        <>
+          <NeedsYouNoteForm
+            value={reason}
+            busy={busy}
+            placeholder={gt`Why not? The agent reads this…`}
+            label={gt`Reason for declining`}
+            onChange={setReason}
+            onSend={() => void sendReason()}
+            onClose={() => props.onReasonOpenChange(false)}
+          />
+          <div className="flex items-center justify-end gap-(--mocha-space-row)">
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => props.onReasonOpenChange(false)}
+              className={NEEDS_YOU_QUIET}
+            >
+              <T>Cancel</T>
+            </button>
+            <button
+              type="button"
+              disabled={busy || !props.canOperate || reason.trim() === ""}
+              onClick={() => void sendReason()}
+              data-mocha-key=""
+              className={NEEDS_YOU_QUIET}
+            >
+              <T context="verb, response to an approval request">Decline</T>
+            </button>
+          </div>
+        </>
       ) : (
         <div>
           <button
             type="button"
             disabled={!props.canOperate}
-            onClick={() => setReasonOpen(true)}
+            onClick={() => props.onReasonOpenChange(true)}
             className={cn(NEEDS_YOU_QUIET, "-ml-(--mocha-space-row)")}
           >
             {gt`Decline with reason`}

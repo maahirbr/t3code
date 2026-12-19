@@ -128,6 +128,7 @@ export function useNeedsYouActions(props: {
   const [replyOpen, setReplyOpen] = useState(false);
   const [draft, setDraft] = useState("");
   const [picked, setPicked] = useState<{ readonly requestId: string; readonly index: number }>();
+  const [reasonFor, setReasonFor] = useState<string | null>(null);
   const replyRef = useRef<HTMLInputElement>(null);
   const canReply = action.type === "message";
   // A card either approves or replies, so one busy flag and one error line serve both.
@@ -140,6 +141,8 @@ export function useNeedsYouActions(props: {
       ? picked.index
       : options.findIndex((option) => option.decision === "accept");
   const pickedOption = options[pickedIndex];
+  const reasonOpen =
+    props.selected && action.type === "approve" && reasonFor === action.approval.requestId;
 
   const sendMessage = async (text: string, dispatchMode: "auto" | "steer"): Promise<boolean> => {
     setBusy(true);
@@ -179,6 +182,7 @@ export function useNeedsYouActions(props: {
   const armKey = action.type === "approve" ? action.approval.requestId : null;
   useCardKeys(props.selected, armKey, (event, armed) => {
     if (action.type === "approve") {
+      if (reasonOpen) return;
       const digit = digitOf(event.key);
       if (digit !== null && !event.metaKey && !event.ctrlKey && !event.altKey) {
         // Digits pick a provider option; they never send it.
@@ -260,43 +264,47 @@ export function useNeedsYouActions(props: {
               canOperate={canOperate}
               respond={approval.respond}
               steer={(text) => sendMessage(text, "steer")}
+              reasonOpen={reasonOpen}
+              onReasonOpenChange={(open) => setReasonFor(open ? action.approval.requestId : null)}
             />
           ) : null}
-          <div className="mt-(--mocha-space-row) flex items-center justify-end gap-(--mocha-space-row) max-sm:flex-wrap">
-            <p className="min-w-0 flex-1 truncate font-mono text-xs text-muted-foreground max-sm:basis-full max-sm:empty:hidden max-sm:wrap-anywhere max-sm:whitespace-normal">
-              {props.selected ? null : <MochaBroadcastText text={action.preview} />}
-            </p>
-            <button
-              type="button"
-              disabled={busy || !canOperate}
-              onClick={() => void decide("decline")}
-              data-mocha-key=""
-              className={NEEDS_YOU_QUIET}
-            >
-              <T context="verb, response to an approval request">Decline</T>
-            </button>
-            <button
-              type="button"
-              disabled={busy || !canOperate}
-              onClick={() => void decide(pickedOption?.decision ?? "accept")}
-              className={cn(
-                MOCHA_MONO_LABEL,
-                NEEDS_YOU_BUTTON,
-                "hover:opacity-90",
-                !isMochaLook && "bg-primary text-primary-foreground",
-              )}
-              data-mocha-approve=""
-              aria-busy={approval.busy || undefined}
-              style={isMochaLook ? APPROVE_STYLE : undefined}
-            >
-              {pickedOption ? (
-                <MochaBroadcastText text={pickedOption.label} />
-              ) : (
-                <T context="verb, response to an approval request">Approve</T>
-              )}
-            </button>
-          </div>
-          {options.length > 0 ? (
+          {reasonOpen ? null : (
+            <div className="mt-(--mocha-space-row) flex items-center justify-end gap-(--mocha-space-row) max-sm:flex-wrap">
+              <p className="min-w-0 flex-1 truncate font-mono text-xs text-muted-foreground max-sm:basis-full max-sm:empty:hidden max-sm:wrap-anywhere max-sm:whitespace-normal">
+                {props.selected ? null : <MochaBroadcastText text={action.preview} />}
+              </p>
+              <button
+                type="button"
+                disabled={busy || !canOperate}
+                onClick={() => void decide("decline")}
+                data-mocha-key=""
+                className={NEEDS_YOU_QUIET}
+              >
+                <T context="verb, response to an approval request">Decline</T>
+              </button>
+              <button
+                type="button"
+                disabled={busy || !canOperate}
+                onClick={() => void decide(pickedOption?.decision ?? "accept")}
+                className={cn(
+                  MOCHA_MONO_LABEL,
+                  NEEDS_YOU_BUTTON,
+                  "hover:opacity-90",
+                  !isMochaLook && "bg-primary text-primary-foreground",
+                )}
+                data-mocha-approve=""
+                aria-busy={approval.busy || undefined}
+                style={isMochaLook ? APPROVE_STYLE : undefined}
+              >
+                {pickedOption ? (
+                  <MochaBroadcastText text={pickedOption.label} />
+                ) : (
+                  <T context="verb, response to an approval request">Approve</T>
+                )}
+              </button>
+            </div>
+          )}
+          {options.length > 0 && !reasonOpen ? (
             <div
               role="radiogroup"
               aria-label={gt`Approval options`}
