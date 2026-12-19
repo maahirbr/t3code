@@ -56,8 +56,8 @@ async function adoptOldSwitch() {
       await ensureClientSettingsHydrated();
       // Shows in memory at once, so T3 Code's own mask stays on even when the save fails.
       const saving = updateClientSettings({ broadcastMode: true });
-      oldSwitchOn = false;
       await saving;
+      oldSwitchOn = false;
       // Saves again only to learn if it worked. A throw keeps the key, and the next start retries.
       await persistClientSettingsUpdate((current) => current);
     }
