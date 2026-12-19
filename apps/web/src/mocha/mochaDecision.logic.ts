@@ -112,7 +112,7 @@ export function lastAssistantLine(
 // Agent-facing, so these stay English.
 export const RETRY_PROMPT = "The last step failed. Please retry it.";
 const WRONG_QUESTION_PROMPT =
-  "This is the wrong question. Stop, and do not continue from any of its options. Restate my goal in one sentence, list what you assumed, then ask me a better question.";
+  "This is the wrong question. Stop, and do not continue from any of its options. Restate my goal in one sentence, list what you assumed, then ask me a better question with the same question tool, not as plain text.";
 
 /** The answer "Wrong question" sends, with the person's own note when there is one. */
 export function wrongQuestionAnswer(note: string): string {
