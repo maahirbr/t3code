@@ -658,7 +658,15 @@ export function MochaHome(props: {
 
   const hasVault = findVaultProject(useProjects()) !== null;
   const focusCapture = () => {
-    if (!hasVault) return;
+    // The button is hidden without a vault, so only the shortcut and the palette land here.
+    if (!hasVault) {
+      toastManager.add({
+        type: "info",
+        title: gt`Inbox needs your Obsidian vault`,
+        description: gt`Add the folder named Obsidian Vault as a project, then try again.`,
+      });
+      return;
+    }
     if (shows("vault")) {
       captureRef.current?.focus();
       return;
