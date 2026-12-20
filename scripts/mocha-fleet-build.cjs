@@ -79,6 +79,74 @@ function copyAssets(from, to) {
   }
 }
 
+// Fleet draws wires and far-out cards on a canvas, where the look's CSS cannot reach. This gives its
+// fixed colours the look's roles while the Mocha look is on.
+function mochaCanvas(code) {
+  const edits = [
+    [
+      'const fg = (c) => (light ? toLight(c, "fg") : c)',
+      'const fg = (c) => mochaPaint(c) ?? (light ? toLight(c, "fg") : c)',
+    ],
+    [
+      'bg = (c) => (light ? toLight(c, "bg") : c)',
+      'bg = (c) => mochaPaint(c) ?? (light ? toLight(c, "bg") : c)',
+    ],
+    [
+      'const tone = fg(remote ? "#ff9c6e" : tones[p.color]);',
+      'const tone = mochaPaint(remote ? "remote" : p.active ? "live" : "wire") ?? fg(remote ? "#ff9c6e" : tones[p.color]);',
+    ],
+    [
+      "const tone = tones[n.color] || tones[0];",
+      "const tone = mochaPaint(tones[n.color] || tones[0]) ?? (tones[n.color] || tones[0]);",
+    ],
+    [
+      'ctx.fillStyle = look.state === "Failed" ? "#ff8284" : "#6fd39c";',
+      'ctx.fillStyle = mochaPaint(look.state === "Failed" ? "#ff8284" : "#6fd39c") ?? (look.state === "Failed" ? "#ff8284" : "#6fd39c");',
+    ],
+    [
+      'ctx.strokeStyle = look.state === "Failed" ? "#2a0f10" : "#0f1a14";',
+      'ctx.strokeStyle = mochaPaint("ink") ?? (look.state === "Failed" ? "#2a0f10" : "#0f1a14");',
+    ],
+    [
+      "ctx.roundRect(x + 0.5, y + 0.5, w - 1, h - 1, 16);",
+      'ctx.roundRect(x + 0.5, y + 0.5, w - 1, h - 1, mochaPaint("ink") ? 4 : 16);',
+    ],
+  ];
+  for (const [from, to] of edits) {
+    if (code.split(from).length !== 2) {
+      console.warn("Fleet's canvas changed, so it keeps stock colours: " + from);
+      return code;
+    }
+    code = code.replace(from, () => to);
+  }
+  return `${code}
+const mochaRoles = {
+  wire: "--muted", live: "--mocha-live", remote: "--mocha-remote", ink: "--mocha-ink",
+  "#8fb6ff": "--mocha-news", "#c0a3ff": "--mocha-remote", "#62deba": "--fleet-tone-2", "#f7b478": "--fg",
+  "#ff9974": "--mocha-live", "#8fb8ff": "--mocha-attention", "#f4ce79": "--mocha-attention",
+  "#ff8284": "--mocha-danger", "#8dceaa": "--fg", "#a2a5a1": "--faint", "#6fd39c": "--mocha-news",
+  "#ff915549": "--mocha-live 45%", "#8fb8ffa0": "--mocha-attention 45%", "#ffd35b60": "--mocha-attention 45%",
+  "#f5757560": "--mocha-danger 50%", "#ffffff20": "--edge-line",
+  "#ff8284aa": "--mocha-danger 60%", "#6fd39c90": "--mocha-news 55%",
+  "#1f2736": "--panel", "#212221": "--panel", "#242524": "--panel", "#161716": "--bg",
+  "#f4f4ef": "--fg", "#c9cac5": "--muted", "#a6a6a1": "--muted", "#acafa9": "--muted",
+  "#abaeaa": "--muted", "#b6b8b5": "--muted", "#aaaaaa": "--muted", "#ffffff10": "--line",
+};
+let mochaLook = "", mochaPainted = {};
+function mochaPaint(colour) {
+  const root = document.documentElement;
+  if (root.dataset.mochaLook !== "mocha" || !mochaRoles[colour]) return null;
+  const look = root.className + "|" + root.dataset.mochaSkin;
+  if (look !== mochaLook) (mochaLook = look), (mochaPainted = {});
+  return (mochaPainted[colour] ??= (() => {
+    const [role, share] = mochaRoles[colour].split(" ");
+    const value = getComputedStyle(document.getElementById("t3-fleet")).getPropertyValue(role).trim();
+    return share && value ? \`color-mix(in srgb, \${value} \${share}, transparent)\` : value || null;
+  })());
+}
+`;
+}
+
 const root = path.dirname(target);
 fs.mkdirSync(root, { recursive: true, mode: 0o700 });
 const stage = fs.mkdtempSync(path.join(root, ".mocha-fleet-"));
@@ -137,17 +205,17 @@ const mochaStream = (key) => ${streamAtom}({ resolve: mochaText, ...key });
 ${deviceCode}`,
     );
   }
-  const { entry, revisedEntry, revisedMain } = require(path.join(fleet, "bridge.cjs"))(
-    stage,
-    revision,
-    html,
-  );
+  // No version is passed on purpose: it turns on Fleet's GitHub update check and its button, which
+  // installs stock Fleet instead of this build.
+  const { chatFiles, importMap, entry, revisedEntry, revisedMain } = require(
+    path.join(fleet, "bridge.cjs"),
+  )(stage, revision, html);
   if (serverStandIn) fs.writeFileSync(serverStandIn, `export * from "./${revisedMain}";\n`);
   // Fleet's bridge.cjs looks for `local as export` anywhere in its shared chunk, so an inner
   // `import{local as cssVar}` before the bottom `export{...}` can hijack `detail` or `terminal`.
   const mainPath = path.join(stage, "assets", revisedMain);
   const mainCode = fs.readFileSync(mainPath, "utf8");
-  const tailStart = mainCode.lastIndexOf(';Promise.all([import("/board-');
+  const tailStart = mainCode.lastIndexOf('Promise.all([import("/board-');
   if (tailStart < 0) throw Error(`Missing Fleet bootstrapper in ${revisedMain}`);
   let tail = mainCode.slice(tailStart);
   const chunkMatch = tail.match(/import\("\/board-[^"]+"\), import\("\.\/([\w-]+\.js)"\)/);
@@ -193,26 +261,47 @@ ${deviceCode}`,
     fs.writeFileSync(mainPath, mainCode.slice(0, tailStart) + tail);
   }
   // Same module list and import check as Fleet's build.cjs.
-  const modules = ["graph", "canvas", "panels", "resources", "usage", "screens", "shell"];
+  const modules = [
+    "inlineChat",
+    "drawing",
+    "rough",
+    "graph",
+    "canvas",
+    "panels",
+    "resources",
+    "usage",
+    "screens",
+    "shell",
+    "update",
+    "lod",
+    "theme",
+    "worktree",
+  ];
   for (const id of ["fleet", ...modules]) {
     const code = fs.readFileSync(path.join(fleet, id + ".js"), "utf8");
     for (const [, dep] of code.matchAll(/from "\.\/([\w-]+)\.js"/g))
       if (!modules.includes(dep))
         throw Error(id + ".js imports ./" + dep + ".js, which this build omits");
   }
+  const hasLookTheme = fs.existsSync(lookTheme);
   const local = new RegExp('"\\./(' + modules.join("|") + ')\\.js"', "g");
   for (const [file, name] of [
     ["fleet.js", "board-" + revision + ".js"],
     ["fleet.css", "board-" + revision + ".css"],
     ...modules.map((id) => [id + ".js", id + "-" + revision + ".js"]),
   ]) {
-    const content = fs.readFileSync(path.join(fleet, file), "utf8");
+    const source = fs.readFileSync(path.join(fleet, file), "utf8");
+    const content = file === "lod.js" && hasLookTheme ? mochaCanvas(source) : source;
     fs.writeFileSync(path.join(stage, name), content.replace(local, '"./$1-' + revision + '.js"'));
   }
-  // Loaded after Fleet's CSS so the Mocha look wins on equal cascade terms.
-  const hasLookTheme = fs.existsSync(lookTheme);
+  // Loaded after Fleet's CSS so the Mocha look wins on equal cascade terms. The scope is Fleet's own:
+  // it keeps board rules out of the T3 chat that a card can hold. Inside it only `:scope` can
+  // match the root, so the `html` in each rule is rewritten.
   if (hasLookTheme)
-    fs.copyFileSync(lookTheme, path.join(stage, `mocha-fleet-look-${revision}.css`));
+    fs.writeFileSync(
+      path.join(stage, `mocha-fleet-look-${revision}.css`),
+      `@scope (:root) to (.fleet-chat) {\n${fs.readFileSync(lookTheme, "utf8").replace(/\bhtml(?=\[data-mocha)/g, ":scope")}\n}\n`,
+    );
   let commit = "unknown";
   try {
     commit = execFileSync("git", ["-C", source, "rev-parse", "--short", "HEAD"], {
@@ -220,10 +309,13 @@ ${deviceCode}`,
     }).trim();
   } catch {}
   fs.writeFileSync(path.join(stage, marker), `${commit} ${revision}\n`);
+  if (!html.includes("<head>")) throw Error("T3 index.html has no <head> for the import map");
   fs.writeFileSync(
     path.join(stage, "index.html"),
     html
       .replaceAll(entry, revisedEntry)
+      // Before any module or modulepreload, so every import resolves through it.
+      .replace("<head>", () => `<head>\n    <script type="importmap">${importMap}</script>`)
       .replace(
         "</head>",
         `    <link rel="stylesheet" href="/board-${revision}.css">\n` +
@@ -234,11 +326,20 @@ ${deviceCode}`,
       ),
   );
   // Fleet hides these without a word when it cannot find them in a new T3 version.
-  for (const feature of ["terminal", "loadTerminal", "newThread", "scratch"])
+  for (const feature of [
+    "terminal",
+    "threadCommands",
+    "loadTerminal",
+    "newThread",
+    "scratch",
+    "loadShell",
+    "composerDrafts",
+  ])
     if (!new RegExp(`\\b${feature}:`).test(tail)) console.warn(`Fleet lost its ${feature} feature`);
   for (const name of [
     "assets/" + revisedEntry,
     "assets/" + revisedMain,
+    ...chatFiles.map((name) => "assets/" + name),
     "assets/" + path.basename(devicePath),
     ...(authName ? ["assets/" + authName] : []),
     "board-" + revision + ".js",
