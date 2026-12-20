@@ -22,7 +22,6 @@ html[data-mocha-look="mocha"] #t3-fleet {
   --mocha-remote: #fb58e2;
   --mocha-ink: #0a0a0a;
   --fleet-grid: rgba(255, 255, 255, 0.04);
-  --fleet-wire: rgba(255, 255, 255, 0.14);
   --fleet-hover: rgba(255, 255, 255, 0.24);
   --fleet-frame: rgba(255, 255, 255, 0.015);
   --fleet-scrim: rgba(12, 12, 12, 0.8);
@@ -55,7 +54,6 @@ html[data-mocha-look="mocha"]:is([data-mocha-skin="chrome"], [data-mocha-skin="i
   --mocha-sans: var(--font-sans);
   --mocha-mono: var(--font-mono);
   --fleet-grid: color-mix(in srgb, var(--foreground) 6%, transparent);
-  --fleet-wire: color-mix(in srgb, var(--foreground) 26%, transparent);
   --fleet-hover: color-mix(in srgb, var(--foreground) 42%, transparent);
   --fleet-frame: color-mix(in srgb, var(--foreground) 2%, transparent);
   --fleet-scrim: color-mix(in srgb, var(--background) 80%, transparent);
@@ -1430,11 +1428,18 @@ html[data-mocha-broadcast] #t3-fleet .usage-row > span:last-child,
 html[data-mocha-broadcast] #t3-fleet .week-row > span,
 html[data-mocha-broadcast] #t3-fleet .acct-head :is(span, small),
 html[data-mocha-broadcast] #t3-fleet .machine-title,
+html[data-mocha-broadcast] #t3-fleet .cleaner-head strong,
+html[data-mocha-broadcast] #t3-fleet .ex-place .ex-head small,
 /* Card text on the canvas is pixels, so T3 Code's own mask cannot reach it. */
 html[data-mocha-broadcast] #t3-fleet .sketch,
 html[data-mocha-broadcast] #t3-fleet .week-row strong {
   filter: blur(6px);
   user-select: none;
+}
+
+/* Their hover text holds account names and folder paths. */
+html[data-mocha-broadcast] #t3-fleet :is(header .rings span, .ex-head strong) {
+  pointer-events: none;
 }
 
 /* NEEDS YOU chip after the Fleet title, in both looks, so it is not gated on the Mocha look.

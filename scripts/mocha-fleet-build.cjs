@@ -112,13 +112,12 @@ function mochaCanvas(code) {
       'ctx.roundRect(x + 0.5, y + 0.5, w - 1, h - 1, mochaPaint("ink") ? 4 : 16);',
     ],
   ];
-  for (const [from, to] of edits) {
-    if (code.split(from).length !== 2) {
-      console.warn("Fleet's canvas changed, so it keeps stock colours: " + from);
-      return code;
-    }
-    code = code.replace(from, () => to);
+  const missing = edits.find(([from]) => code.split(from).length !== 2);
+  if (missing) {
+    console.warn("Fleet's canvas changed, so it keeps stock colours: " + missing[0]);
+    return code;
   }
+  for (const [from, to] of edits) code = code.replace(from, () => to);
   return `${code}
 const mochaRoles = {
   wire: "--muted", live: "--mocha-live", remote: "--mocha-remote", ink: "--mocha-ink",
@@ -136,7 +135,7 @@ let mochaLook = "", mochaPainted = {};
 function mochaPaint(colour) {
   const root = document.documentElement;
   if (root.dataset.mochaLook !== "mocha" || !mochaRoles[colour]) return null;
-  const look = root.className + "|" + root.dataset.mochaSkin;
+  const look = [root.className, root.dataset.mochaSkin, root.dataset.themeId].join("|");
   if (look !== mochaLook) (mochaLook = look), (mochaPainted = {});
   return (mochaPainted[colour] ??= (() => {
     const [role, share] = mochaRoles[colour].split(" ");
@@ -154,15 +153,11 @@ const previous = stage + "-previous";
 try {
   copyAssets(source, stage);
   const revision = Date.now().toString(36);
-  // Since 0.1.17 the bundler can fold ServerUpdateAction into main. Fleet's bridge needs a file of
-  // that name, so it reads a copy of main, which then becomes a re-export: same names, one instance.
   const assets = path.join(stage, "assets");
   const chunks = fs.readdirSync(assets);
   const mainChunk = chunks.find((name) => /^main-[\w-]+\.js$/.test(name));
-  const serverStandIn = chunks.some((name) => /^ServerUpdateAction-.*\.js$/.test(name))
-    ? null
-    : path.join(assets, `ServerUpdateAction-${revision}.js`);
-  if (serverStandIn) {
+  // Since 0.1.17 the bundler can fold ServerUpdateAction into main.
+  if (!chunks.some((name) => /^ServerUpdateAction-.*\.js$/.test(name))) {
     const staged = path.join(assets, mainChunk);
     let code = fs.readFileSync(staged, "utf8");
     // Main does not export the scratch project action, and Fleet drops the feature without it.
@@ -173,7 +168,6 @@ try {
     if (scratch)
       code = `${code.slice(0, exportAt)}${scratch} as mochaScratch,${code.slice(exportAt)}`;
     fs.writeFileSync(staged, code);
-    fs.writeFileSync(serverStandIn, code);
   }
   // Fleet finds the terminal renderer by `theme` being its first option. 0.1.17 put `host` first.
   const authName = chunks.find((name) => /^ProviderAuthTerminal-[\w-]+\.js$/.test(name));
@@ -210,7 +204,6 @@ ${deviceCode}`,
   const { chatFiles, importMap, entry, revisedEntry, revisedMain } = require(
     path.join(fleet, "bridge.cjs"),
   )(stage, revision, html);
-  if (serverStandIn) fs.writeFileSync(serverStandIn, `export * from "./${revisedMain}";\n`);
   // Fleet's bridge.cjs looks for `local as export` anywhere in its shared chunk, so an inner
   // `import{local as cssVar}` before the bottom `export{...}` can hijack `detail` or `terminal`.
   const mainPath = path.join(stage, "assets", revisedMain);
