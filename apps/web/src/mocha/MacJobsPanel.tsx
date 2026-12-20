@@ -43,6 +43,8 @@ export function MacJobsPanel(props: { readonly now: number }) {
   const health = file && file.exists !== false ? parseMacHealth(file.contents) : null;
   const unparsable = file !== null && file.exists !== false && health === null;
   const status = deriveMacJobsStatus(health, tasksQuery.data?.tasks ?? [], props.now);
+  // Without the hub only T3's scheduled tasks can fill the panel.
+  if (mocha === null && status.jobsTotal === 0) return null;
   const nextAt = status.next ? formatQuotaReset(Date.parse(status.next.at), props.now) : null;
   const tailscaleFaults = status.faults.filter((item) => item.kind.startsWith("tailscale"));
   const jobFaults = status.faults.filter((item) => item.kind === "exit" || item.kind === "task");
@@ -113,8 +115,6 @@ export function MacJobsPanel(props: { readonly now: number }) {
         <p className="text-xs text-muted-foreground">
           {unparsable ? (
             <T>state/mac-health.json is not a health report</T>
-          ) : mocha === null ? (
-            <T>Add the Mocha hub as a project to see Mac health</T>
           ) : (
             <T>No health report yet. Run scripts/mocha-mac-health.mjs</T>
           )}

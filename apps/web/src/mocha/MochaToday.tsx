@@ -19,7 +19,7 @@ import {
   MOCHA_SECTION,
   MochaSectionLabel,
 } from "./MochaSectionLabel";
-import { useMonthCost } from "./useMonthCost";
+import { useMonthCost, type WindowCost } from "./useMonthCost";
 import { useWorkspaceFeed } from "./useWorkspaceFeed";
 
 const shortDay = new Intl.DateTimeFormat(undefined, { weekday: "short", day: "numeric" });
@@ -135,10 +135,9 @@ function ProjectCostList({ folders }: { readonly folders: readonly ProjectFolder
   );
 }
 
-function MoneyLine({ now }: { readonly now: number }) {
+function MoneyLine({ month }: { readonly month: WindowCost | null }) {
   const gt = useGT();
   const [open, setOpen] = useState(false);
-  const month = useMonthCost(now);
   if (month === null) return null;
   return (
     <div className="grid justify-items-start gap-(--mocha-space-mark)">
@@ -161,11 +160,16 @@ function MoneyLine({ now }: { readonly now: number }) {
   );
 }
 
-/** Today's calendar, the next thing after it when today is done, and the month's usage. */
+/**
+ * Today's calendar, the next thing after it when today is done, and the month's usage. Nothing
+ * without a calendar feed or a priced month.
+ */
 export function MochaToday(props: { readonly now: number }) {
   const gt = useGT();
   const feed = useWorkspaceFeed();
+  const month = useMonthCost(props.now);
   const agenda = deriveAgenda(feed?.events ?? [], props.now);
+  if (feed === null && month === null) return null;
   return (
     <section aria-labelledby="mocha-today" className={MOCHA_SECTION}>
       <MochaSectionLabel id="mocha-today">
@@ -181,12 +185,10 @@ export function MochaToday(props: { readonly now: number }) {
               <EventRow event={agenda.next.event} day={shortDay.format(agenda.next.start)} />
             ) : null}
           </ul>
-        ) : (
-          <p className={MOCHA_MONO_LABEL}>
-            {feed === null ? gt`Calendar not synced yet` : gt`Nothing scheduled`}
-          </p>
+        ) : feed === null ? null : (
+          <p className={MOCHA_MONO_LABEL}>{gt`Nothing scheduled`}</p>
         )}
-        <MoneyLine now={props.now} />
+        <MoneyLine month={month} />
       </div>
     </section>
   );

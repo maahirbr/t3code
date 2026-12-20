@@ -658,14 +658,7 @@ export function MochaHome(props: {
 
   const hasVault = findVaultProject(useProjects()) !== null;
   const focusCapture = () => {
-    if (!hasVault) {
-      toastManager.add({
-        type: "info",
-        title: gt`Inbox needs your Obsidian vault`,
-        description: gt`Add the folder named Obsidian Vault as a project, then try again.`,
-      });
-      return;
-    }
+    if (!hasVault) return;
     if (shows("vault")) {
       captureRef.current?.focus();
       return;
@@ -842,7 +835,11 @@ export function MochaHome(props: {
               <ResetReadouts now={now} />
             </div>
             <div className="min-w-0 flex-1" />
-            <MochaHomeControls sections={sections} now={now} onCapture={focusCapture} />
+            <MochaHomeControls
+              sections={sections}
+              now={now}
+              onCapture={hasVault ? focusCapture : null}
+            />
           </WorkspacePageHeader>
 
           <div className="scrollbar-gutter-both min-h-0 flex-1 overflow-y-auto">

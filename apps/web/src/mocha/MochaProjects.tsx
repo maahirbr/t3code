@@ -354,32 +354,29 @@ export function MochaProjectCards(props: {
 }) {
   const gt = useGT();
   const { cards } = props;
+  if (cards.length === 0) return null;
   return (
     <section aria-labelledby="mocha-projects" className={MOCHA_SECTION}>
       <MochaSectionLabel id="mocha-projects">
-        {cards.length === 0
-          ? gt`No active projects`
-          : gt`${plural(
-              { count: cards.length },
-              {
-                one: part`${{ count: cards.length }} active project`,
-                other: part`${{ count: cards.length }} active projects`,
-              },
-            )}`}
+        {gt`${plural(
+          { count: cards.length },
+          {
+            one: part`${{ count: cards.length }} active project`,
+            other: part`${{ count: cards.length }} active projects`,
+          },
+        )}`}
       </MochaSectionLabel>
-      {cards.length > 0 ? (
-        <div className="grid grid-cols-1 gap-(--mocha-space-plate) lg:grid-cols-2">
-          {cards.map((card) => (
-            <ProjectCardView
-              key={card.project.key}
-              card={card}
-              threads={props.threads}
-              now={props.now}
-              onOpen={props.onOpen}
-            />
-          ))}
-        </div>
-      ) : null}
+      <div className="grid grid-cols-1 gap-(--mocha-space-plate) lg:grid-cols-2">
+        {cards.map((card) => (
+          <ProjectCardView
+            key={card.project.key}
+            card={card}
+            threads={props.threads}
+            now={props.now}
+            onOpen={props.onOpen}
+          />
+        ))}
+      </div>
     </section>
   );
 }

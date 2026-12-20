@@ -102,7 +102,7 @@ function PlannerCell({ day, today }: { readonly day: PlannerDay; readonly today:
   );
 }
 
-/** Two weeks, as two rows of seven days where narrow: meetings, GitHub releases and quota resets, one tooltip a day. */
+/** Two weeks, as two rows of seven days where narrow: meetings, GitHub releases and quota resets, one tooltip a day. Nothing when every day is empty. */
 export function MochaPlannerStrip(props: {
   readonly github: GithubFeed | null;
   readonly now: number;
@@ -115,6 +115,7 @@ export function MochaPlannerStrip(props: {
     releases: props.github?.releases ?? [],
     resets: deriveQuotaMeterSnapshot(presentations, props.now).details,
   });
+  if (days.every((day) => day.entries.length === 0)) return null;
   return (
     <section aria-labelledby="mocha-planner" className={MOCHA_SECTION}>
       <MochaSectionLabel id="mocha-planner">

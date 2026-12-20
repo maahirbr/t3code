@@ -9,11 +9,12 @@ const MAX_MAIL = 4;
 const LINK =
   "min-w-0 truncate rounded-sm outline-none transition-colors duration-200 hover:text-foreground focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring";
 
-/** Dark cockpit: priority mail from the workspace feed, or one quiet line. */
+/** Dark cockpit: priority mail from the workspace feed, or one quiet line. Nothing without a feed. */
 export function MochaMailPeek() {
   const gt = useGT();
   const feed = useWorkspaceFeed();
-  const mail = (feed?.mail ?? []).slice(0, MAX_MAIL);
+  if (feed === null) return null;
+  const mail = feed.mail.slice(0, MAX_MAIL);
 
   if (mail.length === 0) {
     return (
@@ -21,9 +22,7 @@ export function MochaMailPeek() {
         <MochaSectionLabel id="mocha-mail">
           <T>Mail</T>
         </MochaSectionLabel>
-        <p className={MOCHA_MONO_LABEL}>
-          {feed === null ? gt`No important mail · feed not synced yet` : gt`No important mail`}
-        </p>
+        <p className={MOCHA_MONO_LABEL}>{gt`No important mail`}</p>
       </section>
     );
   }

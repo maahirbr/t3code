@@ -43,7 +43,7 @@ function withKeys<V>(values: ReadonlyArray<V>, base: (value: V) => string) {
 }
 type CaptureState = "idle" | "saving" | "captured" | "failed";
 
-/** Obsidian quick capture into Quick Log, plus a peek at today's note and the inbox. */
+/** Obsidian quick capture into Quick Log, plus a peek at today's note and the inbox. Nothing without a vault. */
 export function VaultInboxPanel({
   inputRef,
   now,
@@ -78,18 +78,7 @@ export function VaultInboxPanel({
     tab === "priorities" ? readAtom(ACTIVE_PRIORITIES_PATH) : null,
   );
 
-  if (project === null) {
-    return (
-      <section aria-labelledby="mocha-vault" className={MOCHA_SECTION}>
-        <MochaSectionLabel id="mocha-vault">
-          <T>Vault</T>
-        </MochaSectionLabel>
-        <p className="text-xs text-muted-foreground">
-          <T>Add Obsidian Vault as a project to enable quick capture & daily peek</T>
-        </p>
-      </section>
-    );
-  }
+  if (project === null) return null;
 
   const submit = async () => {
     const entry = quickLogEntry(draft, new Date());

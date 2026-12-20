@@ -201,7 +201,8 @@ function Group(props: { readonly label: string; readonly children: ReactNode }) 
 export function MochaHomeControls(props: {
   readonly sections: ReturnType<typeof useHomeSections>;
   readonly now: number;
-  readonly onCapture: () => void;
+  /** Null without a vault to capture into, which hides the button. */
+  readonly onCapture: (() => void) | null;
 }) {
   const gt = useGT();
   const keybinds = useMochaKeybinds();
@@ -215,9 +216,11 @@ export function MochaHomeControls(props: {
       )}
     >
       <Group label={gt`Mocha controls`}>
-        <button type="button" className={ACTION} onClick={props.onCapture}>
-          <T>+ Inbox</T>
-        </button>
+        {props.onCapture === null ? null : (
+          <button type="button" className={ACTION} onClick={props.onCapture}>
+            <T>+ Inbox</T>
+          </button>
+        )}
         <button
           type="button"
           className={cn(ACTION, "max-lg:hidden")}
