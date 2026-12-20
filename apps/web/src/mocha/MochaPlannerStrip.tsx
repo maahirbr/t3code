@@ -102,7 +102,7 @@ function PlannerCell({ day, today }: { readonly day: PlannerDay; readonly today:
   );
 }
 
-/** Two weeks in one row: meetings, GitHub releases and quota resets, one tooltip a day. */
+/** Two weeks, as two rows of seven days where narrow: meetings, GitHub releases and quota resets, one tooltip a day. */
 export function MochaPlannerStrip(props: {
   readonly github: GithubFeed | null;
   readonly now: number;
@@ -120,7 +120,7 @@ export function MochaPlannerStrip(props: {
       <MochaSectionLabel id="mocha-planner">
         <T>Next 14 days</T>
       </MochaSectionLabel>
-      <ol className="grid grid-cols-[repeat(14,minmax(0,1fr))] rounded-(--radius) bg-card px-(--mocha-space-row) py-(--mocha-space-body)">
+      <ol className="grid grid-cols-7 gap-y-(--mocha-space-body) sm:grid-cols-[repeat(14,minmax(0,1fr))] xl:grid-cols-7 rounded-(--radius) bg-card px-(--mocha-space-row) py-(--mocha-space-body)">
         {days.map((day, index) => (
           <PlannerCell key={day.key} day={day} today={index === 0} />
         ))}

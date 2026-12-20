@@ -854,18 +854,8 @@ export function MochaHome(props: {
                   !focus && "xl:grid-cols-[minmax(0,1fr)_340px]",
                 )}
               >
-                {focus ? null : (
-                  <div className="grid min-w-0 gap-(--mocha-space-body) xl:col-span-2">
-                    <MochaReleaseBanner github={github} now={now} />
-                    <MochaQuickLaunch ref={quickLaunch} inputRef={launchRef} now={now} />
-                  </div>
-                )}
-                {shows("planner") ? (
-                  <div className="min-w-0 xl:col-span-2">
-                    <MochaPlannerStrip github={github} now={now} />
-                  </div>
-                ) : null}
                 <div className="grid min-w-0 grid-cols-1 content-start gap-(--mocha-space-section)">
+                  {focus ? null : <MochaReleaseBanner github={github} now={now} />}
                   {shows("needs-you") ? (
                     <section aria-labelledby="mocha-needs-you" className={MOCHA_SECTION}>
                       {needsYou.length === 0 ? (
@@ -917,6 +907,23 @@ export function MochaHome(props: {
                     </section>
                   ) : null}
 
+                  {focus ? null : (
+                    <MochaQuickLaunch ref={quickLaunch} inputRef={launchRef} now={now} />
+                  )}
+
+                  {readyToReview.length > 0 && !focus ? (
+                    <section aria-labelledby="mocha-ready" className={MOCHA_SECTION}>
+                      <MochaSectionLabel id="mocha-ready">
+                        {gt`Ready to review · ${{ count: readyToReview.length }}`}
+                      </MochaSectionLabel>
+                      <ReadyToReviewRows
+                        items={readyToReview}
+                        onOpen={openItem}
+                        onSettle={settleItem}
+                      />
+                    </section>
+                  ) : null}
+
                   {sections.shows("suggested") ? (
                     <MochaSuggested
                       suggestions={suggestions}
@@ -960,19 +967,6 @@ export function MochaHome(props: {
                     />
                   ) : null}
 
-                  {readyToReview.length > 0 && !focus ? (
-                    <section aria-labelledby="mocha-ready" className={MOCHA_SECTION}>
-                      <MochaSectionLabel id="mocha-ready">
-                        {gt`Ready to review · ${{ count: readyToReview.length }}`}
-                      </MochaSectionLabel>
-                      <ReadyToReviewRows
-                        items={readyToReview}
-                        onOpen={openItem}
-                        onSettle={settleItem}
-                      />
-                    </section>
-                  ) : null}
-
                   {shows("gone-quiet") ? (
                     <MochaGoneQuiet
                       threads={threads}
@@ -993,6 +987,7 @@ export function MochaHome(props: {
 
                 {focus ? null : (
                   <aside className="grid min-w-0 grid-cols-1 content-start gap-(--mocha-space-section)">
+                    {shows("planner") ? <MochaPlannerStrip github={github} now={now} /> : null}
                     {shows("receipt") ? <MochaWeeklyReceipt github={github} now={now} /> : null}
                     {shows("today") ? <MochaToday now={now} /> : null}
                     <MochaAppDeck />
