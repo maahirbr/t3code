@@ -1146,6 +1146,14 @@ export interface DesktopBridge {
   restartAudioService?: () => Promise<boolean>;
   setNotificationBadge: (badge: { count: number; image: string | null }) => Promise<void>;
   onNotificationBadgeClear: (listener: () => void) => () => void;
+  /** Desktop only: a native alert whose subtitle names the thread. `tag` identifies it. */
+  showNotification?: (notification: {
+    tag: string;
+    title: string;
+    subtitle: string;
+  }) => Promise<void>;
+  closeNotification?: (tag: string) => Promise<void>;
+  onNotificationClick?: (listener: (tag: string) => void) => () => void;
   onSystemResume: (listener: () => void) => () => void;
   onTrackpadScrollBegin: (listener: () => void) => () => void;
   onTrackpadScrollEnd: (listener: () => void) => () => void;

@@ -136,6 +136,14 @@ contextBridge.exposeInMainWorld("desktopBridge", {
     ipcRenderer.on(IpcChannels.SET_NOTIFICATION_BADGE_CHANNEL, handler);
     return () => ipcRenderer.removeListener(IpcChannels.SET_NOTIFICATION_BADGE_CHANNEL, handler);
   },
+  showNotification: (notification) =>
+    ipcRenderer.invoke(IpcChannels.SHOW_NOTIFICATION_CHANNEL, notification),
+  closeNotification: (tag) => ipcRenderer.invoke(IpcChannels.CLOSE_NOTIFICATION_CHANNEL, tag),
+  onNotificationClick: (listener) => {
+    const handler = (_event: unknown, tag: string) => listener(tag);
+    ipcRenderer.on(IpcChannels.NOTIFICATION_CLICK_CHANNEL, handler);
+    return () => ipcRenderer.removeListener(IpcChannels.NOTIFICATION_CLICK_CHANNEL, handler);
+  },
   onSystemResume: (listener) => {
     const handler = () => listener();
     ipcRenderer.on(IpcChannels.SYSTEM_RESUME_CHANNEL, handler);

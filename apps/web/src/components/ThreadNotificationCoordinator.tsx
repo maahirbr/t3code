@@ -89,7 +89,7 @@ export function startThreadNotifications(
     {
       environmentId: EnvironmentId;
       threadId: ThreadId;
-      notification: Notification;
+      notification: { close: () => void };
       visitedAtMs: number;
     }
   >();
@@ -106,7 +106,7 @@ export function startThreadNotifications(
   const trackNotification = (
     environmentId: EnvironmentId,
     thread: EnvironmentThreadShell,
-    notification: Notification,
+    notification: { close: () => void },
   ) => {
     const tag = threadNotificationTag(environmentId, thread.id);
     pending.get(tag)?.notification.close();
@@ -183,6 +183,14 @@ export function startThreadNotifications(
     for (const { notification } of pending.values()) notification.close();
     pending.clear();
     setNotificationBadge(0);
+  };
+
+  // Shared by a browser alert click and a desktop alert click.
+  const openThreadFromAlert = (environmentId: EnvironmentId, threadId: ThreadId) => {
+    if (revealThreadPopout({ environmentId, threadId })) return;
+    window.focus();
+    void window.desktopBridge?.revealWindow().catch(() => undefined);
+    void router.navigate({ to: "/$environmentId/$threadId", params: { environmentId, threadId } });
   };
 
   const present = (
@@ -271,13 +279,23 @@ export function startThreadNotifications(
     }
     if (
       !hasDesktopNotifications(mode) ||
-      (document.visibilityState === "visible" && document.hasFocus()) ||
-      typeof Notification === "undefined" ||
-      Notification.permission !== "granted"
+      (document.visibilityState === "visible" && document.hasFocus())
     )
       return;
-    const windows = isWindowsPlatform(navigator.platform);
+    const bridge = window.desktopBridge;
     const tag = threadNotificationTag(environmentId, thread.id);
+    if (bridge?.showNotification) {
+      // Only the desktop app can show a subtitle, so it gets the thread name there.
+      void bridge
+        .showNotification({ tag, title, subtitle: mochaBroadcastText(thread.title) }) // mocha-layer: broadcast
+        .catch(() => undefined);
+      trackNotification(environmentId, thread, {
+        close: () => void bridge.closeNotification?.(tag).catch(() => undefined),
+      });
+      return;
+    }
+    if (typeof Notification === "undefined" || Notification.permission !== "granted") return;
+    const windows = isWindowsPlatform(navigator.platform);
     try {
       const notification = new Notification(title, {
         body: mochaBroadcastText(thread.title), // mocha-layer: broadcast
@@ -291,13 +309,7 @@ export function startThreadNotifications(
       trackNotification(environmentId, thread, notification);
       notification.addEventListener("click", () => {
         notification.close();
-        if (revealThreadPopout(threadRef)) return;
-        window.focus();
-        void window.desktopBridge?.revealWindow().catch(() => undefined);
-        void router.navigate({
-          to: "/$environmentId/$threadId",
-          params: { environmentId, threadId: thread.id },
-        });
+        openThreadFromAlert(environmentId, thread.id);
       });
     } catch {
       // Some browsers expose Notification but reject desktop presentation.
@@ -494,9 +506,14 @@ export function startThreadNotifications(
     const stops: Array<() => void> = [];
     if (hasDesktopNotifications(nextMode)) {
       const unsubscribeBadgeClear = window.desktopBridge?.onNotificationBadgeClear(clearPending);
+      const unsubscribeAlertClick = window.desktopBridge?.onNotificationClick?.((tag) => {
+        const entry = pending.get(tag);
+        if (entry) openThreadFromAlert(entry.environmentId, entry.threadId);
+      });
       window.addEventListener("focus", clearPending);
       stops.push(() => {
         unsubscribeBadgeClear?.();
+        unsubscribeAlertClick?.();
         window.removeEventListener("focus", clearPending);
         clearPending();
       });
