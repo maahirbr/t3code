@@ -5,14 +5,12 @@ import { part, plural, T, useGT } from "gt-react";
 import type { ReactNode } from "react";
 
 import { useLocalStorage } from "../hooks/useLocalStorage";
-import { cn } from "../lib/utils";
 import { agentThreadOfHome } from "./agentHeatmap.logic";
 import type { GithubFeed } from "./ambientGlance.logic";
 import { modelLabel } from "./mochaHome.logic";
 import {
-  MOCHA_ACTION,
-  MOCHA_FLUSH_END,
-  MOCHA_MONO_LABEL,
+  MOCHA_LABEL,
+  MOCHA_LINK,
   MOCHA_SECTION,
   MOCHA_SECTION_HEADER,
   MochaSectionLabel,
@@ -34,7 +32,7 @@ const dayRange = new Intl.DateTimeFormat(undefined, { month: "short", day: "nume
 function Row(props: { readonly label: ReactNode; readonly children: ReactNode }) {
   return (
     <>
-      <dt className={MOCHA_MONO_LABEL}>{props.label}</dt>
+      <dt className={MOCHA_LABEL}>{props.label}</dt>
       <dd className="min-w-0 text-xs text-foreground tabular-nums">{props.children}</dd>
     </>
   );
@@ -95,8 +93,8 @@ function Receipt(props: {
         <button
           type="button"
           onClick={props.onDismiss}
-          aria-label={gt`Dismiss last week's receipt`}
-          className={cn(MOCHA_MONO_LABEL, MOCHA_ACTION, MOCHA_FLUSH_END)}
+          aria-label={gt`Dismiss last week`}
+          className={MOCHA_LINK}
         >
           <T>Dismiss</T>
         </button>

@@ -224,9 +224,7 @@ function BrandPicker() {
   };
   return (
     <div className="flex flex-col gap-2">
-      <span className="font-mono text-3xs text-muted-foreground uppercase tracking-wide">
-        [ {gt`Brand mark`} ]
-      </span>
+      <span className="text-xs font-medium text-muted-foreground">{gt`Brand mark`}</span>
       <div className="grid grid-cols-2 gap-1">
         {MOCHA_BRAND_VARIANTS.map((variant) => (
           <button
@@ -241,9 +239,7 @@ function BrandPicker() {
             )}
           >
             <MarkFace variant={variant} label={brand.label} />
-            <span className="font-mono text-3xs text-muted-foreground uppercase">
-              {names[variant]}
-            </span>
+            <span className="text-2xs text-muted-foreground">{names[variant]}</span>
           </button>
         ))}
       </div>
@@ -266,7 +262,7 @@ function BrandPicker() {
             aria-pressed={brand.label === preset}
             onClick={() => commit(preset)}
             className={cn(
-              "cursor-pointer rounded-sm px-1.5 font-mono text-3xs outline-none hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+              "min-h-6 cursor-pointer rounded-sm px-1.5 text-2xs outline-none hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
               brand.label === preset ? "bg-accent text-foreground" : "text-muted-foreground",
             )}
           >

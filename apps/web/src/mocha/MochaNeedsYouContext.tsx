@@ -15,9 +15,10 @@ import type {
 } from "@t3tools/contracts";
 import { Atom } from "effect/reactivity";
 import { T, useGT, useMessages } from "gt-react";
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 
 import { ApprovalText } from "../components/chat/ApprovalText";
+import { Button } from "../components/ui/button";
 import { toastManager } from "../components/ui/toast";
 import { useComposerDraftStore } from "../composerDraftStore";
 import { cn, newMessageId } from "../lib/utils";
@@ -37,13 +38,9 @@ import {
   type LimitToggle,
 } from "./mochaDecision.logic";
 import type { MochaHomeThread, NeedsYouKind } from "./mochaHome.logic";
-import { MOCHA_MONO_LABEL } from "./MochaSectionLabel";
-import {
-  failureMessage,
-  NEEDS_YOU_FIELD,
-  NEEDS_YOU_INPUT,
-  NEEDS_YOU_QUIET,
-} from "./needsYouShared";
+import { CardButton, ContextRow } from "./MochaCardParts";
+import { MOCHA_FIELD, MOCHA_INPUT, MOCHA_LINK } from "./MochaSectionLabel";
+import { failureMessage } from "./needsYouShared";
 
 // The full thread only re-renders the card when the line read from it changes.
 export const threadLineFamily = (
@@ -60,19 +57,6 @@ const lastLineAtom = threadLineFamily(lastAssistantLine);
 const lastRequestAtom = threadLineFamily(lastUserRequest);
 const lastReplyAtom = threadLineFamily(lastUserReply);
 
-function ContextRow(props: {
-  readonly label: string;
-  readonly className?: string;
-  readonly children: ReactNode;
-}) {
-  return (
-    <div className={cn("flex min-w-0 items-baseline gap-(--mocha-space-row)", props.className)}>
-      <span className={cn(MOCHA_MONO_LABEL, "w-20 shrink-0")}>{props.label}</span>
-      <div className="min-w-0 flex-1 text-xs text-muted-foreground">{props.children}</div>
-    </div>
-  );
-}
-
 /** The request the thread works on, so a question is read next to the goal it serves. */
 function YouAsked(props: { readonly thread: MochaHomeThread }) {
   const gt = useGT();
@@ -81,8 +65,8 @@ function YouAsked(props: { readonly thread: MochaHomeThread }) {
   );
   if (text === null || text === props.thread.title) return null;
   return (
-    <ContextRow label={gt`You asked`} className="mt-(--mocha-space-body)">
-      <p className="line-clamp-2 wrap-anywhere text-foreground">
+    <ContextRow label={gt`You asked`}>
+      <p className="line-clamp-2 wrap-anywhere">
         <MochaBroadcastText text={text} />
       </p>
     </ContextRow>
@@ -97,8 +81,8 @@ function YouSaid(props: { readonly thread: MochaHomeThread }) {
   );
   if (text === null) return null;
   return (
-    <ContextRow label={gt`You said`} className="mt-(--mocha-space-body)">
-      <p className="line-clamp-2 wrap-anywhere text-foreground">
+    <ContextRow label={gt`You said`}>
+      <p className="line-clamp-2 wrap-anywhere">
         <MochaBroadcastText text={text} />
       </p>
     </ContextRow>
@@ -113,8 +97,8 @@ function AgentLastLine(props: { readonly thread: MochaHomeThread }) {
   );
   if (line === null) return null;
   return (
-    <ContextRow label={gt`Doing`} className="mt-(--mocha-space-body)">
-      <p className="truncate">
+    <ContextRow label={gt`Agent said`}>
+      <p className="line-clamp-2 wrap-anywhere">
         <MochaBroadcastText text={line} />
       </p>
     </ContextRow>
@@ -122,8 +106,8 @@ function AgentLastLine(props: { readonly thread: MochaHomeThread }) {
 }
 
 /**
- * You asked, what you said since, then Doing: what the agent last said, or the error a failed run left. Approvals,
- * questions and waits already hold the thread's detail. The other kinds read the request only on
+ * What you asked, what you said since, then what the agent last said, or the error a failed run
+ * left. Approvals, questions and waits already hold the thread's detail. The other kinds read the request only on
  * the selected card, so at most one card opens a stream for it.
  */
 export function NeedsYouLines(props: {
@@ -152,8 +136,8 @@ function FailureLine(props: { readonly thread: MochaHomeThread; readonly kind: N
   const gt = useGT();
   if ((props.kind === "failed" || props.kind === "limited") && props.thread.lastError !== null) {
     return (
-      <ContextRow label={gt`Doing`} className="mt-(--mocha-space-body)">
-        <p className="truncate text-destructive">
+      <ContextRow label={gt`Error`}>
+        <p className="line-clamp-3 wrap-anywhere text-destructive">
           <MochaBroadcastText text={props.thread.lastError} />
         </p>
       </ContextRow>
@@ -163,6 +147,24 @@ function FailureLine(props: { readonly thread: MochaHomeThread; readonly kind: N
 }
 
 type RequestKind = ThreadPendingApproval["requestKind"];
+
+/** What a request wants, as the label of the exact command, file or access it names. */
+function useWants() {
+  const gt = useGT();
+  return (kind: RequestKind): string => {
+    switch (kind) {
+      case "command":
+        return gt`Wants to run`;
+      case "file-change":
+        return gt`Wants to change`;
+      case "file-read":
+        return gt`Wants to read`;
+      case "permission":
+      case "mcp-elicitation":
+        return gt`Wants access`;
+    }
+  };
+}
 
 function useOutcomeCopy() {
   const gt = useGT();
@@ -206,8 +208,8 @@ function FileChangeExact(props: {
       : (props.item.diffStr ?? null);
   return (
     <div className="min-w-0">
-      <div className="flex min-w-0 items-baseline gap-(--mocha-space-row) font-mono">
-        <span className="min-w-0 truncate text-foreground">{name}</span>
+      <div className="flex min-w-0 items-baseline gap-(--mocha-space-row) font-mono text-xs">
+        <span className="min-w-0 truncate">{name}</span>
         {props.item.additions !== undefined ? (
           <span className="text-success-foreground">+{props.item.additions}</span>
         ) : null}
@@ -218,14 +220,14 @@ function FileChangeExact(props: {
           type="button"
           aria-expanded={open}
           onClick={() => setOpen(!open)}
-          className={NEEDS_YOU_QUIET}
+          className={cn(MOCHA_LINK, "font-sans")}
         >
           {open ? gt`Hide patch` : gt`Show patch`}
         </button>
       </div>
       {open ? (
         <div data-mocha-broadcast-cover="">
-          <pre className="mt-(--mocha-space-mark) max-h-60 overflow-auto rounded-(--control-radius) bg-background p-(--mocha-space-row) font-mono text-2xs">
+          <pre className="mt-(--mocha-space-mark) max-h-60 overflow-auto rounded-(--control-radius) bg-background p-(--mocha-space-row) font-mono text-xs">
             {patch ?? (detail.isPending ? gt`Loading…` : gt`No patch to show.`)}
           </pre>
         </div>
@@ -256,56 +258,95 @@ function ApprovalExact(props: {
       </div>
     );
   }
+  if (props.approval.requestKind !== "command") {
+    return <ApprovalText text={text} className="font-sans" />;
+  }
   return (
-    <ApprovalText
-      text={text}
-      {...(props.approval.requestKind === "command" ? {} : { className: "font-sans" })}
-    />
+    <div data-mocha-well="" className="rounded-(--control-radius) bg-background px-2 py-1">
+      <ApprovalText text={text} />
+    </div>
   );
 }
 
-/** The one-line field a quiet card action opens: Enter sends, Escape closes it. */
+/** The request on a card that is not selected: its kind and its first line. */
+export function ApprovalPreview(props: {
+  readonly approval: ThreadPendingApproval;
+  readonly preview: string;
+}) {
+  const wants = useWants();
+  return (
+    <ContextRow label={wants(props.approval.requestKind)}>
+      <p
+        className={cn(
+          "truncate max-sm:wrap-anywhere max-sm:whitespace-normal",
+          props.approval.requestKind === "command" && "font-mono text-xs leading-5",
+        )}
+      >
+        <MochaBroadcastText text={props.preview} />
+      </p>
+    </ContextRow>
+  );
+}
+
+/**
+ * The one-line field a card's link opens: Enter sends, Escape closes it. Its buttons stand at the
+ * start, because the card's own buttons come back at the end, under a second click.
+ */
 export function NeedsYouNoteForm(props: {
   readonly value: string;
   readonly busy: boolean;
   readonly placeholder: string;
   readonly label: string;
+  readonly send: string;
+  /** The note may be empty: the press alone says enough. */
+  readonly optional?: boolean;
+  readonly canSend: boolean;
   readonly onChange: (value: string) => void;
   readonly onSend: () => void;
   readonly onClose: () => void;
 }) {
   const gt = useGT();
+  const ready = props.canSend && (props.optional === true || props.value.trim() !== "");
   return (
     <form
-      className={NEEDS_YOU_FIELD}
+      className="mt-(--mocha-space-body) grid gap-(--mocha-space-row)"
       onSubmit={(event) => {
         event.preventDefault();
-        props.onSend();
+        if (ready && !props.busy) props.onSend();
       }}
     >
-      <input
-        autoFocus
-        data-mocha-sensitive=""
-        value={props.value}
-        // Not disabled: that drops the focus, and after a failed send Enter would open the thread.
-        readOnly={props.busy}
-        onChange={(event) => props.onChange(event.currentTarget.value)}
-        onKeyDown={(event) => {
-          if (event.key !== "Escape" || props.busy) return;
-          event.preventDefault();
-          props.onClose();
-        }}
-        placeholder={props.placeholder}
-        aria-label={props.label}
-        className={NEEDS_YOU_INPUT}
-      />
-      <span className={cn(MOCHA_MONO_LABEL, "shrink-0")}>{props.busy ? gt`Sending` : "↵"}</span>
+      <div className={MOCHA_FIELD}>
+        <input
+          autoFocus
+          data-mocha-sensitive=""
+          value={props.value}
+          // Not disabled: that drops the focus, and after a failed send Enter would open the thread.
+          readOnly={props.busy}
+          onChange={(event) => props.onChange(event.currentTarget.value)}
+          onKeyDown={(event) => {
+            if (event.key !== "Escape" || props.busy) return;
+            event.preventDefault();
+            props.onClose();
+          }}
+          placeholder={props.placeholder}
+          aria-label={props.label}
+          className={MOCHA_INPUT}
+        />
+      </div>
+      <div className="flex items-center gap-(--mocha-space-body)">
+        <Button size="sm" variant="outline" type="submit" disabled={props.busy || !ready}>
+          {props.busy ? gt`Sending` : props.send}
+        </Button>
+        <button type="button" disabled={props.busy} onClick={props.onClose} className={MOCHA_LINK}>
+          <T>Cancel</T>
+        </button>
+      </div>
     </form>
   );
 }
 
 /**
- * What it asks and the two outcomes, for the selected approval card. Provider options speak for
+ * What it wants and the two outcomes, for the selected approval card. Provider options speak for
  * themselves; without them each request kind has fixed copy.
  */
 export function ApprovalContext(props: {
@@ -321,6 +362,7 @@ export function ApprovalContext(props: {
   readonly onReasonOpenChange: (open: boolean) => void;
 }) {
   const gt = useGT();
+  const wants = useWants();
   const outcome = useOutcomeCopy()(props.approval.requestKind);
   const options = props.approval.options ?? [];
   const decline = options.find((option) => option.decision === "decline");
@@ -379,76 +421,41 @@ export function ApprovalContext(props: {
   };
 
   return (
-    <div className="mt-(--mocha-space-body) grid gap-(--mocha-space-row)">
-      <ContextRow label={gt`Asks`}>
+    <>
+      <ContextRow label={wants(props.approval.requestKind)}>
         {appName ? (
-          <p className="truncate text-foreground">
+          <p className="truncate">
             <MochaBroadcastText text={appName} />
           </p>
         ) : null}
         <ApprovalExact thread={props.thread} approval={props.approval} />
         {askReason ? (
-          <p className="mt-(--mocha-space-mark) wrap-anywhere">
+          <p className="mt-(--mocha-space-mark) wrap-anywhere text-muted-foreground">
             <MochaBroadcastText text={askReason} />
           </p>
         ) : null}
         {fullAccessOverride ? (
-          <p className="mt-(--mocha-space-mark) text-warning">
+          <p className="mt-(--mocha-space-mark) text-warning-foreground">
             {fullAccessOverrideExplanation(fullAccessOverride, m)}
           </p>
         ) : null}
       </ContextRow>
-      <ContextRow label={gt`On yes`}>
-        <p className="sm:truncate">{yes}</p>
-      </ContextRow>
-      <ContextRow label={gt`On no`}>
-        <p className="sm:truncate">{no}</p>
-      </ContextRow>
+      <ContextRow label={gt`If you approve`}>{yes}</ContextRow>
+      <ContextRow label={gt`If you decline`}>{no}</ContextRow>
       {props.reasonOpen ? (
-        <>
-          <NeedsYouNoteForm
-            value={reason}
-            busy={busy}
-            placeholder={gt`Why not? The agent reads this…`}
-            label={gt`Reason for declining`}
-            onChange={setReason}
-            onSend={() => void sendReason()}
-            onClose={() => props.onReasonOpenChange(false)}
-          />
-          {/* At the start: the card's own Decline and Approve come back at the end, under a second click. */}
-          <div className="flex items-center justify-start gap-(--mocha-space-row)">
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => props.onReasonOpenChange(false)}
-              className={NEEDS_YOU_QUIET}
-            >
-              <T>Cancel</T>
-            </button>
-            <button
-              type="button"
-              disabled={busy || !props.canOperate || reason.trim() === ""}
-              onClick={() => void sendReason()}
-              data-mocha-key=""
-              className={NEEDS_YOU_QUIET}
-            >
-              <T context="verb, response to an approval request">Decline</T>
-            </button>
-          </div>
-        </>
-      ) : (
-        <div>
-          <button
-            type="button"
-            disabled={!props.canOperate}
-            onClick={() => props.onReasonOpenChange(true)}
-            className={cn(NEEDS_YOU_QUIET, "-ml-(--mocha-space-row)")}
-          >
-            {gt`Decline with reason`}
-          </button>
-        </div>
-      )}
-    </div>
+        <NeedsYouNoteForm
+          value={reason}
+          busy={busy}
+          canSend={props.canOperate}
+          placeholder={gt`Why not? The agent reads this…`}
+          label={gt`Reason for declining`}
+          send={gt({ context: "verb, response to an approval request" })`Decline`}
+          onChange={setReason}
+          onSend={() => void sendReason()}
+          onClose={() => props.onReasonOpenChange(false)}
+        />
+      ) : null}
+    </>
   );
 }
 
@@ -490,12 +497,7 @@ export function LimitRecoveryButton(props: {
   };
   return (
     <>
-      <button
-        type="button"
-        disabled={busy || !props.canOperate}
-        onClick={() => void flip()}
-        className={NEEDS_YOU_QUIET}
-      >
+      <CardButton disabled={busy || !props.canOperate} onClick={() => void flip()}>
         {busy
           ? gt`Saving...`
           : toggle.scheduled
@@ -503,7 +505,7 @@ export function LimitRecoveryButton(props: {
             : toggle.resetPassed
               ? gt`Resume now`
               : gt`Resume at reset`}
-      </button>
+      </CardButton>
       {error === null ? null : (
         <span role="alert" className="truncate text-xs text-destructive">
           <MochaBroadcastText text={error} />
@@ -560,14 +562,9 @@ export function FailedRecovery(props: {
   };
   return (
     <>
-      <button
-        type="button"
-        disabled={busy || !props.canOperate}
-        onClick={() => void send()}
-        className={NEEDS_YOU_QUIET}
-      >
-        {busy ? gt`Sending` : runId === null ? gt`Ask to retry · sends a message` : gt`Resume`}
-      </button>
+      <CardButton disabled={busy || !props.canOperate} onClick={() => void send()}>
+        {busy ? gt`Sending` : runId === null ? gt`Ask to retry` : gt`Resume`}
+      </CardButton>
       {error === null ? null : (
         <span role="alert" className="truncate text-xs text-destructive">
           <MochaBroadcastText text={error} />

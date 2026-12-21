@@ -13,12 +13,7 @@ import { formatGlanceTime, safeExternalUrl, type GlanceEvent } from "./ambientGl
 import { MochaBroadcastText } from "./MochaBroadcastUi";
 import { deriveAgenda, feedMoment } from "./mochaPlanner.logic";
 import { deriveProjectCostBreakdown } from "./projectCost.logic";
-import {
-  MOCHA_LINE_ACTION,
-  MOCHA_MONO_LABEL,
-  MOCHA_SECTION,
-  MochaSectionLabel,
-} from "./MochaSectionLabel";
+import { MOCHA_LABEL, MOCHA_LINK, MOCHA_SECTION, MochaSectionLabel } from "./MochaSectionLabel";
 import { useMonthCost, type WindowCost } from "./useMonthCost";
 import { useWorkspaceFeed } from "./useWorkspaceFeed";
 
@@ -34,8 +29,8 @@ function EventRow(props: {
   const joinUrl = props.past ? undefined : safeExternalUrl(event.joinUrl);
   const allDay = feedMoment(event.startsAt)?.at === null;
   return (
-    <li className="flex items-baseline gap-(--mocha-space-row) text-xs">
-      <span className={cn(MOCHA_MONO_LABEL, "min-w-11 shrink-0")}>
+    <li className="flex items-baseline gap-(--mocha-space-row) text-sm">
+      <span className={cn(MOCHA_LABEL, "min-w-11 shrink-0")}>
         {[props.day, allDay ? gt`All day` : formatGlanceTime(event.startsAt)]
           .filter(Boolean)
           .join(" · ")}
@@ -50,21 +45,13 @@ function EventRow(props: {
         {event.title}
       </span>
       {joinUrl ? (
-        <a
-          href={joinUrl}
-          target="_blank"
-          rel="noreferrer"
-          className={cn(MOCHA_MONO_LABEL, MOCHA_LINE_ACTION)}
-        >
+        <a href={joinUrl} target="_blank" rel="noreferrer" className={MOCHA_LINK}>
           <T>Join</T>
         </a>
       ) : null}
     </li>
   );
 }
-
-const QUIET_ACTION =
-  "rounded-sm outline-none transition-colors duration-200 hover:text-foreground focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring";
 
 const percent = new Intl.NumberFormat(undefined, { style: "percent", maximumFractionDigits: 0 });
 
@@ -119,7 +106,7 @@ function ProjectCostList({ folders }: { readonly folders: readonly ProjectFolder
         ]),
   ];
   return (
-    <ul className="grid w-full max-w-sm grid-cols-[minmax(0,1fr)_auto_auto] gap-x-(--mocha-space-row) font-mono text-xs tabular-nums">
+    <ul className="grid w-full max-w-sm grid-cols-[minmax(0,1fr)_auto_auto] gap-x-(--mocha-space-row) text-xs tabular-nums">
       {rows.map((row) => (
         <li key={row.key} className="contents">
           <span className="min-w-0 truncate text-foreground">
@@ -141,7 +128,7 @@ function MoneyLine({ month }: { readonly month: WindowCost | null }) {
   if (month === null) return null;
   return (
     <div className="grid justify-items-start gap-(--mocha-space-mark)">
-      <Link to="/usage" data-mocha-sensitive="" className={cn(MOCHA_MONO_LABEL, QUIET_ACTION)}>
+      <Link to="/usage" data-mocha-sensitive="" className={MOCHA_LINK}>
         {gt`${{ cost: formatUsd(month.costUsd) }} this month · API estimate`}
       </Link>
       {month.projectFolders.length > 0 ? (
@@ -149,9 +136,8 @@ function MoneyLine({ month }: { readonly month: WindowCost | null }) {
           type="button"
           aria-expanded={open}
           onClick={() => setOpen(!open)}
-          className={cn(MOCHA_MONO_LABEL, QUIET_ACTION, "cursor-pointer")}
+          className={MOCHA_LINK}
         >
-          <span aria-hidden>{open ? "▾ " : "▸ "}</span>
           <T>Cost by project</T>
         </button>
       ) : null}
@@ -186,7 +172,7 @@ export function MochaToday(props: { readonly now: number }) {
             ) : null}
           </ul>
         ) : feed === null ? null : (
-          <p className={MOCHA_MONO_LABEL}>{gt`Nothing scheduled`}</p>
+          <p className={MOCHA_LABEL}>{gt`Nothing scheduled`}</p>
         )}
         <MoneyLine month={month} />
       </div>

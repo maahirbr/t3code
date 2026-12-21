@@ -12,9 +12,12 @@ import { useEnvironmentQuery } from "../state/query";
 import { useEnvironmentScope } from "../state/session";
 import { useAtomCommand } from "../state/use-atom-command";
 import {
-  MOCHA_MONO_LABEL,
+  MOCHA_FIELD,
+  MOCHA_INPUT,
+  MOCHA_LABEL,
   MOCHA_SECTION,
   MOCHA_SECTION_HEADER,
+  MOCHA_TAB,
   MochaSectionLabel,
 } from "./MochaSectionLabel";
 import {
@@ -149,11 +152,7 @@ export function VaultInboxPanel({
               role="tab"
               aria-selected={tab === value}
               onClick={() => setTab(value)}
-              className={cn(
-                MOCHA_MONO_LABEL,
-                "cursor-pointer rounded-sm outline-none transition-colors duration-200 hover:text-foreground focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring",
-                tab === value && "text-foreground",
-              )}
+              className={MOCHA_TAB}
             >
               {value === "priorities" ? (
                 <T>Priorities</T>
@@ -168,7 +167,7 @@ export function VaultInboxPanel({
       </div>
 
       <form
-        className="flex h-8 items-center gap-(--mocha-space-row) rounded-(--control-radius) bg-card px-(--mocha-space-body) focus-within:ring-1 focus-within:ring-inset focus-within:ring-ring/70"
+        className={MOCHA_FIELD}
         onSubmit={(event) => {
           event.preventDefault();
           void submit();
@@ -188,12 +187,12 @@ export function VaultInboxPanel({
           }}
           placeholder={gt`Park a thought in Quick Log…`}
           aria-label={gt`Quick capture to Obsidian Inbox`}
-          className="min-w-0 flex-1 bg-transparent font-mono text-xs text-foreground outline-none placeholder:text-placeholder disabled:cursor-not-allowed"
+          className={MOCHA_INPUT}
         />
         <span
           aria-live="polite"
           className={cn(
-            MOCHA_MONO_LABEL,
+            MOCHA_LABEL,
             "shrink-0",
             capture === "captured" && "text-foreground",
             capture === "failed" && "text-destructive",
@@ -203,11 +202,7 @@ export function VaultInboxPanel({
         </span>
       </form>
 
-      <div
-        role="tabpanel"
-        data-mocha-sensitive=""
-        className="max-h-56 overflow-y-auto text-xs leading-5"
-      >
+      <div role="tabpanel" data-mocha-sensitive="" className="max-h-56 overflow-y-auto text-sm">
         {unreadable ? (
           <p className="text-muted-foreground">
             {access.error ?? gt`This connection cannot read host files.`}
@@ -228,7 +223,7 @@ export function VaultInboxPanel({
               {withKeys(prioritySections, (section) => section.heading ?? "").map(
                 ({ value: section, key }) => (
                   <div key={key} className="grid gap-(--mocha-space-mark)">
-                    {section.heading ? <p className={MOCHA_MONO_LABEL}>{section.heading}</p> : null}
+                    {section.heading ? <p className={MOCHA_LABEL}>{section.heading}</p> : null}
                     <ul className="grid gap-(--mocha-space-mark)">
                       {withKeys(section.items, (item) => item).map(
                         ({ value: item, key: itemKey }) => (
@@ -269,10 +264,7 @@ export function VaultInboxPanel({
             {withKeys(noteLines, (line) => `${line.kind}:${line.text}`).map(
               ({ value: line, key }) =>
                 line.kind === "heading" ? (
-                  <p
-                    key={key}
-                    className={cn(MOCHA_MONO_LABEL, "mt-(--mocha-space-row) first:mt-0")}
-                  >
+                  <p key={key} className={cn(MOCHA_LABEL, "mt-(--mocha-space-row) first:mt-0")}>
                     {line.text}
                   </p>
                 ) : (

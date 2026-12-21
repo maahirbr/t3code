@@ -32,7 +32,7 @@ import {
   type MochaHomeThread,
 } from "./mochaHome.logic";
 import type { QuotaLane } from "./quotaMeter.logic";
-import { FAILED_HUE, MODEL_HUES } from "./threadStatusMark.logic";
+import { ASK_HUE, FAILED_HUE, MODEL_HUES } from "./threadStatusMark.logic";
 
 const NOW = new Date(2026, 11, 14, 21, 0).getTime();
 const minutesAgo = (minutes: number) => new Date(NOW - minutes * 60_000).toISOString();
@@ -76,7 +76,7 @@ function thread(id: string, overrides: Partial<MochaHomeThread> = {}): MochaHome
 }
 
 describe("deriveNeedsYou", () => {
-  it("lists the five waiting kinds, asks before failures, each newest first", () => {
+  it("lists the five waiting kinds, asks before failures", () => {
     const items = deriveNeedsYou(
       [
         thread("a", { status: "approval", waitingSince: minutesAgo(3) }),
@@ -88,14 +88,13 @@ describe("deriveNeedsYou", () => {
         thread("g", { status: "limited", waitingSince: minutesAgo(2) }),
       ],
       NOW,
-      "urgent",
     );
     expect(items.map((item) => [item.thread.threadId, item.kind, item.waitingMinutes])).toEqual([
-      ["f", "request", 1],
-      ["a", "approval", 3],
       ["b", "input", 14],
-      ["g", "limited", 2],
+      ["a", "approval", 3],
+      ["f", "request", 1],
       ["d", "failed", 30],
+      ["g", "limited", 2],
     ]);
   });
 
@@ -143,17 +142,16 @@ describe("deriveNeedsYou", () => {
     expect(countNeedsYou(threads)).toBe(2);
   });
 
-  it("paints failures red and the rest in the model's hue", () => {
+  it("paints failures red and every ask in the ask level's hue", () => {
     const [input, failed] = deriveNeedsYou(
       [
         thread("a", { status: "failed", waitingSince: minutesAgo(5) }),
         thread("b", { status: "input", family: "neon" }),
       ],
       NOW,
-      "urgent",
     );
     expect(failed?.hue).toBe(FAILED_HUE);
-    expect(input?.hue).toBe(MODEL_HUES.neon);
+    expect(input?.hue).toBe(ASK_HUE);
   });
 });
 
@@ -510,8 +508,8 @@ describe("quick launch projects", () => {
   });
 });
 
-describe("cost order", () => {
-  it("puts what blocks the most work first and drops a self-resuming limit last", () => {
+describe("priority order", () => {
+  it("puts asks above failures, what blocks the most work first, and a self-resuming limit last", () => {
     const threads = [
       thread("late-failure", { status: "failed", waitingSince: minutesAgo(90) }),
       thread("blocker", { status: "approval", waitingSince: minutesAgo(2), subagents: 2 }),
@@ -528,11 +526,11 @@ describe("cost order", () => {
         },
       }),
     ];
-    const items = deriveNeedsYou(threads, NOW, "cost");
+    const items = deriveNeedsYou(threads, NOW);
     expect(items.map((item) => item.thread.threadId)).toEqual([
       "blocker",
-      "late-failure",
       "async",
+      "late-failure",
       "auto",
     ]);
     expect(items[0]!.cost.waiters).toBe(2);

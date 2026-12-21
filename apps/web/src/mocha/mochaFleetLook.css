@@ -26,8 +26,8 @@ html[data-mocha-look="mocha"] #t3-fleet {
   --fleet-frame: rgba(255, 255, 255, 0.015);
   --fleet-scrim: rgba(12, 12, 12, 0.8);
   --fleet-tone-2: #a6a6a6;
-  --mocha-sans: "Inter Tight", "Helvetica Neue", -apple-system, BlinkMacSystemFont, sans-serif;
-  --mocha-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --mocha-sans: var(--font-sans);
+  --mocha-mono: var(--font-mono);
   --mocha-ease: cubic-bezier(0.23, 1, 0.32, 1);
   font-family: var(--mocha-sans);
   background: var(--bg);
@@ -51,8 +51,6 @@ html[data-mocha-look="mocha"]:is([data-mocha-skin="chrome"], [data-mocha-skin="i
   --mocha-news: var(--mocha-hue-neon);
   --mocha-remote: var(--mocha-hue-fable);
   --mocha-ink: var(--mocha-hue-ink);
-  --mocha-sans: var(--font-sans);
-  --mocha-mono: var(--font-mono);
   --fleet-grid: color-mix(in srgb, var(--foreground) 6%, transparent);
   --fleet-hover: color-mix(in srgb, var(--foreground) 42%, transparent);
   --fleet-frame: color-mix(in srgb, var(--foreground) 2%, transparent);
@@ -63,7 +61,7 @@ html[data-mocha-look="mocha"] #t3-fleet::before {
   background: none;
 }
 
-/* Mono status type: counts, scopes, labels and metrics. */
+/* Status type: counts, scopes, labels and metrics. */
 html[data-mocha-look="mocha"]
   #t3-fleet
   :is(
@@ -89,11 +87,11 @@ html[data-mocha-look="mocha"]
     .peek-bar small,
     .requests span
   ) {
-  font-family: var(--mocha-mono);
+  font-family: inherit;
   font-size: 11px;
   font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: normal;
+  text-transform: none;
   font-variant-numeric: tabular-nums;
 }
 html[data-mocha-look="mocha"]
@@ -217,7 +215,7 @@ html[data-mocha-look="mocha"] #t3-fleet .chip {
 }
 html[data-mocha-look="mocha"] #t3-fleet .chip small {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
 }
 html[data-mocha-look="mocha"] #t3-fleet :is(.chip i, .peek-dot, .pv-head i) {
   border-radius: 1px;
@@ -356,8 +354,7 @@ html[data-mocha-look="mocha"] #t3-fleet .foot {
   border-top-color: var(--line);
 }
 html[data-mocha-look="mocha"] #t3-fleet .foot small {
-  font-size: 10px;
-  text-transform: uppercase;
+  font-size: 11px;
 }
 html[data-mocha-look="mocha"] #t3-fleet .overview .status {
   font-size: 16px;
@@ -452,7 +449,7 @@ html[data-mocha-look="mocha"] #t3-fleet .frame .bar button {
 }
 html[data-mocha-look="mocha"] #t3-fleet .bar small {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
 }
 html[data-mocha-look="mocha"] #t3-fleet .tile.flash {
   animation: mocha-flash 0.6s var(--mocha-ease);
@@ -522,7 +519,6 @@ html[data-mocha-look="mocha"] #t3-fleet :is(.git p, .delta, .window) {
   color: var(--muted);
 }
 html[data-mocha-look="mocha"] #t3-fleet .delta :is(b, em) {
-  font-family: var(--mocha-mono);
   color: var(--mocha-live);
 }
 html[data-mocha-look="mocha"] #t3-fleet .delta em {
@@ -577,12 +573,6 @@ html[data-mocha-look="mocha"] #t3-fleet .report h3 {
   color: var(--muted);
   border-top-color: var(--line);
 }
-html[data-mocha-look="mocha"] #t3-fleet .report h3::before {
-  content: "[ ";
-}
-html[data-mocha-look="mocha"] #t3-fleet .report h3::after {
-  content: " ]";
-}
 html[data-mocha-look="mocha"]
   #t3-fleet
   :is(
@@ -627,10 +617,7 @@ html[data-mocha-look="mocha"] #t3-fleet .range button[aria-pressed="true"] {
   box-shadow: none;
 }
 html[data-mocha-look="mocha"] #t3-fleet .quota .bar [data-action="nativeUsage"] {
-  font-family: var(--mocha-mono);
   font-size: 11px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   border: 1px solid var(--edge-line);
 }
 html[data-mocha-look="mocha"] #t3-fleet .requests span {
@@ -652,7 +639,7 @@ html[data-mocha-look="mocha"] #t3-fleet .host-load {
 html[data-mocha-look="mocha"] #t3-fleet .load-meter {
   --level: var(--mocha-live);
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
 }
 html[data-mocha-look="mocha"] #t3-fleet .load-meter.busy,
 html[data-mocha-look="mocha"] #t3-fleet .week-row.warn {
@@ -667,7 +654,6 @@ html[data-mocha-look="mocha"] #t3-fleet .week-row {
 }
 html[data-mocha-look="mocha"] #t3-fleet .load-meter b {
   color: var(--fg);
-  font-family: var(--mocha-mono);
 }
 #t3-fleet .load-meter.missing b {
   min-width: 3ch;
@@ -678,13 +664,11 @@ html[data-mocha-look="mocha"] #t3-fleet :is(.load-meter .track, .week-track, .di
 }
 html[data-mocha-look="mocha"] #t3-fleet .week-row strong {
   color: var(--fg);
-  font-family: var(--mocha-mono);
   font-size: 16px;
   letter-spacing: 0;
   font-variant-numeric: tabular-nums;
 }
 html[data-mocha-look="mocha"] #t3-fleet .usage-total strong {
-  font-family: var(--mocha-mono);
   font-weight: 500;
   font-size: 22px;
   letter-spacing: 0;
@@ -773,10 +757,7 @@ html[data-mocha-look="mocha"] #t3-fleet .empty button {
   background: transparent;
   border: 1px solid var(--edge-line);
   color: var(--fg);
-  font-family: var(--mocha-mono);
   font-size: 11px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
 /* Stock Fleet sets these for a dark board only. */
@@ -1402,11 +1383,6 @@ html[data-mocha-look="mocha"][data-mocha-skin="ink"] #t3-fleet :is(.status i, .c
 /* Sidebar footer trigger, next to the QuotaMeter */
 html[data-mocha-look="mocha"] .t3-fleet-item button {
   border-radius: 4px;
-  font-family: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1442,8 +1418,8 @@ html[data-mocha-broadcast] #t3-fleet :is(header .rings span, .ex-head strong) {
   pointer-events: none;
 }
 
-/* NEEDS YOU chip after the Fleet title, in both looks, so it is not gated on the Mocha look.
-   MochaHomeSidebarLink sets the attribute and the translated label while threads wait. */
+/* Needs you chip after the Fleet title, in both looks, so it is not gated on the Mocha look.
+   MochaNeedsYouHost sets the attribute and the translated label while threads wait. */
 html[data-mocha-needs-you] #t3-fleet header > strong::after {
   content: var(--mocha-needs-you);
   display: inline-block;
@@ -1453,17 +1429,13 @@ html[data-mocha-needs-you] #t3-fleet header > strong::after {
   vertical-align: 3px;
   background: #ffd200;
   color: #0a0a0a;
-  font:
-    600 10px/14px ui-monospace,
-    "SF Mono",
-    Menlo,
-    monospace;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 14px;
+  letter-spacing: normal;
 }
 html[data-mocha-look="mocha"][data-mocha-needs-you] #t3-fleet header > strong::after {
   border-radius: 2px;
   background: var(--mocha-attention);
   color: var(--mocha-ink);
-  font-family: var(--mocha-mono);
 }

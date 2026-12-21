@@ -7,12 +7,9 @@ import { cn } from "../lib/utils";
 import { useThreadCheckpointSummaries } from "../state/entities";
 import { environmentThreadDetails } from "../state/threads";
 import { useMochaBroadcast } from "./mochaBroadcast";
-import { MOCHA_MONO_LABEL } from "./MochaSectionLabel";
+import { MOCHA_LABEL, MOCHA_LINK } from "./MochaSectionLabel";
 import { redactSensitiveTextCached } from "./redact.logic";
 import { DIFF_PEEK_FILE_LIMIT, latestTurnDiff } from "./turnDiff.logic";
-
-const TOGGLE =
-  "cursor-pointer rounded-sm outline-none transition-colors duration-200 hover:text-foreground focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring";
 
 /** Reads the thread only once opened; the same snapshot opening the thread would load. */
 function DiffPeekBody({ threadRef }: { readonly threadRef: ScopedThreadRef }) {
@@ -46,7 +43,7 @@ function DiffPeekBody({ threadRef }: { readonly threadRef: ScopedThreadRef }) {
           </li>
         ))}
       </ul>
-      <p className={MOCHA_MONO_LABEL}>
+      <p className={MOCHA_LABEL}>
         {more > 0
           ? gt`+ ${{ count: more }} more · +${{ additions: diff.additions }} −${{ deletions: diff.deletions }}`
           : gt`+${{ additions: diff.additions }} −${{ deletions: diff.deletions }}`}
@@ -57,7 +54,7 @@ function DiffPeekBody({ threadRef }: { readonly threadRef: ScopedThreadRef }) {
 
 /**
  * The last finished turn's changed files behind a toggle. Checkpoints are taken only when a run
- * settles, so on a card waiting mid-run this is the turn before, and the label says so.
+ * settles, so on a card waiting mid-run this is the turn before, and the empty text says so.
  */
 export function MochaDiffPeek({ threadRef }: { readonly threadRef: ScopedThreadRef }) {
   const [open, setOpen] = useState(false);
@@ -67,10 +64,9 @@ export function MochaDiffPeek({ threadRef }: { readonly threadRef: ScopedThreadR
         type="button"
         aria-expanded={open}
         onClick={() => setOpen(!open)}
-        className={cn(MOCHA_MONO_LABEL, TOGGLE, "justify-self-start")}
+        className={cn(MOCHA_LINK, "justify-self-start")}
       >
-        <span aria-hidden>{open ? "▾ " : "▸ "}</span>
-        <T>Last finished turn</T>
+        <T>What it did last</T>
       </button>
       {open ? <DiffPeekBody threadRef={threadRef} /> : null}
     </div>

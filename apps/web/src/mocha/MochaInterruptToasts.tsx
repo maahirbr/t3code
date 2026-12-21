@@ -5,6 +5,7 @@ import { useGT } from "gt-react";
 import { XIcon } from "lucide-react";
 import { useEffect, useState, type CSSProperties } from "react";
 
+import { Button } from "../components/ui/button";
 import { useNowMinute } from "../hooks/useNowMinute";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../components/ui/tooltip";
 import { useClientSettings } from "../hooks/useSettings";
@@ -27,9 +28,9 @@ import {
   resolveStackMode,
   type MochaInterrupt,
 } from "./mochaNotify.logic";
-import { MOCHA_ACTION, MOCHA_MONO_LABEL } from "./MochaSectionLabel";
+import { MOCHA_LABEL, MOCHA_LINK } from "./MochaSectionLabel";
 import { useNeedsYouApproval } from "./MochaNeedsYouActions";
-import { resolveModelHue } from "./threadStatusMark.logic";
+import { ASK_HUE } from "./threadStatusMark.logic";
 import { setThreadMute } from "./threadMute";
 import { useMochaHomeThreads } from "./useMochaHomeThreads";
 import { CARD_ARM_MS, APPROVE_STYLE } from "./needsYouShared";
@@ -37,9 +38,8 @@ import { CARD_ARM_MS, APPROVE_STYLE } from "./needsYouShared";
 const CARD =
   "relative block w-full min-w-0 rounded-(--control-radius) border border-border border-l-3 border-l-(--mocha-notify-hue) bg-popover px-(--mocha-space-body) py-(--mocha-space-row) text-start text-popover-foreground shadow-lg";
 
-function hueStyle(thread: MochaHomeThread): CSSProperties {
-  return { "--mocha-notify-hue": resolveModelHue(thread.family) } as CSSProperties;
-}
+// Only asks raise a toast, so its edge is always the ask level.
+const HUE_STYLE = { "--mocha-notify-hue": ASK_HUE } as CSSProperties;
 
 /**
  * The Mocha look's Needs-you toasts, top right under the top bar, clear of the composer. T3's own
@@ -107,15 +107,11 @@ function InterruptStack() {
         CARD,
         "cursor-pointer outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset",
       )}
-      style={hueStyle(newest.thread)}
+      style={HUE_STYLE}
     >
       <span className="flex items-center justify-between gap-(--mocha-space-row)">
-        <span className={MOCHA_MONO_LABEL}>
-          {"[ "}
-          {gt`Needs you · ${{ count: live.length }}`}
-          {" ]"}
-        </span>
-        <span className={MOCHA_MONO_LABEL}>{gt`Show all`}</span>
+        <span className={MOCHA_LABEL}>{gt`Needs you · ${{ count: live.length }}`}</span>
+        <span className={MOCHA_LABEL}>{gt`Show all`}</span>
       </span>
       <span className="mt-(--mocha-space-mark) block truncate text-sm font-medium">
         {newestTitle}
@@ -125,16 +121,12 @@ function InterruptStack() {
     <>
       {mode === "expanded" ? (
         <div className="flex items-center justify-between gap-(--mocha-space-row) rounded-(--control-radius) border border-border bg-popover py-(--mocha-space-mark) pr-(--mocha-space-mark) pl-(--mocha-space-body) shadow-lg">
-          <span className={MOCHA_MONO_LABEL}>
-            {"[ "}
-            {gt`Needs you · ${{ count: live.length }}`}
-            {" ]"}
-          </span>
+          <span className={MOCHA_LABEL}>{gt`Needs you · ${{ count: live.length }}`}</span>
           <button
             type="button"
             aria-expanded
             onClick={() => setMochaInterruptsExpanded(false)}
-            className={cn(MOCHA_MONO_LABEL, MOCHA_ACTION)}
+            className={MOCHA_LINK}
           >
             {gt`Show less`}
           </button>
@@ -208,22 +200,19 @@ function InterruptCard(props: { readonly item: MochaInterrupt; readonly thread: 
         }
       }}
       className={CARD}
-      style={hueStyle(thread)}
+      style={HUE_STYLE}
     >
       <div className="flex items-center justify-between gap-(--mocha-space-row)">
-        <span className={MOCHA_MONO_LABEL}>
-          {"[ "}
-          {gt`Needs you`}
-          {" ]"}
-        </span>
-        <button
-          type="button"
+        <span className={MOCHA_LABEL}>{gt`Needs you`}</span>
+        <Button
+          size="icon-xs"
+          variant="ghost"
           aria-label={gt`Dismiss`}
           onClick={() => leaveMochaInterrupt(item.key)}
-          className={cn(MOCHA_ACTION, "relative z-1 -mr-(--mocha-space-row) text-muted-foreground")}
+          className="relative z-1"
         >
-          <XIcon aria-hidden className="size-3" />
-        </button>
+          <XIcon aria-hidden />
+        </Button>
       </div>
       {/* Its hit area is the whole card; the other buttons sit above it. */}
       <button
@@ -240,31 +229,26 @@ function InterruptCard(props: { readonly item: MochaInterrupt; readonly thread: 
       ) : null}
       <div className="pointer-events-none relative z-1 mt-(--mocha-space-row) flex items-center justify-end gap-(--mocha-space-mark) *:pointer-events-auto">
         {canApprove ? (
-          <button
-            type="button"
+          <Button
+            size="xs"
             disabled={busy || !canOperate || armedId !== requestId}
             onClick={() => void approve()}
-            className={cn(
-              MOCHA_MONO_LABEL,
-              MOCHA_ACTION,
-              "hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50",
-            )}
             data-mocha-approve=""
             style={APPROVE_STYLE}
           >
             {gt({ context: "verb, response to an approval request" })`Approve`}
-          </button>
+          </Button>
         ) : null}
         <Tooltip>
           <TooltipTrigger
             render={
-              <button
-                type="button"
+              <Button
+                size="xs"
+                variant="outline"
                 onClick={() => {
                   leaveMochaInterrupt(item.key);
                   setThreadMute(item.ref, "all");
                 }}
-                className={cn(MOCHA_MONO_LABEL, MOCHA_ACTION)}
               />
             }
           >
@@ -274,9 +258,9 @@ function InterruptCard(props: { readonly item: MochaInterrupt; readonly thread: 
             {gt`Mutes this thread: no sound, no toast, and it leaves Needs you. Undo from the thread's Mute menu.`}
           </TooltipPopup>
         </Tooltip>
-        <button type="button" onClick={reply} className={cn(MOCHA_MONO_LABEL, MOCHA_ACTION)}>
+        <Button size="xs" variant="outline" onClick={reply}>
           {gt`Reply`}
-        </button>
+        </Button>
       </div>
       {approval.error === null ? null : (
         <p role="alert" className="mt-(--mocha-space-mark) truncate text-xs text-destructive">

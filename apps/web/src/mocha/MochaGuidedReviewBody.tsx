@@ -18,7 +18,7 @@ import { threadErrorText } from "@t3tools/client-runtime/state/threads";
 import { environmentThreadDetails } from "../state/threads";
 import { buildGuidedReview, type GuidedReviewSection } from "./guidedReview.logic";
 import { MochaBroadcastText } from "./MochaBroadcastUi";
-import { MOCHA_MONO_LABEL } from "./MochaSectionLabel";
+import { MOCHA_LABEL } from "./MochaSectionLabel";
 
 function SectionTitle({ section }: { readonly section: GuidedReviewSection }) {
   switch (section.kind) {
@@ -134,7 +134,7 @@ export default function MochaGuidedReviewBody(props: {
         <DialogDescription>
           <MochaBroadcastText text={props.threadTitle} />
           {review?.kind === "sections" && review.fromAgent ? (
-            <span className={cn(MOCHA_MONO_LABEL, "ml-(--mocha-space-row)")}>
+            <span className={cn(MOCHA_LABEL, "ml-(--mocha-space-row)")}>
               <T>Sections by the agent</T>
             </span>
           ) : null}
@@ -183,7 +183,7 @@ export default function MochaGuidedReviewBody(props: {
                         <MochaBroadcastText text={section.summary} />
                       </span>
                     )}
-                    <span className={MOCHA_MONO_LABEL}>
+                    <span className={MOCHA_LABEL}>
                       {gt`${plural(
                         { count: section.files.length },
                         {

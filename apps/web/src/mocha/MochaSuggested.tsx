@@ -1,6 +1,7 @@
 import { part, plural, T, useGT, useMessages, Var } from "gt-react";
 import { useId, useState, type ReactNode } from "react";
 
+import { Button } from "../components/ui/button";
 import { useComposerDraftStore } from "../composerDraftStore";
 import { Menu, MenuItem, MenuItemDetail, MenuPopup, MenuTrigger } from "../components/ui/menu";
 import { toastManager } from "../components/ui/toast";
@@ -16,14 +17,7 @@ import {
   saveReminder,
   type PlacedReminder,
 } from "./mochaReminders";
-import {
-  MOCHA_ACTION,
-  MOCHA_FLUSH_END,
-  MOCHA_LINE_ACTION,
-  MOCHA_MONO_LABEL,
-  MOCHA_SECTION,
-  MochaSectionLabel,
-} from "./MochaSectionLabel";
+import { MOCHA_LABEL, MOCHA_LINK, MOCHA_SECTION, MochaSectionLabel } from "./MochaSectionLabel";
 import { dueMs, shortReminder } from "./reminders.logic";
 import {
   hideSuggestion,
@@ -192,19 +186,17 @@ function MainAction(props: {
   readonly describedBy: string;
 }) {
   const { fact, actions } = props;
-  const className = cn(MOCHA_MONO_LABEL, MOCHA_ACTION, MOCHA_FLUSH_END, "text-foreground");
   const url = fact.type === "mail" || fact.type === "brief" ? fact.url : null;
   if (url !== null) {
     return (
-      <a
-        href={url}
-        target="_blank"
-        rel="noreferrer"
+      <Button
+        size="xs"
+        variant="outline"
+        render={<a href={url} target="_blank" rel="noreferrer" />}
         aria-describedby={props.describedBy}
-        className={className}
       >
         {fact.type === "mail" ? <T>Open mail</T> : <T>Open link</T>}
-      </a>
+      </Button>
     );
   }
   const thread = "thread" in fact ? fact.thread : null;
@@ -217,14 +209,14 @@ function MainAction(props: {
           () => draftInThread(fact.work.thread, unsentWorkPrompt(fact.work), actions),
         ]
       : thread !== null
-        ? [<T key="open">Open</T>, () => actions.openThread(thread)]
+        ? [<T key="open">Open thread</T>, () => actions.openThread(thread)]
         : text !== null
           ? [<T key="draft">Draft in Chat</T>, () => actions.draftForChat(text)]
-          : [<T key="launch">Quick Launch</T>, actions.focusLaunch];
+          : [<T key="launch">Start a thread</T>, actions.focusLaunch];
   return (
-    <button type="button" onClick={run} aria-describedby={props.describedBy} className={className}>
+    <Button size="xs" variant="outline" onClick={run} aria-describedby={props.describedBy}>
       {label}
-    </button>
+    </Button>
   );
 }
 
@@ -240,11 +232,10 @@ function SuggestionRow(props: {
   const m = useMessages();
   const { suggestion, now } = props;
   const sentenceId = useId();
-  const quiet = cn(MOCHA_MONO_LABEL, MOCHA_LINE_ACTION);
   // "In 1 hour" is for a new reminder: Later means past the current stretch of work.
   const later = reminderPresets(new Date(now), m).filter(({ id }) => !id.startsWith("after:"));
   return (
-    <li className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-(--mocha-space-plate) gap-y-(--mocha-space-mark)">
+    <li className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-(--mocha-space-plate) gap-y-(--mocha-space-mark) px-(--mocha-space-plate) py-(--mocha-space-row)">
       <p id={sentenceId} className="line-clamp-3 min-w-0 text-sm wrap-anywhere text-foreground">
         <Sentence fact={suggestion.fact} now={now} />
       </p>
@@ -254,12 +245,12 @@ function SuggestionRow(props: {
         aria-labelledby={sentenceId}
         className="flex items-center gap-(--mocha-space-body)"
       >
-        <button type="button" onClick={props.onDone} className={quiet}>
+        <button type="button" onClick={props.onDone} className={MOCHA_LINK}>
           <T>Done</T>
         </button>
         <Menu>
           <MenuTrigger
-            render={<button type="button" className={quiet} aria-label={gt`Show later`} />}
+            render={<button type="button" className={MOCHA_LINK} aria-label={gt`Show later`} />}
           >
             <T>Later</T>
           </MenuTrigger>
@@ -275,7 +266,7 @@ function SuggestionRow(props: {
             ))}
           </MenuPopup>
         </Menu>
-        <button type="button" onClick={props.onNotUseful} className={quiet}>
+        <button type="button" onClick={props.onNotUseful} className={MOCHA_LINK}>
           <T>Not useful</T>
         </button>
       </div>
@@ -353,7 +344,7 @@ export function MochaSuggested(props: {
         <T>Suggested</T>
       </MochaSectionLabel>
       {suggestions.length > 0 ? (
-        <ul className="grid grid-cols-1 gap-(--mocha-space-plate)">
+        <ul className="grid grid-cols-1 rounded-(--radius) bg-card py-(--mocha-space-mark)">
           {suggestions.map((suggestion) => (
             <SuggestionRow
               key={suggestion.id}
@@ -370,13 +361,9 @@ export function MochaSuggested(props: {
         </ul>
       ) : null}
       {undoShown === null ? null : (
-        <p role="status" className={cn(MOCHA_MONO_LABEL, "flex gap-(--mocha-space-body)")}>
+        <p role="status" className={cn(MOCHA_LABEL, "flex items-center gap-(--mocha-space-body)")}>
           {undoShown.message}
-          <button
-            type="button"
-            onClick={undoShown.run}
-            className={cn(MOCHA_MONO_LABEL, MOCHA_LINE_ACTION)}
-          >
+          <button type="button" onClick={undoShown.run} className={MOCHA_LINK}>
             <T>Undo</T>
           </button>
         </p>

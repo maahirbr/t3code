@@ -2,6 +2,7 @@ import type { ScopedThreadRef } from "@t3tools/contracts";
 import { T, useGT } from "gt-react";
 import { createContext, lazy, type ReactNode, Suspense, useContext, useState } from "react";
 
+import { Button } from "../components/ui/button";
 import { Dialog, DialogPopup } from "../components/ui/dialog";
 
 const GuidedReviewBody = lazy(() => import("./MochaGuidedReviewBody"));
@@ -55,7 +56,6 @@ export function MochaReviewTurnButton(props: {
   readonly threadRef: ScopedThreadRef;
   readonly threadTitle: string;
   readonly compact?: boolean;
-  readonly className?: string;
 }) {
   const gt = useGT();
   const openInHost = useContext(OpenReviewContext);
@@ -67,14 +67,9 @@ export function MochaReviewTurnButton(props: {
   };
   return (
     <>
-      <button
-        type="button"
-        onClick={open}
-        aria-label={gt`Review this turn`}
-        className={props.className}
-      >
+      <Button size="xs" variant="outline" onClick={open} aria-label={gt`Review this turn`}>
         {props.compact ? <T>Review</T> : <T>Review this turn</T>}
-      </button>
+      </Button>
       {openInHost === null ? (
         <ReviewDialog target={ownTarget} onClose={() => setOwnTarget(null)} />
       ) : null}

@@ -18,7 +18,7 @@ import {
   readProjectPanelCollapsed,
   writeProjectPanelCollapsed,
 } from "./mochaProjects.logic";
-import { MOCHA_MONO_LABEL } from "./MochaSectionLabel";
+import { MOCHA_LABEL } from "./MochaSectionLabel";
 import { MochaSettleNote } from "./MochaSettleNote";
 import {
   resolveModelHue,
@@ -83,7 +83,7 @@ function MochaThreadProjectBody(props: {
     <div id={props.id} className="mt-1 flex flex-col gap-1.5">
       <div
         className={cn(
-          MOCHA_MONO_LABEL,
+          MOCHA_LABEL,
           "flex flex-wrap items-center gap-x-(--mocha-space-row) gap-y-(--mocha-space-mark) px-2.5 empty:hidden",
         )}
       >
@@ -129,9 +129,7 @@ function MochaThreadProjectBody(props: {
                   <span className="min-w-0 flex-1 truncate">
                     <MochaBroadcastText text={peer.title} />
                   </span>
-                  <span className={cn(MOCHA_MONO_LABEL, "shrink-0")}>
-                    {peerStatusLabel(peer, gt)}
-                  </span>
+                  <span className={cn(MOCHA_LABEL, "shrink-0")}>{peerStatusLabel(peer, gt)}</span>
                 </button>
               </li>
             );
@@ -178,13 +176,11 @@ export function MochaThreadProjectSection(props: {
         <span
           id={headingId}
           className={cn(
-            "min-w-0 truncate select-none",
-            isMochaLook ? MOCHA_MONO_LABEL : "text-2xs font-medium text-muted-foreground",
+            "min-w-0 truncate font-medium select-none",
+            isMochaLook ? "text-xs text-foreground" : "text-2xs text-muted-foreground",
           )}
         >
-          {isMochaLook ? "[ " : null}
           <T>Project</T>
-          {isMochaLook ? " ]" : null}
         </span>
         <Chevron className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
       </button>

@@ -7,7 +7,7 @@ import { useEnvironmentQuery } from "../state/query";
 import { serverEnvironment } from "../state/server";
 import { useOrchestrationCommand } from "../state/use-orchestration-command";
 import { MochaBroadcastText } from "./MochaBroadcastUi";
-import { MOCHA_LINE_ACTION, MOCHA_MONO_LABEL } from "./MochaSectionLabel";
+import { MOCHA_LABEL, MOCHA_LINK } from "./MochaSectionLabel";
 import { formatQuotaReset } from "./quotaMeter.logic";
 import { queuedLaunches, type QueuedLaunch } from "./runAtReset.logic";
 import { failureMessage } from "./needsYouShared";
@@ -58,10 +58,10 @@ export function MochaQueuedLaunches(props: {
             key={task.id}
             className="flex min-w-0 items-center gap-(--mocha-space-row) whitespace-nowrap px-(--mocha-space-mark)"
           >
-            <span className={cn(MOCHA_MONO_LABEL, "shrink-0")}>
+            <span className={cn(MOCHA_LABEL, "shrink-0")}>
               {gt`Queued · ${{ time: time ?? "" }}`}
             </span>
-            <span className="min-w-0 truncate font-mono text-2xs text-foreground">
+            <span className="min-w-0 truncate text-xs text-foreground">
               <MochaBroadcastText text={task.title} />
             </span>
             <button
@@ -69,7 +69,7 @@ export function MochaQueuedLaunches(props: {
               disabled={!props.canOperate || cancellingId !== null}
               aria-label={gt`Cancel ${{ title: task.title }}`}
               onClick={() => void cancel(task)}
-              className={cn(MOCHA_MONO_LABEL, MOCHA_LINE_ACTION, "ml-auto")}
+              className={cn(MOCHA_LINK, "ml-auto")}
             >
               <T>Cancel</T>
             </button>

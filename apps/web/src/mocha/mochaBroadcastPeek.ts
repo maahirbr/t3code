@@ -3,7 +3,7 @@ import { getMessages, msg, onLocaleChange } from "gt-react";
 import { readMochaBroadcast, subscribeMochaBroadcast } from "./mochaBroadcast";
 
 const COVER_SELECTOR = "[data-mocha-broadcast-cover]";
-const PEEK_LABEL = msg("BROADCAST · HOLD TO PEEK");
+const PEEK_LABEL = msg("Broadcast · hold to peek");
 
 const HOLD_MS = 250;
 

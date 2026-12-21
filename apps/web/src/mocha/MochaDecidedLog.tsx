@@ -4,6 +4,7 @@ import * as ThreadUndo from "@t3tools/client-runtime/state/thread-undo";
 import { RunId } from "@t3tools/contracts";
 import { useGT } from "gt-react";
 
+import { markdownPlainText } from "../components/chat/timelineMinimapItems";
 import { toastManager } from "../components/ui/toast";
 import { useThreadActions } from "../hooks/useThreadActions";
 import { cn } from "../lib/utils";
@@ -21,8 +22,7 @@ import {
 import { resultLine } from "./mochaDecision.logic";
 import { formatWaiting, type MochaHomeThread } from "./mochaHome.logic";
 import { threadLineFamily } from "./MochaNeedsYouContext";
-import { MOCHA_MONO_LABEL, MOCHA_SECTION, MochaSectionLabel } from "./MochaSectionLabel";
-import { NEEDS_YOU_BUTTON } from "./needsYouShared";
+import { MOCHA_LABEL, MOCHA_LINK, MOCHA_SECTION, MochaSectionLabel } from "./MochaSectionLabel";
 import { clearThreadMute, readThreadMute, setThreadMute } from "./threadMute";
 import { minutesBetween } from "./localTime.logic";
 
@@ -132,7 +132,7 @@ function ResultText(props: { readonly thread: MochaHomeThread }) {
   const line = useAtomValue(
     resultAtom(JSON.stringify([props.thread.environmentId, props.thread.threadId])),
   );
-  return line === null ? gt`Finished` : <MochaBroadcastText text={line} />;
+  return line === null ? gt`Finished` : <MochaBroadcastText text={markdownPlainText(line)} />;
 }
 
 /** What came of a sent decision, under its thread's title. */
@@ -179,36 +179,28 @@ export function MochaDecidedLog(props: {
   return (
     <section aria-labelledby="mocha-decided" className={MOCHA_SECTION}>
       <MochaSectionLabel id="mocha-decided">{gt`Decided · ${{ count: log.length }}`}</MochaSectionLabel>
-      <ul className="grid grid-cols-[3rem_minmax(0,1fr)_auto_auto] items-baseline gap-x-(--mocha-space-row) gap-y-(--mocha-space-row)">
+      <ul className="grid grid-cols-[auto_minmax(0,1fr)_auto_auto] whitespace-nowrap rounded-(--radius) bg-card px-(--mocha-space-plate) py-(--mocha-space-body) items-baseline gap-x-(--mocha-space-body) gap-y-(--mocha-space-row)">
         {log.map((entry, index) => {
           const thread = threads.get(entry.threadKey);
           const outcome = outcomes.get(index);
           const minutes = minutesBetween(Date.parse(entry.at), props.now);
           return (
             <li key={`${entry.at}:${entry.threadKey}:${entry.kind}`} className="contents">
-              <span className={cn(MOCHA_MONO_LABEL, "text-right")}>{formatWaiting(minutes)}</span>
+              <span className={cn(MOCHA_LABEL, "text-right")}>{formatWaiting(minutes)}</span>
               <span className="min-w-0 truncate text-sm text-foreground">
                 {thread === undefined ? (
                   <span className="text-muted-foreground">{gt`A thread no longer listed`}</span>
                 ) : (
-                  <MochaBroadcastText text={thread.title} />
+                  <MochaBroadcastText text={markdownPlainText(thread.title)} />
                 )}
               </span>
-              <span className={MOCHA_MONO_LABEL}>{label(entry)}</span>
+              <span className={MOCHA_LABEL}>{label(entry)}</span>
               {entry.undoPlan !== undefined ? (
-                <button
-                  type="button"
-                  onClick={() => props.onUndo(entry)}
-                  className={cn(
-                    MOCHA_MONO_LABEL,
-                    NEEDS_YOU_BUTTON,
-                    "hover:bg-accent hover:text-foreground",
-                  )}
-                >
+                <button type="button" onClick={() => props.onUndo(entry)} className={MOCHA_LINK}>
                   {gt`Undo`}
                 </button>
               ) : (
-                <span className={MOCHA_MONO_LABEL}>
+                <span className={MOCHA_LABEL}>
                   {entry.undone === true
                     ? gt`undone`
                     : entry.changed === true

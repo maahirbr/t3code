@@ -14,6 +14,7 @@ import { HostedEmptyState } from "../components/HostedEmptyState";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "../components/ui/empty";
 import { SidebarInset } from "../components/ui/sidebar";
 import { WorkspacePageHeader } from "../components/WorkspacePageHeader";
+import { MochaFirstLanding } from "../mocha/MochaNeedsYouHost"; // mocha-layer: home
 import { useDeadlinePassed } from "../hooks/useDeadline";
 import { useNewThreadHandler } from "../hooks/useHandleNewThread";
 import {
@@ -40,7 +41,11 @@ function ChatIndexRouteView() {
     if (environments.length === 0) return <HostedEmptyState />;
   }
 
-  return <IndexDraftLanding />;
+  return (
+    <MochaFirstLanding /* mocha-layer: home */>
+      <IndexDraftLanding />
+    </MochaFirstLanding>
+  );
 }
 
 function IndexDraftLanding() {

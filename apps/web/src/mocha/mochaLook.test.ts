@@ -16,6 +16,10 @@ beforeEach(() => {
     localStorage: {
       getItem: (key: string) => store.get(key) ?? null,
       setItem: (key: string, value: string) => store.set(key, value),
+      key: (index: number) => [...store.keys()][index] ?? null,
+      get length() {
+        return store.size;
+      },
     },
     addEventListener: (_type: string, listener: (event: { key: string | null }) => void) =>
       storageListeners.push(listener),
@@ -127,5 +131,22 @@ describe("mochaLook", () => {
 
     for (const onStorage of storageListeners) onStorage({ key: "other" });
     expect(listener).toHaveBeenCalledTimes(1);
+  });
+
+  it("gives a new browser the starter sections, and keeps every section where Mocha ran before", async () => {
+    const look = await import("./mochaLook");
+    const { HOME_HIDDEN_STORAGE_KEY, isStarterSet } = await import("./homeSections.logic");
+    const hidden = () => JSON.parse(store.get(HOME_HIDDEN_STORAGE_KEY)!);
+    look.initMochaLook();
+    expect(isStarterSet(hidden())).toBe(true);
+
+    store.clear();
+    store.set(SKIN_KEY, "ink");
+    look.initMochaLook();
+    expect(hidden()).toEqual([]);
+
+    store.set(HOME_HIDDEN_STORAGE_KEY, '["mail"]');
+    look.initMochaLook();
+    expect(hidden()).toEqual(["mail"]);
   });
 });

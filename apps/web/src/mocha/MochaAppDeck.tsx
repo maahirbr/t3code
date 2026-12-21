@@ -3,6 +3,7 @@ import { T, useGT } from "gt-react";
 import { ChevronDownIcon } from "lucide-react";
 import { useState } from "react";
 
+import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { Menu, MenuItem, MenuPopup, MenuTrigger } from "../components/ui/menu";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../components/ui/tooltip";
@@ -22,19 +23,17 @@ import {
 } from "./mochaAppDeck.logic";
 import { MochaAppIcon } from "./MochaAppIcon";
 import {
-  MOCHA_MONO_LABEL,
+  MOCHA_LABEL,
+  MOCHA_LINK,
   MOCHA_SECTION,
   MOCHA_SECTION_HEADER,
   MochaSectionLabel,
 } from "./MochaSectionLabel";
 
-const QUIET_BUTTON =
-  "cursor-pointer rounded-sm outline-none transition-colors duration-200 hover:text-foreground focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring";
-
 /** Tiles that keep their own button; the rest sit in the menu. Deck order decides which. */
 const PINNED_TILES = 4;
 
-const TILE = "rounded border border-border bg-card text-muted-foreground";
+const TILE = "rounded-(--control-radius) border border-input bg-card text-muted-foreground";
 const TILE_BUTTON =
   "flex h-8 cursor-pointer items-center outline-none transition-colors duration-200 hover:border-foreground/30 hover:text-foreground focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring";
 
@@ -98,13 +97,13 @@ export function MochaAppDeck() {
     <section aria-labelledby="mocha-launch" className={MOCHA_SECTION}>
       <div className={MOCHA_SECTION_HEADER}>
         <MochaSectionLabel id="mocha-launch">
-          <T>Launch</T>
+          <T>Apps</T>
         </MochaSectionLabel>
         <div className="flex gap-(--mocha-space-plate)">
           <button
             type="button"
             aria-pressed={editing}
-            className={cn(MOCHA_MONO_LABEL, QUIET_BUTTON, editing && "text-foreground")}
+            className={MOCHA_LINK}
             onClick={() => {
               setEditing(!editing);
               setError(null);
@@ -125,7 +124,7 @@ export function MochaAppDeck() {
             <li
               key={tile.id}
               className={cn(
-                MOCHA_MONO_LABEL,
+                MOCHA_LABEL,
                 TILE,
                 "flex h-8 min-w-0 items-center gap-(--mocha-space-row) pr-(--mocha-space-row) pl-(--mocha-space-body)",
               )}
@@ -136,7 +135,7 @@ export function MochaAppDeck() {
                 type="button"
                 aria-label={gt`Remove ${{ name: tile.label }}`}
                 onClick={() => setStored(removeAppTile(tiles, tile.id))}
-                className={cn(QUIET_BUTTON, "h-5 px-1 hover:text-destructive")}
+                className="size-6 cursor-pointer rounded-sm outline-none hover:text-destructive focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring"
               >
                 ×
               </button>
@@ -169,7 +168,7 @@ export function MochaAppDeck() {
                   <button
                     type="button"
                     className={cn(
-                      MOCHA_MONO_LABEL,
+                      MOCHA_LABEL,
                       TILE,
                       TILE_BUTTON,
                       "min-w-0 flex-1 justify-between gap-(--mocha-space-row) px-(--mocha-space-body)",
@@ -203,7 +202,6 @@ export function MochaAppDeck() {
         >
           <Input
             size="compact"
-            font="mono"
             value={label}
             onChange={(event) => setLabel(event.currentTarget.value)}
             placeholder={gt`Name`}
@@ -217,9 +215,9 @@ export function MochaAppDeck() {
             placeholder="/Applications/….app"
             aria-label={gt`App path or link`}
           />
-          <button type="submit" className={cn(MOCHA_MONO_LABEL, QUIET_BUTTON, "px-1")}>
+          <Button size="xs" variant="outline" type="submit">
             <T>Add</T>
-          </button>
+          </Button>
         </form>
       ) : null}
 

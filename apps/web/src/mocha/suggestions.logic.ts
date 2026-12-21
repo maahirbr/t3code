@@ -10,7 +10,7 @@ import {
   deriveNeedsYou,
   isParked,
   isRunning,
-  modelLabel,
+  laneLabel,
   quotaState,
   type MochaHomeThread,
 } from "./mochaHome.logic";
@@ -354,7 +354,7 @@ function usageSuggestions(
         thread.muteLevel !== "all" &&
         !isParked(thread, now) &&
         quotaState(thread.family, input.quotaKey) !== "out"
-        ? [{ thread, resetAt, lane: modelLabel(thread) }]
+        ? [{ thread, resetAt, lane: laneLabel(thread) }]
         : [];
     })
     .toSorted((a, b) => b.resetAt - a.resetAt || a.thread.key.localeCompare(b.thread.key));

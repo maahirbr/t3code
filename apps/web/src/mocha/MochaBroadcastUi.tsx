@@ -12,7 +12,7 @@ import { cn } from "../lib/utils";
 import { JEV_ROUTE_SETTING_STORAGE_KEY } from "./chatJevRoute.logic";
 import { setMochaBroadcast, useMochaBroadcast, useMochaBroadcastText } from "./mochaBroadcast";
 import { formatKeySpec, useMochaKeybinds } from "./mochaKeybinds";
-import { useMochaLook } from "./mochaLook";
+import { MOCHA_PILL } from "./MochaSectionLabel";
 import { openWorktreeJanitor } from "./worktreeJanitorOpen";
 
 /** Wraps a markdown component so Broadcast mode masks secrets per text without touching it when off. */
@@ -35,7 +35,6 @@ export function MochaBroadcastText(props: { readonly text: string }) {
 export function MochaBroadcastPill() {
   const gt = useGT();
   const broadcast = useMochaBroadcast();
-  const isMochaLook = useMochaLook() === "mocha";
   if (!broadcast) return null;
 
   return (
@@ -48,20 +47,11 @@ export function MochaBroadcastPill() {
           data-mocha-broadcast-pill=""
           onClick={() => setMochaBroadcast(false)}
           aria-label={gt`Broadcast mode is on. Click to turn off.`}
-          className={cn(
-            "inline-flex shrink-0 cursor-pointer items-center gap-1.5 font-mono text-2xs leading-3.75 font-medium tracking-wider uppercase whitespace-nowrap outline-none transition-opacity duration-150 hover:opacity-85 focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring [-webkit-app-region:no-drag]",
-            isMochaLook
-              ? "rounded-xs bg-destructive px-1.5 py-0.5 text-primary-foreground"
-              : "rounded-full bg-destructive px-2 py-0.5 text-white",
-          )}
+          className={cn(MOCHA_PILL, "bg-destructive text-white")}
         />
       }
     >
-      <i
-        aria-hidden
-        className={cn("size-1.5 bg-current", isMochaLook ? "rounded-none" : "rounded-full")}
-      />
-      <T>BROADCAST</T>
+      <T>Broadcast on</T>
     </SharedTooltipTrigger>
   );
 }
@@ -90,13 +80,13 @@ export function MochaBroadcastSettings() {
         }
       />
       <SettingsRow
-        title={gt`Ask Jev on unsure Chat routes`}
+        title={gt`Ask Jev where an unclear chat belongs`}
         description={gt`While on, the typed draft and matching thread titles are sent to TypeSafe after you pause typing. It needs your own TypeSafe key and the Jev helper running on this computer.`}
         control={
           <Switch
             checked={askJev}
             onCheckedChange={(checked) => setAskJev(Boolean(checked))}
-            aria-label={gt`Ask Jev on unsure Chat routes`}
+            aria-label={gt`Ask Jev where an unclear chat belongs`}
           />
         }
       />

@@ -10,7 +10,8 @@ import { serverEnvironment } from "../state/server";
 import { formatQuotaReset } from "./quotaMeter.logic";
 import { deriveMacJobsStatus, MAC_HEALTH_PATH, parseMacHealth } from "./macJobs.logic";
 import {
-  MOCHA_MONO_LABEL,
+  MOCHA_LABEL,
+  MOCHA_LINK,
   MOCHA_SECTION,
   MOCHA_SECTION_HEADER,
   MochaSectionLabel,
@@ -99,13 +100,9 @@ export function MacJobsPanel(props: { readonly now: number }) {
             type="button"
             aria-expanded={open}
             onClick={() => setOpen(!open)}
-            className={cn(
-              MOCHA_MONO_LABEL,
-              "min-w-0 cursor-pointer truncate rounded-sm outline-none transition-colors duration-200 hover:text-foreground focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring",
-              faultParts.length > 0 && "text-destructive hover:text-destructive",
-            )}
+            className={cn(MOCHA_LINK, "min-w-0", faultParts.length > 0 && "text-destructive")}
           >
-            <span role="status">
+            <span role="status" className="truncate">
               {(faultParts.length > 0 ? faultParts : nominalParts).join(" · ")}
             </span>
           </button>
@@ -122,7 +119,7 @@ export function MacJobsPanel(props: { readonly now: number }) {
       ) : open ? (
         <dl
           className={cn(
-            MOCHA_MONO_LABEL,
+            MOCHA_LABEL,
             "grid grid-cols-[4.5rem_minmax(0,1fr)] gap-x-(--mocha-space-body) gap-y-(--mocha-space-mark)",
           )}
         >

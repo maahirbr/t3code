@@ -14,6 +14,8 @@ export const MODEL_HUES = {
 } as const;
 
 export const MODEL_NEUTRAL_HUE = "var(--mocha-hue-neutral, rgba(242,242,242,.45))";
+/** An agent waits on you: T3's own amber, so Home and the sidebar agree. */
+export const ASK_HUE = "var(--warning-foreground)";
 export const FAILED_HUE = "var(--mocha-hue-failed, #f2423c)";
 /** Text on a solid fill of any hue above. */
 export const HUE_INK = "var(--mocha-hue-ink, #0a0a0a)";

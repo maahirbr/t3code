@@ -22,7 +22,7 @@ import {
 import { MochaActivity } from "./MochaActivity";
 import { useMochaFocus } from "./mochaFocus";
 import { useMochaProject } from "./useMochaProject";
-import { MOCHA_MONO_LABEL } from "./MochaSectionLabel";
+import { MOCHA_LABEL } from "./MochaSectionLabel";
 import { HUE_INK } from "./threadStatusMark.logic";
 
 const IDLE_READ_ATOM = Atom.make(AsyncResult.initial<ProjectReadFileResult, never>(false));
@@ -92,7 +92,7 @@ function FeedLink({
 function Section({ label, children }: { readonly label: ReactNode; readonly children: ReactNode }) {
   return (
     <section className="grid gap-(--mocha-space-row)">
-      <div className={MOCHA_MONO_LABEL}>{label}</div>
+      <div className="text-xs font-medium text-foreground">{label}</div>
       {children}
     </section>
   );
@@ -152,11 +152,11 @@ export function AmbientGlance() {
     >
       <Popover onOpenChange={onOpenChange}>
         <PopoverTrigger
-          aria-label={gt`Ambient glance`}
+          aria-label={gt`Updates`}
           render={
             <button
               type="button"
-              className={`flex w-full cursor-pointer items-center gap-(--mocha-space-row) rounded-sm px-(--mocha-space-mark) py-0.5 text-left transition-colors duration-200 ease-out hover:bg-accent/50 focus-visible:outline-1 focus-visible:outline-ring ${MOCHA_MONO_LABEL}`}
+              className={`flex w-full cursor-pointer items-center gap-(--mocha-space-row) rounded-sm px-(--mocha-space-mark) min-h-6 text-left transition-colors duration-200 ease-out hover:bg-accent/50 focus-visible:outline-1 focus-visible:outline-ring ${MOCHA_LABEL}`}
             />
           }
         >
@@ -166,7 +166,7 @@ export function AmbientGlance() {
             style={newCount > 0 ? undefined : { boxShadow: "inset 0 0 0 1px var(--border)" }}
           />
           <span className="min-w-0 flex-1 truncate">
-            {newCount > 0 ? gt`Glance · ${{ count: newCount }} new` : gt`Glance`}
+            {newCount > 0 ? gt`Updates · ${{ count: newCount }} new` : gt`Updates`}
           </span>
           {snapshot.meetingSoon ? (
             <span className="shrink-0">{gt`Next · ${{ when: snapshot.meetingSoon }}`}</span>
@@ -174,7 +174,7 @@ export function AmbientGlance() {
         </PopoverTrigger>
         <PopoverPopup side="top" align="start" width="md" padding="compact">
           {snapshot.isEmpty ? (
-            <p className="font-mono text-2xs leading-4 text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               <T>
                 No feeds yet. Scheduled tasks write <Var>{GITHUB_FEED_PATH}</Var> and{" "}
                 <Var>{WORKSPACE_FEED_PATH}</Var> in the Mocha project. Run{" "}
@@ -184,7 +184,7 @@ export function AmbientGlance() {
           ) : (
             <div className="grid gap-(--mocha-space-plate)">
               {snapshot.pushes.length + snapshot.ci.length > 0 ? (
-                <Section label={<T>[ GitHub ]</T>}>
+                <Section label={<T>GitHub</T>}>
                   {snapshot.pushes.map((push) => {
                     const arrived = arrivedIds.has(push.id);
                     return (
@@ -242,14 +242,14 @@ export function AmbientGlance() {
                 </Section>
               ) : null}
               {snapshot.mail.length > 0 ? (
-                <Section label={<T>[ Mail ]</T>}>
+                <Section label={<T>Mail</T>}>
                   {snapshot.mail.map((mail) => (
                     <div key={mail.id} data-mocha-sensitive="" className="grid min-w-0">
                       <FeedLink url={mail.url} className="text-xs text-foreground">
                         {mail.subject}
                       </FeedLink>
                       <div
-                        className={`flex items-baseline justify-between gap-(--mocha-space-row) ${MOCHA_MONO_LABEL}`}
+                        className={`flex items-baseline justify-between gap-(--mocha-space-row) ${MOCHA_LABEL}`}
                       >
                         <span className="min-w-0 truncate">{mail.from}</span>
                         <span className="shrink-0 tabular-nums">{formatGlanceTime(mail.time)}</span>
@@ -259,13 +259,13 @@ export function AmbientGlance() {
                 </Section>
               ) : null}
               {snapshot.events.length > 0 ? (
-                <Section label={<T>[ Next ]</T>}>
+                <Section label={<T>Next</T>}>
                   {snapshot.events.map((event) => (
                     <div
                       key={event.id}
                       className="flex min-w-0 items-baseline gap-(--mocha-space-row)"
                     >
-                      <span className="w-11 shrink-0 font-mono text-2xs leading-3.75 tabular-nums text-muted-foreground">
+                      <span className="w-11 shrink-0 text-xs tabular-nums text-muted-foreground">
                         {formatGlanceTime(event.startsAt)}
                       </span>
                       <span

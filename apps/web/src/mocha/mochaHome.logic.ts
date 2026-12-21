@@ -24,6 +24,7 @@ import type { QuotaLane } from "./quotaMeter.logic";
 import {
   resolveModelFamily,
   resolveModelHue,
+  ASK_HUE,
   FAILED_HUE,
   type ModelFamily,
 } from "./threadStatusMark.logic";
@@ -252,8 +253,21 @@ const FAMILY_NAMES: Record<ModelFamily, string | null> = {
   unknown: null,
 };
 
-export function modelLabel(thread: Pick<MochaHomeThread, "family" | "model">): string {
+// `claude-opus-5-5`, never the date in `claude-sonnet-4-20250514`.
+const MODEL_VERSION = /(?:fable|opus|sonnet)-(\d{1,2})(?:-(\d{1,2}))?(?!\d)/;
+
+/** The family alone, for a quota lane: every version of a family draws on the same one. */
+export function laneLabel(thread: Pick<MochaHomeThread, "family" | "model">): string {
   return FAMILY_NAMES[thread.family] ?? thread.model;
+}
+
+/** `Opus 5.5` when the model's id carries a version, else its family, else the id. */
+export function modelLabel(thread: Pick<MochaHomeThread, "family" | "model">): string {
+  const name = FAMILY_NAMES[thread.family];
+  if (name === null) return thread.model;
+  const [, major, minor] = MODEL_VERSION.exec(thread.model) ?? [];
+  if (major === undefined) return name;
+  return `${name} ${minor === undefined ? major : `${major}.${minor}`}`;
 }
 
 export function minutesSince(iso: string | null, now: number): number {
@@ -265,14 +279,20 @@ export interface NeedsYouItem {
   readonly thread: MochaHomeThread;
   readonly kind: NeedsYouKind;
   readonly waitingMinutes: number;
-  /** The tag's hue: red for a failure, otherwise the model's. */
+  /** The level's hue: amber while an agent waits on you, red once a run stopped. */
   readonly hue: string;
   readonly cost: NeedsYouCost;
 }
 
-export type NeedsYouSort = "cost" | "urgent" | "newest" | "oldest";
-export const NEEDS_YOU_SORTS: ReadonlyArray<NeedsYouSort> = ["cost", "urgent", "newest", "oldest"];
+export const NEEDS_YOU_SORTS = ["priority", "newest", "oldest"] as const;
+export type NeedsYouSort = (typeof NEEDS_YOU_SORTS)[number];
 export const NEEDS_YOU_SORT_STORAGE_KEY = "mocha:home-sort:v1";
+/** Priority took the place of these two, and a browser can still hold either. */
+export const RETIRED_SORTS = ["cost", "urgent"] as const;
+
+export function resolveSort(stored: NeedsYouSort | (typeof RETIRED_SORTS)[number]): NeedsYouSort {
+  return stored === "cost" || stored === "urgent" ? "priority" : stored;
+}
 
 const isAsk = (kind: NeedsYouKind) =>
   kind === "approval" ||
@@ -294,14 +314,13 @@ export function quotaState(family: ModelFamily, quotaKey: string): "ok" | "out" 
 }
 
 /**
- * `cost`: what waiting costs, highest first (see `needsYouCost`). `urgent`: approvals,
- * questions, guest requests and plans before failures and limits, each newest first. `newest`
- * and `oldest` order by `waitingSince` alone.
+ * `priority`: every ask above every failure and limit, then what waiting costs, highest first (see
+ * `needsYouCost`). `newest` and `oldest` order by `waitingSince` alone.
  */
 export function deriveNeedsYou(
   threads: ReadonlyArray<MochaHomeThread>,
   now: number,
-  sort: NeedsYouSort = "cost",
+  sort: NeedsYouSort = "priority",
   quotaKey = "",
 ): ReadonlyArray<NeedsYouItem> {
   const since = (item: NeedsYouItem) => parseIsoMs(item.thread.waitingSince) ?? 0;
@@ -315,8 +334,7 @@ export function deriveNeedsYou(
           thread,
           kind,
           waitingMinutes,
-          hue:
-            kind === "failed" || kind === "limited" ? FAILED_HUE : resolveModelHue(thread.family),
+          hue: isAsk(kind) ? ASK_HUE : FAILED_HUE,
           cost: needsYouCost({ kind, waitingMinutes, thread }, quotaState(thread.family, quotaKey)),
         },
       ];
@@ -325,11 +343,9 @@ export function deriveNeedsYou(
       const order =
         sort === "oldest"
           ? since(a) - since(b)
-          : (sort === "cost"
-              ? b.cost.score - a.cost.score
-              : sort === "urgent"
-                ? Number(isAsk(b.kind)) - Number(isAsk(a.kind))
-                : 0) || since(b) - since(a);
+          : (sort === "priority"
+              ? Number(isAsk(b.kind)) - Number(isAsk(a.kind)) || b.cost.score - a.cost.score
+              : 0) || since(b) - since(a);
       return order || a.thread.key.localeCompare(b.thread.key);
     });
 }

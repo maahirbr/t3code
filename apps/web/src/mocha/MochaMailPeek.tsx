@@ -2,7 +2,7 @@ import { T, useGT } from "gt-react";
 
 import { cn } from "../lib/utils";
 import { formatGlanceTime, safeExternalUrl } from "./ambientGlance.logic";
-import { MOCHA_MONO_LABEL, MOCHA_SECTION, MochaSectionLabel } from "./MochaSectionLabel";
+import { MOCHA_LABEL, MOCHA_SECTION, MochaSectionLabel } from "./MochaSectionLabel";
 import { useWorkspaceFeed } from "./useWorkspaceFeed";
 
 const MAX_MAIL = 4;
@@ -22,7 +22,7 @@ export function MochaMailPeek() {
         <MochaSectionLabel id="mocha-mail">
           <T>Mail</T>
         </MochaSectionLabel>
-        <p className={MOCHA_MONO_LABEL}>{gt`No important mail`}</p>
+        <p className={MOCHA_LABEL}>{gt`No important mail`}</p>
       </section>
     );
   }
@@ -36,7 +36,7 @@ export function MochaMailPeek() {
         {mail.map((item) => {
           const mailUrl = safeExternalUrl(item.url);
           return (
-            <li key={item.id} className="grid text-xs">
+            <li key={item.id} className="grid text-sm">
               {mailUrl ? (
                 <a
                   data-mocha-sensitive=""
@@ -54,8 +54,8 @@ export function MochaMailPeek() {
               )}
               <span
                 className={cn(
-                  MOCHA_MONO_LABEL,
-                  "flex items-baseline justify-between gap-(--mocha-space-row) normal-case",
+                  MOCHA_LABEL,
+                  "flex items-baseline justify-between gap-(--mocha-space-row)",
                 )}
               >
                 <span data-mocha-sensitive="" className="min-w-0 truncate">

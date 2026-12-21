@@ -10,10 +10,10 @@ import {
 } from "@t3tools/contracts";
 import { Atom } from "effect/reactivity";
 import { T, useGT } from "gt-react";
-import { useRef, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 import { useComposerDraftStore } from "../composerDraftStore";
-import { cn, newMessageId } from "../lib/utils";
+import { newMessageId } from "../lib/utils";
 import { questionAttachmentDraftId } from "../questionAttachments";
 import { useEnvironmentScope } from "../state/session";
 import { environmentThreadDetails, threadEnvironment } from "../state/threads";
@@ -27,17 +27,17 @@ import {
   type NeedsYouKind,
 } from "./mochaHome.logic";
 import { matchesKeySpec, useMochaKeybinds } from "./mochaKeybinds";
-import { useMochaLook } from "./mochaLook";
-import { ErrorLine, MochaPlanBody, MochaQuestionBody } from "./MochaNeedsYouBodies";
-import { ApprovalContext, FailedRecovery, LimitRecoveryButton } from "./MochaNeedsYouContext";
-import { MOCHA_MONO_LABEL } from "./MochaSectionLabel";
+import { CardButton, CardChoice, CardFoot, ErrorLine } from "./MochaCardParts";
+import { MochaPlanBody, MochaQuestionBody } from "./MochaNeedsYouBodies";
 import {
-  failureMessage,
-  NEEDS_YOU_BUTTON,
-  NEEDS_YOU_QUIET,
-  APPROVE_STYLE,
-  useCardKeys,
-} from "./needsYouShared";
+  ApprovalContext,
+  ApprovalPreview,
+  FailedRecovery,
+  LimitRecoveryButton,
+  NeedsYouNoteForm,
+} from "./MochaNeedsYouContext";
+import { MOCHA_LINK } from "./MochaSectionLabel";
+import { failureMessage, useCardKeys } from "./needsYouShared";
 
 const NO_PENDING_ATOM = Atom.make<PendingThreadRequests | null>(null);
 
@@ -107,16 +107,16 @@ export function useNeedsYouApproval(ref: ScopedThreadRef, kind: NeedsYouKind) {
 
 /**
  * The in-place answer for a Needs You card: approve or decline one live approval, answer one
- * question, decide a ready plan, or a one-line reply.
+ * question, decide a ready plan, or a one-line reply. A click on an unselected card's button also
+ * selects the card, so a button that only opens more of it needs no handler of its own.
  */
 export function useNeedsYouActions(props: {
   readonly item: NeedsYouItem;
   readonly selected: boolean;
   readonly onOpen: () => void;
   readonly now: number;
-}): { readonly headerButton: ReactNode; readonly body: ReactNode } {
+}): ReactNode {
   const gt = useGT();
-  const isMochaLook = useMochaLook() === "mocha";
   const keybinds = useMochaKeybinds();
   const { thread, kind } = props.item;
   const ref = { environmentId: thread.environmentId, threadId: thread.threadId };
@@ -129,7 +129,6 @@ export function useNeedsYouActions(props: {
   const [draft, setDraft] = useState("");
   const [picked, setPicked] = useState<{ readonly requestId: string; readonly index: number }>();
   const [reasonFor, setReasonFor] = useState<string | null>(null);
-  const replyRef = useRef<HTMLInputElement>(null);
   const canReply = action.type === "message";
   // A card either approves or replies, so one busy flag and one error line serve both.
   const busy = approval.busy || replyBusy;
@@ -175,12 +174,6 @@ export function useNeedsYouActions(props: {
     }
   };
 
-  const openReply = () => {
-    setReplyOpen(true);
-    // The field mounts on this render; focus it once it exists.
-    requestAnimationFrame(() => replyRef.current?.focus());
-  };
-
   const armKey = action.type === "approve" ? action.approval.requestId : null;
   // Closing the reason re-arms the delay, so keys typed into it cannot approve.
   useCardKeys(props.selected, reasonOpen ? null : armKey, (event, armed) => {
@@ -201,191 +194,162 @@ export function useNeedsYouActions(props: {
       }
     } else if (canReply && matchesKeySpec(event, keybinds.reply)) {
       event.preventDefault();
-      openReply();
+      setReplyOpen(true);
     }
   });
 
-  const headerButton = (
-    <>
-      {kind === "limited" ? (
-        <LimitRecoveryButton thread={thread} now={props.now} canOperate={canOperate} />
-      ) : null}
-      {kind === "failed" && props.selected ? (
-        <FailedRecovery thread={thread} canOperate={canOperate} />
-      ) : null}
-      {canReply && !replyOpen ? (
-        <button
-          type="button"
-          onClick={openReply}
-          disabled={!canOperate}
-          className={NEEDS_YOU_QUIET}
-        >
-          <T>Reply</T>
-        </button>
-      ) : null}
-    </>
+  const errorLine = <ErrorLine error={error} />;
+  const openButton = (
+    <CardButton filled={props.selected} onClick={props.onOpen}>
+      <T>Open thread</T>
+    </CardButton>
   );
 
-  const errorLine = error === null ? null : <ErrorLine error={error} />;
-
   if (kind === "plan") {
-    return {
-      headerButton: null,
-      body: props.selected ? (
-        <MochaPlanBody thread={thread} canOperate={canOperate} onOpen={props.onOpen} />
-      ) : null,
-    };
+    if (props.selected) {
+      return <MochaPlanBody thread={thread} canOperate={canOperate} onOpen={props.onOpen} />;
+    }
+    return (
+      <CardFoot>
+        <CardButton>
+          <T>Show plan</T>
+        </CardButton>
+      </CardFoot>
+    );
   }
 
   if (action.type === "question") {
-    return {
-      headerButton: null,
-      body: (
-        <MochaQuestionBody
-          key={action.input.requestId}
-          thread={thread}
-          input={action.input}
-          question={action.question}
-          selected={props.selected}
-          canOperate={canOperate}
-        />
-      ),
-    };
+    return (
+      <MochaQuestionBody
+        key={action.input.requestId}
+        thread={thread}
+        input={action.input}
+        question={action.question}
+        selected={props.selected}
+        canOperate={canOperate}
+      />
+    );
   }
 
   if (action.type === "approve") {
-    return {
-      headerButton,
-      body: (
-        <div className="mt-(--mocha-space-body)">
-          {props.selected ? (
-            <ApprovalContext
-              key={action.approval.requestId}
-              thread={thread}
-              approval={action.approval}
-              picked={pickedOption ?? null}
-              canOperate={canOperate}
-              respond={approval.respond}
-              steer={(text) => sendMessage(text, "steer")}
-              reasonOpen={reasonOpen}
-              onReasonOpenChange={(open) => {
-                // A slow decline can close its form after the next request opened one of its own.
-                const { requestId } = action.approval;
-                setReasonFor((current) =>
-                  open ? requestId : current === requestId ? null : current,
-                );
-              }}
-            />
-          ) : null}
-          {reasonOpen ? null : (
-            <div className="mt-(--mocha-space-row) flex items-center justify-end gap-(--mocha-space-row) max-sm:flex-wrap">
-              <p className="min-w-0 flex-1 truncate font-mono text-xs text-muted-foreground max-sm:basis-full max-sm:empty:hidden max-sm:wrap-anywhere max-sm:whitespace-normal">
-                {props.selected ? null : <MochaBroadcastText text={action.preview} />}
-              </p>
-              <button
-                type="button"
-                disabled={busy || !canOperate}
-                onClick={() => void decide("decline")}
-                data-mocha-key=""
-                className={NEEDS_YOU_QUIET}
-              >
-                <T context="verb, response to an approval request">Decline</T>
-              </button>
-              <button
-                type="button"
-                disabled={busy || !canOperate}
-                onClick={() => void decide(pickedOption?.decision ?? "accept")}
-                className={cn(
-                  MOCHA_MONO_LABEL,
-                  NEEDS_YOU_BUTTON,
-                  "hover:opacity-90",
-                  !isMochaLook && "bg-primary text-primary-foreground",
-                )}
-                data-mocha-approve=""
-                aria-busy={approval.busy || undefined}
-                style={isMochaLook ? APPROVE_STYLE : undefined}
-              >
-                {pickedOption ? (
-                  <MochaBroadcastText text={pickedOption.label} />
-                ) : (
-                  <T context="verb, response to an approval request">Approve</T>
-                )}
-              </button>
-            </div>
-          )}
-          {options.length > 0 && !reasonOpen ? (
-            <div
-              role="radiogroup"
-              aria-label={gt`Approval options`}
-              className="mt-(--mocha-space-mark) flex flex-wrap gap-(--mocha-space-mark)"
-            >
-              {options.map((option, index) => (
-                <button
-                  key={option.decision}
-                  type="button"
-                  role="radio"
-                  aria-checked={index === pickedIndex}
-                  aria-description={option.warning}
-                  disabled={busy || !canOperate}
-                  onClick={() => setPicked({ requestId: action.approval.requestId, index })}
-                  className={cn(
-                    MOCHA_MONO_LABEL,
-                    NEEDS_YOU_BUTTON,
-                    "ring-1 ring-inset ring-border hover:text-foreground",
-                    index === pickedIndex && "text-foreground ring-foreground/40",
-                  )}
-                >
-                  {index < 9 ? `${index + 1} ` : ""}
-                  <MochaBroadcastText text={option.label} />
-                  {option.warning ? " !" : ""}
-                </button>
-              ))}
-            </div>
-          ) : null}
-          {pickedOption?.warning && !props.selected ? (
-            <p className="mt-(--mocha-space-mark) text-xs text-warning">
-              <MochaBroadcastText text={pickedOption.warning} />
-            </p>
-          ) : null}
-          {errorLine}
-        </div>
-      ),
-    };
-  }
-
-  if (!canReply || !replyOpen) {
-    return { headerButton, body: errorLine === null ? null : <div>{errorLine}</div> };
-  }
-
-  return {
-    headerButton,
-    body: (
-      <div className="mt-(--mocha-space-body)">
-        <form
-          className="flex h-8 items-center gap-(--mocha-space-row) rounded-(--control-radius) bg-background px-(--mocha-space-body) focus-within:ring-1 focus-within:ring-inset focus-within:ring-ring/70"
-          onSubmit={(event) => {
-            event.preventDefault();
-            void sendReply();
-          }}
-        >
-          <input
-            ref={replyRef}
-            value={draft}
-            readOnly={busy}
-            onChange={(event) => setDraft(event.currentTarget.value)}
-            onKeyDown={(event) => {
-              if (event.key !== "Escape") return;
-              event.preventDefault();
-              setReplyOpen(false);
-            }}
-            placeholder={gt`Reply to the thread…`}
-            aria-label={gt`Reply to ${{ title: thread.title }}`}
-            className="min-w-0 flex-1 bg-transparent font-mono text-xs text-foreground outline-none placeholder:text-placeholder"
+    const { requestId } = action.approval;
+    return (
+      <>
+        {props.selected ? (
+          <ApprovalContext
+            key={requestId}
+            thread={thread}
+            approval={action.approval}
+            picked={pickedOption ?? null}
+            canOperate={canOperate}
+            respond={approval.respond}
+            steer={(text) => sendMessage(text, "steer")}
+            reasonOpen={reasonOpen}
+            onReasonOpenChange={(open) =>
+              // A slow decline can close its form after the next request opened one of its own.
+              setReasonFor((current) => (open ? requestId : current === requestId ? null : current))
+            }
           />
-          <span className={cn(MOCHA_MONO_LABEL, "shrink-0")}>{busy ? gt`Sending` : "↵"}</span>
-        </form>
+        ) : (
+          <ApprovalPreview approval={action.approval} preview={action.preview} />
+        )}
+        {props.selected && options.length > 0 && !reasonOpen ? (
+          <div
+            role="radiogroup"
+            aria-label={gt`Approval options`}
+            className="mt-(--mocha-space-body) grid gap-(--mocha-space-mark)"
+          >
+            {options.map((option, index) => (
+              <CardChoice
+                key={option.decision}
+                multi={false}
+                checked={index === pickedIndex}
+                disabled={busy || !canOperate}
+                digit={index + 1}
+                label={option.label}
+                description={option.warning}
+                onPick={() => setPicked({ requestId, index })}
+              />
+            ))}
+          </div>
+        ) : null}
+        {pickedOption?.warning && !props.selected ? (
+          <p className="mt-(--mocha-space-row) text-xs text-warning-foreground">
+            <MochaBroadcastText text={pickedOption.warning} />
+          </p>
+        ) : null}
+        {reasonOpen ? null : (
+          <CardFoot
+            link={
+              props.selected ? (
+                <button
+                  type="button"
+                  disabled={busy || !canOperate}
+                  onClick={() => setReasonFor(requestId)}
+                  className={MOCHA_LINK}
+                >
+                  <T>Decline with a reason</T>
+                </button>
+              ) : null
+            }
+          >
+            <CardButton disabled={busy || !canOperate} onClick={() => void decide("decline")}>
+              <T context="verb, response to an approval request">Decline</T>
+            </CardButton>
+            <CardButton
+              filled={props.selected}
+              disabled={busy || !canOperate}
+              aria-busy={approval.busy || undefined}
+              onClick={() => void decide(pickedOption?.decision ?? "accept")}
+            >
+              {pickedOption ? (
+                <MochaBroadcastText text={pickedOption.label} />
+              ) : (
+                <T context="verb, response to an approval request">Approve</T>
+              )}
+            </CardButton>
+          </CardFoot>
+        )}
         {errorLine}
-      </div>
-    ),
-  };
+      </>
+    );
+  }
+
+  if (!canReply) return <CardFoot>{openButton}</CardFoot>;
+
+  if (replyOpen) {
+    return (
+      <>
+        <NeedsYouNoteForm
+          value={draft}
+          busy={busy}
+          canSend={canOperate}
+          placeholder={gt`Reply to the thread…`}
+          label={gt`Reply to ${{ title: thread.title }}`}
+          send={gt`Send`}
+          onChange={setDraft}
+          onSend={() => void sendReply()}
+          onClose={() => setReplyOpen(false)}
+        />
+        {errorLine}
+      </>
+    );
+  }
+
+  return (
+    <>
+      <CardFoot>
+        {kind === "limited" ? (
+          <LimitRecoveryButton thread={thread} now={props.now} canOperate={canOperate} />
+        ) : null}
+        {kind === "failed" && props.selected ? (
+          <FailedRecovery thread={thread} canOperate={canOperate} />
+        ) : null}
+        <CardButton disabled={!canOperate} onClick={() => setReplyOpen(true)}>
+          <T>Reply</T>
+        </CardButton>
+      </CardFoot>
+      {errorLine}
+    </>
+  );
 }

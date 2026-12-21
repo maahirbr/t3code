@@ -1,46 +1,59 @@
 import * as Schema from "effect/Schema";
 import { msg, T, useMessages, Var } from "gt-react";
+import type { ReactNode } from "react";
 
 import {
+  Menu,
   MenuCheckboxItem,
   MenuGroup,
   MenuGroupLabel,
   MenuItem,
   MenuItemDetail,
+  MenuPopup,
   MenuSeparator,
   MenuSub,
   MenuSubPopup,
   MenuSubTrigger,
+  MenuTrigger,
 } from "../components/ui/menu";
 import { useLocalStorage } from "../hooks/useLocalStorage";
 import { useFormattingLocale } from "../i18n/I18nProvider";
+import { HOME_HIDDEN_STORAGE_KEY, isStarterSet } from "./homeSections.logic";
+import { MOCHA_LABEL, MOCHA_LINK } from "./MochaSectionLabel";
 import { demotedKinds, restoreKind, type SuggestionKind } from "./suggestions.logic";
 import { useSuggestionPrefs } from "./useSuggestions";
 
-const SECTIONS = [
+const READY_SECTIONS = [
   { id: "needs-you", label: msg("Needs you") },
   { id: "suggested", label: msg("Suggested") },
   { id: "projects", label: msg("Projects") },
   { id: "gone-quiet", label: msg("Idle threads") },
   { id: "activity", label: msg("Activity grid") },
-  { id: "planner", label: msg("Next 14 days") },
-  { id: "receipt", label: msg("Weekly receipt") },
-  { id: "today", label: msg("Today") },
-  { id: "vault", label: msg("Vault") },
+  { id: "receipt", label: msg("Last week") },
+  { id: "apps", label: msg("Apps") },
   { id: "links", label: msg("Links") },
   { id: "scratch", label: msg("Scratch") },
-  { id: "mail", label: msg("Mail") },
 ] as const;
-export type HomeSection = (typeof SECTIONS)[number]["id"];
+const DATA_SECTIONS = [
+  { id: "planner", label: msg("Next 14 days"), needs: msg("calendar feed") },
+  { id: "today", label: msg("Today"), needs: msg("calendar feed or usage") },
+  { id: "vault", label: msg("Vault"), needs: msg("Obsidian vault project") },
+  { id: "mail", label: msg("Mail"), needs: msg("mail feed") },
+] as const;
+export type HomeSection =
+  | (typeof READY_SECTIONS)[number]["id"]
+  | (typeof DATA_SECTIONS)[number]["id"];
 
-const HIDDEN_STORAGE_KEY = "mocha:home-hidden:v1";
+const FEEDS_GUIDE_URL =
+  "https://github.com/maahirbr/t3code/blob/mocha/MOCHA.md#optional-live-feeds";
+
 // Any string, so a section a later version adds or drops does not reset the rest.
 const HiddenSchema = Schema.Array(Schema.String);
 const NONE_HIDDEN: ReadonlyArray<string> = [];
 
 /** Home mounts only what `shows`, so a hidden section also reads nothing. */
 export function useHomeSections() {
-  const [hidden, setHidden] = useLocalStorage(HIDDEN_STORAGE_KEY, NONE_HIDDEN, HiddenSchema);
+  const [hidden, setHidden] = useLocalStorage(HOME_HIDDEN_STORAGE_KEY, NONE_HIDDEN, HiddenSchema);
   return {
     shows: (section: HomeSection) => !hidden.includes(section),
     setShown: (section: HomeSection, shown: boolean) =>
@@ -48,8 +61,13 @@ export function useHomeSections() {
         const others = current.filter((id) => id !== section);
         return shown ? others : [...others, section];
       }),
+    showAll: () => setHidden(NONE_HIDDEN),
+    allShown: hidden.length === 0,
+    /** True until the person changes the sections a first visit opens with. */
+    isStarter: isStarterSet(hidden),
   };
 }
+export type HomeSections = ReturnType<typeof useHomeSections>;
 
 const KIND_LABELS = {
   reminder: msg("Reminders"),
@@ -95,29 +113,91 @@ function ShownLessOften({ now }: { readonly now: number }) {
   );
 }
 
+function SectionsMenuContent(props: { readonly sections: HomeSections; readonly now: number }) {
+  const m = useMessages();
+  const { sections } = props;
+  const item = (id: HomeSection, children: ReactNode) => (
+    <MenuCheckboxItem
+      key={id}
+      checked={sections.shows(id)}
+      onCheckedChange={(shown) => sections.setShown(id, shown)}
+    >
+      {children}
+    </MenuCheckboxItem>
+  );
+  return (
+    <>
+      <MenuGroup>
+        <MenuGroupLabel>
+          <T>Works with no setup</T>
+        </MenuGroupLabel>
+        {READY_SECTIONS.map(({ id, label }) => item(id, m(label)))}
+      </MenuGroup>
+      <MenuGroup>
+        <MenuGroupLabel>
+          <T>Needs your data</T>
+        </MenuGroupLabel>
+        {DATA_SECTIONS.map(({ id, label, needs }) =>
+          item(
+            id,
+            <span className="flex">
+              {m(label)}
+              <MenuItemDetail>{m(needs)}</MenuItemDetail>
+            </span>,
+          ),
+        )}
+      </MenuGroup>
+      <MenuSeparator />
+      <MenuItem disabled={sections.allShown} onClick={sections.showAll}>
+        <T>Show everything</T>
+      </MenuItem>
+      <MenuItem render={<a href={FEEDS_GUIDE_URL} target="_blank" rel="noreferrer" />}>
+        <T>How to add your data</T>
+      </MenuItem>
+      <ShownLessOften now={props.now} />
+    </>
+  );
+}
+
 /** The Sections submenu of Home's More menu. */
 export function MochaSectionsSubmenu(props: {
-  readonly sections: ReturnType<typeof useHomeSections>;
+  readonly sections: HomeSections;
   readonly now: number;
 }) {
-  const m = useMessages();
   return (
     <MenuSub>
       <MenuSubTrigger>
         <T>Sections</T>
       </MenuSubTrigger>
       <MenuSubPopup>
-        {SECTIONS.map(({ id, label }) => (
-          <MenuCheckboxItem
-            key={id}
-            checked={props.sections.shows(id)}
-            onCheckedChange={(shown) => props.sections.setShown(id, shown)}
-          >
-            {m(label)}
-          </MenuCheckboxItem>
-        ))}
-        <ShownLessOften now={props.now} />
+        <SectionsMenuContent {...props} />
       </MenuSubPopup>
     </MenuSub>
+  );
+}
+
+/** The end of a first Home: what else it can show, and the menu that turns it on. */
+export function MochaMoreSections(props: {
+  readonly sections: HomeSections;
+  readonly now: number;
+}) {
+  if (!props.sections.isStarter) return null;
+  return (
+    <p className={MOCHA_LABEL}>
+      <T>
+        More sections: projects, calendar, notes, links and mail. Turn them on in{" "}
+        <Var>
+          <Menu>
+            <MenuTrigger render={<button type="button" className={MOCHA_LINK} />}>
+              <T context="Home's menu of sections to show">Sections</T>
+            </MenuTrigger>
+            <MenuPopup align="start">
+              <SectionsMenuContent {...props} />
+            </MenuPopup>
+          </Menu>
+        </Var>
+        .
+      </T>
+    </p>
   );
 }

@@ -33,14 +33,9 @@ export const TimelinePendingApprovalRow = memo(function TimelinePendingApprovalR
 }: {
   approval: PendingApproval;
 }) {
-  const {
-    respondingRequestIds,
-    canOperateThread,
-    onRespondToApproval,
-    activeThreadEnvironmentId,
-    threadRef,
-  } = use(TimelineRowCtx);
-  const wait = useMochaWait(threadRef, approval.createdAt); // mocha-layer: mocha-look
+  const { respondingRequestIds, canOperateThread, onRespondToApproval, activeThreadEnvironmentId } =
+    use(TimelineRowCtx);
+  const wait = useMochaWait(approval.createdAt); // mocha-layer: mocha-look
   const m = useMessages();
   const presentation = APPROVAL_PRESENTATION[approval.requestKind];
   // T3 Code's own question reads as the app asking: a plain sentence, then what it names.

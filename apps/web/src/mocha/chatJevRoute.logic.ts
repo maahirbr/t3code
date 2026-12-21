@@ -9,7 +9,7 @@ import {
 
 /** scripts/mocha-jev-route.mjs listens here, on this machine only; remote clients reach nothing. */
 export const JEV_HELPER_URL = "http://127.0.0.1:4387/route";
-/** Off unless the owner turns on "Ask Jev on unsure Chat routes" in Settings > Mocha. */
+/** Off unless the owner turns on "Ask Jev where an unclear chat belongs" in Settings > Mocha. */
 export const JEV_ROUTE_SETTING_STORAGE_KEY = "mocha:jev-chat-route:v1";
 /** Two keywords, or a keyword and a topic: the local matcher is sure enough on its own. */
 const JEV_CLEAR_SCORE = 6.5;

@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from "react";
 
+import { seedHomeSections } from "./homeSections.logic";
+
 /** "t3" leaves T3's own look untouched. Components branch on this, never on the skin. */
 export type MochaLook = "mocha" | "t3";
 /** The material of the Mocha look, one stylesheet each: `mochaChrome.css`, `mochaInk.css`. The T3 look has no skins. */
@@ -87,6 +89,10 @@ function onStorage(event: StorageEvent) {
 
 /** Reads the saved look and skin, stamps them on <html>, and follows other tabs. Call once before mount. */
 export function initMochaLook(): () => void {
+  // Before anything else of Mocha writes: a new browser is one with no Mocha key yet.
+  try {
+    seedHomeSections(window.localStorage);
+  } catch {}
   load();
   applyToDocument();
   if (unsubscribeStorage === null && typeof window !== "undefined") {

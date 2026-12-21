@@ -27,62 +27,19 @@ import { usePendingUserInputAnswers } from "../questionAttachments";
 import { buildFileReviewComment } from "../reviewCommentContext";
 import { environmentThreadDetails, threadEnvironment } from "../state/threads";
 import { useOrchestrationCommand } from "../state/use-orchestration-command";
-import { MochaBroadcastText } from "./MochaBroadcastUi";
 import { mochaBroadcastText, useMochaBroadcastText } from "./mochaBroadcast";
 import { recordDecision } from "./mochaDecided";
 import { activeProposedPlan, wrongQuestionAnswer } from "./mochaDecision.logic";
 import { digitOf, questionOptionValue, type MochaHomeThread } from "./mochaHome.logic";
 import { matchesKeySpec, useMochaKeybinds } from "./mochaKeybinds";
-import { useMochaLook } from "./mochaLook";
 import { NeedsYouNoteForm } from "./MochaNeedsYouContext";
-import { MOCHA_MONO_LABEL } from "./MochaSectionLabel";
-import {
-  failureMessage,
-  NEEDS_YOU_BUTTON,
-  NEEDS_YOU_FIELD,
-  NEEDS_YOU_INPUT,
-  NEEDS_YOU_QUIET,
-  APPROVE_STYLE,
-  useCardKeys,
-} from "./needsYouShared";
+import { CardButton, CardChoice, CardFoot, ContextRow, ErrorLine } from "./MochaCardParts";
+import { MOCHA_FIELD, MOCHA_INPUT, MOCHA_LABEL, MOCHA_LINK } from "./MochaSectionLabel";
+import { failureMessage, useCardKeys } from "./needsYouShared";
 
 type Question = ThreadPendingUserInput["questions"][number];
 
 const EMPTY_DRAFTS: Record<string, PendingUserInputDraftAnswer> = {};
-
-function PrimaryButton(props: {
-  readonly label: string;
-  readonly disabled: boolean;
-  readonly onClick: () => void;
-}) {
-  const isMochaLook = useMochaLook() === "mocha";
-  return (
-    <button
-      type="button"
-      disabled={props.disabled}
-      onClick={props.onClick}
-      className={cn(
-        MOCHA_MONO_LABEL,
-        NEEDS_YOU_BUTTON,
-        "hover:opacity-90",
-        !isMochaLook && "bg-primary text-primary-foreground",
-      )}
-      data-mocha-approve=""
-      style={isMochaLook ? APPROVE_STYLE : undefined}
-    >
-      {props.label}
-    </button>
-  );
-}
-
-export function ErrorLine({ error }: { readonly error: string | null }) {
-  if (error === null) return null;
-  return (
-    <p role="alert" className="mt-(--mocha-space-row) truncate text-xs text-destructive">
-      <MochaBroadcastText text={error} />
-    </p>
-  );
-}
 
 /**
  * One question answered on the card. The draft lives in the composer's question store, so a
@@ -169,52 +126,36 @@ export function MochaQuestionBody(props: {
   });
 
   return (
-    <div className="mt-(--mocha-space-body) grid gap-(--mocha-space-mark)">
-      <p className="text-xs text-foreground">{questionText}</p>
+    <>
+      <ContextRow label={gt`Agent asks`}>
+        <p className="wrap-anywhere">{questionText}</p>
+      </ContextRow>
       {question.options.length > 0 ? (
         <div
           role={question.multiSelect ? "group" : "radiogroup"}
           aria-label={questionText}
-          className="grid gap-(--mocha-space-mark)"
+          className="mt-(--mocha-space-body) grid gap-(--mocha-space-mark)"
         >
           {question.options.map((option, index) => {
             const value = option.value ?? option.label;
-            const checked = isPendingUserInputOptionSelected(question, draft, value);
             return (
               <div key={value}>
-                <button
-                  type="button"
-                  role={question.multiSelect ? "checkbox" : "radio"}
-                  aria-checked={checked}
+                <CardChoice
+                  multi={question.multiSelect === true}
+                  checked={isPendingUserInputOptionSelected(question, draft, value)}
                   disabled={busy || !props.canOperate}
-                  onClick={() => toggle(value)}
-                  className={cn(
-                    NEEDS_YOU_BUTTON,
-                    "flex w-full items-center gap-(--mocha-space-row) text-left text-xs hover:bg-accent",
-                    checked ? "text-foreground" : "text-muted-foreground",
-                  )}
-                >
-                  <i
-                    aria-hidden
-                    className={cn(
-                      "size-2.5 shrink-0 ring-1 ring-current",
-                      question.multiSelect ? "rounded-xs" : "rounded-full",
-                      checked && "bg-current",
-                    )}
-                  />
-                  <span className="min-w-0 flex-1 truncate">
-                    <MochaBroadcastText text={option.label} />
-                  </span>
-                  {index < 9 ? <span className={MOCHA_MONO_LABEL}>{index + 1}</span> : null}
-                </button>
+                  digit={index + 1}
+                  label={option.label}
+                  onPick={() => toggle(value)}
+                />
                 {props.selected && option.preview ? (
-                  <div data-mocha-broadcast-cover="" className="ps-5">
+                  <div data-mocha-broadcast-cover="" className="ps-7 pt-1">
                     <ChatMarkdown
                       text={option.preview}
                       cwd={thread.worktreePath ?? thread.projectRoot ?? undefined}
                       threadRef={ref}
                       lineBreaks
-                      className="pb-1 text-xs text-foreground/70"
+                      className="pb-1 text-xs text-muted-foreground"
                     />
                   </div>
                 ) : null}
@@ -225,75 +166,82 @@ export function MochaQuestionBody(props: {
       ) : null}
       {wrongOpen ? (
         <>
-          <p className="text-xs text-muted-foreground">
+          <p className="mt-(--mocha-space-body) text-xs text-muted-foreground">
             {gt`The agent restates your goal, lists what it assumed and asks again.`}
           </p>
           <NeedsYouNoteForm
+            optional
             value={note}
             busy={busy}
+            canSend={props.canOperate}
             placeholder={gt`What did it miss? Optional…`}
             label={gt`What the question missed`}
+            send={gt`Ask it to rephrase`}
             onChange={setNote}
             onSend={() => void submit(wrongAnswers(wrongQuestionAnswer(note)), "wrong")}
             onClose={() => setWrongOpen(false)}
           />
         </>
-      ) : (
+      ) : props.selected ? (
         <>
-          <div className="flex items-center gap-(--mocha-space-row)">
-            {allowsCustom ? (
-              <form
-                className={cn(NEEDS_YOU_FIELD, "min-w-0 flex-1")}
-                onSubmit={(event) => {
+          {allowsCustom ? (
+            <form
+              className={cn(MOCHA_FIELD, "mt-(--mocha-space-row)")}
+              onSubmit={(event) => {
+                event.preventDefault();
+                void submit();
+              }}
+            >
+              <input
+                ref={customRef}
+                data-mocha-sensitive=""
+                value={draft?.customAnswer ?? ""}
+                readOnly={busy}
+                onChange={(event) =>
+                  write(setPendingUserInputCustomAnswer(question, draft, event.currentTarget.value))
+                }
+                onKeyDown={(event) => {
+                  if (event.key !== "Escape") return;
                   event.preventDefault();
-                  void submit();
+                  event.currentTarget.blur();
                 }}
-              >
-                <input
-                  ref={customRef}
-                  data-mocha-sensitive=""
-                  value={draft?.customAnswer ?? ""}
-                  readOnly={busy}
-                  onChange={(event) =>
-                    write(
-                      setPendingUserInputCustomAnswer(question, draft, event.currentTarget.value),
-                    )
-                  }
-                  onKeyDown={(event) => {
-                    if (event.key !== "Escape") return;
-                    event.preventDefault();
-                    event.currentTarget.blur();
-                  }}
-                  placeholder={question.options.length > 0 ? gt`Or type an answer…` : gt`Answer…`}
-                  aria-label={gt`Answer the question`}
-                  className={NEEDS_YOU_INPUT}
-                />
-              </form>
-            ) : (
-              <div className="flex-1" />
-            )}
-            <PrimaryButton
-              label={busy ? gt`Sending` : gt`Submit`}
-              disabled={answers === null || busy || !props.canOperate}
-              onClick={() => void submit()}
-            />
-          </div>
-          {canSayWrong ? (
-            <div>
-              <button
-                type="button"
-                disabled={busy || !props.canOperate}
-                onClick={() => setWrongOpen(true)}
-                className={cn(NEEDS_YOU_QUIET, "-ml-(--mocha-space-row)")}
-              >
-                {gt`Wrong question`}
-              </button>
-            </div>
+                placeholder={question.options.length > 0 ? gt`Or type an answer…` : gt`Answer…`}
+                aria-label={gt`Answer the question`}
+                className={MOCHA_INPUT}
+              />
+            </form>
           ) : null}
+          <CardFoot
+            link={
+              canSayWrong ? (
+                <button
+                  type="button"
+                  disabled={busy || !props.canOperate}
+                  onClick={() => setWrongOpen(true)}
+                  className={MOCHA_LINK}
+                >
+                  {gt`Ask it to rephrase`}
+                </button>
+              ) : null
+            }
+          >
+            <CardButton
+              filled
+              disabled={answers === null || busy || !props.canOperate}
+              aria-busy={busy || undefined}
+              onClick={() => void submit()}
+            >
+              {busy ? gt`Sending` : gt`Send answer`}
+            </CardButton>
+          </CardFoot>
         </>
-      )}
+      ) : question.options.length === 0 ? (
+        <CardFoot>
+          <CardButton disabled={!props.canOperate}>{gt`Answer`}</CardButton>
+        </CardFoot>
+      ) : null}
       <ErrorLine error={error} />
-    </div>
+    </>
   );
 }
 
@@ -428,15 +376,25 @@ export function MochaPlanBody(props: {
 
   if (plan === null) {
     return (
-      <p className={cn(MOCHA_MONO_LABEL, "mt-(--mocha-space-body)")}>
-        {structure === null ? gt`Loading the plan…` : gt`Open the thread to read this plan.`}
-      </p>
+      <>
+        <p className={cn(MOCHA_LABEL, "mt-(--mocha-space-body)")}>
+          {structure === null ? gt`Loading the plan…` : gt`Open the thread to read this plan.`}
+        </p>
+        {structure === null ? null : (
+          <CardFoot>
+            <CardButton filled onClick={props.onOpen}>{gt`Open thread`}</CardButton>
+          </CardFoot>
+        )}
+      </>
     );
   }
 
   return (
-    <div className="mt-(--mocha-space-body) grid gap-(--mocha-space-mark)">
-      <div data-mocha-broadcast-cover="" className="max-h-80 min-w-0 overflow-y-auto">
+    <>
+      <div
+        data-mocha-broadcast-cover=""
+        className="mt-(--mocha-space-body) max-h-80 min-w-0 overflow-y-auto"
+      >
         <ChatMarkdown
           text={
             expanded
@@ -445,30 +403,19 @@ export function MochaPlanBody(props: {
           }
           cwd={thread.worktreePath ?? thread.projectRoot ?? undefined}
           threadRef={ref}
-          className="text-xs"
+          className="text-sm"
         />
       </div>
-      <div className="flex flex-wrap items-center gap-(--mocha-space-row)">
-        <button
-          type="button"
-          aria-expanded={expanded}
-          onClick={() => setExpanded(!expanded)}
-          className={NEEDS_YOU_QUIET}
-        >
-          {expanded ? gt`Show less` : gt`Show the whole plan`}
-        </button>
-        <div className="flex-1" />
-        <button type="button" disabled={busy} onClick={edit} className={NEEDS_YOU_QUIET}>
-          {gt`Edit in composer`}
-        </button>
-        <PrimaryButton
-          label={busy ? gt`Sending` : gt`Implement · sends a message`}
-          disabled={busy || !props.canOperate}
-          onClick={implement}
-        />
-      </div>
+      <button
+        type="button"
+        aria-expanded={expanded}
+        onClick={() => setExpanded(!expanded)}
+        className={cn(MOCHA_LINK, "mt-(--mocha-space-mark)")}
+      >
+        {expanded ? gt`Show less` : gt`Show the whole plan`}
+      </button>
       <form
-        className={NEEDS_YOU_FIELD}
+        className={cn(MOCHA_FIELD, "mt-(--mocha-space-row)")}
         onSubmit={(event) => {
           event.preventDefault();
           void refine();
@@ -489,20 +436,36 @@ export function MochaPlanBody(props: {
           }}
           placeholder={gt`Ask for a change to the plan…`}
           aria-label={gt`Comment on the plan`}
-          className={NEEDS_YOU_INPUT}
+          className={MOCHA_INPUT}
         />
-        <button
-          type="button"
-          disabled={comment.trim() === ""}
-          onClick={hold}
-          className={cn(MOCHA_MONO_LABEL, "shrink-0 cursor-pointer hover:text-foreground")}
-        >
-          {gt`Hold plan comment`}
-        </button>
-        <span className={cn(MOCHA_MONO_LABEL, "shrink-0")}>↵</span>
+        {comment.trim() === "" ? null : (
+          <>
+            <button type="button" onClick={hold} className={MOCHA_LINK}>
+              {gt`Hold for next message`}
+            </button>
+            <button type="submit" disabled={busy || !props.canOperate} className={MOCHA_LINK}>
+              {gt`Send`}
+            </button>
+          </>
+        )}
       </form>
-      {held ? <p className={MOCHA_MONO_LABEL}>{gt`Held for the next message.`}</p> : null}
+      {held ? (
+        <p role="status" className={cn(MOCHA_LABEL, "mt-(--mocha-space-mark)")}>
+          {gt`Held for the next message.`}
+        </p>
+      ) : null}
+      <CardFoot>
+        <CardButton disabled={busy} onClick={edit}>{gt`Edit in composer`}</CardButton>
+        <CardButton
+          filled
+          disabled={busy || !props.canOperate}
+          aria-busy={busy || undefined}
+          onClick={implement}
+        >
+          {busy ? gt`Sending` : gt`Implement`}
+        </CardButton>
+      </CardFoot>
       <ErrorLine error={error} />
-    </div>
+    </>
   );
 }

@@ -39,7 +39,7 @@ import {
   type ProjectCardInput,
   whereItStopped,
 } from "./mochaProjects.logic";
-import { MOCHA_MONO_LABEL, MOCHA_SECTION, MochaSectionLabel } from "./MochaSectionLabel";
+import { MOCHA_LABEL, MOCHA_LINK, MOCHA_SECTION, MochaSectionLabel } from "./MochaSectionLabel";
 import { MochaSettleNote } from "./MochaSettleNote";
 import { minutesBetween } from "./localTime.logic";
 import { useMochaProject } from "./useMochaProject";
@@ -78,7 +78,7 @@ export function MochaReleaseBanner(props: {
     <div
       role="status"
       className={cn(
-        MOCHA_MONO_LABEL,
+        MOCHA_LABEL,
         "flex h-8 min-w-0 items-center gap-(--mocha-space-plate) whitespace-nowrap rounded-(--control-radius) bg-destructive/12 px-(--mocha-space-body) text-destructive",
       )}
     >
@@ -92,7 +92,12 @@ export function MochaReleaseBanner(props: {
         <span className="shrink-0">{formatWaiting(minutesBetween(at, props.now))}</span>
       ) : null}
       {url ? (
-        <a href={url} target="_blank" rel="noreferrer" className={cn(QUIET, "shrink-0")}>
+        <a
+          href={url}
+          target="_blank"
+          rel="noreferrer"
+          className={cn(MOCHA_LINK, "text-destructive")}
+        >
           <T>View run</T>
         </a>
       ) : null}
@@ -142,12 +147,12 @@ export function ProjectFailedCi(props: {
       href={ciUrl}
       target="_blank"
       rel="noreferrer"
-      className={cn(MOCHA_MONO_LABEL, QUIET, "min-w-0 truncate text-destructive", props.className)}
+      className={cn(MOCHA_LINK, "min-w-0 truncate text-destructive", props.className)}
     >
       {ciText}
     </a>
   ) : (
-    <span className={cn(MOCHA_MONO_LABEL, "min-w-0 truncate text-destructive", props.className)}>
+    <span className={cn(MOCHA_LABEL, "min-w-0 truncate text-destructive", props.className)}>
       {ciText}
     </span>
   );
@@ -172,11 +177,10 @@ function WhereWasI({ thread }: { readonly thread: MochaHomeThread }) {
   );
 }
 
-export function RunLanes(props: {
+/** Running threads in a project card: the title, then a bar and the time under it. */
+function RunLanes(props: {
   readonly items: ReadonlyArray<RunningItem>;
   readonly onOpen: (thread: MochaHomeThread) => void;
-  /** Title on its own line, bar and time under it: for narrow project cards. */
-  readonly stacked?: boolean;
 }) {
   const isMochaLook = useMochaLook() === "mocha";
   return (
@@ -188,13 +192,10 @@ export function RunLanes(props: {
             onClick={() => props.onOpen(item.thread)}
             className={cn(
               QUIET,
-              "grid w-full cursor-pointer items-center gap-x-(--mocha-space-body) text-left text-sm text-foreground",
-              props.stacked
-                ? "grid-cols-[minmax(0,1fr)_auto] gap-y-(--mocha-space-mark)"
-                : "grid-cols-[minmax(0,1fr)_5rem_auto]",
+              "grid w-full cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-x-(--mocha-space-body) gap-y-(--mocha-space-mark) text-left text-sm text-foreground",
             )}
           >
-            <span className={props.stacked ? "col-span-2 line-clamp-2" : "truncate"}>
+            <span className="col-span-2 line-clamp-2">
               <MochaBroadcastText text={item.thread.title} />
             </span>
             <span aria-hidden className="relative h-(--mocha-bar-height,4px)">
@@ -211,7 +212,7 @@ export function RunLanes(props: {
                 }}
               />
             </span>
-            <span className={cn(MOCHA_MONO_LABEL, "min-w-8 text-right")}>
+            <span className={cn(MOCHA_LABEL, "min-w-8 text-right")}>
               {formatWaiting(item.elapsedMinutes)}
             </span>
           </button>
@@ -242,7 +243,7 @@ function TodayCount({ momentum }: { readonly momentum: Momentum }) {
           />
         ))}
       </span>
-      <span className={cn(MOCHA_MONO_LABEL, "shrink-0")}>
+      <span className={cn(MOCHA_LABEL, "shrink-0")}>
         {gt`${{ closed: momentum.closed }} closed · ${{ open: momentum.open }} open`}
       </span>
     </div>
@@ -268,11 +269,11 @@ function ProjectCardView(props: {
     >
       <div
         className={cn(
-          MOCHA_MONO_LABEL,
+          MOCHA_LABEL,
           "flex min-w-0 flex-wrap items-center justify-between gap-x-(--mocha-space-body) gap-y-(--mocha-space-mark) whitespace-nowrap",
         )}
       >
-        <h3 className="min-w-0 truncate text-foreground">
+        <h3 className="min-w-0 truncate text-sm font-medium text-foreground">
           <MochaBroadcastText text={card.project.title} />
         </h3>
         <span className="flex min-w-0 shrink-0 items-center gap-(--mocha-space-body)">
@@ -283,7 +284,7 @@ function ProjectCardView(props: {
         </span>
       </div>
       {card.running.length > 0 ? (
-        <RunLanes items={card.running} onOpen={props.onOpen} stacked />
+        <RunLanes items={card.running} onOpen={props.onOpen} />
       ) : (
         <div className="flex min-w-0 items-start gap-(--mocha-space-row)">
           <button
@@ -297,7 +298,7 @@ function ProjectCardView(props: {
             <span className="line-clamp-2">
               <MochaBroadcastText text={card.newest.title} />
             </span>
-            <span className={MOCHA_MONO_LABEL}>
+            <span className={MOCHA_LABEL}>
               {formatWaiting(minutesBetween(card.lastActivity, props.now))}
             </span>
             {isIdleCard(card, props.now) ? <WhereWasI thread={card.newest} /> : null}

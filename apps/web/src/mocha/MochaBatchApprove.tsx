@@ -25,7 +25,7 @@ import { deriveBatchGroups, runBatch, type BatchGroup, type BatchMember } from "
 import { MochaBroadcastText } from "./MochaBroadcastUi";
 import { recordDecision } from "./mochaDecided";
 import type { MochaHomeThread, NeedsYouItem } from "./mochaHome.logic";
-import { MOCHA_MONO_LABEL } from "./MochaSectionLabel";
+import { MOCHA_LABEL } from "./MochaSectionLabel";
 import { failureMessage } from "./needsYouShared";
 
 type PendingByThread = ReadonlyArray<{
@@ -197,14 +197,14 @@ function BatchConfirmContent(props: {
                   <MochaBroadcastText text={member.thread.title} />
                 </span>
                 {member.thread.branch === null ? null : (
-                  <span className={MOCHA_MONO_LABEL}>
+                  <span className={MOCHA_LABEL}>
                     <MochaBroadcastText text={member.thread.branch} />
                   </span>
                 )}
                 {settled.get(index) === "sent" ? (
-                  <span className={MOCHA_MONO_LABEL}>{gt`sent`}</span>
+                  <span className={MOCHA_LABEL}>{gt`sent`}</span>
                 ) : settled.get(index) === "skipped" ? (
-                  <span className={MOCHA_MONO_LABEL}>{gt`no longer waiting`}</span>
+                  <span className={MOCHA_LABEL}>{gt`no longer waiting`}</span>
                 ) : null}
               </div>
               <pre className="max-h-32 overflow-auto rounded-(--control-radius) bg-muted p-(--mocha-space-row) font-mono text-xs whitespace-pre-wrap break-all text-muted-foreground">

@@ -72,7 +72,7 @@ describe("mochaBroadcastPeek", () => {
     expect(getComputedStyle(pane.body).filter).toContain("blur");
     await getMessages();
     await Promise.resolve();
-    expect(label()).toBe('"BROADCAST · HOLD TO PEEK"');
+    expect(label()).toBe('"Broadcast · hold to peek"');
 
     hold(pane.inner);
     expect(peeking(pane.cover)).toBe(true);

@@ -3,7 +3,6 @@ import { part, plural, T, useGT } from "gt-react";
 import type { ReactNode } from "react";
 
 import { useLocalStorage } from "../hooks/useLocalStorage";
-import { cn } from "../lib/utils";
 import { NEUTRAL_HUE, type GithubContributions } from "./ambientGlance.logic";
 import { ContributionGrid } from "./ContributionGrid";
 import {
@@ -14,9 +13,9 @@ import {
 } from "./githubGrid.logic";
 import { modelLabel } from "./mochaHome.logic";
 import {
-  MOCHA_MONO_LABEL,
   MOCHA_SECTION,
   MOCHA_SECTION_HEADER,
+  MOCHA_TAB,
   MochaSectionLabel,
 } from "./MochaSectionLabel";
 import { resolveModelHue, type ModelFamily } from "./threadStatusMark.logic";
@@ -153,24 +152,19 @@ function ViewToggle(props: {
     <div
       role="radiogroup"
       aria-label={gt`Activity grid`}
-      className={cn(MOCHA_MONO_LABEL, "flex shrink-0 items-center gap-(--mocha-space-row)")}
+      className="flex shrink-0 items-center gap-(--mocha-space-plate)"
     >
-      {VIEWS.map((view, index) => (
-        <span key={view} className="flex items-center gap-(--mocha-space-row)">
-          {index > 0 ? <span aria-hidden>·</span> : null}
-          <button
-            type="button"
-            role="radio"
-            aria-checked={props.view === view}
-            onClick={() => props.onView(view)}
-            className={cn(
-              "cursor-pointer rounded-sm uppercase outline-none transition-colors duration-200 hover:text-foreground focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring",
-              props.view === view && "text-foreground",
-            )}
-          >
-            {view === "github" ? <T>GitHub</T> : <T>Agents</T>}
-          </button>
-        </span>
+      {VIEWS.map((view) => (
+        <button
+          key={view}
+          type="button"
+          role="radio"
+          aria-checked={props.view === view}
+          onClick={() => props.onView(view)}
+          className={MOCHA_TAB}
+        >
+          {view === "github" ? <T>GitHub</T> : <T>Agents</T>}
+        </button>
       ))}
     </div>
   );

@@ -13,7 +13,7 @@ import { useMochaBroadcast, useMochaBroadcastText } from "./mochaBroadcast";
 import type { MochaHomeThread } from "./mochaHome.logic";
 import { lastAgentMessage } from "./mochaProjects.logic";
 import { MochaReviewTurnButton } from "./MochaGuidedReview";
-import { MOCHA_MONO_LABEL, MOCHA_REVEAL } from "./MochaSectionLabel";
+import { MOCHA_FIELD, MOCHA_LABEL, MOCHA_LINK, MOCHA_REVEAL } from "./MochaSectionLabel";
 import {
   describeTurnChange,
   latestSettledThread,
@@ -34,11 +34,6 @@ const NotesSchema = Schema.Record(
   }),
 );
 const NO_NOTES: Readonly<Record<string, SettleNote>> = {};
-
-const QUIET_ACTION =
-  "cursor-pointer rounded-sm outline-none transition-colors duration-200 hover:text-foreground focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring";
-const FIELD =
-  "h-6 w-full min-w-0 rounded-sm border border-border bg-background px-1.5 text-xs text-foreground outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring";
 
 /** Mounted once per new settle: reads that thread's snapshot, writes the note, then unmounts. */
 function SettleNoteCapture(props: {
@@ -95,7 +90,7 @@ function NoteEditor(props: {
         onChange={(event) => setChanged(event.target.value)}
         onKeyDown={onKeyDown}
         aria-label={gt`What changed`}
-        className={FIELD}
+        className={cn(MOCHA_FIELD, "w-full min-w-0 text-base outline-none sm:text-sm")}
       />
       <input
         value={left}
@@ -103,13 +98,13 @@ function NoteEditor(props: {
         onKeyDown={onKeyDown}
         aria-label={gt`What's left`}
         placeholder={gt`What's left`}
-        className={FIELD}
+        className={cn(MOCHA_FIELD, "w-full min-w-0 text-base outline-none sm:text-sm")}
       />
-      <div className={cn(MOCHA_MONO_LABEL, "flex gap-(--mocha-space-row)")}>
-        <button type="button" onClick={save} className={QUIET_ACTION}>
+      <div className="flex gap-(--mocha-space-body)">
+        <button type="button" onClick={save} className={MOCHA_LINK}>
           <T>Save</T>
         </button>
-        <button type="button" onClick={props.onCancel} className={QUIET_ACTION}>
+        <button type="button" onClick={props.onCancel} className={MOCHA_LINK}>
           <T>Cancel</T>
         </button>
       </div>
@@ -163,18 +158,12 @@ export function MochaSettleNote(props: {
     >
       {capture}
       {/* The actions share the label's line, so revealing them adds no row below the note. */}
-      <div className="flex min-w-0 items-baseline justify-between gap-(--mocha-space-row)">
-        <span className={cn(MOCHA_MONO_LABEL, "shrink-0 whitespace-nowrap")}>
+      <div className="flex min-w-0 items-center justify-between gap-(--mocha-space-row)">
+        <span className={cn(MOCHA_LABEL, "shrink-0 whitespace-nowrap")}>
           <T>Settle note</T>
         </span>
         {editing ? null : (
-          <div
-            className={cn(
-              MOCHA_MONO_LABEL,
-              MOCHA_REVEAL,
-              "flex whitespace-nowrap gap-(--mocha-space-row)",
-            )}
-          >
+          <div className={cn(MOCHA_REVEAL, "flex items-center gap-(--mocha-space-body)")}>
             {reviewed === undefined ? null : (
               <MochaReviewTurnButton
                 threadRef={{
@@ -183,7 +172,6 @@ export function MochaSettleNote(props: {
                 }}
                 compact
                 threadTitle={reviewed.title}
-                className={QUIET_ACTION}
               />
             )}
             {/* The editor holds the raw text, so Broadcast offers no Edit. */}
@@ -192,7 +180,7 @@ export function MochaSettleNote(props: {
                 type="button"
                 onClick={() => setEditing(true)}
                 aria-label={gt`Edit settle note`}
-                className={QUIET_ACTION}
+                className={MOCHA_LINK}
               >
                 <T>Edit</T>
               </button>
@@ -201,7 +189,7 @@ export function MochaSettleNote(props: {
               type="button"
               onClick={() => save({ ...note, changed: "", left: "" })}
               aria-label={gt`Clear settle note`}
-              className={QUIET_ACTION}
+              className={MOCHA_LINK}
             >
               <T>Clear</T>
             </button>
@@ -212,7 +200,7 @@ export function MochaSettleNote(props: {
         <NoteEditor note={note} onSave={save} onCancel={() => setEditing(false)} />
       ) : (
         <>
-          <p className="line-clamp-2 font-mono text-xs text-foreground/85">{changed}</p>
+          <p className="line-clamp-2 text-xs text-foreground">{changed}</p>
           {left === "" ? null : (
             <p className="line-clamp-2 text-xs text-muted-foreground">{left}</p>
           )}

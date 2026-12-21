@@ -1,9 +1,9 @@
 import { T, useGT } from "gt-react";
 import { useState } from "react";
 
+import { Button } from "../components/ui/button";
 import { SharedTooltipTrigger } from "../components/ui/shared-tooltip";
 import { useLocalStorage } from "../hooks/useLocalStorage";
-import { cn } from "../lib/utils";
 import { useMochaBroadcast } from "./mochaBroadcast";
 import {
   addLink,
@@ -16,8 +16,9 @@ import {
   type MochaLinks as Links,
 } from "./mochaLinks.logic";
 import {
-  MOCHA_LINE_ACTION,
-  MOCHA_MONO_LABEL,
+  MOCHA_FIELD,
+  MOCHA_INPUT,
+  MOCHA_LINK,
   MOCHA_SECTION,
   MOCHA_SECTION_HEADER,
   MochaSectionLabel,
@@ -27,9 +28,7 @@ const NO_LINKS: Links = [];
 // Quiet until the row is in use; a touch screen has no hover, so there they stay. They sit over the
 // row end, so a hidden action takes no width from the label.
 const ROW_ACTIONS =
-  "absolute inset-y-0 right-0 flex items-baseline gap-(--mocha-space-body) bg-linear-to-r from-transparent to-background to-20% pl-8 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100";
-const FIELD =
-  "h-8 min-w-0 rounded-(--control-radius) bg-card px-(--mocha-space-body) font-mono text-xs text-foreground outline-none placeholder:text-placeholder focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring/70";
+  "absolute inset-y-0 right-0 flex items-center gap-(--mocha-space-body) bg-linear-to-r from-transparent to-background to-20% pl-8 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100";
 
 function AddLinkForm(props: { readonly links: Links; readonly onAdded: (links: Links) => void }) {
   const gt = useGT();
@@ -52,30 +51,34 @@ function AddLinkForm(props: { readonly links: Links; readonly onAdded: (links: L
         }
       }}
     >
-      <input
-        autoFocus
-        value={url}
-        onChange={(event) => {
-          setUrl(event.currentTarget.value);
-          setError(null);
-        }}
-        placeholder="https://"
-        aria-label={gt`Link address`}
-        aria-invalid={error !== null}
-        data-mocha-sensitive={url === "" ? undefined : ""}
-        className={FIELD}
-      />
-      <input
-        value={label}
-        onChange={(event) => setLabel(event.currentTarget.value)}
-        placeholder={gt`Name`}
-        aria-label={gt`Link name`}
-        data-mocha-sensitive={label === "" ? undefined : ""}
-        className={FIELD}
-      />
-      <button type="submit" className={cn(MOCHA_MONO_LABEL, MOCHA_LINE_ACTION)}>
+      <div className={MOCHA_FIELD}>
+        <input
+          autoFocus
+          value={url}
+          onChange={(event) => {
+            setUrl(event.currentTarget.value);
+            setError(null);
+          }}
+          placeholder="https://"
+          aria-label={gt`Link address`}
+          aria-invalid={error !== null}
+          data-mocha-sensitive={url === "" ? undefined : ""}
+          className={MOCHA_INPUT}
+        />
+      </div>
+      <div className={MOCHA_FIELD}>
+        <input
+          value={label}
+          onChange={(event) => setLabel(event.currentTarget.value)}
+          placeholder={gt`Name`}
+          aria-label={gt`Link name`}
+          data-mocha-sensitive={label === "" ? undefined : ""}
+          className={MOCHA_INPUT}
+        />
+      </div>
+      <Button size="sm" variant="outline" type="submit">
         <T>Add</T>
-      </button>
+      </Button>
       {error !== null ? (
         <p role="alert" className="col-span-full text-xs text-destructive">
           {error}
@@ -101,7 +104,7 @@ export function MochaLinks() {
           type="button"
           aria-expanded={adding}
           onClick={() => setAdding(!adding)}
-          className={cn(MOCHA_MONO_LABEL, MOCHA_LINE_ACTION)}
+          className={MOCHA_LINK}
         >
           {adding ? <T>Cancel</T> : <T>Add link</T>}
         </button>
@@ -118,7 +121,7 @@ export function MochaLinks() {
       {links.length > 0 ? (
         <ul className="grid grid-cols-1 gap-(--mocha-space-row)">
           {orderLinks(links).map((link) => (
-            <li key={link.url} className="group relative flex min-w-0 items-baseline">
+            <li key={link.url} className="group relative flex min-h-6 min-w-0 items-center">
               <SharedTooltipTrigger
                 // The tooltip renders outside the blurred row, so it would show the name again.
                 label={broadcast ? gt`Broadcast mode` : link.label}
@@ -145,7 +148,7 @@ export function MochaLinks() {
                       : gt`Pin ${{ name: link.label }}`
                   }
                   onClick={() => setLinks((current) => togglePinnedLink(current, link.url))}
-                  className={cn(MOCHA_MONO_LABEL, MOCHA_LINE_ACTION)}
+                  className={MOCHA_LINK}
                 >
                   {link.pinned ? <T>Pinned</T> : <T>Pin</T>}
                 </button>
@@ -153,7 +156,7 @@ export function MochaLinks() {
                   type="button"
                   aria-label={gt`Remove ${{ name: link.label }}`}
                   onClick={() => setLinks((current) => removeLink(current, link.url))}
-                  className={cn(MOCHA_MONO_LABEL, MOCHA_LINE_ACTION)}
+                  className={MOCHA_LINK}
                 >
                   <T>Remove</T>
                 </button>

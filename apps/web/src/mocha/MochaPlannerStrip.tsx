@@ -7,7 +7,7 @@ import { environmentPresentations } from "../state/presentation";
 import type { GithubFeed } from "./ambientGlance.logic";
 import { formatClock } from "./localTime.logic";
 import { derivePlannerDays, type DayEntry, type PlannerDay } from "./mochaPlanner.logic";
-import { MOCHA_MONO_LABEL, MOCHA_SECTION, MochaSectionLabel } from "./MochaSectionLabel";
+import { MOCHA_LABEL, MOCHA_SECTION, MochaSectionLabel } from "./MochaSectionLabel";
 import { deriveQuotaMeterSnapshot } from "./quotaMeter.logic";
 import { useWorkspaceFeed } from "./useWorkspaceFeed";
 
@@ -61,8 +61,8 @@ function PlannerCell({ day, today }: { readonly day: PlannerDay; readonly today:
                   : [gt`Nothing planned`]),
               ].join(", ")}
               className={cn(
-                MOCHA_MONO_LABEL,
-                "flex w-full cursor-default flex-col items-center gap-(--mocha-space-mark) rounded-sm outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring max-sm:tracking-normal",
+                MOCHA_LABEL,
+                "flex w-full cursor-default flex-col items-center gap-(--mocha-space-mark) rounded-sm outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring",
                 today && "text-foreground",
               )}
             />

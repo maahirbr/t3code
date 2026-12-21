@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Popover, PopoverPopup, PopoverTrigger } from "../components/ui/popover";
 import { environmentPresentations } from "../state/presentation";
 import { formatForecastGap, formatForecastTime, pickEarliestForecast } from "./quotaForecast.logic";
+import { MOCHA_LABEL, MOCHA_LINK } from "./MochaSectionLabel";
 import {
   compactWindow,
   deriveQuotaMeterSnapshot,
@@ -16,8 +17,6 @@ import { resetPinnedQuotaKeys, togglePinnedQuotaKey, usePinnedQuotaKeys } from "
 // Themes may override --mocha-bar-height to restyle every bar without touching this file.
 const BAR_HEIGHT = "var(--mocha-bar-height, 4px)";
 const BAR_SHAPE = { height: BAR_HEIGHT, borderRadius: `calc(${BAR_HEIGHT} / 2)` } as const;
-const MONO_LABEL =
-  "font-mono text-2xs leading-3.75 tracking-wide uppercase tabular-nums text-muted-foreground";
 
 function QuotaLaneBar({
   color,
@@ -111,8 +110,8 @@ export function QuotaMeter() {
           }
         >
           {snapshot.lanes.length === 0 ? (
-            <span className={MONO_LABEL}>
-              <T>[ Quota ]</T>
+            <span className={MOCHA_LABEL}>
+              <T>Quota</T>
             </span>
           ) : null}
           {snapshot.lanes.map((lane) => {
@@ -120,7 +119,7 @@ export function QuotaMeter() {
             return (
               <div key={lane.key} className="grid gap-(--mocha-space-mark)">
                 <div
-                  className={`grid grid-cols-[minmax(0,1fr)_2.5rem_6.25rem] items-baseline gap-x-(--mocha-space-row) whitespace-nowrap ${MONO_LABEL}`}
+                  className={`grid grid-cols-[minmax(0,1fr)_2.5rem_6.25rem] items-baseline gap-x-(--mocha-space-row) whitespace-nowrap ${MOCHA_LABEL}`}
                 >
                   <span className="truncate">{name}</span>
                   <span
@@ -146,20 +145,16 @@ export function QuotaMeter() {
           <div className="grid gap-(--mocha-space-body)">
             <div
               data-mocha-quota-header=""
-              className={`flex items-center justify-between gap-(--mocha-space-row) ${MONO_LABEL}`}
+              className={`flex items-center justify-between gap-(--mocha-space-row) ${MOCHA_LABEL}`}
             >
-              <T>[ Quota ]</T>
+              <T>Quota</T>
               {snapshot.isCustomized ? (
-                <button
-                  type="button"
-                  onClick={resetPinnedQuotaKeys}
-                  className="cursor-pointer rounded-sm px-1 uppercase transition-colors duration-200 ease-out hover:text-foreground focus-visible:outline-1 focus-visible:outline-ring"
-                >
+                <button type="button" onClick={resetPinnedQuotaKeys} className={MOCHA_LINK}>
                   <T>Reset</T>
                 </button>
               ) : (
-                <span className="normal-case opacity-70">
-                  <T>click row to pin</T>
+                <span>
+                  <T>Click a row to pin it</T>
                 </span>
               )}
             </div>
@@ -201,22 +196,22 @@ export function QuotaMeter() {
                       data-mocha-sensitive=""
                       className={
                         row.exhausted
-                          ? "whitespace-nowrap text-right font-mono text-2xs leading-3.75 tabular-nums text-destructive"
-                          : "whitespace-nowrap text-right font-mono text-2xs leading-3.75 tabular-nums text-muted-foreground"
+                          ? "whitespace-nowrap text-right text-xs leading-4 tabular-nums text-destructive"
+                          : "whitespace-nowrap text-right text-xs leading-4 tabular-nums text-muted-foreground"
                       }
                     >
                       {row.exhausted ? gt`out` : `${row.usedPercent}%`}
                     </span>
                     <span
                       data-mocha-sensitive=""
-                      className="whitespace-nowrap text-right font-mono text-2xs leading-3.75 tabular-nums text-muted-foreground"
+                      className="whitespace-nowrap text-right text-xs leading-4 tabular-nums text-muted-foreground"
                     >
                       {row.resetLabel ?? "-"}
                     </span>
                     {row.exhaustsAt !== null ? (
                       <span
                         data-mocha-sensitive=""
-                        className="col-span-3 col-start-3 whitespace-nowrap text-right font-mono text-2xs leading-3.75 tabular-nums text-destructive"
+                        className="col-span-3 col-start-3 whitespace-nowrap text-right text-xs leading-4 tabular-nums text-destructive"
                       >
                         {`→ 100% ${formatForecastTime(row.exhaustsAt, now)}`}
                       </span>
@@ -226,7 +221,7 @@ export function QuotaMeter() {
               })}
             </div>
             {snapshot.noteKind || soonest ? (
-              <div className="grid gap-(--mocha-space-mark) border-t border-border/60 pt-(--mocha-space-row) font-mono text-2xs leading-3.75 tracking-wide text-muted-foreground">
+              <div className="grid gap-(--mocha-space-mark) border-t border-border/60 pt-(--mocha-space-row) text-xs text-muted-foreground">
                 {snapshot.noteKind ? <QuotaNote kind={snapshot.noteKind} /> : null}
                 {soonest ? (
                   <ForecastSummary

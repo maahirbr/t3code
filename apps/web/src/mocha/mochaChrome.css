@@ -19,6 +19,7 @@ html[data-mocha-look="mocha"][data-mocha-skin="chrome"] {
   --chrome-hover: #e0e6ef;
   --chrome-well: #f1f4f8;
   --chrome-well-edge: #a3b1c4;
+  --chrome-field-edge: #7486a0;
   --chrome-well-shade: rgb(40 62 94 / 22%);
   --chrome-light: rgb(255 255 255 / 65%);
   --chrome-edge: #97a6bb;
@@ -91,6 +92,7 @@ html.dark[data-mocha-look="mocha"][data-mocha-skin="chrome"] {
   --chrome-hover: #18202b;
   --chrome-well: #0a0d13;
   --chrome-well-edge: #05070a;
+  --chrome-field-edge: #5f7189;
   --chrome-well-shade: #000000;
   --chrome-light: rgb(255 255 255 / 11%);
   --chrome-edge: #05070a;
@@ -204,7 +206,7 @@ html[data-mocha-look="mocha"][data-mocha-skin="chrome"] {
   --warning: var(--chrome-amber);
   --warning-foreground: var(--chrome-amber);
   --border: var(--chrome-line);
-  --input: var(--chrome-well-edge);
+  --input: var(--chrome-field-edge);
   --ring: var(--chrome-plate-edge);
   --sidebar: var(--chrome-case);
   --sidebar-foreground: var(--chrome-case-ink);
@@ -233,7 +235,7 @@ html[data-mocha-look="mocha"][data-mocha-skin="chrome"] [data-app-sidebar] {
   --muted-foreground: var(--chrome-case-quiet);
   --secondary-label: var(--chrome-case-quiet);
   --border: var(--chrome-line);
-  --input: var(--chrome-well-edge);
+  --input: var(--chrome-field-edge);
   --sidebar: var(--chrome-case);
   --sidebar-foreground: var(--chrome-case-ink);
   --sidebar-muted-foreground: var(--chrome-case-quiet);
@@ -378,17 +380,9 @@ html[data-mocha-look="mocha"][data-mocha-skin="chrome"] [data-mocha-chat-margins
   );
 }
 
-/* Home: the grid replaces the drawn floor plan. The selected card is a raised plate, the rest sit
-   back in the canvas. */
+/* Home: the selected card is a raised plate, the rest sit back in the canvas. */
 html[data-mocha-look="mocha"][data-mocha-skin="chrome"] [data-mocha-floor-plan] {
   display: none;
-}
-
-html[data-mocha-look="mocha"][data-mocha-skin="chrome"] [data-workspace-area="mocha-home"] > div {
-  background-image:
-    linear-gradient(var(--mocha-grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--mocha-grid) 1px, transparent 1px);
-  background-size: 28px 28px;
 }
 
 html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
@@ -397,94 +391,23 @@ html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
   box-shadow: inset 0 0 0 1px var(--chrome-line);
 }
 
-/* A card's edge is the metal: dull at rest, polished while it is selected or has a live run. */
+/* A card is a plate: one hard edge, and light along its top. */
 html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
   :is([data-mocha-card], [data-mocha-ask], [data-workspace-area="mocha-home"] article.bg-card) {
-  --chrome-face: var(--chrome-plate);
-  border: 2px solid transparent;
+  border: 1px solid var(--chrome-edge);
   border-radius: 4px;
-  background:
-    linear-gradient(var(--chrome-face), var(--chrome-face)) padding-box,
-    var(--chrome-dull) border-box;
-  box-shadow: none;
+  background: var(--chrome-plate);
+  box-shadow: inset 0 1px 0 var(--chrome-light);
 }
 
 html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
   [data-mocha-card]:not([aria-current="true"]) {
-  --chrome-face: color-mix(in srgb, var(--chrome-plate) 55%, var(--chrome-canvas));
+  background: color-mix(in srgb, var(--chrome-plate) 55%, var(--chrome-canvas));
 }
 
 html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
-  :is(
-    [data-mocha-card][aria-current="true"],
-    [data-mocha-ask],
-    [data-workspace-area="mocha-home"] article.bg-card:has([data-mocha-running-bar])
-  ) {
-  background:
-    linear-gradient(var(--chrome-face), var(--chrome-face)) padding-box,
-    var(--chrome-polish) border-box;
-}
-
-/* Light crosses a newly polished edge once. The face has no image to move, so only the edge runs.
-   Approvals stay still: the chat mounts them again on every scroll. */
-@media (prefers-reduced-motion: no-preference) {
-  html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
-    :is(
-      [data-mocha-card][aria-current="true"],
-      [data-workspace-area="mocha-home"] article.bg-card:has([data-mocha-running-bar])
-    ) {
-    animation: mocha-chrome-glint 700ms cubic-bezier(0.23, 1, 0.32, 1);
-  }
-}
-
-@keyframes mocha-chrome-glint {
-  from {
-    background-size:
-      100% 100%,
-      300% 300%;
-    background-position:
-      0 0,
-      100% 100%;
-  }
-  to {
-    background-size:
-      100% 100%,
-      300% 300%;
-    background-position:
-      0 0,
-      0 0;
-  }
-}
-
-/* The card foot is two sunken panes here, so the drawn tab line goes. */
-html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
-  [data-mocha-card-foot]
-  > :is(svg, [data-mocha-card-tab]) {
-  display: none;
-}
-
-html[data-mocha-look="mocha"][data-mocha-skin="chrome"] [data-mocha-card-foot] > span {
-  top: 9px;
-}
-
-html[data-mocha-look="mocha"][data-mocha-skin="chrome"] [data-mocha-card-foot]::before,
-html[data-mocha-look="mocha"][data-mocha-skin="chrome"] [data-mocha-card-foot]::after {
-  content: "";
-  position: absolute;
-  top: 5px;
-  bottom: 3px;
-  left: 3px;
-  width: 198px;
-  box-shadow:
-    inset 1px 1px 0 color-mix(in srgb, var(--chrome-well-edge) 80%, transparent),
-    inset -1px -1px 0 var(--chrome-light);
-  pointer-events: none;
-}
-
-html[data-mocha-look="mocha"][data-mocha-skin="chrome"] [data-mocha-card-foot]::after {
-  right: 3px;
-  left: 204px;
-  width: auto;
+  :is([data-mocha-card][aria-current="true"], [data-mocha-ask]) {
+  border-color: var(--chrome-plate-edge);
 }
 
 /* Meters: mercury in a glass tube. The inline fill is the hue, and it shows as the last drop. */
@@ -635,7 +558,7 @@ html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
     [data-workspace-area="mocha-home"] article.bg-card:not([data-mocha-card]) > :first-child
   ) {
   border-bottom: 1px solid var(--chrome-edge);
-  border-radius: 2px 2px 0 0;
+  border-radius: 3px 3px 0 0;
   background: var(--chrome-hover);
   box-shadow: inset 0 1px 0 var(--chrome-light);
 }
@@ -644,7 +567,7 @@ html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
   :is([data-mocha-card], [data-workspace-area="mocha-home"] article.bg-card:not([data-mocha-card]))
   > :first-child {
   margin: calc(-1 * var(--mocha-space-plate)) calc(-1 * var(--mocha-space-plate)) 0;
-  padding: 7px calc(var(--mocha-space-plate) - 2px);
+  padding: 2px var(--mocha-space-plate);
 }
 
 html[data-mocha-look="mocha"][data-mocha-skin="chrome"] [data-mocha-card] > :first-child {

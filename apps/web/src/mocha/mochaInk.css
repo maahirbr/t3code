@@ -66,10 +66,6 @@ html.dark[data-mocha-look="mocha"][data-mocha-skin="ink"] {
 
 /* Both appearances: T3's roles on the palette. */
 html[data-mocha-look="mocha"][data-mocha-skin="ink"] {
-  --font-sans:
-    "Geist", "Inter Tight", "Inter Variable", "Helvetica Neue", -apple-system, BlinkMacSystemFont,
-    sans-serif;
-  --font-mono: "Geist Mono", "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
   --radius: 4px;
   --control-radius: 3px;
   --mocha-bar-height: 10px;
@@ -385,32 +381,12 @@ html[data-mocha-look="mocha"][data-mocha-skin="ink"] [data-mocha-card] + [data-m
   background: var(--ink-fold);
 }
 
-/* The kind of request is a plain word beside its three slots. */
-html[data-mocha-look="mocha"][data-mocha-skin="ink"] [data-mocha-kind] {
-  gap: var(--mocha-space-row);
-  padding-inline: 0;
-  background: none !important;
-  color: var(--ink-ink) !important;
-}
-
-html[data-mocha-look="mocha"][data-mocha-skin="ink"]
-  [data-mocha-card]:not([aria-current="true"])
-  [data-mocha-kind]::before {
-  content: "";
+/* The level is three slots here, not a dot. */
+html[data-mocha-look="mocha"][data-mocha-skin="ink"] [data-mocha-kind] > i {
   width: 13px;
   height: 12px;
-  background: repeating-linear-gradient(90deg, var(--mocha-wait-hue) 0 3px, transparent 3px 5px);
-}
-
-html[data-mocha-look="mocha"][data-mocha-skin="ink"]
-  [data-mocha-card-foot]
-  > :is(svg, [data-mocha-card-tab]),
-html[data-mocha-look="mocha"][data-mocha-skin="ink"] [data-mocha-card-foot] > span > i {
-  display: none;
-}
-
-html[data-mocha-look="mocha"][data-mocha-skin="ink"] [data-mocha-card-foot] > span {
-  top: 8px;
+  border-radius: 0;
+  background: repeating-linear-gradient(90deg, currentColor 0 3px, transparent 3px 5px);
 }
 
 /* The decision: warm stock with a cut corner. Its top row is one hour, one slot punched a minute. */
@@ -454,7 +430,8 @@ html[data-mocha-look="mocha"][data-mocha-skin="ink"]
 
 html[data-mocha-look="mocha"][data-mocha-skin="ink"]
   [data-mocha-card][aria-current="true"]
-  p.text-sm.text-foreground {
+  [data-mocha-card-title]
+  > button {
   font-weight: 600;
 }
 
@@ -463,6 +440,13 @@ html[data-mocha-look="mocha"][data-mocha-skin="ink"]
   :is([data-mocha-card][aria-current="true"] [data-mocha-card-foot], [data-mocha-ask-foot]) {
   position: relative;
   transition: transform 200ms var(--mocha-ease);
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="ink"]
+  [data-mocha-card][aria-current="true"]
+  [data-mocha-card-foot] {
+  margin-inline: calc(var(--mocha-space-plate) * -1);
+  padding: 14px var(--mocha-space-plate) 0;
 }
 
 html[data-mocha-look="mocha"][data-mocha-skin="ink"]

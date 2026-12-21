@@ -2,10 +2,8 @@ import * as Schema from "effect/Schema";
 import { T, useGT } from "gt-react";
 
 import { useLocalStorage } from "../hooks/useLocalStorage";
-import { cn } from "../lib/utils";
 import {
-  MOCHA_LINE_ACTION,
-  MOCHA_MONO_LABEL,
+  MOCHA_LINK,
   MOCHA_SECTION,
   MOCHA_SECTION_HEADER,
   MochaSectionLabel,
@@ -27,18 +25,14 @@ export function MochaScratch(props: {
           <T>Scratch</T>
         </MochaSectionLabel>
         <div className="flex gap-(--mocha-space-body)">
-          <button
-            type="button"
-            onClick={() => props.onRemind(text.trim())}
-            className={cn(MOCHA_MONO_LABEL, MOCHA_LINE_ACTION)}
-          >
+          <button type="button" onClick={() => props.onRemind(text.trim())} className={MOCHA_LINK}>
             <T>Remind me</T>
           </button>
           <button
             type="button"
             disabled={text.trim() === ""}
             onClick={() => props.onSendToChat(text.trim())}
-            className={cn(MOCHA_MONO_LABEL, MOCHA_LINE_ACTION)}
+            className={MOCHA_LINK}
           >
             <T>Send to Chat</T>
           </button>
@@ -54,7 +48,7 @@ export function MochaScratch(props: {
         }}
         placeholder={gt`Anything, saved as you type…`}
         aria-labelledby="mocha-scratch"
-        className="field-sizing-content max-h-56 min-h-20 w-full resize-none rounded-(--control-radius) bg-card px-(--mocha-space-body) py-(--mocha-space-row) font-mono text-xs leading-5 text-foreground outline-none placeholder:text-placeholder focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring/70"
+        className="field-sizing-content max-h-56 min-h-20 w-full resize-none rounded-(--control-radius) border border-input bg-background px-(--mocha-space-body) py-(--mocha-space-row) text-base text-foreground outline-none placeholder:text-placeholder focus-visible:border-ring sm:text-sm"
       />
     </section>
   );

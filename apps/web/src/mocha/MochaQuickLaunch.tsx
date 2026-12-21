@@ -15,6 +15,7 @@ import { ChevronDownIcon } from "lucide-react";
 import { useImperativeHandle, useState, type Ref, type RefObject } from "react";
 import { flushSync } from "react-dom";
 
+import { Button } from "../components/ui/button";
 import { Menu, MenuItem, MenuPopup, MenuTrigger } from "../components/ui/menu";
 import {
   Select,
@@ -69,7 +70,7 @@ import {
   rankProjectsByActivity,
 } from "./mochaHome.logic";
 import { MochaQueuedLaunches } from "./MochaQueuedLaunches";
-import { MOCHA_LINE_ACTION, MOCHA_MONO_LABEL } from "./MochaSectionLabel";
+import { MOCHA_LABEL, MOCHA_LINK } from "./MochaSectionLabel";
 import {
   launchLimits,
   launchResetAt,
@@ -102,9 +103,6 @@ function shortTitle(title: string): string {
 }
 
 const CHEAPER_NAMES: Record<CheaperTier, string> = { sonnet: "Sonnet", haiku: "Haiku" };
-
-const LAUNCH_BUTTON =
-  "h-7 cursor-pointer rounded-(--control-radius) bg-primary text-primary-foreground outline-none transition-opacity duration-200 hover:opacity-90 focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring";
 
 function ModelSquare({ family }: { readonly family: ModelFamily }) {
   if (family === "unknown") return null;
@@ -513,7 +511,7 @@ export function MochaQuickLaunch({
   return (
     <form
       aria-label={gt`Start a thread`}
-      className="flex min-w-0 flex-col gap-(--mocha-space-mark) rounded border border-border bg-card px-(--mocha-space-body) py-(--mocha-space-row)"
+      className="flex min-w-0 flex-col gap-(--mocha-space-mark) rounded-(--radius) bg-card p-(--mocha-space-body)"
       onSubmit={(event) => {
         event.preventDefault();
         void launch();
@@ -529,16 +527,9 @@ export function MochaQuickLaunch({
               selectProject(nextKey);
             }}
           >
-            <SelectTrigger
-              variant="ghost"
-              size="compact"
-              aria-label={gt`Project`}
-              className="w-full min-w-0"
-            >
+            <SelectTrigger size="compact" aria-label={gt`Project`} className="w-full min-w-0">
               <SelectValue>
-                <span className="block truncate font-mono text-xs">
-                  {selectedEntry?.label ?? gt`No projects`}
-                </span>
+                <span className="block truncate">{selectedEntry?.label ?? gt`Pick a project`}</span>
               </SelectValue>
             </SelectTrigger>
             <SelectPopup alignItemWithTrigger={false} matchTriggerWidth={false}>
@@ -549,7 +540,7 @@ export function MochaQuickLaunch({
                   </SelectGroupLabel>
                   {pinnedEntries.map((entry) => (
                     <SelectItem key={entry.key} value={entry.key}>
-                      <span className="truncate font-mono text-xs">{entry.label}</span>
+                      <span className="truncate">{entry.label}</span>
                     </SelectItem>
                   ))}
                 </SelectGroup>
@@ -562,7 +553,7 @@ export function MochaQuickLaunch({
                   </SelectGroupLabel>
                   {repoEntries.map((entry) => (
                     <SelectItem key={entry.key} value={entry.key}>
-                      <span className="truncate font-mono text-xs">{entry.label}</span>
+                      <span className="truncate">{entry.label}</span>
                     </SelectItem>
                   ))}
                 </SelectGroup>
@@ -575,7 +566,7 @@ export function MochaQuickLaunch({
                       <T>Scratch</T>
                     </SelectGroupLabel>
                     <SelectItem value={scratchEntry.key}>
-                      <span className="truncate font-mono text-xs">{scratchEntry.label}</span>
+                      <span className="truncate">{scratchEntry.label}</span>
                     </SelectItem>
                   </SelectGroup>
                 </>
@@ -583,7 +574,6 @@ export function MochaQuickLaunch({
             </SelectPopup>
           </Select>
         </div>
-        <span aria-hidden className="h-4 w-px shrink-0 bg-border" />
         <div className="flex min-w-0 max-w-56 shrink overflow-hidden max-sm:max-w-[40%]">
           <Select
             value={selected?.key ?? ""}
@@ -593,27 +583,22 @@ export function MochaQuickLaunch({
               setPickedModel(nextKey);
             }}
           >
-            <SelectTrigger
-              variant="ghost"
-              size="compact"
-              aria-label={gt`Model`}
-              className="w-full min-w-0"
-            >
+            <SelectTrigger size="compact" aria-label={gt`Model`} className="w-full min-w-0">
               <SelectValue>
                 {selected ? (
-                  <span className="flex min-w-0 items-center gap-(--mocha-space-row) font-mono text-xs">
+                  <span className="flex min-w-0 items-center gap-(--mocha-space-row)">
                     <ModelSquare family={selected.family} />
                     <span className="truncate">{selected.shortLabel}</span>
                   </span>
                 ) : (
-                  <span className="font-mono text-xs">{gt`No models`}</span>
+                  <span>{gt`Pick a model`}</span>
                 )}
               </SelectValue>
             </SelectTrigger>
             <SelectPopup alignItemWithTrigger={false} matchTriggerWidth={false}>
               {options.map((option) => (
                 <SelectItem key={option.key} value={option.key}>
-                  <span className="flex min-w-0 items-center justify-between gap-(--mocha-space-plate) font-mono text-xs">
+                  <span className="flex min-w-0 items-center justify-between gap-(--mocha-space-plate)">
                     <span className="inline-flex min-w-0 items-center gap-(--mocha-space-row)">
                       <ModelSquare family={option.family} />
                       <span className="truncate">{option.menuLabel}</span>
@@ -638,17 +623,13 @@ export function MochaQuickLaunch({
         {selected?.badge ? (
           <span
             data-mocha-sensitive=""
-            className={cn(
-              MOCHA_MONO_LABEL,
-              "shrink-0",
-              selected.badge === "OUT" && "text-destructive",
-            )}
+            className={cn(MOCHA_LABEL, "shrink-0", selected.badge === "OUT" && "text-destructive")}
             aria-label={gt`Quota used`}
           >
             {selected.badge}
           </span>
         ) : null}
-        <span aria-hidden className="h-4 w-px shrink-0 bg-border max-sm:h-0 max-sm:w-full" />
+        <span aria-hidden className="h-0 w-full sm:hidden" />
         <textarea
           ref={inputRef}
           value={prompt}
@@ -668,48 +649,34 @@ export function MochaQuickLaunch({
           }}
           placeholder={gt`Start a thread…`}
           aria-label={gt`Prompt`}
-          className="field-sizing-content max-h-32 min-h-7 min-w-24 flex-1 resize-none bg-transparent px-1.5 py-1.5 font-mono text-xs text-foreground outline-none placeholder:text-placeholder"
+          className="field-sizing-content max-h-32 min-h-7 min-w-24 flex-1 resize-none bg-transparent px-1.5 py-1 text-base text-foreground outline-none placeholder:text-placeholder sm:text-sm"
         />
         {error !== null ? (
           <span role="alert" className="min-w-0 max-w-48 shrink truncate text-xs text-destructive">
             {error}
           </span>
         ) : null}
-        <div className="flex shrink-0 gap-px">
-          <button
+        <div className="flex shrink-0 gap-(--mocha-space-mark)">
+          <Button
             type="submit"
+            size="sm"
+            variant="outline"
             disabled={disabled || launching || prompt.trim() === ""}
-            className={cn(
-              MOCHA_MONO_LABEL,
-              LAUNCH_BUTTON,
-              "px-2.5 disabled:cursor-not-allowed disabled:opacity-50",
-              resetLabel !== null && "rounded-r-none",
-            )}
           >
-            {launching ? <T>Launching</T> : <T>Launch</T>}
-          </button>
+            {launching ? <T>Starting</T> : <T context="verb, start a new thread">Start</T>}
+          </Button>
           {resetLabel !== null ? (
             <Menu>
               <MenuTrigger
                 disabled={disabled || launching}
                 aria-label={gt`More ways to launch`}
-                render={
-                  <button
-                    type="button"
-                    className={cn(
-                      LAUNCH_BUTTON,
-                      "flex items-center rounded-l-none px-1 disabled:cursor-not-allowed disabled:opacity-50",
-                    )}
-                  />
-                }
+                render={<Button size="icon-sm" variant="outline" />}
               >
                 <ChevronDownIcon aria-hidden className="size-3.5" />
               </MenuTrigger>
               <MenuPopup align="end">
                 <MenuItem disabled={prompt.trim() === ""} onClick={() => void runAtReset()}>
-                  <span className={cn(MOCHA_MONO_LABEL, "text-foreground")}>
-                    {gt`Run at reset · ${{ time: resetLabel }}`}
-                  </span>
+                  {gt`Run at reset · ${{ time: resetLabel }}`}
                 </MenuItem>
               </MenuPopup>
             </Menu>
@@ -722,9 +689,9 @@ export function MochaQuickLaunch({
             role="status"
             data-mocha-sensitive=""
             className={cn(
-              MOCHA_MONO_LABEL,
+              MOCHA_LABEL,
               "mr-auto min-w-0 whitespace-normal",
-              warning.exhausted ? "text-destructive" : "text-warning",
+              warning.exhausted ? "text-destructive" : "text-warning-foreground",
             )}
           >
             {warningText}
@@ -734,7 +701,7 @@ export function MochaQuickLaunch({
               type="button"
               disabled={launching}
               onClick={() => switchModel(cheaper.candidate.key)}
-              className={cn(MOCHA_MONO_LABEL, MOCHA_LINE_ACTION)}
+              className={MOCHA_LINK}
             >
               {gt`Use ${{ model: CHEAPER_NAMES[cheaper.tier] }}`}
             </button>
@@ -744,7 +711,7 @@ export function MochaQuickLaunch({
               type="button"
               disabled={disabled || launching || prompt.trim() === ""}
               onClick={() => void runAtReset()}
-              className={cn(MOCHA_MONO_LABEL, MOCHA_LINE_ACTION)}
+              className={MOCHA_LINK}
             >
               {gt`Run at reset`}
             </button>
@@ -754,17 +721,15 @@ export function MochaQuickLaunch({
       {target !== null || offered !== null ? (
         <div className="flex min-w-0 items-center gap-(--mocha-space-row) whitespace-nowrap px-(--mocha-space-mark)">
           {target === null ? (
-            <span className={cn(MOCHA_MONO_LABEL, "shrink-0")}>
+            <span className={cn(MOCHA_LABEL, "shrink-0")}>
               <T>New chat thread</T>
             </span>
           ) : (
             <>
-              <span className={cn(MOCHA_MONO_LABEL, "shrink-0")}>
+              <span className={cn(MOCHA_LABEL, "shrink-0")}>
                 <T>Auto →</T>
               </span>
-              <span className="min-w-0 truncate font-mono text-2xs text-foreground">
-                {routeTitle}
-              </span>
+              <span className="min-w-0 truncate text-xs text-foreground">{routeTitle}</span>
             </>
           )}
           {byJev ? (
@@ -773,7 +738,7 @@ export function MochaQuickLaunch({
                 render={
                   <span
                     className={cn(
-                      MOCHA_MONO_LABEL,
+                      MOCHA_LABEL,
                       "shrink-0 rounded-xs border border-border px-1 text-foreground",
                     )}
                   />
@@ -790,10 +755,7 @@ export function MochaQuickLaunch({
           <button
             type="button"
             onClick={() => setChosen(offered?.threadId ?? JEV_NEW)}
-            className={cn(
-              MOCHA_MONO_LABEL,
-              "ml-auto shrink-0 cursor-pointer outline-none transition-colors duration-200 hover:text-foreground focus-visible:text-foreground",
-            )}
+            className={cn(MOCHA_LINK, "ml-auto")}
           >
             {offered === null ? (
               <T>New thread</T>

@@ -3,7 +3,7 @@
    tokens are per appearance, so "t3" leaves stock T3 untouched. The other skins take these rules
    with their own tokens. [data-mocha-skin] is always set: it lifts a rule above T3's own.
    Values: the Mocha design taste notes and wireframes/mocha-layer-v1.html.
-   No webfont requests: the stacks use locally installed faces, then bundled Inter, then system. */
+   Type is T3's own: the user's fonts, mono only for code, paths and addresses. */
 
 /* mocha-layer: spacing
    The one spacing scale. Every Mocha surface picks a role, never a raw number. */
@@ -16,9 +16,6 @@
 }
 
 html[data-mocha-look="mocha"] {
-  --font-sans:
-    "Inter Tight", "Inter Variable", "Helvetica Neue", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
   --radius: 6px;
   --control-radius: 4px;
   /* Important: T3 writes its glass settings inline on <html>, which made menus and toasts see-through. */
@@ -58,7 +55,7 @@ html.dark[data-mocha-look="mocha"] {
   --secondary-foreground: #f2f2f2;
   --muted: #1b1b1b;
   --muted-foreground: rgb(242 242 242 / 50%);
-  --placeholder: rgb(242 242 242 / 28%);
+  --placeholder: rgb(242 242 242 / 50%);
   --secondary-label: rgb(242 242 242 / 50%);
   --icon-muted: rgb(242 242 242 / 50%);
   --accent: #212121;
@@ -75,7 +72,7 @@ html.dark[data-mocha-look="mocha"] {
   --destructive: #f2423c;
   --destructive-foreground: #f2423c;
   --border: rgb(255 255 255 / 9%);
-  --input: rgb(255 255 255 / 14%);
+  --input: rgb(255 255 255 / 36%);
   --ring: rgb(242 242 242 / 72%);
   --sidebar: #151515;
   --sidebar-foreground: #f2f2f2;
@@ -110,7 +107,7 @@ html.dark[data-mocha-look="mocha"] [data-app-sidebar] {
   --muted-foreground: rgb(242 242 242 / 50%);
   --secondary-label: rgb(242 242 242 / 50%);
   --border: rgb(255 255 255 / 9%);
-  --input: rgb(255 255 255 / 14%);
+  --input: rgb(255 255 255 / 36%);
   --sidebar: #151515;
   --sidebar-foreground: #f2f2f2;
   --sidebar-muted-foreground: rgb(242 242 242 / 50%);
@@ -187,7 +184,7 @@ html[data-mocha-look="mocha"][data-mocha-skin="default"]:not(.dark) {
   --destructive: #a3261f;
   --destructive-foreground: #a3261f;
   --border: rgb(0 0 0 / 12%);
-  --input: rgb(0 0 0 / 20%);
+  --input: rgb(0 0 0 / 44%);
   --ring: rgb(38 38 38 / 72%);
   --code-background: #f6f6f6;
   --code-foreground: #262626;
@@ -224,7 +221,7 @@ html[data-mocha-look="mocha"][data-mocha-skin="default"]:not(.dark) [data-app-si
   --muted-foreground: #555555;
   --secondary-label: #555555;
   --border: rgb(0 0 0 / 12%);
-  --input: rgb(0 0 0 / 20%);
+  --input: rgb(0 0 0 / 44%);
   border-color: rgb(0 0 0 / 12%);
 }
 
@@ -321,18 +318,6 @@ html[data-mocha-look="mocha"] :is(.surface-glass, .alert-glass) {
   backdrop-filter: none;
 }
 
-/* Sidebar project headers read as compartment labels: mono 11/15 caps, tabular. */
-html[data-mocha-look="mocha"] button[data-project-folder] > span.truncate,
-html[data-mocha-look="mocha"] button[data-project-folder] span.tabular-nums {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 500;
-  line-height: 15px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  font-variant-numeric: tabular-nums;
-}
-
 html[data-mocha-look="mocha"]
   :is(h1, h2, h3, [data-slot="dialog-title"], [data-slot="sheet-title"]) {
   letter-spacing: -0.02em;
@@ -374,12 +359,7 @@ html[data-mocha-look="mocha"]
   font-variant-numeric: tabular-nums;
 }
 
-html[data-mocha-look="mocha"] [data-chat-header] .tabular-nums {
-  font-family: var(--font-mono);
-  letter-spacing: 0.06em;
-}
-
-/* Right panel: flat var(--card) cards at 4px, mono caps headings and tabular counts. */
+/* Right panel: flat var(--card) cards at 4px, a hairline between sections. */
 html[data-mocha-skin][data-mocha-look="mocha"]
   :is([data-thread-details-panel], [data-thread-details-panel] > *) {
   border-radius: 4px;
@@ -394,22 +374,6 @@ html[data-mocha-skin][data-mocha-look="mocha"] [data-thread-details-panel="popov
 
 html[data-mocha-skin][data-mocha-look="mocha"] [data-thread-details-panel] section {
   border-color: var(--border);
-}
-
-html[data-mocha-look="mocha"] [data-thread-details-panel] section h3 {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 500;
-  line-height: 15px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-html[data-mocha-look="mocha"]
-  :is([data-thread-details-panel], [data-right-panel-surface-content])
-  .tabular-nums {
-  font-family: var(--font-mono);
-  letter-spacing: 0.06em;
 }
 
 /* Code blocks and tool groups: 4px corners, var(--card) ground, a 1px hairline. */
@@ -438,9 +402,6 @@ html[data-mocha-skin][data-mocha-look="mocha"]
 html[data-mocha-look="mocha"]
   :is(.chat-markdown, .composer-tiptap)
   .chat-markdown-codeblock-header {
-  font-family: var(--font-mono);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   font-variant-numeric: tabular-nums;
 }
 
@@ -449,16 +410,9 @@ html[data-mocha-skin][data-mocha-look="mocha"] [data-tool-group-scroll] {
   font-variant-numeric: tabular-nums;
 }
 
-/* Mocha pieces share the compartment-label voice. */
 html[data-mocha-skin][data-mocha-look="mocha"] :is([data-mocha-quota], [data-mocha-glance]) {
   border-color: var(--border);
   font-variant-numeric: tabular-nums;
-}
-
-html[data-mocha-look="mocha"] [data-mocha-quota-header] {
-  font-family: var(--font-mono);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
 /* Row mark: hue = model, form = state (Taste rule 3). */
@@ -841,27 +795,6 @@ html[data-mocha-look="mocha"]:not(.dark)
   background: color-mix(in srgb, var(--foreground) 16%, transparent) !important;
 }
 
-html[data-mocha-look="mocha"] [data-context-menu="true"] button[role^="menuitem"] > span.ms-auto {
-  font-family: var(--font-mono) !important;
-  font-size: 11px !important;
-  letter-spacing: 0.04em !important;
-}
-
-html[data-mocha-look="mocha"]
-  :is(
-    [data-slot="select-group-label"],
-    [data-slot="menu-group-label"],
-    [data-slot="combobox-group-label"],
-    [data-slot="autocomplete-group-label"],
-    [data-slot="command-group-label"]
-  ) {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
 html[data-mocha-look="mocha"]
   :is(
     [data-slot="select-trigger"],
@@ -1198,9 +1131,36 @@ html.dark[data-mocha-look="t3"]
   --mocha-chip-accent: #b8b8b8;
 }
 
+/* mocha-layer: home
+   The sidebar holds the Needs you count. While it is closed, its button carries the count. */
+html[data-mocha-look="mocha"][data-mocha-needs-you]
+  [data-slot="sidebar-trigger"][aria-pressed="false"] {
+  position: relative;
+  overflow: visible;
+}
+
+html[data-mocha-look="mocha"][data-mocha-needs-you]
+  [data-slot="sidebar-trigger"][aria-pressed="false"]::after {
+  content: var(--mocha-needs-you-count);
+  position: absolute;
+  top: -2px;
+  inset-inline-end: -4px;
+  min-width: 16px;
+  padding-inline: 4px;
+  border-radius: 8px;
+  background: var(--warning-foreground);
+  color: var(--background);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 16px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
 /* mocha-layer: tool-panes
    Browser, terminal, diff, files, pull requests and subagents share one chrome: a 40px bar on a
-   hairline, 4px corners, mono for addresses and counts, and `[ LABEL ]` over each group. */
+   hairline, 4px corners, and mono for addresses. */
 html[data-mocha-look="mocha"] [data-surface-subheader] {
   height: 40px;
   min-height: 40px;
@@ -1230,31 +1190,11 @@ html[data-mocha-look="mocha"]
     [data-right-panel-surface-content] h2.text-xs.font-medium.text-muted-foreground
   ) {
   color: var(--muted-foreground);
-  font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
-  line-height: 15px;
-  letter-spacing: 0.06em;
+  line-height: 16px;
   text-align: start;
-  text-transform: uppercase;
-}
-
-html[data-mocha-look="mocha"]
-  :is(
-    [data-preview-view] h2,
-    [data-surface-launcher-keys] h3,
-    [data-right-panel-surface-content] h2.text-xs.font-medium.text-muted-foreground
-  )::before {
-  content: "[ " / "";
-}
-
-html[data-mocha-look="mocha"]
-  :is(
-    [data-preview-view] h2,
-    [data-surface-launcher-keys] h3,
-    [data-right-panel-surface-content] h2.text-xs.font-medium.text-muted-foreground
-  )::after {
-  content: " ]" / "";
+  text-transform: none;
 }
 
 html[data-mocha-look="mocha"] [data-surface-launcher-keys] h3 {
@@ -1379,9 +1319,8 @@ html[data-mocha-look="mocha"] [data-preview-view] div:has(> h1) > .rounded-lg {
 }
 
 html[data-mocha-look="mocha"] [data-preview-view] div:has(> h1) > .uppercase {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.06em;
+  font-size: 12px;
+  text-transform: none;
 }
 
 /* Terminal: air around the grid. The padding sits outside the canvas, so cells still measure true. */
@@ -1429,12 +1368,6 @@ html[data-mocha-look="mocha"] [data-thread-terminal-drawer] aside > :first-child
   border-width: 0;
 }
 
-html[data-mocha-look="mocha"] [data-thread-terminal-drawer] aside .text-2xs {
-  font-family: var(--font-mono);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
 /* A group heading is a label here; only the open terminal's own row carries the plate. */
 html[data-mocha-look="mocha"] [data-thread-terminal-drawer] aside .text-2xs:not(:hover) {
   background-color: transparent;
@@ -1455,9 +1388,6 @@ html[data-mocha-look="mocha"] [class~="@container/pr-header"] {
 html[data-mocha-look="mocha"] [data-right-panel-surface-content] footer.text-2xs {
   padding: var(--mocha-space-row) var(--mocha-space-body);
   border-color: var(--border);
-  font-family: var(--font-mono);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   font-variant-numeric: tabular-nums;
 }
 
@@ -1492,7 +1422,7 @@ html[data-mocha-broadcast] [data-mocha-broadcast-cover="content"] > :first-child
   filter: none;
 }
 html[data-mocha-broadcast] [data-mocha-broadcast-cover]:not([data-mocha-peek])::after {
-  content: var(--mocha-broadcast-peek-label, "BROADCAST · HOLD TO PEEK");
+  content: var(--mocha-broadcast-peek-label, "Broadcast · hold to peek");
   position: absolute;
   top: 50%;
   left: 50%;
@@ -1502,9 +1432,7 @@ html[data-mocha-broadcast] [data-mocha-broadcast-cover]:not([data-mocha-peek])::
   border-radius: 0.25rem;
   background: var(--color-background);
   color: var(--color-foreground);
-  font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 0.6875rem;
-  letter-spacing: 0.08em;
+  font-size: 0.75rem;
   white-space: nowrap;
   pointer-events: none;
 }
