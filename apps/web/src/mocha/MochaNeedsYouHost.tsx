@@ -1,4 +1,4 @@
-import { Navigate } from "@tanstack/react-router";
+import { Navigate, useLocation } from "@tanstack/react-router";
 import { useGT } from "gt-react";
 import { useEffect, useState, type ReactNode } from "react";
 
@@ -27,10 +27,17 @@ export function MochaNeedsYouHost() {
       root.style.removeProperty("--mocha-needs-you-count");
     };
   }, [label, count]);
+  const isLanded = useLocation({ select: ({ pathname }) => !BEFORE_LANDING.has(pathname) });
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Any other page ends the first landing for the whole app, also a start that opened on a thread.
+  useEffect(() => {
+    if (isLanded) landed = true;
+  }, [isLanded]);
   return null;
 }
 
 let landed = false;
+/** The pages a start can pass through before its first landing. */
+const BEFORE_LANDING = new Set(["/", "/pair", "/welcome"]);
 
 /**
  * The first landing of a start opens Home when something waits on you. Every later visit to `/`
@@ -40,13 +47,6 @@ export function MochaFirstLanding({ children }: { readonly children: ReactNode }
   const [isFirst] = useState(() => !landed);
   const isMochaLook = useMochaLook() === "mocha";
   const count = countNeedsYou(useMochaHomeThreads());
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Leaving this page ends the first landing for the whole app, not only for this component.
-  useEffect(
-    () => () => {
-      landed = true;
-    },
-    [],
-  );
   if (isFirst && isMochaLook && count > 0) return <Navigate to="/mocha" replace />;
   return children;
 }

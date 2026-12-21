@@ -100,7 +100,11 @@ export function MacJobsPanel(props: { readonly now: number }) {
             type="button"
             aria-expanded={open}
             onClick={() => setOpen(!open)}
-            className={cn(MOCHA_LINK, "min-w-0", faultParts.length > 0 && "text-destructive")}
+            className={cn(
+              MOCHA_LINK,
+              "min-w-0 shrink",
+              faultParts.length > 0 && "text-destructive",
+            )}
           >
             <span role="status" className="truncate">
               {(faultParts.length > 0 ? faultParts : nominalParts).join(" · ")}

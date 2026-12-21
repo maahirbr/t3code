@@ -147,7 +147,11 @@ export function ProjectFailedCi(props: {
       href={ciUrl}
       target="_blank"
       rel="noreferrer"
-      className={cn(MOCHA_LINK, "min-w-0 truncate text-destructive", props.className)}
+      className={cn(
+        MOCHA_LINK,
+        "inline-block min-w-0 shrink truncate leading-6 text-destructive",
+        props.className,
+      )}
     >
       {ciText}
     </a>

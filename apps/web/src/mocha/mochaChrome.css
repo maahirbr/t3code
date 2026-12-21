@@ -313,7 +313,7 @@ html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
 
 /* Keys: neutral metal, and one blue key for the press that acts. */
 html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
-  :is([data-mocha-key], [data-mocha-home-link], [data-mocha-approve]) {
+  :is([data-mocha-home-link], [data-mocha-approve]) {
   border: 1px solid var(--chrome-edge);
   border-radius: 3px;
   background: var(--chrome-key);
@@ -325,18 +325,18 @@ html[data-mocha-look="mocha"][data-mocha-skin="chrome"] [data-mocha-approve] {
 }
 
 html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
-  :is([data-mocha-key], [data-mocha-home-link], [data-mocha-approve]):not(:focus-visible) {
+  :is([data-mocha-home-link], [data-mocha-approve]):not(:focus-visible) {
   box-shadow: inset 0 1px 0 var(--chrome-light);
 }
 
 html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
-  :is([data-mocha-key], [data-mocha-home-link], [data-mocha-approve]):active:not(:disabled) {
+  :is([data-mocha-home-link], [data-mocha-approve]):active:not(:disabled) {
   box-shadow: inset 1px 1px 3px rgb(0 0 0 / 45%);
   transform: translateY(1px);
 }
 
 /* T3's own buttons: the filled one is the blue key, the outlined one is neutral metal. */
-html[data-mocha-look="mocha"][data-mocha-skin="chrome"] button.bg-primary:not([data-mocha-key]) {
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"] button.bg-primary {
   border-color: var(--chrome-act-edge);
   background: var(--chrome-act);
   color: #ffffff;
@@ -351,15 +351,13 @@ html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
 /* The fills above replace T3's hover and active fills, so the keys state their own. */
 html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
   :is(
-    [data-mocha-key],
     [data-mocha-home-link],
     :is([data-slot="button"], [data-slot="menu-trigger"]).border-input.bg-popover
   ):hover:not(:disabled) {
   filter: var(--chrome-key-hover);
 }
 
-html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
-  button.bg-primary:not([data-mocha-key]):hover:not(:disabled) {
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"] button.bg-primary:hover:not(:disabled) {
   filter: brightness(0.92);
 }
 

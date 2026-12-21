@@ -268,7 +268,7 @@ function ApprovalExact(props: {
     return <ApprovalText text={text} className="font-sans" />;
   }
   return (
-    <div data-mocha-well="" className="rounded-(--control-radius) bg-background px-2 py-1">
+    <div className="rounded-(--control-radius) bg-background px-2 py-1">
       <ApprovalText text={text} />
     </div>
   );

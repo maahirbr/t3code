@@ -83,7 +83,6 @@ export function MochaDecisionResult(props: {
   return (
     <div
       role="status"
-      data-mocha-result=""
       className="flex min-w-0 items-center gap-(--mocha-space-row) rounded-(--radius) bg-card px-(--mocha-space-plate) py-(--mocha-space-row) text-sm text-foreground"
     >
       <CheckIcon aria-hidden className="size-4 shrink-0" />
