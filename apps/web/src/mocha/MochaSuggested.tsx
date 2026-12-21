@@ -18,6 +18,7 @@ import {
   type PlacedReminder,
 } from "./mochaReminders";
 import { MOCHA_LABEL, MOCHA_LINK, MOCHA_SECTION, MochaSectionLabel } from "./MochaSectionLabel";
+import { MochaThreadBrief } from "./MochaThreadBrief";
 import { dueMs, shortReminder } from "./reminders.logic";
 import {
   hideSuggestion,
@@ -163,6 +164,12 @@ function Sentence({ fact, now }: { readonly fact: SuggestionFact; readonly now: 
   }
 }
 
+/** The thread a row is about, whose last turn the row sums up. */
+function threadOf(fact: SuggestionFact): MochaHomeThread | null {
+  if (fact.type === "travel") return fact.work.thread;
+  return "thread" in fact ? fact.thread : null;
+}
+
 export interface SuggestionActions {
   readonly openThread: (thread: MochaHomeThread) => void;
   readonly draftForChat: (text: string) => void;
@@ -222,6 +229,7 @@ function MainAction(props: {
 
 function SuggestionRow(props: {
   readonly suggestion: Suggestion;
+  readonly place: number;
   readonly now: number;
   readonly actions: SuggestionActions;
   readonly onDone: () => void;
@@ -231,6 +239,7 @@ function SuggestionRow(props: {
   const gt = useGT();
   const m = useMessages();
   const { suggestion, now } = props;
+  const thread = threadOf(suggestion.fact);
   const sentenceId = useId();
   // "In 1 hour" is for a new reminder: Later means past the current stretch of work.
   const later = reminderPresets(new Date(now), m).filter(({ id }) => !id.startsWith("after:"));
@@ -240,6 +249,11 @@ function SuggestionRow(props: {
         <Sentence fact={suggestion.fact} now={now} />
       </p>
       <MainAction fact={suggestion.fact} actions={props.actions} describedBy={sentenceId} />
+      {thread === null ? null : (
+        <div className="col-span-full min-w-0 empty:hidden">
+          <MochaThreadBrief thread={thread} place={props.place} />
+        </div>
+      )}
       <div
         role="group"
         aria-labelledby={sentenceId}
@@ -274,7 +288,7 @@ function SuggestionRow(props: {
   );
 }
 
-/** Under Needs you: at most three things worth a look. Nothing here runs or sends anything. */
+/** At most three things worth a look. Only an answer to a thread's question sends anything. */
 export function MochaSuggested(props: {
   readonly suggestions: ReadonlyArray<Suggestion>;
   readonly reminders: ReadonlyArray<PlacedReminder>;
@@ -345,9 +359,10 @@ export function MochaSuggested(props: {
       </MochaSectionLabel>
       {suggestions.length > 0 ? (
         <ul className="grid grid-cols-1 rounded-(--radius) bg-card py-(--mocha-space-mark)">
-          {suggestions.map((suggestion) => (
+          {suggestions.map((suggestion, index) => (
             <SuggestionRow
               key={suggestion.id}
+              place={index}
               suggestion={suggestion}
               now={now}
               actions={props.actions}

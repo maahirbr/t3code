@@ -74,3 +74,23 @@ export function useCardKeys(
     if (active) arming.current = { key: armKey, since: performance.now() };
   }, [active, armKey]);
 }
+
+/**
+ * For buttons that send: false for `CARD_ARM_MS` after `armKey`, which names what is on screen,
+ * changes. A press meant for what stood there before then does nothing.
+ */
+export function useArmedPress(armKey: string): () => boolean {
+  // Which key the beat runs for: a press before a new one is stamped never sends.
+  const arming = useRef<{ readonly key: string | null; readonly since: number }>({
+    key: null,
+    since: 0,
+  });
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Stamps when these buttons came on screen, for the arm delay.
+  useEffect(() => {
+    arming.current = { key: armKey, since: performance.now() };
+  }, [armKey]);
+  return () => {
+    const { key, since } = arming.current;
+    return key === armKey && performance.now() - since >= CARD_ARM_MS;
+  };
+}

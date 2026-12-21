@@ -30,10 +30,17 @@ export function MochaThreadRow(props: {
   readonly state: string;
   readonly onOpen: () => void;
   readonly children?: ReactNode;
+  /** What the thread said last, above the buttons on a phone. */
+  readonly below?: ReactNode;
 }) {
   const { thread } = props;
   return (
-    <li className="flex min-w-0 items-center gap-(--mocha-space-body) px-(--mocha-space-plate) py-(--mocha-space-row) max-sm:flex-col max-sm:items-stretch max-sm:gap-(--mocha-space-row)">
+    <li
+      className={cn(
+        "flex min-w-0 gap-(--mocha-space-body) px-(--mocha-space-plate) py-(--mocha-space-row) max-sm:flex-col max-sm:items-stretch max-sm:gap-(--mocha-space-row)",
+        props.below ? "items-start" : "items-center",
+      )}
+    >
       <div className="min-w-0 flex-1">
         <div className="flex min-w-0 items-center gap-(--mocha-space-row)">
           <button type="button" onClick={props.onOpen} className={MOCHA_TITLE}>
@@ -54,6 +61,7 @@ export function MochaThreadRow(props: {
           <ModelName thread={thread} />
           <span className="shrink-0">{props.state}</span>
         </p>
+        {props.below}
       </div>
       {props.children ? (
         <div className="flex shrink-0 items-center gap-(--mocha-space-row) max-sm:*:flex-1">

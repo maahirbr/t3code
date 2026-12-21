@@ -93,21 +93,27 @@ export function needsYouCost(input: CostInput, quota: "ok" | "out" | null): Need
 
 const LINE_MAX = 160;
 
-/**
- * The last non-empty line the agent wrote since the person last spoke, without Markdown marks,
- * whitespace folded, cut near the limit. An older line would describe work the reply replaced. Text
- * sent with `send_to_user` gives its first line: it is written to stand alone, so it opens with the
- * point and often ends in a list. `first` reads a finished answer the same way.
- */
-export function lastAssistantLine(
-  turnItems: ReadonlyArray<{
-    readonly type: string;
-    readonly text?: string;
-    readonly toolName?: string | null;
-    readonly output?: unknown;
-  }>,
-  pick: "first" | "last" = "last",
-): string | null {
+type AgentItem = {
+  readonly type: string;
+  readonly text?: string;
+  readonly toolName?: string | null;
+  readonly output?: unknown;
+};
+
+/** One line of Markdown as plain text: no marks, link targets or doubled spaces. */
+export function plainMarkdownLine(line: string): string {
+  return line
+    .replace(/^\s*(?:#{1,6}|[-*+]|>)\s+/, "")
+    .replace(/\[([^\]]+)\]\((?:<[^>]*>|[^()\s]*(?:\([^()\s]*\)[^()\s]*)*)\)/g, "$1")
+    .replace(/(\*\*|`)(.+?)\1/g, "$2")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** The last text the agent wrote since the person last spoke; an older one is out of date. */
+export function finalAssistantText(
+  turnItems: ReadonlyArray<AgentItem>,
+): { readonly text: string; readonly isSent: boolean } | null {
   for (let index = turnItems.length - 1; index >= 0; index -= 1) {
     const item = turnItems[index];
     if (item === undefined) continue;
@@ -117,22 +123,29 @@ export function lastAssistantLine(
         ? sentMessageFromToolItem({ toolName: item.toolName, output: item.output })
         : undefined;
     const text = item.type === "assistant_message" ? item.text : sent;
-    if (text === undefined) continue;
-    const lines = text
-      .split(/\r?\n/)
-      .map((part) =>
-        part
-          .replace(/^\s*(?:#{1,6}|[-*+]|>)\s+/, "")
-          .replace(/(\*\*|`)(.+?)\1/g, "$2")
-          .replace(/\s+/g, " ")
-          .trim(),
-      )
-      .filter((part) => part !== "");
-    const line = sent === undefined && pick === "last" ? lines.at(-1) : lines[0];
-    if (line === undefined) continue;
-    return line.length <= LINE_MAX ? line : `${line.slice(0, LINE_MAX - 1)}…`;
+    if (text !== undefined && text.trim() !== "") return { text, isSent: sent !== undefined };
   }
   return null;
+}
+
+/**
+ * The last non-empty line of the agent's last text, cut near the limit. Text sent with
+ * `send_to_user` gives its first line: it is written to stand alone, so it opens with the point and
+ * often ends in a list. `first` reads a finished answer the same way.
+ */
+export function lastAssistantLine(
+  turnItems: ReadonlyArray<AgentItem>,
+  pick: "first" | "last" = "last",
+): string | null {
+  const message = finalAssistantText(turnItems);
+  if (message === null) return null;
+  const lines = message.text
+    .split(/\r?\n/)
+    .map(plainMarkdownLine)
+    .filter((part) => part !== "");
+  const line = !message.isSent && pick === "last" ? lines.at(-1) : lines[0];
+  if (line === undefined) return null;
+  return line.length <= LINE_MAX ? line : `${line.slice(0, LINE_MAX - 1)}…`;
 }
 
 const ASKS: ReadonlySet<string> = new Set(["approval_request", "user_input_request"]);

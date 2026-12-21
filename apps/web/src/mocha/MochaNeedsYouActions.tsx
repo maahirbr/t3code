@@ -13,7 +13,6 @@ import { T, useGT } from "gt-react";
 import { useState, type ReactNode } from "react";
 
 import { useComposerDraftStore } from "../composerDraftStore";
-import { newMessageId } from "../lib/utils";
 import { questionAttachmentDraftId } from "../questionAttachments";
 import { useEnvironmentScope } from "../state/session";
 import { environmentThreadDetails, threadEnvironment } from "../state/threads";
@@ -39,6 +38,7 @@ import {
 } from "./MochaNeedsYouContext";
 import { MOCHA_LINK } from "./MochaSectionLabel";
 import { failureMessage, useCardKeys } from "./needsYouShared";
+import { useThreadMessage } from "./useThreadMessage";
 
 const NO_PENDING_ATOM = Atom.make<PendingThreadRequests | null>(null);
 
@@ -106,34 +106,56 @@ export function useNeedsYouApproval(ref: ScopedThreadRef, kind: NeedsYouKind) {
   return { action, canOperate, busy, error, decide, respond };
 }
 
+interface NeedsYouActionsProps {
+  readonly item: NeedsYouItem;
+  readonly selected: boolean;
+  readonly onOpen: () => void;
+  readonly now: number;
+}
+
 /**
  * The in-place answer for a Needs You card: approve or decline one live approval, answer one
  * question, decide a ready plan, or a one-line reply. A click on an unselected card's button also
  * selects the card, so a button that only opens more of it needs no handler of its own.
  */
-export function useNeedsYouActions(props: {
-  readonly item: NeedsYouItem;
-  readonly selected: boolean;
-  readonly onOpen: () => void;
-  readonly now: number;
-}): ReactNode {
+export function useNeedsYouActions(props: NeedsYouActionsProps): {
+  /** Names the request these buttons answer, so a press meant for the last one can be held. */
+  readonly requestKey: string;
+  readonly actions: ReactNode;
+} {
+  const ref = {
+    environmentId: props.item.thread.environmentId,
+    threadId: props.item.thread.threadId,
+  };
+  const approval = useNeedsYouApproval(ref, props.item.kind);
+  const { action } = approval;
+  const requestKey =
+    action.type === "approve"
+      ? action.approval.requestId
+      : action.type === "question"
+        ? action.input.requestId
+        : props.item.thread.waitingSince;
+  return { requestKey, actions: useActionsNode(props, approval) };
+}
+
+function useActionsNode(
+  props: NeedsYouActionsProps,
+  approval: ReturnType<typeof useNeedsYouApproval>,
+): ReactNode {
   const gt = useGT();
   const keybinds = useMochaKeybinds();
   const { thread, kind } = props.item;
   const ref = { environmentId: thread.environmentId, threadId: thread.threadId };
-  const approval = useNeedsYouApproval(ref, kind);
   const { action, canOperate, decide } = approval;
-  const startTurn = useOrchestrationCommand(threadEnvironment.startTurn, { reportFailure: false });
-  const [replyBusy, setBusy] = useState(false);
-  const [replyError, setError] = useState<string | null>(null);
+  const message = useThreadMessage(thread);
   const [replyOpen, setReplyOpen] = useState(false);
   const [draft, setDraft] = useState("");
   const [picked, setPicked] = useState<{ readonly requestId: string; readonly index: number }>();
   const [reasonFor, setReasonFor] = useState<string | null>(null);
   const canReply = action.type === "message";
   // A card either approves or replies, so one busy flag and one error line serve both.
-  const busy = approval.busy || replyBusy;
-  const error = approval.error ?? replyError;
+  const busy = approval.busy || message.busy;
+  const error = approval.error ?? message.error;
 
   const options = action.type === "approve" ? (action.approval.options ?? []) : [];
   const pickedIndex =
@@ -146,29 +168,10 @@ export function useNeedsYouActions(props: {
   const reasonOpen =
     props.selected && action.type === "approve" && reasonFor === action.approval.requestId;
 
-  const sendMessage = async (text: string, dispatchMode: "auto" | "steer"): Promise<boolean> => {
-    setBusy(true);
-    setError(null);
-    const result = await startTurn({
-      environmentId: thread.environmentId,
-      input: {
-        threadId: thread.threadId,
-        message: { messageId: newMessageId(), role: "user", text, attachments: [] },
-        runtimeMode: thread.runtimeMode,
-        interactionMode: thread.interactionMode,
-        dispatchMode,
-        createdAt: new Date().toISOString(),
-      },
-    });
-    setError(failureMessage(result, gt`Reply not sent.`));
-    setBusy(false);
-    return result._tag === "Success";
-  };
-
   const sendReply = async () => {
     const text = draft.trim();
     if (text === "" || busy || !canOperate) return;
-    if (await sendMessage(text, "auto")) {
+    if (await message.send(text, "auto")) {
       recordDecision(ref, { kind: "reply", decision: "sent" });
       setDraft("");
       setReplyOpen(false);
@@ -264,7 +267,7 @@ export function useNeedsYouActions(props: {
             picked={pickedOption ?? null}
             canOperate={canOperate}
             respond={approval.respond}
-            steer={(text) => sendMessage(text, "steer")}
+            steer={(text) => message.send(text, "steer")}
             reasonOpen={reasonOpen}
             onReasonOpenChange={(open) =>
               // A slow decline can close its form after the next request opened one of its own.

@@ -1,6 +1,6 @@
 import { part, plural, T, useGT } from "gt-react";
 import { EllipsisIcon } from "lucide-react";
-import { useEffect, useRef, type MouseEvent } from "react";
+import type { MouseEvent } from "react";
 
 import { Button } from "../components/ui/button";
 import {
@@ -22,7 +22,7 @@ import { NeedsYouLines } from "./MochaNeedsYouContext";
 import { MOCHA_LABEL, MOCHA_TITLE } from "./MochaSectionLabel";
 import { ModelName } from "./MochaThreadRow";
 import { mochaWaitStyle } from "./mochaWait";
-import { CARD_ARM_MS } from "./needsYouShared";
+import { useArmedPress } from "./needsYouShared";
 
 function KindLabel({ kind }: { readonly kind: NeedsYouKind }) {
   const gt = useGT();
@@ -172,30 +172,6 @@ const scrollToCard = (card: HTMLElement | null) => card?.scrollIntoView({ block:
 const isFootPress = (event: MouseEvent) =>
   event.target instanceof Element && event.target.closest("[data-mocha-card-foot]") !== null;
 
-/**
- * Selecting a card can put Approve where the button that selected it was, so the foot takes no
- * press for the same beat as the card's keys. A new request on the card starts the beat again.
- */
-function useFootArming(selected: boolean, waitingSince: string) {
-  // Which request the beat runs for: a press before a new request is stamped never sends.
-  const arming = useRef<{ readonly key: string | null; readonly since: number }>({
-    key: null,
-    since: 0,
-  });
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Stamps when these buttons came on screen, for the arm delay.
-  useEffect(() => {
-    if (selected) arming.current = { key: waitingSince, since: performance.now() };
-  }, [selected, waitingSince]);
-  return (event: MouseEvent) => {
-    const { key, since } = arming.current;
-    const isArmed = key === waitingSince && performance.now() - since >= CARD_ARM_MS;
-    if (selected && !isArmed && isFootPress(event)) {
-      event.preventDefault();
-      event.stopPropagation();
-    }
-  };
-}
-
 /** One thread that waits on you. Only the selected card has a filled button. */
 export function NeedsYouCard(props: {
   readonly item: NeedsYouItem;
@@ -211,8 +187,14 @@ export function NeedsYouCard(props: {
   const { item, selected, onOpen } = props;
   const { thread } = item;
   const ref = { environmentId: thread.environmentId, threadId: thread.threadId };
-  const actions = useNeedsYouActions({ item, selected, onOpen, now: props.now });
-  const holdEarlyPress = useFootArming(selected, thread.waitingSince);
+  const { requestKey, actions } = useNeedsYouActions({ item, selected, onOpen, now: props.now });
+  // Selecting a card can put Approve where the button that selected it was.
+  const isArmed = useArmedPress(`${selected} ${requestKey}`);
+  const holdEarlyPress = (event: MouseEvent) => {
+    if (isArmed() || !isFootPress(event)) return;
+    event.preventDefault();
+    event.stopPropagation();
+  };
   const select = (event: MouseEvent<HTMLElement>) => {
     // Review, Show plan and Answer leave with the resting card, and would take the focus along.
     if (!selected && isFootPress(event)) event.currentTarget.focus({ preventScroll: true });

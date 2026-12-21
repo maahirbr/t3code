@@ -95,6 +95,7 @@ import { MochaToday } from "./MochaToday";
 import { MochaWeeklyReceipt } from "./MochaWeeklyReceipt";
 import { deriveQuotaMeterSnapshot } from "./quotaMeter.logic";
 import { clearThreadMute, setThreadMute } from "./threadMute";
+import { MochaThreadBrief } from "./MochaThreadBrief";
 import { MochaThreadRow, MochaThreadRows } from "./MochaThreadRow";
 import { suggestedThreadKeys } from "./suggestions.logic";
 import { remindAboutThread } from "./threadRemind";
@@ -604,10 +605,11 @@ export function MochaHome(props: {
                         {gt`Ready to review · ${{ count: readyToReview.length }}`}
                       </MochaSectionLabel>
                       <MochaThreadRows cap={READY_TO_REVIEW_CAP}>
-                        {readyToReview.map((item) => (
+                        {readyToReview.map((item, index) => (
                           <MochaThreadRow
                             key={item.thread.key}
                             thread={item.thread}
+                            below={<MochaThreadBrief thread={item.thread} place={index} />}
                             state={
                               item.finishedMinutes < 1
                                 ? gt`finished just now`
