@@ -1,6 +1,11 @@
 import { approvalTextParts } from "@t3tools/client-runtime/state/thread-requests";
 
-import { finalAssistantText, plainMarkdownLine, resultLine } from "./mochaDecision.logic";
+import {
+  finalAssistantText,
+  itemsSinceAsk,
+  plainMarkdownLine,
+  resultLine,
+} from "./mochaDecision.logic";
 
 /** A reply one press sends. `label` is what the button says, `text` what the agent reads. */
 export interface QuickReply {
@@ -15,31 +20,46 @@ export interface ThreadAsk {
   readonly count: number;
   /** What a yes would do to the repository, in Git's own words. */
   readonly git: ReadonlyArray<string>;
-  /** Empty unless the row shows everything the reply answers. */
+  /** Everything the message says before the question, line by line. */
+  readonly above: string;
+  /** `above`, the question and the options are the whole message, so a row can show all of it. */
+  readonly isWhole: boolean;
+  /** Safe to offer only while the whole message is on screen. */
   readonly replies: ReadonlyArray<QuickReply>;
 }
 
 export interface ThreadBrief {
-  /** What the last turn came to. */
+  /** What the last turn came to; everything it said when the row offers a reply to it. */
   readonly said: string | null;
   readonly ask: ThreadAsk | null;
+  /** The message as written, when the row can open it because it does not show all of it. */
+  readonly full: string | null;
 }
 
 const QUESTION_MAX = 240;
+const ABOVE_MAX = 320;
+const ABOVE_LINES_MAX = 5;
+const FULL_MAX = 8000;
 const OPTION_MAX = 80;
 const OPTIONS_MAX = 4;
 
-const LIST_MARK = /^\s*((?:\d{1,2}|[A-Za-z])[.)]|[-*+])\s+/;
+const LIST_MARK = /^(\s*)((?:\d{1,2}|[A-Za-z])[.)]|[-*+])\s+/;
+/** Code, tables, quotes and pictures, which a row of plain lines cannot show. */
+const FENCE = /(```|~~~)[\s\S]*?(?:\1|$)/g;
+const NOT_A_LINE = /^\s*(?:[|>]|!\[)|^(?: {4}|\t)(?!\s*(?:(?:\d{1,2}|[A-Za-z])[.)]|[-*+])\s)/;
 const SENTENCE_END = /(?<=[.!?。？！]["”')\]]*)\s+/;
 const QUESTION_END = /[?？]["”')\]]*$/;
 
 const YES_NO =
   /^(?:(?:so|and|ok|okay)[,\s]+)*(?:do|does|shall|should|can|could|may|would|want|is|are|ready|commit|push|merge|deploy|publish|release)\b/i;
-/** "Shall I go ahead?" says yes to text this row does not show. */
-const NAMES_NOTHING =
-  /\b(?:go ahead|proceed|continue|start|begin|do (?:it|that|this|so|them|both|these|those))(?:\s+(?:now|then|next|here|with (?:it|that|this|them|these|those)))*\s*\?/i;
 /** A choice, or a request for something only you have: a bare yes answers neither. */
 const NEEDS_WORDS = /\b(?:or|either)\b|^(?:can|could|will|would) you (?!like\b|want\b|prefer\b)/i;
+/** "Do you mind…" and "Should I not…": a yes can mean both. */
+const TWO_WAYS = /\b(?:mind|not)\b|n['’]t\b/i;
+/** Points at text outside the message, or at nothing when the question stands alone. */
+const POINTS_AWAY = /\b(?:above|below|attached|following|earlier|previous)\b/i;
+const POINTS_BACK =
+  /\b(?:go ahead|proceed|continue|start|begin|it|this|that|these|those|them|they|both|so)\b/i;
 
 const GIT_WORDS: ReadonlyArray<readonly [string, RegExp]> = [
   ["commit", /\bcommit(?:s|ted|ting)?\b/i],
@@ -55,22 +75,29 @@ const GIT_WORDS: ReadonlyArray<readonly [string, RegExp]> = [
 
 interface Line {
   readonly mark: string | null;
+  readonly indent: number;
   readonly text: string;
   readonly questions: ReadonlyArray<string>;
 }
 
-function readLines(message: string): ReadonlyArray<Line> {
-  return message
-    .replace(/```[\s\S]*?(?:```|$)/g, "\n")
-    .split(/\r?\n/)
-    .flatMap((raw) => {
-      if (/^\s*[|>]/.test(raw)) return [];
-      const mark = LIST_MARK.exec(raw)?.[1] ?? null;
-      const text = plainMarkdownLine(raw.replace(LIST_MARK, ""));
-      if (text === "") return [];
-      const questions = text.split(SENTENCE_END).filter((part) => QUESTION_END.test(part));
-      return [{ mark, text, questions }];
-    });
+function readLines(message: string): {
+  readonly lines: ReadonlyArray<Line>;
+  readonly all: boolean;
+} {
+  const unfenced = message.replace(FENCE, "\n");
+  let all = unfenced === message;
+  const lines = unfenced.split(/\r?\n/).flatMap((raw): ReadonlyArray<Line> => {
+    if (NOT_A_LINE.test(raw)) {
+      all &&= raw.trim() === "";
+      return [];
+    }
+    const [, indent = "", mark = null] = LIST_MARK.exec(raw) ?? [];
+    const text = plainMarkdownLine(raw.replace(LIST_MARK, ""));
+    if (text === "") return [];
+    const questions = text.split(SENTENCE_END).filter((part) => QUESTION_END.test(part));
+    return [{ mark, indent: indent.length, text, questions }];
+  });
+  return { lines, all };
 }
 
 /** The list a question offers: right under it, or right above a "which one?". */
@@ -85,42 +112,83 @@ function optionLines(lines: ReadonlyArray<Line>, at: number): ReadonlyArray<Line
   return lines.slice(start, at);
 }
 
+/** One flat list with one kind of mark, counted from its start: 1 2 3, a b c, or bullets. */
+function isOneList(options: ReadonlyArray<Line>): boolean {
+  const [first] = options;
+  if (first === undefined || first.mark === null) return false;
+  const kind = first.mark.at(-1);
+  const start = first.mark.slice(0, -1);
+  if (start !== "" && !/^[1aA]$/.test(start)) return false;
+  return (
+    new Set(options.map(({ text }) => text)).size === options.length &&
+    options.every(({ mark, indent }, index) => {
+      const expected =
+        start === "1"
+          ? String(index + 1)
+          : start && String.fromCharCode(start.charCodeAt(0) + index);
+      return indent === first.indent && mark === `${expected}${kind}`;
+    })
+  );
+}
+
 const drawsWhole = (text: string) =>
   approvalTextParts(text).parts.every((part) => part.named !== true);
 
 /**
- * The question a finished turn ends on, and the replies that are safe to send from a list. A reply
- * is offered only for one question that is on screen in full and names what a yes would do.
+ * The question a finished turn ends on, and the replies that fit it. They may be offered only while
+ * the whole message is on screen: a note, a table or a code block that a row leaves out can change
+ * what a yes agrees to.
  */
 export function readAsk(message: string): ThreadAsk | null {
-  const lines = readLines(message);
+  const { lines, all } = readLines(message);
   const at = lines.findLastIndex((line) => line.questions.length > 0);
   const last = lines[at];
   if (last === undefined) return null;
   const options = optionLines(lines, at);
-  const below = options.length > 0 && lines[at + 1] === options[0] ? options.length : 0;
+  const under = options.length > 0 && lines[at + 1] === options[0] ? options.length : 0;
+  const after = lines.length - 1 - at - under;
   // More than one closing line after it: the turn moved on, so the question is not what waits.
-  if (lines.length - 1 - at - below > 1) return null;
+  if (after > 1) return null;
 
-  const all = lines.flatMap((line) => line.questions);
-  const gitText = all.join(" ");
+  const questions = lines.flatMap((line) => line.questions);
+  const gitText = questions.join(" ");
   const git = GIT_WORDS.flatMap(([word, pattern]) => (pattern.test(gitText) ? [word] : []));
-  const [only] = all;
-  if (only === undefined || all.length > 1) {
-    return { question: null, count: all.length, git, replies: [] };
+  const [only] = questions;
+  if (only === undefined || questions.length > 1) {
+    return { question: null, count: questions.length, git, above: "", isWhole: false, replies: [] };
   }
 
+  const before = lines.slice(0, under > 0 ? at : at - options.length);
+  const above = before
+    .map(({ mark, text }) => (mark === null ? text : `${mark} ${text}`))
+    .join("\n");
   const question = last.text.length <= QUESTION_MAX ? last.text : only;
-  const base = { question, count: 1, git };
-  if (question.length > QUESTION_MAX || !drawsWhole(question)) return { ...base, replies: [] };
+  const isWhole =
+    all &&
+    after === 0 &&
+    last.text.length <= QUESTION_MAX &&
+    before.length <= ABOVE_LINES_MAX &&
+    above.length <= ABOVE_MAX;
+  const base = { question, count: 1, git, above, isWhole };
+  // "Is it done? Yes, I checked." answers itself, and an undrawn character can hide a word.
+  if (!last.text.endsWith(only) || POINTS_AWAY.test(only) || !drawsWhole(message)) {
+    return { ...base, replies: [] };
+  }
+  const isYesNo = YES_NO.test(only);
   if (options.length > 0) {
-    const fits =
+    const isTheList =
+      // "Should I merge?" over a list: the lines are its consequences, not its answers.
+      !isYesNo &&
       options.length >= 2 &&
       options.length <= OPTIONS_MAX &&
-      options.every(({ text }) => text.length <= OPTION_MAX && drawsWhole(text));
+      isOneList(options) &&
+      (under > 0 ? [before.at(-1)] : before).every((line) => !line?.mark) &&
+      // A line under an option can belong to it, and its button would leave it out.
+      after === 0 &&
+      options.every(({ text }) => text.length <= OPTION_MAX);
     return {
       ...base,
-      replies: fits
+      replies: isTheList
         ? options.map(({ mark, text }) => ({
             type: "option",
             label: text,
@@ -129,25 +197,32 @@ export function readAsk(message: string): ThreadAsk | null {
         : [],
     };
   }
-  // oxlint-disable t3code/no-untranslated-copy -- What the agent reads stays English.
-  const isYesNo = YES_NO.test(only) && !NEEDS_WORDS.test(only) && !NAMES_NOTHING.test(only);
+  const standsAlone = lines.length === 1 && last.text === only && all;
+  const canAgree =
+    isYesNo &&
+    !NEEDS_WORDS.test(only) &&
+    !TWO_WAYS.test(only) &&
+    !(standsAlone && POINTS_BACK.test(only));
   return {
     ...base,
-    replies: isYesNo
+    // oxlint-disable t3code/no-untranslated-copy -- What the agent reads stays English.
+    replies: canAgree
       ? [
           { type: "yes", label: "", text: "Yes." },
           { type: "no", label: "", text: "No." },
         ]
       : [],
+    // oxlint-enable t3code/no-untranslated-copy
   };
-  // oxlint-enable t3code/no-untranslated-copy
 }
 
 /** What a thread's row says under its title: the outcome of its last turn, and what it asks. */
 export function threadBrief(turnItems: Parameters<typeof resultLine>[0]): ThreadBrief | null {
   const said = resultLine(turnItems);
-  const message = finalAssistantText(turnItems);
-  const ask = message === null ? null : readAsk(message.text);
+  const message = finalAssistantText(itemsSinceAsk(turnItems))?.text ?? "";
+  const ask = readAsk(message);
   if (said === null && ask === null) return null;
-  return { said: ask?.question === said ? null : said, ask };
+  if (ask?.isWhole) return { said: ask.above || null, ask, full: null };
+  const full = ask !== null && message.length <= FULL_MAX ? message.trim() : null;
+  return { said: ask?.question === said ? null : said, ask, full };
 }

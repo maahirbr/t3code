@@ -2,7 +2,7 @@ import { useAtomValue } from "@effect/atom-react";
 import { AuthOrchestrationOperateScope } from "@t3tools/contracts";
 import { T, useGT } from "gt-react";
 import { GitBranchIcon } from "lucide-react";
-import { useState, type MouseEvent } from "react";
+import { useRef, useState, type MouseEvent } from "react";
 
 import { Button } from "../components/ui/button";
 import { cn } from "../lib/utils";
@@ -27,22 +27,34 @@ const briefAtom = threadLineFamily((turnItems) => {
 function Ask(props: {
   readonly thread: MochaHomeThread;
   readonly ask: ThreadAsk;
+  readonly said: string | null;
+  readonly full: string | null;
   /** The row's place: an answer in a row above can move this one under the pointer. */
   readonly place: number;
 }) {
   const gt = useGT();
-  const { thread, ask } = props;
+  const { thread, ask, full } = props;
   const message = useThreadMessage(thread);
   const canOperate = useEnvironmentScope(thread.environmentId, AuthOrchestrationOperateScope);
   const [replyOpen, setReplyOpen] = useState(false);
   const [draft, setDraft] = useState("");
-  const isArmed = useArmedPress(`${props.place} ${ask.question ?? ""}`);
+  const [fullOpen, setFullOpen] = useState(false);
+  // Until the message reaches the thread, which removes this question: a second press sends nothing.
+  const [sent, setSent] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const isArmed = useArmedPress(`${props.place} ${fullOpen} ${ask.question ?? ""}`, root);
+  const canReply = canOperate && !message.busy && !sent;
   const reply = async (text: string) => {
-    if (message.busy || !canOperate || text.trim() === "") return;
+    if (!canReply || text.trim() === "") return;
     if (!(await message.send(text.trim(), "auto"))) return;
     recordDecision(thread, { kind: "reply", decision: "sent" });
     setDraft("");
     setReplyOpen(false);
+    setSent(true);
+    // The buttons go away with the question, so focus moves to the row's own first button.
+    if (root.current?.contains(document.activeElement)) {
+      root.current.closest("li")?.querySelector("button")?.focus();
+    }
   };
   const holdEarlyPress = (event: MouseEvent) => {
     if (isArmed()) return;
@@ -50,15 +62,35 @@ function Ask(props: {
     event.stopPropagation();
   };
   return (
-    <>
-      <p className="mt-(--mocha-space-mark) text-sm wrap-anywhere text-foreground">
+    <div ref={root}>
+      {fullOpen && full !== null ? (
+        <p
+          tabIndex={0}
+          className="mt-(--mocha-space-row) max-h-80 overflow-y-auto rounded-(--control-radius) bg-background p-(--mocha-space-row) text-sm wrap-anywhere whitespace-pre-wrap text-foreground"
+        >
+          <MochaBroadcastText text={full} />
+        </p>
+      ) : (
+        <Said text={props.said} isWhole={ask.isWhole} />
+      )}
+      {/* Under the open message too: the box scrolls, and the answer must stand beside its question. */}
+      <p
+        className={cn(
+          "text-sm wrap-anywhere text-foreground",
+          fullOpen ? "mt-(--mocha-space-row)" : "mt-(--mocha-space-mark)",
+        )}
+      >
         {ask.question === null ? (
-          gt`${{ count: ask.count }} questions. Open the thread to read them.`
+          gt`${{ count: ask.count }} questions`
         ) : (
           <MochaBroadcastText text={ask.question} />
         )}
       </p>
-      {replyOpen ? (
+      {sent ? (
+        <p role="status" className={cn(MOCHA_LABEL, "mt-(--mocha-space-row)")}>
+          <T>Sent</T>
+        </p>
+      ) : replyOpen ? (
         <NeedsYouNoteForm
           value={draft}
           busy={message.busy}
@@ -77,12 +109,12 @@ function Ask(props: {
           onClickCapture={holdEarlyPress}
           className="mt-(--mocha-space-row) flex flex-wrap items-center gap-(--mocha-space-row)"
         >
-          {ask.replies.map((option) => (
+          {(ask.isWhole || fullOpen ? ask.replies : []).map((option) => (
             <Button
               key={option.text}
               size="xs"
               variant="outline"
-              disabled={message.busy || !canOperate}
+              disabled={!canReply}
               onClick={() => void reply(option.text)}
             >
               {option.type === "yes" ? (
@@ -96,12 +128,22 @@ function Ask(props: {
           ))}
           <button
             type="button"
-            disabled={message.busy || !canOperate}
+            disabled={!canReply}
             onClick={() => setReplyOpen(true)}
             className={MOCHA_LINK}
           >
             <T>Reply</T>
           </button>
+          {full === null ? null : (
+            <button
+              type="button"
+              aria-expanded={fullOpen}
+              onClick={() => setFullOpen(!fullOpen)}
+              className={MOCHA_LINK}
+            >
+              {fullOpen ? <T>Hide message</T> : <T>Show message</T>}
+            </button>
+          )}
           {ask.git.length > 0 ? (
             <span className={cn(MOCHA_LABEL, "flex items-center gap-(--mocha-space-mark)")}>
               <GitBranchIcon aria-hidden className="size-3 shrink-0" />
@@ -111,7 +153,22 @@ function Ask(props: {
         </div>
       )}
       <ErrorLine error={message.error} />
-    </>
+    </div>
+  );
+}
+
+function Said(props: { readonly text: string | null; readonly isWhole: boolean }) {
+  if (props.text === null) return null;
+  return (
+    <p
+      className={cn(
+        "mt-(--mocha-space-mark) text-sm wrap-anywhere text-muted-foreground",
+        // Beside a reply it is the whole message, so nothing of it may be cut.
+        props.isWhole ? "whitespace-pre-line" : "line-clamp-2",
+      )}
+    >
+      <MochaBroadcastText text={props.text} />
+    </p>
   );
 }
 
@@ -126,18 +183,11 @@ export function MochaThreadBrief(props: {
   const { thread } = props;
   const text = useAtomValue(briefAtom(JSON.stringify([thread.environmentId, thread.threadId])));
   if (text === null) return null;
-  const { said, ask } = JSON.parse(text) as ThreadBrief;
-  return (
-    <>
-      {said === null ? null : (
-        <p className="mt-(--mocha-space-mark) line-clamp-2 text-sm wrap-anywhere text-muted-foreground">
-          <MochaBroadcastText text={said} />
-        </p>
-      )}
-      {/* While the thread runs or waits on a card, an answer here would land in the wrong place. */}
-      {ask !== null && thread.status === "ready" && !thread.planReady ? (
-        <Ask key={ask.question} thread={thread} ask={ask} place={props.place} />
-      ) : null}
-    </>
+  const { said, ask, full } = JSON.parse(text) as ThreadBrief;
+  // While the thread runs or waits on a card, an answer here would land in the wrong place.
+  return ask !== null && thread.status === "ready" && !thread.planReady ? (
+    <Ask key={ask.question} thread={thread} ask={ask} said={said} full={full} place={props.place} />
+  ) : (
+    <Said text={said} isWhole={false} />
   );
 }

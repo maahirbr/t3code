@@ -15,19 +15,35 @@ describe("readAsk", () => {
     expect(ask?.replies.map(({ text }) => text)).toEqual(["Yes.", "No."]);
   });
 
-  it("offers no yes when the row cannot show what it would agree to", () => {
-    expect(labels("I will drop the old table.\n\nShall I go ahead?")).toEqual([]);
+  it("offers no yes that says too little, or that points at nothing on screen", () => {
     expect(labels("Do you want me to start?")).toEqual([]);
+    expect(labels("Can I push it?")).toEqual([]);
+    expect(labels("Done.\nShall I run the command above?")).toEqual([]);
     expect(labels("Should I merge it or wait?")).toEqual([]);
     expect(labels("Can you send me the link?")).toEqual([]);
-    expect(labels(`Can I push${" the change".repeat(40)}?`)).toEqual([]);
     expect(labels("Can I push the\u202Eegnahc?")).toEqual([]);
+    expect(labels("I will drop the old table.\n\nShall I go ahead?")).toEqual(["yes", "no"]);
+  });
+
+  it.each([
+    ["code", "Here is the command:\n```\nrm -rf ~/projects\n```\nCan I run the cleanup?"],
+    ["a quote", "> rm -rf build\n\nShall I run the command?"],
+    ["a table", "| a | b |\n|---|---|\nShould I apply the changes?"],
+    ["indented code", "I will run:\n\n    rm -rf build\n\nIs that okay?"],
+    ["a long text", `${"It changes a lot. ".repeat(20)}\n\nCan I push the change?`],
+    ["a long question", `Can I push${" the change".repeat(40)}?`],
+    ["a note after it", "Can I push the fix?\n\nNote: this also deletes the staging database."],
+    ["a note after the options", "Which one?\n1. Keep\n2. Drop\n\nOption 2 deletes the backups."],
+    ["a second line of an option", "Which one?\n1. Keep\n2. Drop\n   this deletes everything"],
+  ])("knows that a row leaves out %s", (_, message) => {
+    expect(readAsk(message)?.isWhole).toBe(false);
+    expect(threadBrief([{ type: "assistant_message", text: message }])?.full).toBe(message);
   });
 
   it("answers no single question when a message asks several", () => {
     expect(
       readAsk("1. Can I push the layout?\n2. Which films do you want?\nThe rest waits."),
-    ).toEqual({ question: null, count: 2, git: ["push"], replies: [] });
+    ).toMatchObject({ question: null, count: 2, git: ["push"], replies: [] });
   });
 
   it("offers each choice of a short list, and none of a long one", () => {
@@ -47,6 +63,13 @@ describe("readAsk", () => {
     );
     expect(readAsk("Done.\n```\nReady?\n```")).toBe(null);
   });
+});
+
+it("shows the whole message beside a reply to it", () => {
+  const text = "Refactor done.\n\nI would also drop the legacy users table.\n\nIs that okay?";
+  const brief = threadBrief([{ type: "assistant_message", text }]);
+  expect(brief?.said).toBe("Refactor done.\nI would also drop the legacy users table.");
+  expect(brief?.ask?.replies).toHaveLength(2);
 });
 
 it("sums a turn up by its first line, without link targets", () => {

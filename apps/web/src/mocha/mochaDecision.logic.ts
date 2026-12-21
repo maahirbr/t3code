@@ -150,13 +150,19 @@ export function lastAssistantLine(
 
 const ASKS: ReadonlySet<string> = new Set(["approval_request", "user_input_request"]);
 
+/** What happened after the last request to the person: an older line is from before the answer. */
+export function itemsSinceAsk<Item extends AgentItem>(
+  turnItems: ReadonlyArray<Item>,
+): ReadonlyArray<Item> {
+  return turnItems.slice(turnItems.findLastIndex((item) => ASKS.has(item.type)) + 1);
+}
+
 /**
  * What a finished run came to: agents open their final answer with the outcome. Null when the agent
  * said nothing after its last request, since an older line describes work from before the answer.
  */
 export function resultLine(turnItems: Parameters<typeof lastAssistantLine>[0]): string | null {
-  const asked = turnItems.findLastIndex((item) => ASKS.has(item.type));
-  return lastAssistantLine(turnItems.slice(asked + 1), "first");
+  return lastAssistantLine(itemsSinceAsk(turnItems), "first");
 }
 
 // Agent-facing, so these stay English.

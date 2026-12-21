@@ -520,7 +520,10 @@ export function MochaHome(props: {
                   "not-[:has(>aside>*)]:*:mx-auto not-[:has(>aside>*)]:*:w-full not-[:has(>aside>*)]:*:max-w-3xl xl:[&:has(>aside>*)]:grid-cols-[minmax(0,1fr)_340px]",
                 )}
               >
-                <div className="grid min-w-0 grid-cols-1 content-start gap-(--mocha-space-section)">
+                <div
+                  data-mocha-column=""
+                  className="grid min-w-0 grid-cols-1 content-start gap-(--mocha-space-section) self-start"
+                >
                   {focus ? null : <MochaReleaseBanner github={github} now={now} />}
                   {shows("needs-you") ? (
                     <section aria-labelledby="mocha-needs-you" className={MOCHA_SECTION}>
@@ -609,7 +612,12 @@ export function MochaHome(props: {
                           <MochaThreadRow
                             key={item.thread.key}
                             thread={item.thread}
-                            below={<MochaThreadBrief thread={item.thread} place={index} />}
+                            below={
+                              // Each brief streams its thread, so "Show more" must not add any.
+                              index < READY_TO_REVIEW_CAP ? (
+                                <MochaThreadBrief thread={item.thread} place={index} />
+                              ) : null
+                            }
                             state={
                               item.finishedMinutes < 1
                                 ? gt`finished just now`

@@ -3,9 +3,10 @@ import {
   squashAtomCommandFailure,
   type AtomCommandResult,
 } from "@t3tools/client-runtime/state/runtime";
-import { useEffect, useEffectEvent, useRef } from "react";
+import { useEffect, useEffectEvent, useRef, type RefObject } from "react";
 
 import { isCommandPaletteOpen } from "../commandPaletteBus";
+import { observeResize } from "../lib/observeResize";
 import { isTypingTarget } from "./mochaHome.logic";
 import { isMochaKeybindsOpen } from "./mochaKeybinds";
 
@@ -77,9 +78,13 @@ export function useCardKeys(
 
 /**
  * For buttons that send: false for `CARD_ARM_MS` after `armKey`, which names what is on screen,
- * changes. A press meant for what stood there before then does nothing.
+ * changes. A press meant for what stood there before then does nothing. With `moves`, the beat also
+ * runs again when something above that element in Home's column pushes it up or down.
  */
-export function useArmedPress(armKey: string): () => boolean {
+export function useArmedPress(
+  armKey: string,
+  moves?: RefObject<HTMLElement | null>,
+): () => boolean {
   // Which key the beat runs for: a press before a new one is stamped never sends.
   const arming = useRef<{ readonly key: string | null; readonly since: number }>({
     key: null,
@@ -89,6 +94,20 @@ export function useArmedPress(armKey: string): () => boolean {
   useEffect(() => {
     arming.current = { key: armKey, since: performance.now() };
   }, [armKey]);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Only the browser knows when another section moved these buttons.
+  useEffect(() => {
+    const element = moves?.current;
+    const column = element?.closest<HTMLElement>("[data-mocha-column]");
+    if (!element || !column) return;
+    const place = () => element.getBoundingClientRect().top - column.getBoundingClientRect().top;
+    let last = place();
+    return observeResize(column, () => {
+      const next = place();
+      if (next === last) return;
+      last = next;
+      arming.current = { ...arming.current, since: performance.now() };
+    });
+  }, [moves]);
   return () => {
     const { key, since } = arming.current;
     return key === armKey && performance.now() - since >= CARD_ARM_MS;
