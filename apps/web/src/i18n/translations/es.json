@@ -3626,18 +3626,62 @@
   "4b4347a583a51a97": "Te necesita",
   "e7c5095532619ab5": "Sugerido",
   "932e2f0d0462fdfb": "Próximos 14 días",
+  "e9242302c1bda707": "feed de calendario",
   "042b498c58dc4402": "Vault",
+  "f594fb61a51aac42": "proyecto de bóveda de Obsidian",
   "bd1b7dcaebc94718": "Enlaces",
   "c99c18f5a812b8ef": "Borrador",
   "87b9a691320a0874": "Correo",
+  "7aa077ab59e4a83c": "feed de correo",
   "7adbf53408cfec48": "Secciones",
+  "9ed90ab1d0fb694b": [
+    "Más secciones: proyectos, calendario, notas, enlaces y correo. Actívalas en",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "."
+  ],
+  "45f91912966f413c": "Secciones",
+  "92f66d779ee080f4": [
+    "Home, ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " hilo te necesita"],
+        "other": [["count"], " hilos te necesitan"]
+      }
+    ]
+  ],
   "b67dfd6af7548dc9": "Fijado",
   "fcd18ba31337476d": "Borrador",
+  "5fa281c639117f55": "Iniciando",
+  "e549aa967d4f1901": "Iniciar",
   "db046871e24073f1": "Hoy",
   "9a8936901e32e81d": "Vault",
   "444d99c2f9b667ce": "El modo de transmisión está activado. Haz clic para desactivarlo.",
   "4db899dd3f73bc84": "Mocha",
   "2b33fbdee40824e8": "Te necesita",
+  "eb8673191bc17c7d": "hace menos de 1 min",
+  "af4df89550c56376": ["hace ", ["count"], " min"],
+  "cdd4e54963942b5b": ["hace ", ["time"]],
+  "7ea0c93d7818685e": "en espera desde hace menos de 1 min",
+  "73a48d391e30f558": ["en espera desde hace ", ["count"], " min"],
+  "21d055a4d529205f": ["en espera desde hace ", ["time"]],
+  "b1ff8f6143cb237b": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " hilo espera esto"],
+        "other": [["count"], " hilos esperan esto"]
+      }
+    ]
+  ],
+  "6b652a0919eed49f": [["model"], " se quedó sin cuota"],
+  "25c0870998f9f255": ["Más opciones para ", ["title"]],
   "94d9357656f20c22": ["Esperándote · ", ["tasks"]],
   "d0a56145cb89b208": "Esperando a un subagente",
   "b20c254fc4f4c948": "Ejecutando un subagente",
@@ -8415,7 +8459,11 @@
           [
             "term",
             "select",
-            { "cr": "solicitud de cambios", "mr": "merge request", "other": "pull request" }
+            {
+              "cr": "solicitud de cambios",
+              "mr": "merge request",
+              "other": "pull request"
+            }
           ]
         ],
         "other": [
@@ -8424,7 +8472,11 @@
           [
             "term",
             "select",
-            { "cr": "solicitudes de cambios", "mr": "merge requests", "other": "pull requests" }
+            {
+              "cr": "solicitudes de cambios",
+              "mr": "merge requests",
+              "other": "pull requests"
+            }
           ]
         ]
       }
@@ -9144,6 +9196,16 @@
   "636ff2633ab8e813": "Usar el frontend incluido",
   "e1ee7933d7e81c9e": "Informe de error",
   "dc51ec5b41e61ba0": "Inicio",
+  "eb61a3b5f74c6a29": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " te necesita"],
+        "other": [["count"], " te necesitan"]
+      }
+    ]
+  ],
   "a1c2e064ead9e88d": "No se pudo iniciar un hilo nuevo",
   "c9f0735ef91f895b": "El proyecto sigue disponible. Vuelve a intentar abrir el borrador.",
   "b3036052b23a9f21": "No se pudo abrir el enlace",
@@ -10410,6 +10472,9 @@
   "49414ffb9aed57ab": "Quitar de la cola",
   "de5c52c3f47ff209": "Enviado por T3 Code",
   "ded43a280aed9f20": "Abrir hilo",
+  "87679f8f10a11b76": "Mostrar plan",
+  "e41d48261ae6f664": "Revisar",
+  "a22c124cd00d42d0": "Rechazar con un motivo",
   "7635dd64bbbe10ec": "Abrir automatización",
   "6f0e108a57a89d78": "Pull requests no disponibles",
   "41a63028636d3638": "Actualiza el servidor de T3 Code de este entorno para explorar pull requests.",
@@ -11177,6 +11242,7 @@
   "a1e2aa31871695e4": "Cancelar reanudación automática",
   "35caf7a3c7b51ac3": "Reanudar ahora",
   "a6fa2e924e9b2ab2": "Reanudar al restablecerse",
+  "18e5394d6f98977e": "Pedir que reintente",
   "f10b3c4292c41962": "Reactivar ahora",
   "ed41217140d59b44": "Posponer hasta que se restablezca",
   "114274f13a0c0d40": "Este contexto ya no está disponible.",
@@ -11668,6 +11734,7 @@
   "5fe5dba1cc9d4f85": "La respuesta cambió mientras se preparaban los adjuntos. Revísala y vuelve a enviarla.",
   "04cc8c241c47c990": "Espera a que terminen de subirse los adjuntos o quita las subidas fallidas.",
   "cf08e690c050c0af": "No se pudo enviar la respuesta del usuario.",
+  "2bd2e535f7759531": "El agente pregunta",
   "23461ee9ffbb6b52": "No se pudo descartar la pregunta.",
   "d048d81935bf7670": "Se apartó el texto que escribiste",
   "ef734a83cd2b189e": "Volverá al cuadro de mensaje cuando se responda a la pregunta.",
@@ -12895,6 +12962,8 @@
   "8da8a448c6efc2b2": "Que me mencionan",
   "29d8b88c443dab1f": "Actualizadas recientemente",
   "b09ad1ea73a1d76c": "Más recientes",
+  "b8a8a3eef202d4c7": "Más antiguos",
+  "65a33afca223eaff": ["Orden: ", ["order"]],
   "ee07a37a7d4fa36f": "No se pudo cargar la página siguiente.",
   "2efc3a752cd1f1d3": [
     [
@@ -13459,6 +13528,8 @@
   "ca25cfeda6c731f5": "Recarga forzada",
   "7632e576bfdde552": "Abrir DevTools",
   "a1f05362e8741905": "Apariencia",
+  "fe1f06ce9e3c3bdb": "Cambiar al aspecto T3",
+  "ec69623eda9b6b33": "Cambiar al aspecto Mocha",
   "b9bc0e4256a4f6a5": "Zoom",
   "c3f240817daeb15f": [
     "Perfil: ",
@@ -13643,7 +13714,17 @@
   "ec4bf0bce12d6b9c": "Vinculando...",
   "3e42814d5a07cf27": "Vincular",
   "2fa87a620c5db1e0": "Vincular pull request",
-  "d623762e04508b76": [{ "i": 1, "v": "v" }, " quiere fusionar en ", { "i": 2, "v": "v" }],
+  "d623762e04508b76": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " quiere fusionar en ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "0c29d9cc83d6b7a4": "No se pudo guardar el acceso de los mantenedores",
   "0132728080519974": [
     "No se pudo copiar el enlace de la ",
@@ -13827,11 +13908,12 @@
   "28fbe93ed9f70c48": "Usa una ruta /Applications/….app o un enlace https://.",
   "9e3251007ec32cb8": "Nombre del icono",
   "f6fe4180330a8c30": "Ruta de la app o enlace",
-  "e0e542bc687568e3": "Lanzar",
+  "58bd53673434bd5b": "Apps",
   "d42a14c28ab15e4e": "Añade apps de Mac y enlaces para abrirlos desde aquí.",
   "0d3367c6a0d51486": "Añadir app",
   "fd08a854e750d3b2": "La bandeja necesita tu bóveda de Obsidian",
   "e4b7e19728e9d727": "Añade la carpeta llamada Obsidian Vault como proyecto e inténtalo de nuevo.",
+  "2a1adc374948a52f": "Nada te necesita",
   "43d054cab4ac7d57": "Paw",
   "91ca79cd2d6d471f": "Ears",
   "c9f6b6deab82d2ca": "Bandbank",
@@ -13842,40 +13924,34 @@
   "3c8961b975bcf195": "Logotipo",
   "b35f3e01cce70c76": "Restablecer",
   "e608a715c0349896": [["label"], " nuevo hilo. Clic derecho para cambiar el isotipo"],
-  "e2bacd6321b17abc": ["+ ", ["count"], " más"],
   "fa081cfca6657e83": "Reactivar",
-  "d518e308fafb5f7d": "Silenciar hasta que me necesite",
   "070ae22bbeb0b2e6": "Recordármelo",
-  "74375336296dd241": "Ordenar Te necesitan",
   "375f4a4f0a8d024c": [["name"], " sin cuota · ", ["reset"]],
   "eaf5222f221cba8a": [["name"], " ", ["percent"], "%"],
-  "25c7209ff68dde06": "[ Mocha // Home ]",
   "2c1332d445a3efe7": "Cambiar al aspecto T3",
   "7afb249005c0ff75": "Cambiar al aspecto Mocha",
-  "613cb2feaf0670c0": "Tema",
   "00b5b0db36f95680": "Cambiar al tema predeterminado",
   "69045444f368955d": "Cambiar al tema Chrome",
   "174577b5337940ed": "Cambiar al tema Ink",
-  "418b319790539d66": "Aspecto",
-  "3d9b7dbb6da640a9": ["Todo en orden · ", ["count"], " en ejecución"],
   "cc84c4620513d2d3": ["Listo para revisar · ", ["count"]],
+  "811514e00e852d36": "terminó ahora mismo",
+  "67caa55d3a5cb548": ["terminó hace ", ["time"]],
+  "8397e4a04686d6b5": "Enfoque activado",
+  "5664b0e2d4dc8bd4": "Home",
+  "a6a7b6a8f3cdbb1a": "Cuando un agente pida aprobación, haga una pregunta o falle, aparecerá aquí.",
   "cfadc17cd3ded991": "Aprobación",
   "6cb24609520cffac": "Pregunta",
   "4d04bf9a6c45879e": "Invitado",
   "a9342025638bf955": "Límite",
   "1168d0b54232a485": "Fallido",
   "3c63626c1a5b8564": "Silenciado",
-  "37f2d4fa6c2d16fa": "Silenciar",
-  "0e1665672ccf7148": "Recordar",
-  "f953128b9ec2b034": "Urgente",
-  "6780df75f1caf63b": "Más recientes",
-  "eaaec367420d0a6a": "Más antiguos",
-  "8affe35f609ebfc9": "Mocha Home",
-  "d447a575e9b55270": "+ Inbox",
+  "3323a3e447256c54": "sale de Home, se deshace en Decidido",
+  "6c8397d987f7219d": "Reactivar",
+  "63c068af6c589848": "Silenciar hasta que me necesite",
   "191733cdbbea0571": "Más",
+  "49ae496f62f4c84c": "Añadir a Inbox",
   "4ebad3a0708124a9": "Skills",
-  "525556a86c658bca": ["Mocha Home, ", ["count"], " te necesitan"],
-  "bacf67a7d70f4d91": "Mocha Home",
+  "28af7ae3b8d9e762": "Tema",
   "705e50d9ee67dc4e": "Abrir Mocha Home",
   "63cf1df22da337cb": "Captura rápida a Obsidian Inbox",
   "681d083e7ccb846f": "Cambiar aspecto Mocha / T3",
@@ -13911,21 +13987,25 @@
   "012f93a935f8ead0": "Respuesta no enviada.",
   "1f3cd9eb87160ac9": "Responder al hilo…",
   "3c5bd60cebed6cdb": ["Responder a ", ["title"]],
+  "3c1b66a2c683daa3": "Enviar",
   "8dd1af28f77c440a": "Responder",
   "2b60fc88aca2301c": "Rechazar",
   "461eca719f3e1661": "Aprobar",
   "9b3bd12812593bfe": "Chat (sin repo)",
   "57f6fc463b4f853b": "Hilo no iniciado.",
   "263ab8779a823d5a": "Iniciar un hilo",
-  "be186309bc160b94": "Sin proyectos",
-  "81455f5b24e73e15": "Sin modelos",
   "77b53011404ee47b": "Cuota usada",
   "f59979aded6c947e": "Iniciar un hilo…",
-  "d54c0ab98225ca68": "Iniciando",
   "5bce540941ec6844": "Nuevo hilo de chat",
   "3969b182d6e9d057": "Auto →",
   "aed763efb0a6d555": "Nuevo hilo",
-  "c59c9033d6c5d095": ["Dirigir a ", { "i": 1, "v": "v" }],
+  "c59c9033d6c5d095": [
+    "Dirigir a ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "fc3b4ddc511f19bb": "Escribe qué quieres recordar.",
   "824dbb80f8e8edc1": ["No se guardó. No se pudo modificar ", ["file"], "."],
   "1316962b216a355e": ["No se eliminó. No se pudo modificar ", ["file"], "."],
@@ -13946,7 +14026,10 @@
   "c2f8bc5aefb0a966": "Recordarme",
   "7322d0194671a858": [
     "Esta versión no puede leer ",
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     ", así que no se escribe nada en el archivo."
   ],
   "0ffd27eb402acdb7": "Guardado solo en este navegador",
@@ -13958,14 +14041,22 @@
   "58537c46cd7bd5b0": "Fable sin cuota: Opus cubre el trabajo pesado hasta el reinicio",
   "c0eec496be4dd5a9": "Fable sin cuota hasta el reinicio",
   "5d81aea943a5aece": "Neon sin cuota hasta el reinicio",
-  "4f016be5d2cc12b8": "[ Cuota ]",
-  "7d4ca201da35bde9": "clic en una fila para fijar",
+  "ebee00eabd7a0837": "Cuota",
+  "2b7c08629b84f90a": "Haz clic en una fila para fijarla",
   "7aa59d2fa01ab49b": "No se pudo abrir un borrador de Mocha",
   "67e1f8347b90d09b": "El borrador de Mocha ya tenía texto",
   "12137578b60a27da": "Se conservó tu texto. Vacía el borrador y vuelve a intentarlo.",
   "117af3006f1c8ed8": [
     "pedido ",
-    ["count", "plural", { "one": "una vez", "many": [["count"], "x"], "other": [["count"], "x"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": "una vez",
+        "many": [["count"], "x"],
+        "other": [["count"], "x"]
+      }
+    ]
   ],
   "78ec8f48a8d477ff": [
     [
@@ -13981,21 +14072,46 @@
   "ad1ec952e4c9a975": "Candidatos a skill",
   "069e830f1dab5605": [
     "Generado el ",
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " a partir de ",
-    { "i": 2, "v": "v" },
+    {
+      "i": 2,
+      "v": "v"
+    },
     " prompts de los últimos ",
-    { "i": 3, "v": "v" },
+    {
+      "i": 3,
+      "v": "v"
+    },
     " días."
   ],
   "38c4bf2fef2803e3": "Peticiones que repites, encontradas por el skill miner semanal.",
   "0861affdca43e004": [
     "Añade ",
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " como proyecto para ver candidatos a skill."
   ],
-  "1bcfbcdcb12cef26": [{ "i": 1, "v": "v" }, " no es un informe del skill miner."],
-  "0c4aae3a17d57ed8": ["No se pudo leer ", { "i": 1, "v": "v" }, "."],
+  "1bcfbcdcb12cef26": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " no es un informe del skill miner."
+  ],
+  "0c4aae3a17d57ed8": [
+    "No se pudo leer ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "."
+  ],
   "0063b2275dcaeab7": "Aún no hay candidatos. El skill miner se ejecuta los domingos a las 05:00.",
   "2700e59eaf0a5780": "Convertir en skill",
   "4457725d48b11f73": [["count"], " subagentes en ejecución"],
@@ -14016,6 +14132,7 @@
   "011dcb8f4d03ac75": "Nada abierto",
   "cd4a62e85aae3a98": "Inbox está vacío",
   "151f6eccfaf8c2da": "Aún no hay nota diaria",
+  "bba8d0b87c7e0acc": "Transmisión · mantén pulsado para echar un vistazo",
   "d6c9c9ca1fed32f2": "Fijar hub de Mocha",
   "998826eabb8ee83d": "Desfijar hub de Mocha",
   "5fab81d5613a1343": "Atajos de Mocha",
@@ -15519,7 +15636,14 @@
   "90084d8fffa782d8": "Vinculada por ti",
   "d7ed527e069220cf": "Creada desde este hilo",
   "8f6d43742110dd63": "Vinculada por el agente",
-  "a3d03da7c8b9912e": ["vinculada", " ", { "i": 1, "v": "v" }],
+  "a3d03da7c8b9912e": [
+    "vinculada",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3b86a20ad2f01d95": "Encontrada en la pila",
   "edd5611a96a67013": "Descartada",
   "3d6039f3e56f6448": "Esperando el estado del host",
@@ -15552,10 +15676,24 @@
   "5f029a6440de2840": "Elementos vinculados no disponibles",
   "f4c3f09d10b451b3": "El entorno del hilo no está disponible.",
   "d2645d42c8609ac7": [
-    ["count", "plural", { "one": [["count"], " vinculada"], "other": [["count"], " vinculadas"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " vinculada"],
+        "other": [["count"], " vinculadas"]
+      }
+    ]
   ],
   "5b244ccb8a5d771e": [
-    ["count", "plural", { "one": [["count"], " abierta"], "other": [["count"], " abiertas"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " abierta"],
+        "other": [["count"], " abiertas"]
+      }
+    ]
   ],
   "106c1bf3308a8c33": "Siguiendo: el agente se activa cuando terminan las comprobaciones, alguien comenta o la rama tiene conflictos",
   "15a560968264b0ed": "Abrir",
@@ -16107,21 +16245,21 @@
   "fbf55f7b88a7ed01": "Restablecer el renderizado matemático al valor predeterminado",
   "a81738c75c1f0847": "Modo de transmisión",
   "433475aadd9148d8": "Oculta los correos, direcciones IP, claves de API y precios que encuentra, y las rutas personales en el chat. Difumina el correo, los nombres de equipo, las cifras de cuota y los paneles de terminal y de diffs (mantén pulsado para ver). Algunos datos podrían seguir visibles.",
-  "69895feeacdff67e": "BROADCAST · MANTÉN PARA VER",
-  "4c2f24babd6315e1": "TRANSMISIÓN",
+  "116cab139269cabe": "Preguntar a Jev dónde va un chat ambiguo",
   "ff0ae71e3c6e0b51": "Alternar modo de transmisión",
   "74fb963dfb47fc97": "Desactivar modo de transmisión",
   "0940915a5082f799": "Activar modo de transmisión",
   "393a5d23726e6f30": "Oculta correos, IPs, claves y rutas; difumina correo, hosts y cuota. Los paneles de terminal y de diffs se difuminan (mantén pulsado para ver). La salida de comandos en el chat, los diffs de pull requests y los archivos no están cubiertos.",
   "1d48e30b99568d4b": "Hilos inactivos",
+  "5a6f466b4ae36c04": "Semana pasada",
+  "62d108a1c0910cf0": "Apps",
   "249ab7f4fa9eb96c": ["Hilos inactivos · ", ["count"]],
+  "5316a697381dfa1a": ["inactivo desde hace ", ["count"], " días"],
   "39b4070d872d2028": "Posponer",
   "7c40383536c3612b": ["Posponer ", ["title"], " 7 días"],
-  "c83302e59dd9c71f": "Resolver",
   "aad5a5d9845ece1b": ["Resolver ", ["title"]],
-  "e32d96e8385d74de": "Recibo semanal",
   "f7fee145734d1356": ["Semana pasada · ", ["range"]],
-  "712a070c53b68427": "Descartar el recibo de la semana pasada",
+  "7806d876e05159c7": "Descartar la semana pasada",
   "622df2caac2a5662": [["cost"], " · estimación de API"],
   "946196e49bad6204": "Resueltos",
   "2543655df54b5176": "Activos",
@@ -16129,11 +16267,11 @@
   "444398220400fc03": ["+ ", ["count"], " más · +", ["additions"], " −", ["deletions"]],
   "d0b5927276750f3c": ["+", ["additions"], " −", ["deletions"]],
   "0ca3aa69ac3ebedf": "Sin cambios de archivos en el último turno terminado",
-  "b6fdae3661fd00ae": "Último turno terminado",
+  "336e10884b0ce86f": "Lo último que hizo",
   "84eb85d53acc39b7": "El modo enfoque está activado. Haz clic para desactivarlo.",
-  "fca621ce75cd82ea": "Nada en ejecución",
   "6719e8754ea6493a": ["En ejecución · ", ["count"]],
-  "89655d6216729d6d": "ENFOQUE",
+  "2d8716a6215e31cc": "se inició ahora mismo",
+  "8d2ff18a9cdf0bdc": ["se inició hace ", ["time"]],
   "07946f71c2865efe": "Alternar modo enfoque",
   "37adc99070ce5abe": "Desactivar modo enfoque",
   "f1699b124caf26b2": "Activar modo enfoque",
@@ -16185,63 +16323,123 @@
   "4a8bd570351f0c22": "Marcado como no útil",
   "a207f3858a10c83b": [
     "Recordatorio: ",
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     ", vence: ",
-    { "i": 2, "v": "v" },
+    {
+      "i": 2,
+      "v": "v"
+    },
     "."
   ],
   "c85c04a38c1b915d": [
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     ", ",
-    { "i": 2, "v": "v" },
+    {
+      "i": 2,
+      "v": "v"
+    },
     ". En ",
-    { "i": 3, "v": "v" },
+    {
+      "i": 3,
+      "v": "v"
+    },
     " aún queda: ",
-    { "i": 4, "v": "v" },
+    {
+      "i": 4,
+      "v": "v"
+    },
     "."
   ],
   "fdb2bdbc352c0fc2": [
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " empieza a las ",
-    { "i": 2, "v": "v" },
+    {
+      "i": 2,
+      "v": "v"
+    },
     ". ",
-    { "i": 3, "v": "v" },
+    {
+      "i": 3,
+      "v": "v"
+    },
     " lleva ",
-    { "i": 4, "v": "v" },
+    {
+      "i": 4,
+      "v": "v"
+    },
     " en marcha y espera tu respuesta."
   ],
   "d96b11a75eee4e2f": [
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " está en cola (",
-    { "i": 2, "v": "v" },
+    {
+      "i": 2,
+      "v": "v"
+    },
     "), pero su modelo tiene cuota ahora."
   ],
   "242ea9639c35ea56": [
     "La última vez que abriste ",
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     ", se había usado el ",
-    { "i": 2, "v": "v" },
+    {
+      "i": 2,
+      "v": "v"
+    },
     " de su contexto. Quizá convenga compactarlo."
   ],
   "bf2de5c76c6fc62c": [
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     ", de ",
-    { "i": 2, "v": "v" },
+    {
+      "i": 2,
+      "v": "v"
+    },
     ", quizá necesite respuesta."
   ],
   "5a4620e5fe172ae1": [
     "No ha pasado nada en ",
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " desde hace ",
-    { "i": 2, "v": "v" },
+    {
+      "i": 2,
+      "v": "v"
+    },
     "."
   ],
-  "98634d2b9485db76": ["Del resumen matinal: ", { "i": 1, "v": "v" }],
+  "98634d2b9485db76": [
+    "Del resumen matinal: ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "c1b72718cb34bf59": "Abrir correo",
   "42f440b943e4ec3b": "Abrir enlace",
   "ff670d6e149392bf": "Preparar el push",
   "165e40fe8b84796c": "Redactar en Chat",
-  "5a91a6a1872e84c3": "Inicio rápido",
+  "105682e782028eaf": "Iniciar un hilo",
   "11abf926b7c35e41": "Más tarde",
   "a0fcf06582aac026": "No es útil",
   "e9582dee1da6d8e4": "Sugerido",
@@ -16263,14 +16461,20 @@
     [
       "count",
       "plural",
-      { "one": [["count"], " hilo vinculado"], "other": [["count"], " hilos vinculados"] }
+      {
+        "one": [["count"], " hilo vinculado"],
+        "other": [["count"], " hilos vinculados"]
+      }
     ]
   ],
   "488db68695481978": [
     [
       "count",
       "plural",
-      { "one": ["Inactivo ", ["count"], " día"], "other": ["Inactivo ", ["count"], " días"] }
+      {
+        "one": ["Inactivo ", ["count"], " día"],
+        "other": ["Inactivo ", ["count"], " días"]
+      }
     ]
   ],
   "b637c5b42d90158c": "Error desconocido",
@@ -16306,7 +16510,10 @@
     [
       "count",
       "plural",
-      { "one": ["Quitar ", ["count"], " worktree"], "other": ["Quitar ", ["count"], " worktrees"] }
+      {
+        "one": ["Quitar ", ["count"], " worktree"],
+        "other": ["Quitar ", ["count"], " worktrees"]
+      }
     ]
   ],
   "171d3d5f34394aac": "Estas carpetas se borran del disco. Sus ramas y commits se quedan en el repositorio.",
@@ -16319,7 +16526,9 @@
   "52f464ebb46b79d5": "No se pudo comprobar qué hilos lo usan, así que se conservó.",
   "2193a1a91d317e95": "También se borran los archivos que Git ignora, como .env.",
   "bbbc0c7cff3d59ef": "Muestra los worktrees inactivos desde hace una semana o más para que puedas quitar los que no tienen cambios sin confirmar ni commits sin enviar.",
+  "d1de87e4c263a651": "Transmisión activada",
   "70adbcda44286953": ["Te necesitan · ", ["count"]],
+  "3034e9bf278ba719": ["Aprobar ", ["count"], " iguales"],
   "dc78ad5b7e72794a": "Silenciar",
   "9a726dafca1759f6": "Responder",
   "fe804d2cbf2ae266": "Silencia este hilo: sin sonido, sin aviso, y sale de Te necesitan. Deshazlo desde el menú Silenciar del hilo.",
@@ -16335,8 +16544,8 @@
   "ce767f7d5332dc6d": "El parche se cortó en su límite de tamaño, así que esta revisión está incompleta.",
   "0c0cb1733ea9e9ed": [["count"], " en espera para el próximo mensaje. Abrir el hilo"],
   "8b276c8eecc61ac3": [["count"], " en espera"],
+  "a29ee50d87807b80": "Prioridad",
   "03e4a0d8739b90a7": "El servidor está sin conexión, así que no se pueden cargar los cambios del turno.",
-  "5d694d441e2e556a": "Preguntar a Jev en rutas de Chat dudosas",
   "f0d4b200cb412e9e": "Mientras está activado, el borrador escrito y los títulos de hilos coincidentes se envían a TypeSafe cuando dejas de escribir. Necesita tu propia clave de TypeSafe y el asistente de Jev en ejecución en este ordenador.",
   "2e241beb39b146af": "Jev eligió esta ruta. La coincidencia local no era segura.",
   "124dbef56e34164c": "Recorta Home, limita la barra lateral a este proyecto, silencia los demás hilos y oculta los puntos de no leído.",
@@ -16345,7 +16554,6 @@
   "20321cc579b2cc31": "Modo enfoque",
   "8a38f645ddd67d89": "Teclas",
   "0faf657712a9d10a": "Plan",
-  "eb84517c95dccad2": "Enviar",
   "d0ef5c46b6046a0f": "Del 1 al 9 eligen opciones en una tarjeta",
   "eeedf8dfb2ec50b9": "Opciones de aprobación",
   "d14a3f2d3a50b89b": "O escribe una respuesta…",
@@ -16356,43 +16564,40 @@
   "805a50239b9c2bc6": "Abre el hilo para leer este plan.",
   "ebe0db522379b992": "Mostrar el plan completo",
   "b9144cad81274fc3": "Editar en el compositor",
-  "378c9331fb440c83": "Implementar · envía un mensaje",
+  "d78c25db3cb329d1": "Implementar",
   "68327d0ad4abdeff": "Pide un cambio en el plan…",
   "4f1856f2755d36e6": "Comentar el plan",
-  "bd0cf15ad808b886": "Guardar comentario del plan",
+  "50bfe74e6ac353a2": "Guardar para el próximo mensaje",
   "0bd0ccf08a08d9dd": "Guardado para el próximo mensaje.",
   "339c7eaeead1a53d": "Rechazar la tarjeta seleccionada",
   "00753f76aa7f7285": "Editar el plan en el compositor",
-  "bada7357bbaf0e67": ["bloquea ", ["count"]],
-  "28e9a5882b96bf27": [["model"], " sin cuota"],
-  "11ff431d2e018297": "Pedir que lo reintente · envía un mensaje",
   "daae57d051e8c38a": "Pediste",
   "19a52845ca01d568": "Dijiste",
+  "20d78b7389d4902b": "El agente dijo",
   "138681bf551b4c7d": "Te necesita otra vez",
   "153dca26049e2574": "Finalizado",
   "797e9c1cf49b855b": "Se detuvo antes de terminar",
-  "5d49592af0af901e": "Pregunta equivocada",
   "23ed15b1300281dc": "El agente repite tu objetivo, enumera lo que supuso y vuelve a preguntar.",
   "73d53eeaf39d314f": "¿Qué pasó por alto? Opcional…",
   "fc115447ec17b068": "Lo que la pregunta pasó por alto",
+  "a4b438da5a8b4f5f": "Pedir que lo reformule",
   "04068f7a1e381fd2": "Rechazado, pero el motivo no se envió",
   "559f8adf9143eb30": "Está en el cuadro de mensaje del hilo.",
+  "07b1171753e77650": "Si apruebas",
+  "2165fa05a821564e": "Si rechazas",
   "6d23bc83987a1ecf": "Pidió una pregunta mejor",
-  "ebfe752f35a6d07c": "Rechazar con motivo",
-  "27164b9126deb5be": "Haciendo",
-  "9f7112bc45024f69": "Pide",
   "f7667c801f970f74": "Recordatorio creado",
   "897584cc9b33b6bc": "Concede el acceso",
   "53dffc631cda9652": "Ocultar parche",
   "8bde806fe10faa11": "Deja que el agente lea el archivo",
   "675672b3d5454982": "No hay parche que mostrar.",
-  "ab75c702dc7e998a": "Si dices no",
-  "1bb2e4e259425724": "Si dices sí",
   "a21ce5b46babcdf1": "Motivo del rechazo",
   "b91978214d1fcc44": "Deniega el acceso",
   "201d23b39a70d0df": "Reanudar",
   "5420ca2000801909": "Ejecuta el comando",
   "e3ab2e2511c53475": "Enviando",
+  "e72fde0355deef79": "Enviar respuesta",
+  "0c74d1bfbb308dbd": "Responder",
   "b50042f9ce4a1083": "Mostrar parche",
   "daad81229339d1a4": "El agente recibe un no y prueba otra vía",
   "a4984533ca54bc78": "El archivo queda como está",
@@ -16400,10 +16605,20 @@
   "704d0de5c1c52e13": "Escribe el cambio",
   "3f2c7361a6713a06": "¿Por qué no? El agente lo leerá…",
   "f6f8d66367093b31": "Cada hilo ejecuta este comando en la misma carpeta. Lee cada línea antes de aprobar.",
-  "dc04f173caa7a441": ["Aprobar iguales · ", ["count"]],
   "ce548079d15e13e1": ["Lote detenido · ", ["count"], " de ", ["total"], " aprobados"],
   "aa2c2b928f688991": "ya no espera",
   "146d2d875c801807": "cambiado desde entonces",
+  "ebc787ac8478e78f": "Rechazado. Se le dijo que no al agente.",
+  "16c952133b1fd8d6": "Aprobado.",
+  "bb233d4a481c170c": "Enviado. El agente volverá a preguntar.",
+  "67630de4116bce16": "Respuesta enviada.",
+  "8297d1ddf1537c73": "Cambio enviado.",
+  "abf8fac8995806d1": "Plan aprobado.",
+  "279afb4fede3f8bf": "Se pidió un reintento.",
+  "3b5a450335f0df4b": "Reanudado.",
+  "652a6f1ce9d66107": "Respuesta enviada.",
+  "9552519825f29ada": [["title"], " vuelve a estar en ejecución."],
+  "114186b5ce4e8f3b": [["title"], " ha terminado."],
   "f809264e08dbdbe2": "Global",
   "38c22f810fdc9663": ["Ya lo usa ", ["action"]],
   "af69c4dea86d340a": "Aprobar el mismo comando en cada hilo",
@@ -16434,9 +16649,6 @@
   "e170e1ef123994f7": "Con sonido",
   "dfcb3c61087f8f3d": "enviado",
   "a9ed96fdb09593a0": "deshecho",
-  "111d451cefea6ef2": "Vistazo ambiental",
-  "b39a65713b82ffcd": ["Vistazo · ", ["count"], " nuevos"],
-  "034e5a0e61bf2fec": "Vistazo",
   "a3a21f6df10c995a": ["Próximo · ", ["when"]],
   "c7a5ce82a5328a00": [
     [
@@ -16452,18 +16664,24 @@
   "eda72db08522aee2": "superado",
   "363f34bdda329ea1": [
     "Aún no hay feeds. Las tareas programadas escriben ",
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " y ",
-    { "i": 2, "v": "v" },
+    {
+      "i": 2,
+      "v": "v"
+    },
     " en el proyecto Mocha. Ejecuta ",
-    { "i": 3, "v": "v" },
+    {
+      "i": 3,
+      "v": "v"
+    },
     " para llenar el de GitHub."
   ],
-  "99fcfccb11ce3cd4": "[ GitHub ]",
   "e997516a93d245d7": "Push",
   "df70e90bdb3c2adc": "CI",
-  "b1794f24657a6987": "[ Correo ]",
-  "cad6a7190f53d35f": "[ Próximo ]",
   "4a06659d11853b0c": [["online"], "/", ["total"], " pares"],
   "3fd8e424a3ef21ab": "actualización disponible",
   "a36b7c669f670002": [["ok"], "/", ["total"], " ok"],
@@ -16620,7 +16838,16 @@
   "e05df18a60c4310e": "Política compartida",
   "1a242d5421628927": "Controla si el trabajo en segundo plano puede ejecutarse cuando vence un intervalo suscrito.",
   "77fdf9a4e5c0285d": "Actualiza en segundo plano el estado de las ramas remotas.",
-  "f611fca39aa67e8f": [["count", "plural", { "one": "segundo", "other": "segundos" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "segundo",
+        "other": "segundos"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "Intervalo de estado de los proveedores",
   "bae66b38e31db722": "Actualiza la disponibilidad, las versiones y el estado de autenticación de los proveedores. Las actualizaciones del catálogo de modelos siguen a las comprobaciones de actualización de proveedores.",
   "4105164e21ea3baf": "Monitor de energía del host",
@@ -18533,6 +18760,7 @@
   "200ff55eaf23c2f1": [["provider"], " no está disponible."],
   "97c143e17621f8a1": "No se guardó el modelo predeterminado",
   "c64ab020a8d1c210": "Modelo",
+  "f7ffabe4c0006fea": "Elige un modelo",
   "3ff3dc70aa94787d": "Modelo para los nuevos hilos de este proyecto.",
   "d7aedaf2fd73c419": "Modelo predeterminado para los nuevos hilos, seleccionado automáticamente. Los proyectos pueden anularlo.",
   "da6b32170d640ab8": "Modelo predeterminado para los nuevos hilos. Los proyectos pueden anularlo.",
@@ -19896,6 +20124,7 @@
   "cd3bbca43f9ed096": "Los destinos seleccionados usan modos de streaming distintos.",
   "8875da1dd20012e8": "Restablecer el streaming de respuestas al valor predeterminado",
   "474db3fce8eb73f9": "Actualizaciones",
+  "f8c8224667379b6e": ["Actualizaciones · nuevas: ", ["count"]],
   "c509b1f3f867965e": "Busca versiones más recientes de las CLI de proveedores instaladas y descarga las actualizaciones del catálogo de modelos. Si está desactivado, puede que no aparezcan modelos nuevos.",
   "0f07e21a024523ec": "Restablecer la comprobación de actualizaciones de proveedores al valor predeterminado",
   "be59e72e2dd9153b": "Comprobar versiones de proveedores",
@@ -20408,6 +20637,7 @@
   ],
   "14c0cbf099871015": "En",
   "449d7c48b8113f6a": "Hoy",
+  "ee5e911a88fdc7dd": "feed de calendario o uso",
   "e5ff1b8fe8ba62ee": "Opciones de todos los menús de posponer, de la más próxima a la más lejana. Los días de la semana indican el siguiente después de hoy.",
   "afdaed9cb0f89a4b": "Restablecer las opciones de posponer al valor predeterminado",
   "66a753ad66627601": "Ya pasó por hoy",
@@ -21111,13 +21341,33 @@
   "4afab85ec995a8cb": "Coincidencia actual",
   "5933fca88a9e6e44": "Contexto",
   "146baa309b11f36d": "Se sugiere con menos frecuencia",
-  "f043c7a07a9be86d": ["Restablecer ", { "i": 1, "v": "v" }],
-  "4ceaa5bbf8d0acef": ["hasta ", { "i": 1, "v": "v" }],
+  "f043c7a07a9be86d": [
+    "Restablecer ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "4ceaa5bbf8d0acef": [
+    "hasta ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "5ca80d7b17a27198": "Funciona sin configuración",
+  "fc00c2ff58dba9ee": "Necesita tus datos",
+  "dd7d7e9ef2bdd0b3": "Mostrar todo",
+  "c0b14aca92a4b27c": "Cómo añadir tus datos",
   "a304b478ac9d5bd6": "Fondo de la barra lateral",
   "93bcc448d9f131d0": "Controles de la barra lateral",
   "5351d8c32e601f49": "Selección de la barra lateral",
   "4206a8260db40259": "Fondo de la terminal",
   "921e608e5fef7ef6": "Error",
+  "3aed7fd0a4c8f307": "Quiere ejecutar",
+  "7c8d52270b15275e": "Quiere modificar",
+  "93eca37d3c3ad180": "Quiere leer",
+  "c97264361b2fcd48": "Quiere acceso",
   "f9dacebb4b0c056b": [
     "«",
     ["label"],
@@ -24173,7 +24423,10 @@
     [
       "count",
       "plural",
-      { "one": [["count"], " contribución"], "other": [["count"], " contribuciones"] }
+      {
+        "one": [["count"], " contribución"],
+        "other": [["count"], " contribuciones"]
+      }
     ]
   ],
   "5c1e7f74e7007b71": [
@@ -24187,7 +24440,14 @@
     ]
   ],
   "d95855c349d15cb6": [
-    ["count", "plural", { "one": [["count"], " hilo"], "other": [["count"], " hilos"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " hilo"],
+        "other": [["count"], " hilos"]
+      }
+    ]
   ],
   "d545cbd528f0f096": "sobre todo otros modelos",
   "bd29ce39f9ad3c64": "Cuadrícula de actividad",
@@ -24418,8 +24678,21 @@
   "a0a40e4f3b7652dd": ["Entradas del ", ["label"]],
   "6bfbb7478e35f0f6": "diccionario",
   "08af79b31299d04c": [
-    { "i": 1, "v": "v" },
-    { "t": "span", "i": 2, "c": [" a través de ", { "i": 3, "v": "v" }] }
+    {
+      "i": 1,
+      "v": "v"
+    },
+    {
+      "t": "span",
+      "i": 2,
+      "c": [
+        " a través de ",
+        {
+          "i": 3,
+          "v": "v"
+        }
+      ]
+    }
   ],
   "1d39176684bf17b3": "No se pudieron insertar las instrucciones de la habilidad. Elige un archivo de habilidad local completo y legible.",
   "c626556267b04869": "No se envió el dictado. Guarda de forma segura o elimina las claves del borrador original y vuelve a enviarlo.",
@@ -24443,11 +24716,21 @@
     " en la configuración de Control de versiones."
   ],
   "a21254b9f28477f8": ["Cuenta de ", ["label"], " para ", ["repository"]],
-  "ee6b90e6f14ca6b5": ["Predeterminada (", { "t": "RedactedLogin", "i": 1 }, ")"],
+  "ee6b90e6f14ca6b5": [
+    "Predeterminada (",
+    {
+      "t": "RedactedLogin",
+      "i": 1
+    },
+    ")"
+  ],
   "affaa9baf4210546": "Predeterminada",
   "9074ac3bf0bf490a": [
     "Este inicio de sesión ya no está activo, así que ",
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " usa la cuenta predeterminada."
   ],
   "4e1b110c75783939": "Quitar anulación",

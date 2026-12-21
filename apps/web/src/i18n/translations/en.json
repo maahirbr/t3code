@@ -3545,18 +3545,62 @@
   "4b4347a583a51a97": "Needs you",
   "e7c5095532619ab5": "Suggested",
   "932e2f0d0462fdfb": "Next 14 days",
+  "e9242302c1bda707": "calendar feed",
   "042b498c58dc4402": "Vault",
+  "f594fb61a51aac42": "Obsidian vault project",
   "bd1b7dcaebc94718": "Links",
   "c99c18f5a812b8ef": "Scratch",
   "87b9a691320a0874": "Mail",
+  "7aa077ab59e4a83c": "mail feed",
   "7adbf53408cfec48": "Sections",
+  "9ed90ab1d0fb694b": [
+    "More sections: projects, calendar, notes, links and mail. Turn them on in",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "."
+  ],
+  "45f91912966f413c": "Sections",
+  "92f66d779ee080f4": [
+    "Home, ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " thread needs you"],
+        "other": [["count"], " threads need you"]
+      }
+    ]
+  ],
   "b67dfd6af7548dc9": "Pinned",
   "fcd18ba31337476d": "Scratch",
+  "5fa281c639117f55": "Starting",
+  "e549aa967d4f1901": "Start",
   "db046871e24073f1": "Today",
   "9a8936901e32e81d": "Vault",
   "444d99c2f9b667ce": "Broadcast mode is on. Click to turn off.",
   "4db899dd3f73bc84": "Mocha",
   "2b33fbdee40824e8": "Needs you",
+  "eb8673191bc17c7d": "under 1 min ago",
+  "af4df89550c56376": [["count"], " min ago"],
+  "cdd4e54963942b5b": [["time"], " ago"],
+  "7ea0c93d7818685e": "waiting under 1 min",
+  "73a48d391e30f558": ["waiting ", ["count"], " min"],
+  "21d055a4d529205f": ["waiting ", ["time"]],
+  "b1ff8f6143cb237b": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " thread waits on this"],
+        "other": [["count"], " threads wait on this"]
+      }
+    ]
+  ],
+  "6b652a0919eed49f": [["model"], " is out of quota"],
+  "25c0870998f9f255": ["More for ", ["title"]],
   "94d9357656f20c22": ["Waiting on you · ", ["tasks"]],
   "d0a56145cb89b208": "Waiting on a subagent",
   "b20c254fc4f4c948": "Running a subagent",
@@ -8276,7 +8320,11 @@
           [
             "term",
             "select",
-            { "cr": "change request", "mr": "merge request", "other": "pull request" }
+            {
+              "cr": "change request",
+              "mr": "merge request",
+              "other": "pull request"
+            }
           ]
         ],
         "other": [
@@ -8285,7 +8333,11 @@
           [
             "term",
             "select",
-            { "cr": "change requests", "mr": "merge requests", "other": "pull requests" }
+            {
+              "cr": "change requests",
+              "mr": "merge requests",
+              "other": "pull requests"
+            }
           ]
         ]
       }
@@ -9001,6 +9053,16 @@
   "636ff2633ab8e813": "Use bundled frontend",
   "e1ee7933d7e81c9e": "Error report",
   "dc51ec5b41e61ba0": "Home",
+  "eb61a3b5f74c6a29": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " needs you"],
+        "other": [["count"], " need you"]
+      }
+    ]
+  ],
   "a1c2e064ead9e88d": "Couldn’t start a new thread",
   "c9f0735ef91f895b": "The project is still available. Try opening the draft again.",
   "b3036052b23a9f21": "Could not open the link",
@@ -10253,6 +10315,9 @@
   "49414ffb9aed57ab": "Remove from queue",
   "de5c52c3f47ff209": "Sent by T3 Code",
   "ded43a280aed9f20": "Open thread",
+  "87679f8f10a11b76": "Show plan",
+  "e41d48261ae6f664": "Review",
+  "a22c124cd00d42d0": "Decline with a reason",
   "7635dd64bbbe10ec": "Open automation",
   "6f0e108a57a89d78": "Pull requests unavailable",
   "41a63028636d3638": "Update this environment's T3 Code server to browse pull requests.",
@@ -11016,6 +11081,7 @@
   "a1e2aa31871695e4": "Cancel auto-resume",
   "35caf7a3c7b51ac3": "Resume now",
   "a6fa2e924e9b2ab2": "Resume at reset",
+  "18e5394d6f98977e": "Ask to retry",
   "f10b3c4292c41962": "Wake now",
   "ed41217140d59b44": "Snooze until reset",
   "114274f13a0c0d40": "This context is no longer available.",
@@ -11494,6 +11560,7 @@
   "5fe5dba1cc9d4f85": "Answer changed while preparing attachments. Review it and send again.",
   "04cc8c241c47c990": "Wait for attachments to finish uploading, or remove failed uploads.",
   "cf08e690c050c0af": "Failed to submit user input.",
+  "2bd2e535f7759531": "Agent asks",
   "23461ee9ffbb6b52": "Failed to dismiss the question.",
   "d048d81935bf7670": "Your typed text was set aside",
   "ef734a83cd2b189e": "It will be back in the composer once the question is answered.",
@@ -12702,6 +12769,8 @@
   "8da8a448c6efc2b2": "Mentioning me",
   "29d8b88c443dab1f": "Recently updated",
   "b09ad1ea73a1d76c": "Newest",
+  "b8a8a3eef202d4c7": "Oldest",
+  "65a33afca223eaff": ["Sort: ", ["order"]],
   "ee07a37a7d4fa36f": "The next page failed.",
   "2efc3a752cd1f1d3": [
     [
@@ -13244,6 +13313,8 @@
   "ca25cfeda6c731f5": "Hard reload",
   "7632e576bfdde552": "Open DevTools",
   "a1f05362e8741905": "Appearance",
+  "fe1f06ce9e3c3bdb": "Switch to the T3 look",
+  "ec69623eda9b6b33": "Switch to the Mocha look",
   "b9bc0e4256a4f6a5": "Zoom",
   "c3f240817daeb15f": [
     "Profile: ",
@@ -13432,7 +13503,17 @@
   "ec4bf0bce12d6b9c": "Linking...",
   "3e42814d5a07cf27": "Link",
   "2fa87a620c5db1e0": "Link pull request",
-  "d623762e04508b76": [{ "i": 1, "v": "v" }, " wants to merge into ", { "i": 2, "v": "v" }],
+  "d623762e04508b76": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " wants to merge into ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "0c29d9cc83d6b7a4": "Could not save maintainer access",
   "0132728080519974": [
     "Failed to copy ",
@@ -13623,11 +13704,12 @@
   "28fbe93ed9f70c48": "Use a /Applications/….app path or an https:// link.",
   "9e3251007ec32cb8": "Tile name",
   "f6fe4180330a8c30": "App path or link",
-  "e0e542bc687568e3": "Launch",
+  "58bd53673434bd5b": "Apps",
   "d42a14c28ab15e4e": "Add Mac apps and links to open them from here.",
   "0d3367c6a0d51486": "Add app",
   "fd08a854e750d3b2": "Inbox needs your Obsidian vault",
   "e4b7e19728e9d727": "Add the folder named Obsidian Vault as a project, then try again.",
+  "2a1adc374948a52f": "Nothing needs you",
   "43d054cab4ac7d57": "Paw",
   "91ca79cd2d6d471f": "Ears",
   "c9f6b6deab82d2ca": "Bandbank",
@@ -13638,40 +13720,34 @@
   "3c8961b975bcf195": "Wordmark",
   "b35f3e01cce70c76": "Reset",
   "e608a715c0349896": [["label"], " new thread. Right-click to change the brand mark"],
-  "e2bacd6321b17abc": ["+ ", ["count"], " more"],
   "fa081cfca6657e83": "Unmute",
-  "d518e308fafb5f7d": "Mute until it needs me",
   "070ae22bbeb0b2e6": "Remind me",
-  "74375336296dd241": "Sort Needs you",
   "375f4a4f0a8d024c": [["name"], " out · ", ["reset"]],
   "eaf5222f221cba8a": [["name"], " ", ["percent"], "%"],
-  "25c7209ff68dde06": "[ Mocha // Home ]",
   "2c1332d445a3efe7": "Switch to T3 look",
   "7afb249005c0ff75": "Switch to Mocha look",
-  "613cb2feaf0670c0": "Skin",
   "00b5b0db36f95680": "Switch to Default skin",
   "69045444f368955d": "Switch to Chrome skin",
   "174577b5337940ed": "Switch to Ink skin",
-  "418b319790539d66": "Look",
-  "3d9b7dbb6da640a9": ["All clear · ", ["count"], " running"],
   "cc84c4620513d2d3": ["Ready to review · ", ["count"]],
+  "811514e00e852d36": "finished just now",
+  "67caa55d3a5cb548": ["finished ", ["time"], " ago"],
+  "8397e4a04686d6b5": "Focus on",
+  "5664b0e2d4dc8bd4": "Home",
+  "a6a7b6a8f3cdbb1a": "When an agent asks for approval, asks a question or fails, it shows here.",
   "cfadc17cd3ded991": "Approval",
   "6cb24609520cffac": "Question",
   "4d04bf9a6c45879e": "Guest",
   "a9342025638bf955": "Limit",
   "1168d0b54232a485": "Failed",
   "3c63626c1a5b8564": "Muted",
-  "37f2d4fa6c2d16fa": "Mute",
-  "0e1665672ccf7148": "Remind",
-  "f953128b9ec2b034": "Urgent",
-  "6780df75f1caf63b": "Newest",
-  "eaaec367420d0a6a": "Oldest",
-  "8affe35f609ebfc9": "Mocha Home",
-  "d447a575e9b55270": "+ Inbox",
+  "3323a3e447256c54": "leaves Home, undo in Decided",
+  "6c8397d987f7219d": "Unmute",
+  "63c068af6c589848": "Mute until it needs me",
   "191733cdbbea0571": "More",
+  "49ae496f62f4c84c": "Add to inbox",
   "4ebad3a0708124a9": "Skills",
-  "525556a86c658bca": ["Mocha Home, ", ["count"], " need you"],
-  "bacf67a7d70f4d91": "Mocha Home",
+  "28af7ae3b8d9e762": "Skin",
   "705e50d9ee67dc4e": "Open Mocha Home",
   "63cf1df22da337cb": "Quick capture to Obsidian Inbox",
   "681d083e7ccb846f": "Switch Mocha / T3 look",
@@ -13707,21 +13783,25 @@
   "012f93a935f8ead0": "Reply not sent.",
   "1f3cd9eb87160ac9": "Reply to the thread…",
   "3c5bd60cebed6cdb": ["Reply to ", ["title"]],
+  "3c1b66a2c683daa3": "Send",
   "8dd1af28f77c440a": "Reply",
   "2b60fc88aca2301c": "Decline",
   "461eca719f3e1661": "Approve",
   "9b3bd12812593bfe": "Chat (no repo)",
   "57f6fc463b4f853b": "Thread not started.",
   "263ab8779a823d5a": "Start a thread",
-  "be186309bc160b94": "No projects",
-  "81455f5b24e73e15": "No models",
   "77b53011404ee47b": "Quota used",
   "f59979aded6c947e": "Start a thread…",
-  "d54c0ab98225ca68": "Launching",
   "5bce540941ec6844": "New chat thread",
   "3969b182d6e9d057": "Auto →",
   "aed763efb0a6d555": "New thread",
-  "c59c9033d6c5d095": ["Route to ", { "i": 1, "v": "v" }],
+  "c59c9033d6c5d095": [
+    "Route to ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "fc3b4ddc511f19bb": "Write what to remind you of.",
   "824dbb80f8e8edc1": ["Not saved. ", ["file"], " could not be changed."],
   "1316962b216a355e": ["Not removed. ", ["file"], " could not be changed."],
@@ -13741,7 +13821,10 @@
   "987fefb9ce0c8dd9": "It shows under Suggested on Mocha Home when due.",
   "c2f8bc5aefb0a966": "Remind me about",
   "7322d0194671a858": [
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " is not a file this version can read, so nothing is written to it."
   ],
   "0ffd27eb402acdb7": "Saved in this browser only",
@@ -13753,30 +13836,76 @@
   "58537c46cd7bd5b0": "Fable out: Opus covers heavy work until reset",
   "c0eec496be4dd5a9": "Fable out until reset",
   "5d81aea943a5aece": "Neon out until reset",
-  "4f016be5d2cc12b8": "[ Quota ]",
-  "7d4ca201da35bde9": "click row to pin",
+  "ebee00eabd7a0837": "Quota",
+  "2b7c08629b84f90a": "Click a row to pin it",
   "7aa59d2fa01ab49b": "Could not open a Mocha draft",
   "67e1f8347b90d09b": "The Mocha draft already had text",
   "12137578b60a27da": "Your text was kept. Clear the draft, then try again.",
-  "117af3006f1c8ed8": ["asked ", ["count", "plural", { "one": "once", "other": [["count"], "x"] }]],
+  "117af3006f1c8ed8": [
+    "asked ",
+    [
+      "count",
+      "plural",
+      {
+        "one": "once",
+        "other": [["count"], "x"]
+      }
+    ]
+  ],
   "78ec8f48a8d477ff": [
-    ["count", "plural", { "one": [["count"], " example"], "other": [["count"], " examples"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " example"],
+        "other": [["count"], " examples"]
+      }
+    ]
   ],
   "ad1ec952e4c9a975": "Skill candidates",
   "069e830f1dab5605": [
     "Generated ",
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " from ",
-    { "i": 2, "v": "v" },
+    {
+      "i": 2,
+      "v": "v"
+    },
     " ",
     "prompts over the last ",
-    { "i": 3, "v": "v" },
+    {
+      "i": 3,
+      "v": "v"
+    },
     " days."
   ],
   "38c4bf2fef2803e3": "Requests you repeat, found by the weekly skill miner.",
-  "0861affdca43e004": ["Add ", { "i": 1, "v": "v" }, " as a project to see skill candidates."],
-  "1bcfbcdcb12cef26": [{ "i": 1, "v": "v" }, " is not a skill miner report."],
-  "0c4aae3a17d57ed8": ["Could not read ", { "i": 1, "v": "v" }, "."],
+  "0861affdca43e004": [
+    "Add ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " as a project to see skill candidates."
+  ],
+  "1bcfbcdcb12cef26": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " is not a skill miner report."
+  ],
+  "0c4aae3a17d57ed8": [
+    "Could not read ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "."
+  ],
   "0063b2275dcaeab7": "No candidates yet. The skill miner runs on Sundays at 05:00.",
   "2700e59eaf0a5780": "Make this a skill",
   "4457725d48b11f73": [["count"], " subagents running"],
@@ -13797,6 +13926,7 @@
   "011dcb8f4d03ac75": "Nothing open",
   "cd4a62e85aae3a98": "Inbox is empty",
   "151f6eccfaf8c2da": "No daily note yet",
+  "bba8d0b87c7e0acc": "Broadcast · hold to peek",
   "d6c9c9ca1fed32f2": "Pin Mocha hub",
   "998826eabb8ee83d": "Unpin Mocha hub",
   "5fab81d5613a1343": "Mocha keybinds",
@@ -15316,7 +15446,14 @@
   "90084d8fffa782d8": "Linked by you",
   "d7ed527e069220cf": "Created from this thread",
   "8f6d43742110dd63": "Linked by the agent",
-  "a3d03da7c8b9912e": ["linked", " ", { "i": 1, "v": "v" }],
+  "a3d03da7c8b9912e": [
+    "linked",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3b86a20ad2f01d95": "Found in the stack",
   "edd5611a96a67013": "Dismissed",
   "3d6039f3e56f6448": "Waiting for host state",
@@ -15348,10 +15485,24 @@
   "5f029a6440de2840": "Linked items unavailable",
   "f4c3f09d10b451b3": "The thread's environment is not available.",
   "d2645d42c8609ac7": [
-    ["count", "plural", { "one": [["count"], " linked"], "other": [["count"], " linked"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " linked"],
+        "other": [["count"], " linked"]
+      }
+    ]
   ],
   "5b244ccb8a5d771e": [
-    ["count", "plural", { "one": [["count"], " open"], "other": [["count"], " open"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " open"],
+        "other": [["count"], " open"]
+      }
+    ]
   ],
   "106c1bf3308a8c33": "Watching: the agent wakes when checks finish, someone comments, or the branch conflicts",
   "15a560968264b0ed": "Open",
@@ -15900,21 +16051,21 @@
   "fbf55f7b88a7ed01": "Reset math rendering to default",
   "a81738c75c1f0847": "Broadcast mode",
   "433475aadd9148d8": "Masks the emails, IP addresses, API keys and prices it finds, and home paths in chat. Blurs mail, machine names, quota numbers, and the terminal and diff panels (hold to peek). Some details can stay visible.",
-  "69895feeacdff67e": "BROADCAST · HOLD TO PEEK",
-  "4c2f24babd6315e1": "BROADCAST",
+  "116cab139269cabe": "Ask Jev where an unclear chat belongs",
   "ff0ae71e3c6e0b51": "Toggle Broadcast mode",
   "74fb963dfb47fc97": "Turn off Broadcast mode",
   "0940915a5082f799": "Turn on Broadcast mode",
   "393a5d23726e6f30": "Masks emails, IPs, keys, and paths; blurs mail, hosts, and quota. The terminal and diff panels are blurred (hold to peek). Command output in chat, pull request diffs and files are not covered.",
   "1d48e30b99568d4b": "Idle threads",
+  "5a6f466b4ae36c04": "Last week",
+  "62d108a1c0910cf0": "Apps",
   "249ab7f4fa9eb96c": ["Idle threads · ", ["count"]],
+  "5316a697381dfa1a": ["idle ", ["count"], " days"],
   "39b4070d872d2028": "Snooze",
   "7c40383536c3612b": ["Snooze ", ["title"], " for 7 days"],
-  "c83302e59dd9c71f": "Settle",
   "aad5a5d9845ece1b": ["Settle ", ["title"]],
-  "e32d96e8385d74de": "Weekly receipt",
   "f7fee145734d1356": ["Last week · ", ["range"]],
-  "712a070c53b68427": "Dismiss last week's receipt",
+  "7806d876e05159c7": "Dismiss last week",
   "622df2caac2a5662": [["cost"], " · API estimate"],
   "946196e49bad6204": "Settled",
   "2543655df54b5176": "Active",
@@ -15922,11 +16073,11 @@
   "444398220400fc03": ["+ ", ["count"], " more · +", ["additions"], " −", ["deletions"]],
   "d0b5927276750f3c": ["+", ["additions"], " −", ["deletions"]],
   "0ca3aa69ac3ebedf": "No file changes in the last finished turn",
-  "b6fdae3661fd00ae": "Last finished turn",
+  "336e10884b0ce86f": "What it did last",
   "84eb85d53acc39b7": "Focus mode is on. Click to turn off.",
-  "fca621ce75cd82ea": "Nothing running",
   "6719e8754ea6493a": ["Running · ", ["count"]],
-  "89655d6216729d6d": "FOCUS",
+  "2d8716a6215e31cc": "started just now",
+  "8d2ff18a9cdf0bdc": ["started ", ["time"], " ago"],
   "07946f71c2865efe": "Toggle Focus mode",
   "37adc99070ce5abe": "Turn off Focus mode",
   "f1699b124caf26b2": "Turn on Focus mode",
@@ -15976,70 +16127,138 @@
   "e52c32aa96c11786": "Reminder not changed",
   "e80a8aeebdc8f32c": ["Back ", ["time"]],
   "4a8bd570351f0c22": "Marked not useful",
-  "a207f3858a10c83b": ["Reminder:", " ", { "i": 1, "v": "v" }, ", due ", { "i": 2, "v": "v" }, "."],
+  "a207f3858a10c83b": [
+    "Reminder:",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ", due ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    "."
+  ],
   "c85c04a38c1b915d": [
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     ", ",
-    { "i": 2, "v": "v" },
+    {
+      "i": 2,
+      "v": "v"
+    },
     ".",
     " ",
-    { "i": 3, "v": "v" },
+    {
+      "i": 3,
+      "v": "v"
+    },
     " ",
     "still has ",
-    { "i": 4, "v": "v" },
+    {
+      "i": 4,
+      "v": "v"
+    },
     "."
   ],
   "fdb2bdbc352c0fc2": [
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " ",
     "starts at ",
-    { "i": 2, "v": "v" },
+    {
+      "i": 2,
+      "v": "v"
+    },
     ".",
     " ",
-    { "i": 3, "v": "v" },
+    {
+      "i": 3,
+      "v": "v"
+    },
     " ",
     "has run ",
-    { "i": 4, "v": "v" },
+    {
+      "i": 4,
+      "v": "v"
+    },
     " and waits on your answer."
   ],
   "d96b11a75eee4e2f": [
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " ",
     "is queued for ",
-    { "i": 2, "v": "v" },
+    {
+      "i": 2,
+      "v": "v"
+    },
     ", but its model has quota now."
   ],
   "242ea9639c35ea56": [
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " ",
     "had ",
-    { "i": 2, "v": "v" },
+    {
+      "i": 2,
+      "v": "v"
+    },
     " of its context used when you last had it open. It may be time to compact."
   ],
   "bf2de5c76c6fc62c": [
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " ",
     "from",
     " ",
-    { "i": 2, "v": "v" },
+    {
+      "i": 2,
+      "v": "v"
+    },
     " ",
     "may need a reply."
   ],
   "5a4620e5fe172ae1": [
     "Nothing has happened in",
     " ",
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " ",
     "for ",
-    { "i": 2, "v": "v" },
+    {
+      "i": 2,
+      "v": "v"
+    },
     "."
   ],
-  "98634d2b9485db76": ["From the morning brief:", " ", { "i": 1, "v": "v" }],
+  "98634d2b9485db76": [
+    "From the morning brief:",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "c1b72718cb34bf59": "Open mail",
   "42f440b943e4ec3b": "Open link",
   "ff670d6e149392bf": "Draft the push",
   "165e40fe8b84796c": "Draft in Chat",
-  "5a91a6a1872e84c3": "Quick Launch",
+  "105682e782028eaf": "Start a thread",
   "11abf926b7c35e41": "Later",
   "a0fcf06582aac026": "Not useful",
   "e9582dee1da6d8e4": "Suggested",
@@ -16061,14 +16280,20 @@
     [
       "count",
       "plural",
-      { "one": [["count"], " thread attached"], "other": [["count"], " threads attached"] }
+      {
+        "one": [["count"], " thread attached"],
+        "other": [["count"], " threads attached"]
+      }
     ]
   ],
   "488db68695481978": [
     [
       "count",
       "plural",
-      { "one": ["Idle ", ["count"], " day"], "other": ["Idle ", ["count"], " days"] }
+      {
+        "one": ["Idle ", ["count"], " day"],
+        "other": ["Idle ", ["count"], " days"]
+      }
     ]
   ],
   "b637c5b42d90158c": "Unknown error",
@@ -16104,7 +16329,10 @@
     [
       "count",
       "plural",
-      { "one": ["Remove ", ["count"], " worktree"], "other": ["Remove ", ["count"], " worktrees"] }
+      {
+        "one": ["Remove ", ["count"], " worktree"],
+        "other": ["Remove ", ["count"], " worktrees"]
+      }
     ]
   ],
   "171d3d5f34394aac": "These folders are deleted from disk. Their branches and commits stay in the repository.",
@@ -16117,7 +16345,9 @@
   "52f464ebb46b79d5": "Could not check which threads use it, so it was kept.",
   "2193a1a91d317e95": "Files Git ignores, such as .env, are deleted too.",
   "bbbc0c7cff3d59ef": "Lists worktrees idle for a week or more, so you can remove the ones without uncommitted changes or unpushed commits.",
+  "d1de87e4c263a651": "Broadcast on",
   "70adbcda44286953": ["Needs you · ", ["count"]],
+  "3034e9bf278ba719": ["Approve ", ["count"], " alike"],
   "dc78ad5b7e72794a": "Mute",
   "9a726dafca1759f6": "Reply",
   "fe804d2cbf2ae266": "Mutes this thread: no sound, no toast, and it leaves Needs you. Undo from the thread's Mute menu.",
@@ -16133,8 +16363,8 @@
   "ce767f7d5332dc6d": "The patch was cut off at its size limit, so this review is incomplete.",
   "0c0cb1733ea9e9ed": [["count"], " held for the next message. Open the thread"],
   "8b276c8eecc61ac3": [["count"], " held"],
+  "a29ee50d87807b80": "Priority",
   "03e4a0d8739b90a7": "The server is offline, so the turn's changes can't load.",
-  "5d694d441e2e556a": "Ask Jev on unsure Chat routes",
   "f0d4b200cb412e9e": "While on, the typed draft and matching thread titles are sent to TypeSafe after you pause typing. It needs your own TypeSafe key and the Jev helper running on this computer.",
   "2e241beb39b146af": "Jev picked this route. The local match was unsure.",
   "124dbef56e34164c": "Trims Home, narrows the sidebar to this project, mutes other threads, and hides unread dots.",
@@ -16143,7 +16373,6 @@
   "20321cc579b2cc31": "Focus mode",
   "8a38f645ddd67d89": "Keys",
   "0faf657712a9d10a": "Plan",
-  "eb84517c95dccad2": "Submit",
   "d0ef5c46b6046a0f": "1 to 9 pick options on a card",
   "eeedf8dfb2ec50b9": "Approval options",
   "d14a3f2d3a50b89b": "Or type an answer…",
@@ -16154,43 +16383,40 @@
   "805a50239b9c2bc6": "Open the thread to read this plan.",
   "ebe0db522379b992": "Show the whole plan",
   "b9144cad81274fc3": "Edit in composer",
-  "378c9331fb440c83": "Implement · sends a message",
+  "d78c25db3cb329d1": "Implement",
   "68327d0ad4abdeff": "Ask for a change to the plan…",
   "4f1856f2755d36e6": "Comment on the plan",
-  "bd0cf15ad808b886": "Hold plan comment",
+  "50bfe74e6ac353a2": "Hold for next message",
   "0bd0ccf08a08d9dd": "Held for the next message.",
   "339c7eaeead1a53d": "Decline selected card",
   "00753f76aa7f7285": "Edit the plan in the composer",
-  "bada7357bbaf0e67": ["blocks ", ["count"]],
-  "28e9a5882b96bf27": [["model"], " out of quota"],
-  "11ff431d2e018297": "Ask to retry · sends a message",
   "daae57d051e8c38a": "You asked",
   "19a52845ca01d568": "You said",
+  "20d78b7389d4902b": "Agent said",
   "138681bf551b4c7d": "Needs you again",
   "153dca26049e2574": "Finished",
   "797e9c1cf49b855b": "Stopped before it finished",
-  "5d49592af0af901e": "Wrong question",
   "23ed15b1300281dc": "The agent restates your goal, lists what it assumed and asks again.",
   "73d53eeaf39d314f": "What did it miss? Optional…",
   "fc115447ec17b068": "What the question missed",
+  "a4b438da5a8b4f5f": "Ask it to rephrase",
   "04068f7a1e381fd2": "Declined, but the reason was not sent",
   "559f8adf9143eb30": "It is in the thread's composer.",
+  "07b1171753e77650": "If you approve",
+  "2165fa05a821564e": "If you decline",
   "6d23bc83987a1ecf": "Asked for a better question",
-  "ebfe752f35a6d07c": "Decline with reason",
-  "27164b9126deb5be": "Doing",
-  "9f7112bc45024f69": "Asks",
   "f7667c801f970f74": "Reminder set",
   "897584cc9b33b6bc": "Grants the access",
   "53dffc631cda9652": "Hide patch",
   "8bde806fe10faa11": "Lets the agent read the file",
   "675672b3d5454982": "No patch to show.",
-  "ab75c702dc7e998a": "On no",
-  "1bb2e4e259425724": "On yes",
   "a21ce5b46babcdf1": "Reason for declining",
   "b91978214d1fcc44": "Refuses the access",
   "201d23b39a70d0df": "Resume",
   "5420ca2000801909": "Runs the command",
   "e3ab2e2511c53475": "Sending",
+  "e72fde0355deef79": "Send answer",
+  "0c74d1bfbb308dbd": "Answer",
   "b50042f9ce4a1083": "Show patch",
   "daad81229339d1a4": "The agent is told no and tries another way",
   "a4984533ca54bc78": "The file stays as it is",
@@ -16198,10 +16424,20 @@
   "704d0de5c1c52e13": "Writes the change",
   "3f2c7361a6713a06": "Why not? The agent reads this…",
   "f6f8d66367093b31": "Each thread runs this command in the same folder. Read every line before you approve.",
-  "dc04f173caa7a441": ["Approve alike · ", ["count"]],
   "ce548079d15e13e1": ["Batch stopped · ", ["count"], " of ", ["total"], " approved"],
   "aa2c2b928f688991": "no longer waiting",
   "146d2d875c801807": "changed since",
+  "ebc787ac8478e78f": "Declined. The agent was told no.",
+  "16c952133b1fd8d6": "Approved.",
+  "bb233d4a481c170c": "Sent. The agent will ask again.",
+  "67630de4116bce16": "Answer sent.",
+  "8297d1ddf1537c73": "Change sent.",
+  "abf8fac8995806d1": "Plan approved.",
+  "279afb4fede3f8bf": "Asked to retry.",
+  "3b5a450335f0df4b": "Resumed.",
+  "652a6f1ce9d66107": "Reply sent.",
+  "9552519825f29ada": [["title"], " is running again."],
+  "114186b5ce4e8f3b": [["title"], " has finished."],
   "f809264e08dbdbe2": "Global",
   "38c22f810fdc9663": ["Already used by ", ["action"]],
   "af69c4dea86d340a": "Approve the same command in every thread",
@@ -16232,30 +16468,40 @@
   "e170e1ef123994f7": "Unmuted",
   "dfcb3c61087f8f3d": "sent",
   "a9ed96fdb09593a0": "undone",
-  "111d451cefea6ef2": "Ambient glance",
-  "b39a65713b82ffcd": ["Glance · ", ["count"], " new"],
-  "034e5a0e61bf2fec": "Glance",
   "a3a21f6df10c995a": ["Next · ", ["when"]],
   "c7a5ce82a5328a00": [
-    ["count", "plural", { "one": [["count"], " commit"], "other": [["count"], " commits"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " commit"],
+        "other": [["count"], " commits"]
+      }
+    ]
   ],
   "eda72db08522aee2": "passed",
   "363f34bdda329ea1": [
     "No feeds yet. Scheduled tasks write ",
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " and",
     " ",
-    { "i": 2, "v": "v" },
+    {
+      "i": 2,
+      "v": "v"
+    },
     " in the Mocha project. Run",
     " ",
-    { "i": 3, "v": "v" },
+    {
+      "i": 3,
+      "v": "v"
+    },
     " to fill the GitHub one."
   ],
-  "99fcfccb11ce3cd4": "[ GitHub ]",
   "e997516a93d245d7": "Push",
   "df70e90bdb3c2adc": "CI",
-  "b1794f24657a6987": "[ Mail ]",
-  "cad6a7190f53d35f": "[ Next ]",
   "4a06659d11853b0c": [["online"], "/", ["total"], " peers"],
   "3fd8e424a3ef21ab": "update available",
   "a36b7c669f670002": [["ok"], "/", ["total"], " ok"],
@@ -16413,7 +16659,16 @@
   "e05df18a60c4310e": "Shared policy",
   "1a242d5421628927": "Controls whether background work may run after a subscribed interval fires.",
   "77fdf9a4e5c0285d": "Refresh remote branch status in the background.",
-  "f611fca39aa67e8f": [["count", "plural", { "one": "second", "other": "seconds" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "second",
+        "other": "seconds"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "Provider health interval",
   "bae66b38e31db722": "Refresh provider availability, versions, and auth state. Model catalog updates follow Provider update checks.",
   "4105164e21ea3baf": "Host power monitor",
@@ -18302,6 +18557,7 @@
   "200ff55eaf23c2f1": [["provider"], " is unavailable."],
   "97c143e17621f8a1": "Default model not saved",
   "c64ab020a8d1c210": "Model",
+  "f7ffabe4c0006fea": "Pick a model",
   "3ff3dc70aa94787d": "Model for new threads in this project.",
   "d7aedaf2fd73c419": "Default model for new threads, selected automatically. Projects can override it.",
   "da6b32170d640ab8": "Default model for new threads. Projects can override it.",
@@ -19657,6 +19913,7 @@
   "cd3bbca43f9ed096": "The selected targets use different streaming modes.",
   "8875da1dd20012e8": "Reset response streaming to default",
   "474db3fce8eb73f9": "Updates",
+  "f8c8224667379b6e": ["Updates · ", ["count"], " new"],
   "c509b1f3f867965e": "Check installed provider CLIs for newer available versions and fetch model catalog updates. When off, new models may not appear.",
   "0f07e21a024523ec": "Reset provider update checks to default",
   "be59e72e2dd9153b": "Check provider versions",
@@ -20169,6 +20426,7 @@
   ],
   "14c0cbf099871015": "In",
   "449d7c48b8113f6a": "Today",
+  "ee5e911a88fdc7dd": "calendar feed or usage",
   "e5ff1b8fe8ba62ee": "Choices in every snooze menu, listed soonest first. Weekdays mean the next one after today.",
   "afdaed9cb0f89a4b": "Reset snooze options to default",
   "66a753ad66627601": "Passed for today",
@@ -20862,13 +21120,34 @@
   "4afab85ec995a8cb": "Current match",
   "5933fca88a9e6e44": "Context",
   "146baa309b11f36d": "Suggested less often",
-  "f043c7a07a9be86d": ["Reset ", { "i": 1, "v": "v" }],
-  "4ceaa5bbf8d0acef": ["until", " ", { "i": 1, "v": "v" }],
+  "f043c7a07a9be86d": [
+    "Reset ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "4ceaa5bbf8d0acef": [
+    "until",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "5ca80d7b17a27198": "Works with no setup",
+  "fc00c2ff58dba9ee": "Needs your data",
+  "dd7d7e9ef2bdd0b3": "Show everything",
+  "c0b14aca92a4b27c": "How to add your data",
   "a304b478ac9d5bd6": "Sidebar background",
   "93bcc448d9f131d0": "Sidebar controls",
   "5351d8c32e601f49": "Sidebar selection",
   "4206a8260db40259": "Terminal background",
   "921e608e5fef7ef6": "Error",
+  "3aed7fd0a4c8f307": "Wants to run",
+  "7c8d52270b15275e": "Wants to change",
+  "93eca37d3c3ad180": "Wants to read",
+  "c97264361b2fcd48": "Wants access",
   "f9dacebb4b0c056b": [
     "“",
     ["label"],
@@ -23853,7 +24132,10 @@
     [
       "count",
       "plural",
-      { "one": [["count"], " contribution"], "other": [["count"], " contributions"] }
+      {
+        "one": [["count"], " contribution"],
+        "other": [["count"], " contributions"]
+      }
     ]
   ],
   "5c1e7f74e7007b71": [
@@ -23867,7 +24149,14 @@
     ]
   ],
   "d95855c349d15cb6": [
-    ["count", "plural", { "one": [["count"], " thread"], "other": [["count"], " threads"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " thread"],
+        "other": [["count"], " threads"]
+      }
+    ]
   ],
   "d545cbd528f0f096": "mostly other models",
   "bd29ce39f9ad3c64": "Activity grid",
@@ -24094,8 +24383,23 @@
   "a0a40e4f3b7652dd": [["label"], " entries"],
   "6bfbb7478e35f0f6": "dictionary",
   "08af79b31299d04c": [
-    { "i": 1, "v": "v" },
-    { "t": "span", "i": 2, "c": [" ", "via", " ", { "i": 3, "v": "v" }] }
+    {
+      "i": 1,
+      "v": "v"
+    },
+    {
+      "t": "span",
+      "i": 2,
+      "c": [
+        " ",
+        "via",
+        " ",
+        {
+          "i": 3,
+          "v": "v"
+        }
+      ]
+    }
   ],
   "1d39176684bf17b3": "Couldn't insert skill instructions. Choose a complete, readable local skill file.",
   "c626556267b04869": "Dictation wasn’t sent. Secure or remove the keys in the original draft, then send again.",
@@ -24119,11 +24423,21 @@
     " owner in Source control settings."
   ],
   "a21254b9f28477f8": [["label"], " account for ", ["repository"]],
-  "ee6b90e6f14ca6b5": ["Default (", { "t": "RedactedLogin", "i": 1 }, ")"],
+  "ee6b90e6f14ca6b5": [
+    "Default (",
+    {
+      "t": "RedactedLogin",
+      "i": 1
+    },
+    ")"
+  ],
   "affaa9baf4210546": "Default",
   "9074ac3bf0bf490a": [
     "This login is no longer signed in, so ",
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " uses the default account."
   ],
   "4e1b110c75783939": "Clear override",

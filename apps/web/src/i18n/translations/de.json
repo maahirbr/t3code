@@ -3667,18 +3667,62 @@
   "4b4347a583a51a97": "Braucht dich",
   "e7c5095532619ab5": "Vorgeschlagen",
   "932e2f0d0462fdfb": "Nächste 14 Tage",
+  "e9242302c1bda707": "Kalender-Feed",
   "042b498c58dc4402": "Vault",
+  "f594fb61a51aac42": "Obsidian-Vault-Projekt",
   "bd1b7dcaebc94718": "Links",
   "c99c18f5a812b8ef": "Notizen",
   "87b9a691320a0874": "E-Mail",
+  "7aa077ab59e4a83c": "Mail-Feed",
   "7adbf53408cfec48": "Bereiche",
+  "9ed90ab1d0fb694b": [
+    "Weitere Bereiche: Projekte, Kalender, Notizen, Links und Mail. Aktiviere sie unter",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "."
+  ],
+  "45f91912966f413c": "Bereiche",
+  "92f66d779ee080f4": [
+    "Home, ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Thread braucht dich"],
+        "other": [["count"], " Threads brauchen dich"]
+      }
+    ]
+  ],
   "b67dfd6af7548dc9": "Angeheftet",
   "fcd18ba31337476d": "Notizen",
+  "5fa281c639117f55": "Wird gestartet",
+  "e549aa967d4f1901": "Starten",
   "db046871e24073f1": "Heute",
   "9a8936901e32e81d": "Vault",
   "444d99c2f9b667ce": "Übertragungsmodus ist aktiv. Zum Ausschalten klicken.",
   "4db899dd3f73bc84": "Mocha",
   "2b33fbdee40824e8": "Braucht dich",
+  "eb8673191bc17c7d": "vor weniger als 1 Min.",
+  "af4df89550c56376": ["vor ", ["count"], " Min."],
+  "cdd4e54963942b5b": ["vor ", ["time"]],
+  "7ea0c93d7818685e": "wartet seit weniger als 1 Min.",
+  "73a48d391e30f558": ["wartet seit ", ["count"], " Min."],
+  "21d055a4d529205f": ["wartet seit ", ["time"]],
+  "b1ff8f6143cb237b": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Thread wartet darauf"],
+        "other": [["count"], " Threads warten darauf"]
+      }
+    ]
+  ],
+  "6b652a0919eed49f": ["Kontingent für ", ["model"], " ist aufgebraucht"],
+  "25c0870998f9f255": ["Mehr zu ", ["title"]],
   "94d9357656f20c22": ["Wartet auf dich · ", ["tasks"]],
   "d0a56145cb89b208": "Wartet auf einen Subagenten",
   "b20c254fc4f4c948": "Führt einen Subagenten aus",
@@ -9238,6 +9282,16 @@
   "636ff2633ab8e813": "Mitgeliefertes Frontend verwenden",
   "e1ee7933d7e81c9e": "Fehlerbericht",
   "dc51ec5b41e61ba0": "Start",
+  "eb61a3b5f74c6a29": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " braucht dich"],
+        "other": [["count"], " brauchen dich"]
+      }
+    ]
+  ],
   "a1c2e064ead9e88d": "Neuer Thread konnte nicht gestartet werden",
   "c9f0735ef91f895b": "Das Projekt ist noch verfügbar. Versuche, den Entwurf erneut zu öffnen.",
   "b3036052b23a9f21": "Der Link konnte nicht geöffnet werden",
@@ -10526,6 +10580,9 @@
   "49414ffb9aed57ab": "Aus der Warteschlange entfernen",
   "de5c52c3f47ff209": "Von T3 Code gesendet",
   "ded43a280aed9f20": "Thread öffnen",
+  "87679f8f10a11b76": "Plan anzeigen",
+  "e41d48261ae6f664": "Prüfen",
+  "a22c124cd00d42d0": "Mit Begründung ablehnen",
   "7635dd64bbbe10ec": "Automatisierung öffnen",
   "6f0e108a57a89d78": "Pull Requests nicht verfügbar",
   "41a63028636d3638": "Aktualisiere den T3-Code-Server dieser Umgebung, um Pull Requests zu durchsuchen.",
@@ -11316,6 +11373,7 @@
   "a1e2aa31871695e4": "Automatisches Fortsetzen abbrechen",
   "35caf7a3c7b51ac3": "Jetzt fortsetzen",
   "a6fa2e924e9b2ab2": "Bei Zurücksetzung fortsetzen",
+  "18e5394d6f98977e": "Um neuen Versuch bitten",
   "f10b3c4292c41962": "Jetzt wecken",
   "ed41217140d59b44": "Bis zur Zurücksetzung zurückstellen",
   "114274f13a0c0d40": "Dieser Kontext ist nicht mehr verfügbar.",
@@ -11809,6 +11867,7 @@
   "5fe5dba1cc9d4f85": "Die Antwort hat sich während der Vorbereitung der Anhänge geändert. Prüfe sie und sende erneut.",
   "04cc8c241c47c990": "Warte, bis die Anhänge hochgeladen sind, oder entferne fehlgeschlagene Uploads.",
   "cf08e690c050c0af": "Benutzereingabe konnte nicht übermittelt werden.",
+  "2bd2e535f7759531": "Agent fragt",
   "23461ee9ffbb6b52": "Die Frage konnte nicht geschlossen werden.",
   "d048d81935bf7670": "Dein eingegebener Text wurde zur Seite gelegt",
   "ef734a83cd2b189e": "Er kehrt ins Eingabefeld zurück, sobald die Frage beantwortet ist.",
@@ -13034,6 +13093,8 @@
   "8da8a448c6efc2b2": "Erwähnt mich",
   "29d8b88c443dab1f": "Kürzlich aktualisiert",
   "b09ad1ea73a1d76c": "Neueste",
+  "b8a8a3eef202d4c7": "Älteste",
+  "65a33afca223eaff": ["Sortierung: ", ["order"]],
   "ee07a37a7d4fa36f": "Die nächste Seite konnte nicht geladen werden.",
   "2efc3a752cd1f1d3": [
     [
@@ -13604,6 +13665,8 @@
   "ca25cfeda6c731f5": "Hart neu laden",
   "7632e576bfdde552": "DevTools öffnen",
   "a1f05362e8741905": "Darstellung",
+  "fe1f06ce9e3c3bdb": "Zum T3-Look wechseln",
+  "ec69623eda9b6b33": "Zum Mocha-Look wechseln",
   "b9bc0e4256a4f6a5": "Zoom",
   "c3f240817daeb15f": [
     "Profil: ",
@@ -13792,7 +13855,17 @@
   "ec4bf0bce12d6b9c": "Wird verknüpft...",
   "3e42814d5a07cf27": "Verknüpfen",
   "2fa87a620c5db1e0": "Pull Request verknüpfen",
-  "d623762e04508b76": [{ "i": 1, "v": "v" }, " möchte mergen in ", { "i": 2, "v": "v" }],
+  "d623762e04508b76": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " möchte mergen in ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "0c29d9cc83d6b7a4": "Maintainer-Zugriff konnte nicht gespeichert werden",
   "0132728080519974": [
     [
@@ -13967,11 +14040,12 @@
   "28fbe93ed9f70c48": "Nutze einen /Applications/….app-Pfad oder einen https://-Link.",
   "9e3251007ec32cb8": "Kachelname",
   "f6fe4180330a8c30": "App-Pfad oder Link",
-  "e0e542bc687568e3": "Starten",
+  "58bd53673434bd5b": "Apps",
   "d42a14c28ab15e4e": "Füge Mac-Apps und Links hinzu, um sie von hier zu öffnen.",
   "0d3367c6a0d51486": "App hinzufügen",
   "fd08a854e750d3b2": "Der Eingang braucht deinen Obsidian-Vault",
   "e4b7e19728e9d727": "Füge den Ordner „Obsidian Vault“ als Projekt hinzu und versuche es erneut.",
+  "2a1adc374948a52f": "Nichts braucht dich",
   "43d054cab4ac7d57": "Paw",
   "91ca79cd2d6d471f": "Ears",
   "c9f6b6deab82d2ca": "Bandbank",
@@ -13982,40 +14056,34 @@
   "3c8961b975bcf195": "Wortmarke",
   "b35f3e01cce70c76": "Zurücksetzen",
   "e608a715c0349896": [["label"], " neuer Thread. Rechtsklick, um die Bildmarke zu ändern"],
-  "e2bacd6321b17abc": ["+ ", ["count"], " weitere"],
   "fa081cfca6657e83": "Stummschaltung aufheben",
-  "d518e308fafb5f7d": "Stumm, bis er mich braucht",
   "070ae22bbeb0b2e6": "Erinnere mich",
-  "74375336296dd241": "Braucht dich sortieren",
   "375f4a4f0a8d024c": [["name"], " leer · ", ["reset"]],
   "eaf5222f221cba8a": [["name"], " ", ["percent"], "%"],
-  "25c7209ff68dde06": "[ Mocha // Home ]",
   "2c1332d445a3efe7": "Zum T3-Look wechseln",
   "7afb249005c0ff75": "Zum Mocha-Look wechseln",
-  "613cb2feaf0670c0": "Skin",
   "00b5b0db36f95680": "Zum Standard-Skin wechseln",
   "69045444f368955d": "Zum Chrome-Skin wechseln",
   "174577b5337940ed": "Zum Ink-Skin wechseln",
-  "418b319790539d66": "Look",
-  "3d9b7dbb6da640a9": ["Alles klar · ", ["count"], " laufen"],
   "cc84c4620513d2d3": ["Bereit zur Prüfung · ", ["count"]],
+  "811514e00e852d36": "gerade fertig geworden",
+  "67caa55d3a5cb548": ["vor ", ["time"], " fertig geworden"],
+  "8397e4a04686d6b5": "Fokus an",
+  "5664b0e2d4dc8bd4": "Home",
+  "a6a7b6a8f3cdbb1a": "Wenn ein Agent um Genehmigung bittet, eine Frage stellt oder fehlschlägt, erscheint das hier.",
   "cfadc17cd3ded991": "Genehmigung",
   "6cb24609520cffac": "Frage",
   "4d04bf9a6c45879e": "Gast",
   "a9342025638bf955": "Limit",
   "1168d0b54232a485": "Fehlgeschlagen",
   "3c63626c1a5b8564": "Stummgeschaltet",
-  "37f2d4fa6c2d16fa": "Stummschalten",
-  "0e1665672ccf7148": "Erinnern",
-  "f953128b9ec2b034": "Dringend",
-  "6780df75f1caf63b": "Neueste",
-  "eaaec367420d0a6a": "Älteste",
-  "8affe35f609ebfc9": "Mocha Home",
-  "d447a575e9b55270": "+ Inbox",
+  "3323a3e447256c54": "verschwindet aus Home, rückgängig unter „Entschieden“",
+  "6c8397d987f7219d": "Stummschaltung aufheben",
+  "63c068af6c589848": "Stummschalten, bis er mich braucht",
   "191733cdbbea0571": "Mehr",
+  "49ae496f62f4c84c": "Zur Inbox hinzufügen",
   "4ebad3a0708124a9": "Skills",
-  "525556a86c658bca": ["Mocha Home, ", ["count"], " brauchen dich"],
-  "bacf67a7d70f4d91": "Mocha Home",
+  "28af7ae3b8d9e762": "Skin",
   "705e50d9ee67dc4e": "Mocha Home öffnen",
   "63cf1df22da337cb": "Schnellerfassung in Obsidian Inbox",
   "681d083e7ccb846f": "Mocha-/T3-Look wechseln",
@@ -14051,21 +14119,25 @@
   "012f93a935f8ead0": "Antwort nicht gesendet.",
   "1f3cd9eb87160ac9": "Auf den Thread antworten…",
   "3c5bd60cebed6cdb": ["Auf ", ["title"], " antworten"],
+  "3c1b66a2c683daa3": "Senden",
   "8dd1af28f77c440a": "Antworten",
   "2b60fc88aca2301c": "Ablehnen",
   "461eca719f3e1661": "Genehmigen",
   "9b3bd12812593bfe": "Chat (kein Repo)",
   "57f6fc463b4f853b": "Thread nicht gestartet.",
   "263ab8779a823d5a": "Thread starten",
-  "be186309bc160b94": "Keine Projekte",
-  "81455f5b24e73e15": "Keine Modelle",
   "77b53011404ee47b": "Kontingent genutzt",
   "f59979aded6c947e": "Thread starten…",
-  "d54c0ab98225ca68": "Wird gestartet",
   "5bce540941ec6844": "Neuer Chat-Thread",
   "3969b182d6e9d057": "Auto →",
   "aed763efb0a6d555": "Neuer Thread",
-  "c59c9033d6c5d095": ["Weiterleiten an ", { "i": 1, "v": "v" }],
+  "c59c9033d6c5d095": [
+    "Weiterleiten an ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "fc3b4ddc511f19bb": "Schreib, woran du erinnert werden möchtest.",
   "824dbb80f8e8edc1": ["Nicht gespeichert. ", ["file"], " konnte nicht geändert werden."],
   "1316962b216a355e": ["Nicht entfernt. ", ["file"], " konnte nicht geändert werden."],
@@ -14085,7 +14157,10 @@
   "987fefb9ce0c8dd9": "Bei Fälligkeit erscheint sie unter „Vorgeschlagen“ auf Mocha Home.",
   "c2f8bc5aefb0a966": "Erinnere mich an",
   "7322d0194671a858": [
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " ist keine Datei, die diese Version lesen kann. Es wird nichts hineingeschrieben."
   ],
   "0ffd27eb402acdb7": "Nur in diesem Browser gespeichert",
@@ -14097,36 +14172,75 @@
   "58537c46cd7bd5b0": "Fable leer: Opus übernimmt die schwere Arbeit bis zum Reset",
   "c0eec496be4dd5a9": "Fable leer bis zum Reset",
   "5d81aea943a5aece": "Neon leer bis zum Reset",
-  "4f016be5d2cc12b8": "[ Kontingent ]",
-  "7d4ca201da35bde9": "Zeile anklicken zum Anheften",
+  "ebee00eabd7a0837": "Kontingent",
+  "2b7c08629b84f90a": "Klicke auf eine Zeile, um sie anzuheften",
   "7aa59d2fa01ab49b": "Mocha-Entwurf konnte nicht geöffnet werden",
   "67e1f8347b90d09b": "Der Mocha-Entwurf enthielt schon Text",
   "12137578b60a27da": "Dein Text blieb erhalten. Leere den Entwurf und versuche es erneut.",
   "117af3006f1c8ed8": [
     "gefragt ",
-    ["count", "plural", { "one": "einmal", "other": [["count"], "x"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": "einmal",
+        "other": [["count"], "x"]
+      }
+    ]
   ],
   "78ec8f48a8d477ff": [
-    ["count", "plural", { "one": [["count"], " Beispiel"], "other": [["count"], " Beispiele"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Beispiel"],
+        "other": [["count"], " Beispiele"]
+      }
+    ]
   ],
   "ad1ec952e4c9a975": "Skill-Kandidaten",
   "069e830f1dab5605": [
     "Erzeugt: ",
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " aus ",
-    { "i": 2, "v": "v" },
+    {
+      "i": 2,
+      "v": "v"
+    },
     " Prompts der letzten ",
-    { "i": 3, "v": "v" },
+    {
+      "i": 3,
+      "v": "v"
+    },
     " Tage."
   ],
   "38c4bf2fef2803e3": "Anfragen, die du wiederholst, gefunden vom wöchentlichen Skill Miner.",
   "0861affdca43e004": [
     "Füge ",
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " als Projekt hinzu, um Skill-Kandidaten zu sehen."
   ],
-  "1bcfbcdcb12cef26": [{ "i": 1, "v": "v" }, " ist kein Skill-Miner-Report."],
-  "0c4aae3a17d57ed8": ["Konnte ", { "i": 1, "v": "v" }, " nicht lesen."],
+  "1bcfbcdcb12cef26": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " ist kein Skill-Miner-Report."
+  ],
+  "0c4aae3a17d57ed8": [
+    "Konnte ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " nicht lesen."
+  ],
   "0063b2275dcaeab7": "Noch keine Kandidaten. Der Skill Miner läuft sonntags um 05:00.",
   "2700e59eaf0a5780": "Daraus einen Skill machen",
   "4457725d48b11f73": [["count"], " Subagenten laufen"],
@@ -14147,6 +14261,7 @@
   "011dcb8f4d03ac75": "Nichts offen",
   "cd4a62e85aae3a98": "Inbox ist leer",
   "151f6eccfaf8c2da": "Noch keine Tagesnotiz",
+  "bba8d0b87c7e0acc": "Übertragung · für Kurzansicht gedrückt halten",
   "d6c9c9ca1fed32f2": "Mocha-Hub anheften",
   "998826eabb8ee83d": "Mocha-Hub lösen",
   "5fab81d5613a1343": "Mocha-Tastenkürzel",
@@ -15581,7 +15696,14 @@
   "90084d8fffa782d8": "Von dir verknüpft",
   "d7ed527e069220cf": "Aus diesem Thread erstellt",
   "8f6d43742110dd63": "Vom Agenten verknüpft",
-  "a3d03da7c8b9912e": ["verknüpft", " ", { "i": 1, "v": "v" }],
+  "a3d03da7c8b9912e": [
+    "verknüpft",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3b86a20ad2f01d95": "Im Stack gefunden",
   "edd5611a96a67013": "Verworfen",
   "3d6039f3e56f6448": "Warte auf Status des Hosts",
@@ -15610,10 +15732,24 @@
   "5f029a6440de2840": "Verknüpfte Elemente nicht verfügbar",
   "f4c3f09d10b451b3": "Die Umgebung des Threads ist nicht verfügbar.",
   "d2645d42c8609ac7": [
-    ["count", "plural", { "one": [["count"], " verknüpft"], "other": [["count"], " verknüpft"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " verknüpft"],
+        "other": [["count"], " verknüpft"]
+      }
+    ]
   ],
   "5b244ccb8a5d771e": [
-    ["count", "plural", { "one": [["count"], " offen"], "other": [["count"], " offen"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " offen"],
+        "other": [["count"], " offen"]
+      }
+    ]
   ],
   "106c1bf3308a8c33": "Beobachtet: Der Agent wird geweckt, wenn Checks fertig sind, jemand kommentiert oder der Branch Konflikte hat",
   "15a560968264b0ed": "Öffnen",
@@ -16168,21 +16304,21 @@
   "fbf55f7b88a7ed01": "Mathe-Darstellung auf Standard zurücksetzen",
   "a81738c75c1f0847": "Übertragungsmodus",
   "433475aadd9148d8": "Maskiert gefundene E-Mail-Adressen, IP-Adressen, API-Schlüssel und Preise sowie Home-Pfade im Chat. Macht E-Mails, Maschinennamen, Kontingentzahlen sowie Terminal- und Diff-Bereich unscharf (zum Ansehen gedrückt halten). Einige Details können sichtbar bleiben.",
-  "69895feeacdff67e": "BROADCAST · ZUM ANSEHEN HALTEN",
-  "4c2f24babd6315e1": "SENDUNG",
+  "116cab139269cabe": "Jev fragen, wohin ein unklarer Chat gehört",
   "ff0ae71e3c6e0b51": "Übertragungsmodus umschalten",
   "74fb963dfb47fc97": "Übertragungsmodus ausschalten",
   "0940915a5082f799": "Übertragungsmodus einschalten",
   "393a5d23726e6f30": "Maskiert E-Mails, IPs, Schlüssel und Pfade; macht E-Mails, Hosts und Kontingente unkenntlich. Terminal- und Diff-Bereich werden unscharf (zum Ansehen gedrückt halten). Befehlsausgaben im Chat, Pull-Request-Diffs und Dateien sind nicht abgedeckt.",
   "1d48e30b99568d4b": "Inaktive Threads",
+  "5a6f466b4ae36c04": "Letzte Woche",
+  "62d108a1c0910cf0": "Apps",
   "249ab7f4fa9eb96c": ["Inaktive Threads · ", ["count"]],
+  "5316a697381dfa1a": ["seit ", ["count"], " Tagen inaktiv"],
   "39b4070d872d2028": "Zurückstellen",
   "7c40383536c3612b": [["title"], " 7 Tage zurückstellen"],
-  "c83302e59dd9c71f": "Erledigen",
   "aad5a5d9845ece1b": [["title"], " erledigen"],
-  "e32d96e8385d74de": "Wochenbeleg",
   "f7fee145734d1356": ["Letzte Woche · ", ["range"]],
-  "712a070c53b68427": "Beleg der letzten Woche ausblenden",
+  "7806d876e05159c7": "Letzte Woche ausblenden",
   "622df2caac2a5662": [["cost"], " · API-Schätzung"],
   "946196e49bad6204": "Erledigt",
   "2543655df54b5176": "Aktiv",
@@ -16190,11 +16326,11 @@
   "444398220400fc03": ["+ ", ["count"], " weitere · +", ["additions"], " −", ["deletions"]],
   "d0b5927276750f3c": ["+", ["additions"], " −", ["deletions"]],
   "0ca3aa69ac3ebedf": "Keine Dateiänderungen in der letzten abgeschlossenen Runde",
-  "b6fdae3661fd00ae": "Letzte abgeschlossene Runde",
+  "336e10884b0ce86f": "Was er zuletzt getan hat",
   "84eb85d53acc39b7": "Fokusmodus ist aktiv. Zum Ausschalten klicken.",
-  "fca621ce75cd82ea": "Nichts läuft",
   "6719e8754ea6493a": ["Läuft · ", ["count"]],
-  "89655d6216729d6d": "FOKUS",
+  "2d8716a6215e31cc": "gerade gestartet",
+  "8d2ff18a9cdf0bdc": ["vor ", ["time"], " gestartet"],
   "07946f71c2865efe": "Fokusmodus umschalten",
   "37adc99070ce5abe": "Fokusmodus ausschalten",
   "f1699b124caf26b2": "Fokusmodus einschalten",
@@ -16260,63 +16396,123 @@
   "4a8bd570351f0c22": "Als nicht hilfreich markiert",
   "a207f3858a10c83b": [
     "Erinnerung: ",
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     ", fällig ",
-    { "i": 2, "v": "v" },
+    {
+      "i": 2,
+      "v": "v"
+    },
     "."
   ],
   "c85c04a38c1b915d": [
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     ", ",
-    { "i": 2, "v": "v" },
+    {
+      "i": 2,
+      "v": "v"
+    },
     ". In ",
-    { "i": 3, "v": "v" },
+    {
+      "i": 3,
+      "v": "v"
+    },
     " noch offen: ",
-    { "i": 4, "v": "v" },
+    {
+      "i": 4,
+      "v": "v"
+    },
     "."
   ],
   "fdb2bdbc352c0fc2": [
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " beginnt um ",
-    { "i": 2, "v": "v" },
+    {
+      "i": 2,
+      "v": "v"
+    },
     ". ",
-    { "i": 3, "v": "v" },
+    {
+      "i": 3,
+      "v": "v"
+    },
     " läuft seit ",
-    { "i": 4, "v": "v" },
+    {
+      "i": 4,
+      "v": "v"
+    },
     " und wartet auf deine Antwort."
   ],
   "d96b11a75eee4e2f": [
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " ist eingeplant (",
-    { "i": 2, "v": "v" },
+    {
+      "i": 2,
+      "v": "v"
+    },
     "), aber das Modell hat jetzt Kontingent."
   ],
   "242ea9639c35ea56": [
     "Als du ",
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " zuletzt geöffnet hattest, waren ",
-    { "i": 2, "v": "v" },
+    {
+      "i": 2,
+      "v": "v"
+    },
     " des Kontexts belegt. Komprimieren könnte sich lohnen."
   ],
   "bf2de5c76c6fc62c": [
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " von ",
-    { "i": 2, "v": "v" },
+    {
+      "i": 2,
+      "v": "v"
+    },
     " braucht vielleicht eine Antwort."
   ],
   "5a4620e5fe172ae1": [
     "In ",
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " ist seit ",
-    { "i": 2, "v": "v" },
+    {
+      "i": 2,
+      "v": "v"
+    },
     " nichts passiert."
   ],
-  "98634d2b9485db76": ["Aus dem Morgenbriefing: ", { "i": 1, "v": "v" }],
+  "98634d2b9485db76": [
+    "Aus dem Morgenbriefing: ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "c1b72718cb34bf59": "E-Mail öffnen",
   "42f440b943e4ec3b": "Link öffnen",
   "ff670d6e149392bf": "Push entwerfen",
   "165e40fe8b84796c": "In Chat entwerfen",
-  "5a91a6a1872e84c3": "Schnellstart",
+  "105682e782028eaf": "Thread starten",
   "11abf926b7c35e41": "Später",
   "a0fcf06582aac026": "Nicht hilfreich",
   "e9582dee1da6d8e4": "Vorgeschlagen",
@@ -16338,7 +16534,10 @@
     [
       "count",
       "plural",
-      { "one": [["count"], " Thread verknüpft"], "other": [["count"], " Threads verknüpft"] }
+      {
+        "one": [["count"], " Thread verknüpft"],
+        "other": [["count"], " Threads verknüpft"]
+      }
     ]
   ],
   "488db68695481978": [
@@ -16363,7 +16562,10 @@
     [
       "count",
       "plural",
-      { "one": [["count"], " Worktree entfernen?"], "other": [["count"], " Worktrees entfernen?"] }
+      {
+        "one": [["count"], " Worktree entfernen?"],
+        "other": [["count"], " Worktrees entfernen?"]
+      }
     ]
   ],
   "3f283b5dc8c8b606": [
@@ -16375,7 +16577,10 @@
     [
       "count",
       "plural",
-      { "one": [["count"], " Worktree entfernt."], "other": [["count"], " Worktrees entfernt."] }
+      {
+        "one": [["count"], " Worktree entfernt."],
+        "other": [["count"], " Worktrees entfernt."]
+      }
     ]
   ],
   "c19ff80e566f8509": ["Kein Worktree ruht seit ", ["days"], " oder mehr Tagen."],
@@ -16383,7 +16588,10 @@
     [
       "count",
       "plural",
-      { "one": [["count"], " Worktree entfernen"], "other": [["count"], " Worktrees entfernen"] }
+      {
+        "one": [["count"], " Worktree entfernen"],
+        "other": [["count"], " Worktrees entfernen"]
+      }
     ]
   ],
   "171d3d5f34394aac": "Diese Ordner werden von der Festplatte gelöscht. Ihre Branches und Commits bleiben im Repository.",
@@ -16396,7 +16604,9 @@
   "52f464ebb46b79d5": "Konnte nicht prüfen, welche Threads ihn nutzen, daher wurde er behalten.",
   "2193a1a91d317e95": "Dateien, die Git ignoriert, etwa .env, werden ebenfalls gelöscht.",
   "bbbc0c7cff3d59ef": "Listet Worktrees auf, die seit einer Woche oder länger ruhen, damit du die ohne nicht committete Änderungen oder nicht gepushte Commits entfernen kannst.",
+  "d1de87e4c263a651": "Übertragung an",
   "70adbcda44286953": ["Braucht dich · ", ["count"]],
+  "3034e9bf278ba719": [["count"], " gleiche genehmigen"],
   "dc78ad5b7e72794a": "Stummschalten",
   "9a726dafca1759f6": "Antworten",
   "fe804d2cbf2ae266": "Schaltet diesen Thread stumm: kein Ton, keine Meldung, und er verlässt „Braucht dich“. Rückgängig im Stummschalten-Menü des Threads.",
@@ -16412,8 +16622,8 @@
   "ce767f7d5332dc6d": "Der Patch wurde an seiner Größengrenze abgeschnitten, daher ist diese Prüfung unvollständig.",
   "0c0cb1733ea9e9ed": [["count"], " für die nächste Nachricht vorgemerkt. Thread öffnen"],
   "8b276c8eecc61ac3": [["count"], " vorgemerkt"],
+  "a29ee50d87807b80": "Priorität",
   "03e4a0d8739b90a7": "Der Server ist offline, daher können die Änderungen der Runde nicht geladen werden.",
-  "5d694d441e2e556a": "Jev bei unsicherer Chat-Zuordnung fragen",
   "f0d4b200cb412e9e": "Wenn aktiv, werden der getippte Entwurf und passende Thread-Titel nach einer Tipppause an TypeSafe gesendet. Dafür brauchst du einen eigenen TypeSafe-Schlüssel und den Jev-Helfer auf diesem Computer.",
   "2e241beb39b146af": "Jev hat diese Zuordnung gewählt. Der lokale Abgleich war unsicher.",
   "124dbef56e34164c": "Kürzt Home, beschränkt die Seitenleiste auf dieses Projekt, schaltet andere Threads stumm und blendet Ungelesen-Punkte aus.",
@@ -16422,7 +16632,6 @@
   "20321cc579b2cc31": "Fokusmodus",
   "8a38f645ddd67d89": "Tasten",
   "0faf657712a9d10a": "Plan",
-  "eb84517c95dccad2": "Senden",
   "d0ef5c46b6046a0f": "1 bis 9 wählen Optionen auf einer Karte",
   "eeedf8dfb2ec50b9": "Genehmigungsoptionen",
   "d14a3f2d3a50b89b": "Oder eine Antwort eingeben…",
@@ -16433,43 +16642,40 @@
   "805a50239b9c2bc6": "Öffne den Thread, um diesen Plan zu lesen.",
   "ebe0db522379b992": "Ganzen Plan anzeigen",
   "b9144cad81274fc3": "Im Editor bearbeiten",
-  "378c9331fb440c83": "Umsetzen · sendet eine Nachricht",
+  "d78c25db3cb329d1": "Umsetzen",
   "68327d0ad4abdeff": "Eine Änderung am Plan erbitten…",
   "4f1856f2755d36e6": "Plan kommentieren",
-  "bd0cf15ad808b886": "Plankommentar zurückhalten",
+  "50bfe74e6ac353a2": "Für nächste Nachricht vormerken",
   "0bd0ccf08a08d9dd": "Für die nächste Nachricht zurückgehalten.",
   "339c7eaeead1a53d": "Ausgewählte Karte ablehnen",
   "00753f76aa7f7285": "Plan im Editor bearbeiten",
-  "bada7357bbaf0e67": ["blockiert ", ["count"]],
-  "28e9a5882b96bf27": [["model"], " ohne Kontingent"],
-  "11ff431d2e018297": "Um erneuten Versuch bitten · sendet eine Nachricht",
   "daae57d051e8c38a": "Du wolltest",
   "19a52845ca01d568": "Du sagtest",
+  "20d78b7389d4902b": "Agent sagte",
   "138681bf551b4c7d": "Braucht dich wieder",
   "153dca26049e2574": "Abgeschlossen",
   "797e9c1cf49b855b": "Vor dem Abschluss gestoppt",
-  "5d49592af0af901e": "Falsche Frage",
   "23ed15b1300281dc": "Der Agent nennt dein Ziel neu, listet seine Annahmen auf und fragt noch einmal.",
   "73d53eeaf39d314f": "Was hat er übersehen? Optional…",
   "fc115447ec17b068": "Was die Frage übersehen hat",
+  "a4b438da5a8b4f5f": "Um andere Formulierung bitten",
   "04068f7a1e381fd2": "Abgelehnt, aber die Begründung wurde nicht gesendet",
   "559f8adf9143eb30": "Sie steht im Eingabefeld des Threads.",
+  "07b1171753e77650": "Wenn du genehmigst",
+  "2165fa05a821564e": "Wenn du ablehnst",
   "6d23bc83987a1ecf": "Um eine bessere Frage gebeten",
-  "ebfe752f35a6d07c": "Mit Begründung ablehnen",
-  "27164b9126deb5be": "Tut",
-  "9f7112bc45024f69": "Fragt",
   "f7667c801f970f74": "Erinnerung gesetzt",
   "897584cc9b33b6bc": "Gewährt den Zugriff",
   "53dffc631cda9652": "Patch ausblenden",
   "8bde806fe10faa11": "Lässt den Agenten die Datei lesen",
   "675672b3d5454982": "Kein Patch zum Anzeigen.",
-  "ab75c702dc7e998a": "Bei Nein",
-  "1bb2e4e259425724": "Bei Ja",
   "a21ce5b46babcdf1": "Grund für die Ablehnung",
   "b91978214d1fcc44": "Verweigert den Zugriff",
   "201d23b39a70d0df": "Fortsetzen",
   "5420ca2000801909": "Führt den Befehl aus",
   "e3ab2e2511c53475": "Wird gesendet",
+  "e72fde0355deef79": "Antwort senden",
+  "0c74d1bfbb308dbd": "Antworten",
   "b50042f9ce4a1083": "Patch anzeigen",
   "daad81229339d1a4": "Der Agent erhält ein Nein und versucht einen anderen Weg",
   "a4984533ca54bc78": "Die Datei bleibt unverändert",
@@ -16477,10 +16683,20 @@
   "704d0de5c1c52e13": "Schreibt die Änderung",
   "3f2c7361a6713a06": "Warum nicht? Der Agent liest das…",
   "f6f8d66367093b31": "Jeder Thread führt diesen Befehl im selben Ordner aus. Lies jede Zeile, bevor du zustimmst.",
-  "dc04f173caa7a441": ["Gleiche genehmigen · ", ["count"]],
   "ce548079d15e13e1": ["Stapel gestoppt · ", ["count"], " von ", ["total"], " genehmigt"],
   "aa2c2b928f688991": "wartet nicht mehr",
   "146d2d875c801807": "seitdem geändert",
+  "ebc787ac8478e78f": "Abgelehnt. Der Agent hat ein Nein erhalten.",
+  "16c952133b1fd8d6": "Genehmigt.",
+  "bb233d4a481c170c": "Gesendet. Der Agent wird erneut fragen.",
+  "67630de4116bce16": "Antwort gesendet.",
+  "8297d1ddf1537c73": "Änderung gesendet.",
+  "abf8fac8995806d1": "Plan genehmigt.",
+  "279afb4fede3f8bf": "Um neuen Versuch gebeten.",
+  "3b5a450335f0df4b": "Fortgesetzt.",
+  "652a6f1ce9d66107": "Antwort gesendet.",
+  "9552519825f29ada": [["title"], " läuft wieder."],
+  "114186b5ce4e8f3b": [["title"], " ist fertig."],
   "f809264e08dbdbe2": "Global",
   "38c22f810fdc9663": ["Bereits belegt durch ", ["action"]],
   "af69c4dea86d340a": "Denselben Befehl in jedem Thread genehmigen",
@@ -16511,28 +16727,38 @@
   "e170e1ef123994f7": "Ton an",
   "dfcb3c61087f8f3d": "gesendet",
   "a9ed96fdb09593a0": "rückgängig",
-  "111d451cefea6ef2": "Ambient-Überblick",
-  "b39a65713b82ffcd": ["Überblick · ", ["count"], " neu"],
-  "034e5a0e61bf2fec": "Überblick",
   "a3a21f6df10c995a": ["Nächste · ", ["when"]],
   "c7a5ce82a5328a00": [
-    ["count", "plural", { "one": [["count"], " Commit"], "other": [["count"], " Commits"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Commit"],
+        "other": [["count"], " Commits"]
+      }
+    ]
   ],
   "eda72db08522aee2": "bestanden",
   "363f34bdda329ea1": [
     "Noch keine Feeds. Geplante Aufgaben schreiben ",
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " und ",
-    { "i": 2, "v": "v" },
+    {
+      "i": 2,
+      "v": "v"
+    },
     " im Mocha-Projekt. Führe ",
-    { "i": 3, "v": "v" },
+    {
+      "i": 3,
+      "v": "v"
+    },
     " aus, um den GitHub-Feed zu füllen."
   ],
-  "99fcfccb11ce3cd4": "[ GitHub ]",
   "e997516a93d245d7": "Push",
   "df70e90bdb3c2adc": "CI",
-  "b1794f24657a6987": "[ Mail ]",
-  "cad6a7190f53d35f": "[ Nächste ]",
   "4a06659d11853b0c": [["online"], "/", ["total"], " Peers"],
   "3fd8e424a3ef21ab": "Update verfügbar",
   "a36b7c669f670002": [["ok"], "/", ["total"], " ok"],
@@ -16693,7 +16919,16 @@
   "e05df18a60c4310e": "Gemeinsame Richtlinie",
   "1a242d5421628927": "Steuert, ob Hintergrundarbeit laufen darf, nachdem ein abonniertes Intervall ausgelöst wurde.",
   "77fdf9a4e5c0285d": "Status der Remote-Branches im Hintergrund aktualisieren.",
-  "f611fca39aa67e8f": [["count", "plural", { "one": "Sekunde", "other": "Sekunden" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "Sekunde",
+        "other": "Sekunden"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "Intervall für Anbieterzustand",
   "bae66b38e31db722": "Verfügbarkeit, Versionen und Anmeldestatus der Anbieter aktualisieren. Aktualisierungen des Modellkatalogs folgen den Update-Prüfungen der Anbieter.",
   "4105164e21ea3baf": "Energiemonitor des Hosts",
@@ -18620,6 +18855,7 @@
   "200ff55eaf23c2f1": [["provider"], " ist nicht verfügbar."],
   "97c143e17621f8a1": "Standardmodell nicht gespeichert",
   "c64ab020a8d1c210": "Modell",
+  "f7ffabe4c0006fea": "Modell wählen",
   "3ff3dc70aa94787d": "Modell für neue Threads in diesem Projekt.",
   "d7aedaf2fd73c419": "Standardmodell für neue Threads, automatisch ausgewählt. Projekte können es überschreiben.",
   "da6b32170d640ab8": "Standardmodell für neue Threads. Projekte können es überschreiben.",
@@ -19965,6 +20201,7 @@
   "cd3bbca43f9ed096": "Die ausgewählten Ziele verwenden unterschiedliche Streaming-Modi.",
   "8875da1dd20012e8": "Antwort-Streaming auf Standard zurücksetzen",
   "474db3fce8eb73f9": "Updates",
+  "f8c8224667379b6e": ["Updates · ", ["count"], " neu"],
   "c509b1f3f867965e": "Installierte Anbieter-CLIs auf neuere Versionen prüfen und Aktualisierungen des Modellkatalogs abrufen. Wenn aus, erscheinen neue Modelle eventuell nicht.",
   "0f07e21a024523ec": "Update-Prüfung für Anbieter auf Standard zurücksetzen",
   "be59e72e2dd9153b": "Anbieterversionen prüfen",
@@ -20481,6 +20718,7 @@
   ],
   "14c0cbf099871015": "In",
   "449d7c48b8113f6a": "Heute",
+  "ee5e911a88fdc7dd": "Kalender-Feed oder Nutzung",
   "e5ff1b8fe8ba62ee": "Auswahlmöglichkeiten in jedem Zurückstellen-Menü, die nächste zuerst. Wochentage meinen den nächsten nach heute.",
   "afdaed9cb0f89a4b": "Optionen zum Zurückstellen auf Standard zurücksetzen",
   "66a753ad66627601": "Für heute vorbei",
@@ -21186,13 +21424,33 @@
   "4afab85ec995a8cb": "Aktueller Treffer",
   "5933fca88a9e6e44": "Kontext",
   "146baa309b11f36d": "Seltener vorgeschlagen",
-  "f043c7a07a9be86d": [{ "i": 1, "v": "v" }, " zurücksetzen"],
-  "4ceaa5bbf8d0acef": ["bis ", { "i": 1, "v": "v" }],
+  "f043c7a07a9be86d": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " zurücksetzen"
+  ],
+  "4ceaa5bbf8d0acef": [
+    "bis ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "5ca80d7b17a27198": "Funktioniert ohne Einrichtung",
+  "fc00c2ff58dba9ee": "Braucht deine Daten",
+  "dd7d7e9ef2bdd0b3": "Alles anzeigen",
+  "c0b14aca92a4b27c": "So fügst du deine Daten hinzu",
   "a304b478ac9d5bd6": "Hintergrund der Seitenleiste",
   "93bcc448d9f131d0": "Bedienelemente der Seitenleiste",
   "5351d8c32e601f49": "Auswahl in der Seitenleiste",
   "4206a8260db40259": "Terminal-Hintergrund",
   "921e608e5fef7ef6": "Fehler",
+  "3aed7fd0a4c8f307": "Will ausführen",
+  "7c8d52270b15275e": "Will ändern",
+  "93eca37d3c3ad180": "Will lesen",
+  "c97264361b2fcd48": "Will Zugriff",
   "f9dacebb4b0c056b": [
     "„",
     ["label"],
@@ -24244,7 +24502,14 @@
   ],
   "a29147111fc8ab3b": "Lauf ansehen",
   "3fbd0a40726af0c2": [
-    ["count", "plural", { "one": [["count"], " Beitrag"], "other": [["count"], " Beiträge"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Beitrag"],
+        "other": [["count"], " Beiträge"]
+      }
+    ]
   ],
   "5c1e7f74e7007b71": [
     [
@@ -24257,7 +24522,14 @@
     ]
   ],
   "d95855c349d15cb6": [
-    ["count", "plural", { "one": [["count"], " Thread"], "other": [["count"], " Threads"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Thread"],
+        "other": [["count"], " Threads"]
+      }
+    ]
   ],
   "d545cbd528f0f096": "meist andere Modelle",
   "bd29ce39f9ad3c64": "Aktivitätsraster",
@@ -24484,8 +24756,21 @@
   "a0a40e4f3b7652dd": [["label"], ": Einträge"],
   "6bfbb7478e35f0f6": "Wörterbuch",
   "08af79b31299d04c": [
-    { "i": 1, "v": "v" },
-    { "t": "span", "i": 2, "c": [" über ", { "i": 3, "v": "v" }] }
+    {
+      "i": 1,
+      "v": "v"
+    },
+    {
+      "t": "span",
+      "i": 2,
+      "c": [
+        " über ",
+        {
+          "i": 3,
+          "v": "v"
+        }
+      ]
+    }
   ],
   "1d39176684bf17b3": "Die Skill-Anweisungen konnten nicht eingefügt werden. Wähle eine vollständige, lesbare lokale Skill-Datei.",
   "c626556267b04869": "Das Diktat wurde nicht gesendet. Sichere oder entferne die Schlüssel im ursprünglichen Entwurf und sende ihn erneut.",
@@ -24509,11 +24794,21 @@
     " in den Versionskontrolle-Einstellungen."
   ],
   "a21254b9f28477f8": [["label"], " Konto für ", ["repository"]],
-  "ee6b90e6f14ca6b5": ["Standard (", { "t": "RedactedLogin", "i": 1 }, ")"],
+  "ee6b90e6f14ca6b5": [
+    "Standard (",
+    {
+      "t": "RedactedLogin",
+      "i": 1
+    },
+    ")"
+  ],
   "affaa9baf4210546": "Standard",
   "9074ac3bf0bf490a": [
     "Diese Anmeldung ist nicht mehr angemeldet, daher verwendet ",
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " das Standardkonto."
   ],
   "4e1b110c75783939": "Überschreibung entfernen",
