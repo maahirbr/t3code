@@ -53,10 +53,12 @@ const QUESTION_END = /[?？]["”')\]]*$/;
 
 const YES_NO =
   /^(?:(?:so|and|ok|okay)[,\s]+)*(?:do|does|shall|should|can|could|may|would|want|is|are|ready|commit|push|merge|deploy|publish|release)\b/i;
+const ASKS_TO_PICK = /\b(?:which|pick|choose|prefer)\b/i;
 /** A choice, or a request for something only you have: a bare yes answers neither. */
-const NEEDS_WORDS = /\b(?:or|either)\b|^(?:can|could|will|would) you (?!like\b|want\b|prefer\b)/i;
+const NEEDS_WORDS =
+  /\b(?:or|either|vs|versus)\b|^(?:can|could|will|would) you (?!like\b|want\b|prefer\b)/i;
 /** "Do you mind…" and "Should I not…": a yes can mean both. */
-const TWO_WAYS = /\b(?:mind|not)\b|n['’]t\b/i;
+const TWO_WAYS = /\b(?:mind|not|problem|object|objections?|against|concerns?)\b|n['’]t\b/i;
 /** Points at text outside the message, or at nothing when the question stands alone. */
 const POINTS_AWAY = /\b(?:above|below|attached|following|earlier|previous)\b/i;
 const POINTS_BACK =
@@ -109,7 +111,7 @@ function optionLines(lines: ReadonlyArray<Line>, at: number): ReadonlyArray<Line
   let end = at + 1;
   while (isOption(lines[end])) end += 1;
   if (end > at + 1) return lines.slice(at + 1, end);
-  if (lines[at]?.mark !== null || !/\b(?:which|pick|choose)\b/i.test(lines[at].text)) return [];
+  if (lines[at]?.mark !== null || !ASKS_TO_PICK.test(lines[at].text)) return [];
   let start = at;
   while (isOption(lines[start - 1])) start -= 1;
   return lines.slice(start, at);
@@ -166,64 +168,63 @@ export function readAsk(message: string): ThreadAsk | null {
     .map(({ mark, text }) => (mark === null ? text : `${mark} ${text}`))
     .join("\n");
   const question = last.text.length <= QUESTION_MAX ? last.text : only;
+  const replies = repliesTo();
   const isWhole =
     all &&
     after === 0 &&
     last.text.length <= QUESTION_MAX &&
     before.length <= ABOVE_LINES_MAX &&
-    above.length <= ABOVE_MAX;
-  const base = { question, count: 1, git, above, isWhole };
-  // "Is it done? Yes, I checked." answers itself, and an undrawn character can hide a word.
-  if (!last.text.endsWith(only) || POINTS_AWAY.test(only) || !drawsWhole(message)) {
-    return { ...base, replies: [] };
-  }
-  const isYesNo = YES_NO.test(only);
-  if (options.length > 0) {
-    const isTheList =
-      // "Should I merge?" over a list: the lines are its consequences, not its answers.
-      !isYesNo &&
-      options.length >= 2 &&
-      options.length <= OPTIONS_MAX &&
-      isOneList(options) &&
-      (under > 0 ? [before.at(-1)] : before).every((line) => !line?.mark) &&
-      // A line under an option can belong to it, and its button would leave it out.
-      after === 0 &&
-      options.every(({ text }) => text.length <= OPTION_MAX);
-    return {
-      ...base,
-      replies: isTheList
-        ? options.map(({ mark, text }) => ({
-            type: "option",
-            label: text,
-            text: mark === null || /^[-*+]$/.test(mark) ? text : `${mark} ${text}`,
-          }))
-        : [],
-    };
-  }
-  const standsAlone = lines.length === 1 && last.text === only && all;
-  const canAgree =
-    isYesNo &&
-    !NEEDS_WORDS.test(only) &&
-    !TWO_WAYS.test(only) &&
-    !(standsAlone && POINTS_BACK.test(only));
-  return {
-    ...base,
+    above.length <= ABOVE_MAX &&
+    // A list that is not offered as answers stands nowhere on the row.
+    (options.length === 0 || replies.length > 0);
+  return { question, count: 1, git, above, isWhole, replies };
+
+  function repliesTo(): ReadonlyArray<QuickReply> {
+    // "Is it done? Yes, I checked." answers itself, and an undrawn character can hide a word.
+    if (last === undefined || only === undefined || !last.text.endsWith(only)) return [];
+    if (POINTS_AWAY.test(only) || message.length > FULL_MAX || !drawsWhole(message)) return [];
+    if (options.length > 0) {
+      const isTheList =
+        // "Sound good?" over a list: the lines are its steps, not its answers.
+        ASKS_TO_PICK.test(only) &&
+        options.length >= 2 &&
+        options.length <= OPTIONS_MAX &&
+        isOneList(options) &&
+        (under > 0 ? [before.at(-1)] : before).every((line) => !line?.mark) &&
+        // A line under an option can belong to it, and its button would leave it out.
+        after === 0 &&
+        options.every(({ text }) => text.length <= OPTION_MAX);
+      if (!isTheList) return [];
+      return options.map(({ mark, text }) => ({
+        type: "option",
+        label: text,
+        text: mark === null || /^[-*+]$/.test(mark) ? text : `${mark} ${text}`,
+      }));
+    }
+    const standsAlone = lines.length === 1 && last.text === only && all;
+    const canAgree =
+      YES_NO.test(only) &&
+      !NEEDS_WORDS.test(only) &&
+      !TWO_WAYS.test(only) &&
+      !(standsAlone && POINTS_BACK.test(only));
+    if (!canAgree) return [];
     // oxlint-disable t3code/no-untranslated-copy -- What the agent reads stays English.
-    replies: canAgree
-      ? [
-          { type: "yes", label: "", text: "Yes." },
-          { type: "no", label: "", text: "No." },
-        ]
-      : [],
+    return [
+      { type: "yes", label: "", text: "Yes." },
+      { type: "no", label: "", text: "No." },
+    ];
     // oxlint-enable t3code/no-untranslated-copy
-  };
+  }
 }
 
 /** What a thread's row says under its title: the outcome of its last turn, and what it asks. */
 export function threadBrief(turnItems: Parameters<typeof resultLine>[0]): ThreadBrief | null {
   const said = resultLine(turnItems);
-  const message = finalAssistantText(itemsSinceAsk(turnItems))?.text ?? "";
-  const ask = readAsk(message);
+  const final = finalAssistantText(itemsSinceAsk(turnItems));
+  const message = final?.text ?? "";
+  const read = readAsk(message);
+  // The agent asked and then went on by itself, so a yes can come too late.
+  const ask = read !== null && final?.isLast === false ? { ...read, replies: [] } : read;
   if (said === null && ask === null) return null;
   if (ask?.isWhole) return { said: ask.above || null, ask, full: null };
   const full = ask !== null && message.length <= FULL_MAX ? message.trim() : null;

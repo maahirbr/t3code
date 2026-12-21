@@ -110,10 +110,21 @@ export function plainMarkdownLine(line: string): string {
     .trim();
 }
 
-/** The last text the agent wrote since the person last spoke; an older one is out of date. */
+const WORK: ReadonlySet<string> = new Set([
+  "command_execution",
+  "dynamic_tool",
+  "file_change",
+  "subagent",
+]);
+
+/**
+ * The last text the agent wrote since the person last spoke; an older one is out of date. `isLast`
+ * is false when the agent did more work after it.
+ */
 export function finalAssistantText(
   turnItems: ReadonlyArray<AgentItem>,
-): { readonly text: string; readonly isSent: boolean } | null {
+): { readonly text: string; readonly isSent: boolean; readonly isLast: boolean } | null {
+  let isLast = true;
   for (let index = turnItems.length - 1; index >= 0; index -= 1) {
     const item = turnItems[index];
     if (item === undefined) continue;
@@ -123,7 +134,10 @@ export function finalAssistantText(
         ? sentMessageFromToolItem({ toolName: item.toolName, output: item.output })
         : undefined;
     const text = item.type === "assistant_message" ? item.text : sent;
-    if (text !== undefined && text.trim() !== "") return { text, isSent: sent !== undefined };
+    if (text !== undefined && text.trim() !== "") {
+      return { text, isSent: sent !== undefined, isLast };
+    }
+    if (WORK.has(item.type)) isLast = false;
   }
   return null;
 }

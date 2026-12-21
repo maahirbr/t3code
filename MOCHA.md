@@ -70,7 +70,7 @@ The [Features page](https://mocha.kagaz.page/features.html) has the shortcut and
 **Make it yours**
 
 - **Keybinds.** See and change Mocha's shortcuts with `Cmd+Option+K` or `?`.
-- **Sections.** A new browser opens Home with the sections that need no setup. Projects, calendar, notes, links and mail are off until you turn them on under More, Sections.
+- **Sections.** In a new browser, Home opens with what needs you, what runs, what is ready to review and Suggested. You turn on the rest under More, Sections.
 - **Look.** More on Home has the skin, the light or dark mode and a switch to T3 Code's own look. Mocha has three skins. Default is flat and neutral. Chrome is polished metal, silver in light mode and titanium in dark mode. Ink is a folded paper sheet, and its slots count state, quota and minutes waited. An optional Fleet skin can be built from source.
 
 <p align="center">
@@ -79,7 +79,7 @@ The [Features page](https://mocha.kagaz.page/features.html) has the shortcut and
 
 ## Install
 
-Mocha runs inside the T3 Code desktop app as a custom frontend. You need T3 Code 0.1.17 or later.
+Mocha runs inside the T3 Code desktop app as a custom frontend. You need T3 Code 0.1.17 or later. It changes only the window of the desktop app. The T3 Code phone apps, and a browser that connects to your computer, keep T3 Code's own frontend.
 
 ### Pre-built download (30 seconds)
 

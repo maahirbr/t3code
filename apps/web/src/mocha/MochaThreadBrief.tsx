@@ -64,12 +64,14 @@ function Ask(props: {
   return (
     <div ref={root}>
       {fullOpen && full !== null ? (
-        <p
+        <div
+          role="region"
+          aria-label={thread.title}
           tabIndex={0}
           className="mt-(--mocha-space-row) max-h-80 overflow-y-auto rounded-(--control-radius) bg-background p-(--mocha-space-row) text-sm wrap-anywhere whitespace-pre-wrap text-foreground"
         >
           <MochaBroadcastText text={full} />
-        </p>
+        </div>
       ) : (
         <Said text={props.said} isWhole={ask.isWhole} />
       )}
@@ -112,7 +114,7 @@ function Ask(props: {
           {(ask.isWhole || fullOpen ? ask.replies : []).map((option) => (
             <Button
               key={option.text}
-              size="xs"
+              size="xs-multiline"
               variant="outline"
               disabled={!canReply}
               onClick={() => void reply(option.text)}

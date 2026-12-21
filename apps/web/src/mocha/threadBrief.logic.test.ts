@@ -41,6 +41,22 @@ describe("readAsk", () => {
     expect(threadBrief([{ type: "assistant_message", text: message }])?.full).toBe(message);
   });
 
+  it.each([
+    ["steps", "Sound good?\n1. Drop the users table\n2. Push to main"],
+    ["consequences", "Should I merge the branch?\n1. It deletes the API\n2. It force-pushes main"],
+    ["a nested list", "Which one?\n1. Keep\n   - with backup\n   - without backup\n2. Drop"],
+    ["half of a list", "- Red\n- Blue\nWhich one do you want?\n- Green\n- Yellow"],
+    ["the same words twice", "- Same\n- Same\nWhich one?"],
+  ])("does not read %s as options, and says the row leaves them out", (_, message) => {
+    expect(readAsk(message)).toMatchObject({ isWhole: false, replies: [] });
+  });
+
+  it("offers no yes that can mean two things, or that the agent already gave", () => {
+    expect(labels("Do you mind if I delete the branch?")).toEqual([]);
+    expect(labels("Should I not push the fix?")).toEqual([]);
+    expect(labels("Is the fix complete? Yes. I verified it.")).toEqual([]);
+  });
+
   it("answers no single question when a message asks several", () => {
     expect(
       readAsk("1. Can I push the layout?\n2. Which films do you want?\nThe rest waits."),
@@ -64,6 +80,12 @@ describe("readAsk", () => {
     );
     expect(readAsk("Done.\n```\nReady?\n```")).toBe(null);
   });
+});
+
+it("offers no reply once the agent went on by itself", () => {
+  const asked = { type: "assistant_message", text: "Can I push the fix?" };
+  expect(threadBrief([asked])?.ask?.replies).toHaveLength(2);
+  expect(threadBrief([asked, { type: "command_execution" }])?.ask?.replies).toEqual([]);
 });
 
 it("shows the whole message beside a reply to it", () => {
