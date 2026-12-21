@@ -27,7 +27,7 @@ import {
   type NeedsYouKind,
 } from "./mochaHome.logic";
 import { matchesKeySpec, useMochaKeybinds } from "./mochaKeybinds";
-import { previewShowsWhole } from "./mochaNotify.logic";
+import { canApproveFromPreview, previewShowsWhole } from "./mochaNotify.logic";
 import { CardButton, CardChoice, CardFoot, ErrorLine } from "./MochaCardParts";
 import { MochaPlanBody, MochaQuestionBody } from "./MochaNeedsYouBodies";
 import {
@@ -234,15 +234,17 @@ export function useNeedsYouActions(props: {
 
   if (action.type === "approve") {
     const { requestId } = action.approval;
-    // At rest a card shows one line. It can only approve what that line shows in full.
-    const isWhole = previewShowsWhole(
-      action.approval.detail || action.approval.requestKind,
-      action.preview,
-    );
-    if (!props.selected && (!isWhole || action.approval.fullAccessOverride)) {
+    if (!props.selected && !canApproveFromPreview(action.approval, action.preview)) {
       return (
         <>
-          <ApprovalPreview approval={action.approval} preview={action.preview} isWhole={isWhole} />
+          <ApprovalPreview
+            approval={action.approval}
+            preview={action.preview}
+            isWhole={previewShowsWhole(
+              action.approval.detail || action.approval.requestKind,
+              action.preview,
+            )}
+          />
           <CardFoot>
             <CardButton>
               <T context="verb, opens the full request before you approve it">Review</T>

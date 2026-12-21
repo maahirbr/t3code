@@ -1,3 +1,7 @@
+import {
+  approvalTextParts,
+  type ThreadPendingApproval,
+} from "@t3tools/client-runtime/state/thread-requests";
 import type { ThreadListStatus } from "@t3tools/client-runtime/state/thread-status";
 import type { ScopedThreadRef } from "@t3tools/contracts";
 
@@ -79,9 +83,27 @@ export function liveInterrupts<T extends MochaInterruptThread>(
   return live;
 }
 
-/** Approve only what the toast shows in full: a cut preview hides part of the command. */
 export function previewShowsWhole(source: string, preview: string): boolean {
   return source.replace(/\s+/g, " ").trim() === preview;
+}
+
+/**
+ * Whether one line of preview is enough to approve on. Anything the line leaves out has to be read
+ * on the selected card first: more text, an undrawn character, the files, or a note beside them.
+ */
+export function canApproveFromPreview(approval: ThreadPendingApproval, preview: string): boolean {
+  const { detail } = approval;
+  return (
+    detail !== undefined &&
+    preview !== "" &&
+    previewShowsWhole(detail, preview) &&
+    approvalTextParts(detail).parts.every((part) => part.named !== true) &&
+    approval.requestKind !== "file-change" &&
+    approval.fullAccessOverride === undefined &&
+    approval.pushHooks === undefined &&
+    approval.appName === undefined &&
+    approval.reason === undefined
+  );
 }
 
 export type MochaStackMode = "single" | "collapsed" | "expanded";

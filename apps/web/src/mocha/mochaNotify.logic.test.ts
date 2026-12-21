@@ -1,17 +1,19 @@
+import type { ThreadPendingApproval } from "@t3tools/client-runtime/state/thread-requests";
 import type { ThreadListStatus } from "@t3tools/client-runtime/state/thread-status";
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
 import { describe, expect, it } from "vite-plus/test";
 
 import {
+  canApproveFromPreview,
   collapseInterrupts,
   liveInterrupts,
-  previewShowsWhole,
   queueInterrupt,
   resolveMochaNotifyTier,
   resolveStackMode,
   type MochaInterrupt,
   type MochaInterruptThread,
 } from "./mochaNotify.logic";
+import { approvalPreview } from "./mochaHome.logic";
 import type { ThreadMuteLevel } from "./threadMute";
 
 const item = (id: string, leaving = false): MochaInterrupt => ({
@@ -132,11 +134,34 @@ describe("liveInterrupts", () => {
   });
 });
 
-describe("previewShowsWhole", () => {
-  it("allows approve only when the preview holds the whole command", () => {
-    expect(previewShowsWhole("  rm  -rf dist ", "rm -rf dist")).toBe(true);
-    expect(previewShowsWhole("git push\ngit push --force", "git push")).toBe(false);
-    expect(previewShowsWhole(`echo ${"x".repeat(200)}`, "echo …")).toBe(false);
+describe("canApproveFromPreview", () => {
+  const ask = (extra: Partial<ThreadPendingApproval>) => {
+    const approval = {
+      requestId: "request",
+      requestKind: "command",
+      createdAt: "2026-12-18T00:00:00Z",
+      responseCapability: "live",
+      ...extra,
+    } as ThreadPendingApproval;
+    return canApproveFromPreview(
+      approval,
+      approvalPreview(approval.detail || approval.requestKind),
+    );
+  };
+
+  it("allows approve only when one line shows the whole request", () => {
+    expect(ask({ detail: "  rm  -rf dist " })).toBe(true);
+    expect(ask({ detail: "git push\ngit push --force" })).toBe(false);
+    expect(ask({ detail: `echo ${"x".repeat(200)}` })).toBe(false);
+    expect(ask({})).toBe(false);
+    expect(ask({ detail: "" })).toBe(false);
+  });
+
+  it("refuses a line that hides a character or leaves out a note", () => {
+    expect(ask({ detail: "rm -rf dist\u202e txt" })).toBe(false);
+    expect(ask({ detail: "ls", reason: "Needs the network" })).toBe(false);
+    expect(ask({ detail: "ls", appName: "Mail" })).toBe(false);
+    expect(ask({ detail: "src/a.ts", requestKind: "file-change" })).toBe(false);
   });
 });
 

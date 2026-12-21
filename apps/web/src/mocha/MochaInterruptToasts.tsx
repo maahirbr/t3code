@@ -23,8 +23,8 @@ import {
   useMochaInterrupts,
 } from "./mochaNotify";
 import {
+  canApproveFromPreview,
   liveInterrupts,
-  previewShowsWhole,
   resolveStackMode,
   type MochaInterrupt,
 } from "./mochaNotify.logic";
@@ -159,8 +159,7 @@ function InterruptCard(props: { readonly item: MochaInterrupt; readonly thread: 
   const requestId = action.type === "approve" ? action.approval.requestId : null;
   const [armedId, setArmedId] = useState<typeof requestId>(null);
   const canApprove =
-    action.type === "approve" &&
-    previewShowsWhole(action.approval.detail || action.approval.requestKind, action.preview);
+    action.type === "approve" && canApproveFromPreview(action.approval, action.preview);
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- arms Approve a beat after a new request shows, so a click aimed at the previous toast cannot approve it
   useEffect(() => {
