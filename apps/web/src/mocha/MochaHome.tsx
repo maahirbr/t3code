@@ -94,7 +94,6 @@ import {
 import { MochaToday } from "./MochaToday";
 import { MochaWeeklyReceipt } from "./MochaWeeklyReceipt";
 import { deriveQuotaMeterSnapshot } from "./quotaMeter.logic";
-import { FloorPlan, type FloorPlanSpec } from "./FloorPlan";
 import { clearThreadMute, setThreadMute } from "./threadMute";
 import { MochaThreadRow, MochaThreadRows } from "./MochaThreadRow";
 import { suggestedThreadKeys } from "./suggestions.logic";
@@ -106,46 +105,6 @@ import { VaultInboxPanel } from "./VaultInboxPanel";
 import { mochaBroadcastText } from "./mochaBroadcast";
 import { isDialogOpen } from "./needsYouShared";
 import { formatClock } from "./localTime.logic";
-
-// Home's desk: `max-w-6xl` centred, with the page's side padding and 24px above.
-const DESK_WIDTH = 1152;
-const DESK_PADDING = 24;
-const PLAN_OFFSET = 12;
-const WIDE_GUTTER = 88;
-
-/**
- * One room drawn 12px outside the desk, with corridors that leave through the gutters. Every line
- * stays outside the text column at any size; narrow windows keep the room alone.
- */
-function homePlan(w: number, h: number): FloorPlanSpec {
-  const gutter = Math.max(0, (w - DESK_WIDTH) / 2) + DESK_PADDING;
-  const left = gutter - PLAN_OFFSET;
-  const right = w - left;
-  const top = DESK_PADDING - PLAN_OFFSET;
-  const bottom = h - DESK_PADDING;
-  const x = (px: number) => px / w;
-  const y = (px: number) => px / h;
-  const room = [x(left), y(top), x(right - left), y(bottom - top)] as const;
-  if (gutter < WIDE_GUTTER) return { rooms: [room], paths: [] };
-  return {
-    rooms: [room],
-    paths: [
-      [
-        [x(right - 16), 0.3],
-        [1.05, 0.3],
-      ],
-      [
-        [x(left + 16), 0.62],
-        [-0.05, 0.62],
-      ],
-    ],
-    dots: [x(right + 20), 0.42, x(left - 40), 0.4],
-    markers: [
-      [x(left - 28), y(top + 12), "01"],
-      [x(right + 12), y(top + 12), "02"],
-    ],
-  };
-}
 
 // The cost order needs only whether each quota lane is out, so Home skips every other provider push.
 const quotaKeyAtom = Atom.family((now: number) =>
@@ -552,8 +511,7 @@ export function MochaHome(props: {
           </WorkspacePageHeader>
 
           <div className="scrollbar-gutter-both min-h-0 flex-1 overflow-y-auto">
-            <div className="relative isolate min-h-full">
-              <FloorPlan plan={homePlan} />
+            <div className="min-h-full">
               <div
                 className={cn(
                   "mx-auto grid max-w-6xl grid-cols-1 gap-x-8 gap-y-(--mocha-space-section) px-6 pt-6 pb-12 max-sm:px-4 max-sm:pt-4",

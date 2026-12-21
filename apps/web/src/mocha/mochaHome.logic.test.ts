@@ -302,6 +302,7 @@ describe("helpers", () => {
   it("formats waits compactly", () => {
     expect(formatWaiting(14)).toBe("14m");
     expect(formatWaiting(65)).toBe("1h 05m");
+    expect(formatWaiting(60 * 42 + 18)).toBe("1d 18h");
     expect(formatWaiting(60 * 50)).toBe("2d");
   });
 });

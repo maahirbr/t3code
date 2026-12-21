@@ -227,6 +227,7 @@ export function MochaQuestionBody(props: {
           >
             <CardButton
               filled
+              goes
               disabled={answers === null || busy || !props.canOperate}
               aria-busy={busy || undefined}
               onClick={() => void submit()}
@@ -458,6 +459,7 @@ export function MochaPlanBody(props: {
         <CardButton disabled={busy} onClick={edit}>{gt`Edit in composer`}</CardButton>
         <CardButton
           filled
+          goes
           disabled={busy || !props.canOperate}
           aria-busy={busy || undefined}
           onClick={implement}

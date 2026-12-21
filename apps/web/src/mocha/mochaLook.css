@@ -318,11 +318,6 @@ html[data-mocha-look="mocha"] :is(.surface-glass, .alert-glass) {
   backdrop-filter: none;
 }
 
-html[data-mocha-look="mocha"]
-  :is(h1, h2, h3, [data-slot="dialog-title"], [data-slot="sheet-title"]) {
-  letter-spacing: -0.02em;
-}
-
 /* Chrome: one flat 9% hairline between topbar, sidebar, canvas and right panel. */
 html[data-mocha-skin][data-mocha-look="mocha"] [data-chat-header] {
   border-bottom: 1px solid var(--border);
@@ -1132,19 +1127,13 @@ html.dark[data-mocha-look="t3"]
 }
 
 /* mocha-layer: home
-   The sidebar holds the Needs you count. While it is closed, its button carries the count. */
+   The sidebar holds the Needs you count. While it is closed, its button carries the count. The
+   button's ::after is its touch target. */
 html[data-mocha-look="mocha"][data-mocha-needs-you]
-  [data-slot="sidebar-trigger"][aria-pressed="false"] {
-  position: relative;
-  overflow: visible;
-}
-
-html[data-mocha-look="mocha"][data-mocha-needs-you]
-  [data-slot="sidebar-trigger"][aria-pressed="false"]::after {
+  [data-slot="sidebar-trigger"][aria-pressed="false"]::before {
   content: var(--mocha-needs-you-count);
   position: absolute;
-  top: -2px;
-  inset-inline-end: -4px;
+  inset: -2px -4px auto auto;
   min-width: 16px;
   padding-inline: 4px;
   border-radius: 8px;

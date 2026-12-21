@@ -27,6 +27,7 @@ import {
   type NeedsYouKind,
 } from "./mochaHome.logic";
 import { matchesKeySpec, useMochaKeybinds } from "./mochaKeybinds";
+import { previewShowsWhole } from "./mochaNotify.logic";
 import { CardButton, CardChoice, CardFoot, ErrorLine } from "./MochaCardParts";
 import { MochaPlanBody, MochaQuestionBody } from "./MochaNeedsYouBodies";
 import {
@@ -233,6 +234,24 @@ export function useNeedsYouActions(props: {
 
   if (action.type === "approve") {
     const { requestId } = action.approval;
+    // At rest a card shows one line. It can only approve what that line shows in full.
+    const isWhole = previewShowsWhole(
+      action.approval.detail || action.approval.requestKind,
+      action.preview,
+    );
+    if (!props.selected && (!isWhole || action.approval.fullAccessOverride)) {
+      return (
+        <>
+          <ApprovalPreview approval={action.approval} preview={action.preview} isWhole={isWhole} />
+          <CardFoot>
+            <CardButton>
+              <T context="verb, opens the full request before you approve it">Review</T>
+            </CardButton>
+          </CardFoot>
+          {errorLine}
+        </>
+      );
+    }
     return (
       <>
         {props.selected ? (
@@ -251,7 +270,7 @@ export function useNeedsYouActions(props: {
             }
           />
         ) : (
-          <ApprovalPreview approval={action.approval} preview={action.preview} />
+          <ApprovalPreview approval={action.approval} preview={action.preview} isWhole />
         )}
         {props.selected && options.length > 0 && !reasonOpen ? (
           <div
@@ -298,6 +317,7 @@ export function useNeedsYouActions(props: {
             </CardButton>
             <CardButton
               filled={props.selected}
+              goes
               disabled={busy || !canOperate}
               aria-busy={approval.busy || undefined}
               onClick={() => void decide(pickedOption?.decision ?? "accept")}
@@ -339,15 +359,20 @@ export function useNeedsYouActions(props: {
   return (
     <>
       <CardFoot>
+        <CardButton disabled={!canOperate} onClick={() => setReplyOpen(true)}>
+          <T>Reply</T>
+        </CardButton>
         {kind === "limited" ? (
-          <LimitRecoveryButton thread={thread} now={props.now} canOperate={canOperate} />
+          <LimitRecoveryButton
+            thread={thread}
+            now={props.now}
+            selected={props.selected}
+            canOperate={canOperate}
+          />
         ) : null}
         {kind === "failed" && props.selected ? (
           <FailedRecovery thread={thread} canOperate={canOperate} />
         ) : null}
-        <CardButton disabled={!canOperate} onClick={() => setReplyOpen(true)}>
-          <T>Reply</T>
-        </CardButton>
       </CardFoot>
       {errorLine}
     </>

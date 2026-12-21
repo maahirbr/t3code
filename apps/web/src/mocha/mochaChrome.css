@@ -267,6 +267,13 @@ html[data-mocha-look="mocha"][data-mocha-skin="chrome"] [data-sidebar-brand-bar]
   color: #ffffff;
 }
 
+/* An open sidebar puts its own button on the band. */
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
+  [data-slot="sidebar-trigger"][aria-pressed="true"] {
+  --accent: rgb(255 255 255 / 18%);
+  --control-icon-color: #ffffff;
+}
+
 /* Nightly and dev art is a bright blue. On silver it sinks into the band. */
 html[data-mocha-look="mocha"][data-mocha-skin="chrome"]:not(.dark) .sidebar-stage-backdrop {
   opacity: 0.35;
@@ -336,7 +343,7 @@ html[data-mocha-look="mocha"][data-mocha-skin="chrome"] button.bg-primary:not([d
 }
 
 html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
-  [data-slot="button"].border-input.bg-popover {
+  :is([data-slot="button"], [data-slot="menu-trigger"]).border-input.bg-popover {
   border-color: var(--chrome-edge);
   background: var(--chrome-key);
 }
@@ -346,7 +353,7 @@ html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
   :is(
     [data-mocha-key],
     [data-mocha-home-link],
-    [data-slot="button"].border-input.bg-popover
+    :is([data-slot="button"], [data-slot="menu-trigger"]).border-input.bg-popover
   ):hover:not(:disabled) {
   filter: var(--chrome-key-hover);
 }
@@ -566,12 +573,9 @@ html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
 html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
   :is([data-mocha-card], [data-workspace-area="mocha-home"] article.bg-card:not([data-mocha-card]))
   > :first-child {
-  margin: calc(-1 * var(--mocha-space-plate)) calc(-1 * var(--mocha-space-plate)) 0;
+  margin: calc(-1 * var(--mocha-space-plate)) calc(-1 * var(--mocha-space-plate))
+    var(--mocha-space-row);
   padding: 2px var(--mocha-space-plate);
-}
-
-html[data-mocha-look="mocha"][data-mocha-skin="chrome"] [data-mocha-card] > :first-child {
-  margin-bottom: var(--mocha-space-row);
 }
 
 html[data-mocha-look="mocha"][data-mocha-skin="chrome"] [data-mocha-ask] > :first-child {

@@ -478,7 +478,8 @@ export function deriveMomentum(threads: ReadonlyArray<MochaHomeThread>, now: num
 export function formatWaiting(minutes: number): string {
   if (minutes < 60) return `${minutes}m`;
   const hours = Math.floor(minutes / 60);
-  if (hours < 48) return `${hours}h ${String(minutes % 60).padStart(2, "0")}m`;
+  if (hours < 24) return `${hours}h ${String(minutes % 60).padStart(2, "0")}m`;
+  if (hours < 48) return `1d ${hours - 24}h`;
   return `${Math.floor(hours / 24)}d`;
 }
 

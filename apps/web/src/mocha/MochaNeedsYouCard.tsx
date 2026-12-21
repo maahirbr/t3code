@@ -72,7 +72,7 @@ function CardMeta({ item }: { readonly item: NeedsYouItem }) {
     >
       <span
         data-mocha-kind=""
-        className="inline-flex shrink-0 items-center gap-(--mocha-space-mark) font-semibold"
+        className="inline-flex shrink-0 items-center gap-(--mocha-space-mark) font-medium"
         style={{ color: item.hue }}
       >
         <i aria-hidden className="size-2 rounded-full bg-current" />
@@ -137,18 +137,24 @@ function CardMenu(props: {
       <MenuPopup align="end">
         <MenuItem onClick={props.onOpen}>
           <T>Open thread</T>
-          <MenuShortcut>{formatKeySpec(keybinds.open)}</MenuShortcut>
+          <MenuShortcut className="pointer-coarse:hidden">
+            {formatKeySpec(keybinds.open)}
+          </MenuShortcut>
         </MenuItem>
         <MenuItem onClick={props.onSettle}>
           <T>Settle</T>
           <MenuItemDetail>
             <T>leaves Home, undo in Decided</T>
           </MenuItemDetail>
-          <MenuShortcut>{formatKeySpec(keybinds.settle)}</MenuShortcut>
+          <MenuShortcut className="pointer-coarse:hidden">
+            {formatKeySpec(keybinds.settle)}
+          </MenuShortcut>
         </MenuItem>
         <MenuItem onClick={props.onToggleMute}>
           {props.muted ? <T>Unmute</T> : <T>Mute until it needs me</T>}
-          <MenuShortcut>{formatKeySpec(keybinds.mute)}</MenuShortcut>
+          <MenuShortcut className="pointer-coarse:hidden">
+            {formatKeySpec(keybinds.mute)}
+          </MenuShortcut>
         </MenuItem>
         <MenuItem onClick={props.onRemind}>
           <T>Remind me</T>

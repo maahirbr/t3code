@@ -163,7 +163,7 @@ function SubagentRowTrigger(
       <span
         role="img"
         aria-label={runningLabel}
-        className="inline-flex h-4 shrink-0 items-center gap-(--mocha-space-mark) px-(--mocha-space-mark) font-mono text-3xs text-foreground/80 tabular-nums"
+        className="inline-flex h-4 shrink-0 items-center gap-(--mocha-space-mark) px-(--mocha-space-mark) text-2xs text-foreground/80 tabular-nums"
       >
         <GitForkIcon aria-hidden className="size-3 shrink-0" />
         {props.runningCount}
@@ -186,7 +186,7 @@ function SubagentRowTrigger(
         props.onToggle();
       }}
       className={cn(
-        "inline-flex h-4 shrink-0 cursor-pointer items-center gap-(--mocha-space-mark) rounded-sm px-(--mocha-space-mark) font-mono text-3xs tabular-nums outline-none transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+        "inline-flex h-4 shrink-0 cursor-pointer items-center gap-(--mocha-space-mark) rounded-sm px-(--mocha-space-mark) text-2xs tabular-nums outline-none transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
         live > 0 || props.open ? "text-foreground/80" : "text-muted-foreground/75",
       )}
     >
@@ -257,10 +257,10 @@ function SubagentRowBranch(props: SubagentRowProps & { id: string }) {
             <span className="min-w-0 truncate">
               <MochaBroadcastText text={child.title} />
             </span>
-            <span className="truncate text-right font-mono text-3xs text-muted-foreground/75">
+            <span className="truncate text-right text-2xs text-muted-foreground/75">
               {child.modelTag ?? ""}
             </span>
-            <span className="whitespace-nowrap text-right font-mono text-3xs text-muted-foreground tabular-nums">
+            <span className="whitespace-nowrap text-right text-2xs text-muted-foreground tabular-nums">
               <SubagentStateLabel child={child} />
             </span>
           </button>
@@ -271,13 +271,13 @@ function SubagentRowBranch(props: SubagentRowProps & { id: string }) {
           type="button"
           aria-expanded={showHidden}
           onClick={() => setShowHidden((value) => !value)}
-          className="w-fit cursor-pointer rounded px-(--mocha-space-row) py-0.5 text-left font-mono text-3xs text-muted-foreground tabular-nums outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+          className="w-fit cursor-pointer rounded px-(--mocha-space-row) py-0.5 text-left text-2xs text-muted-foreground tabular-nums outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
         >
           {overflowLabel}
         </button>
       )}
       {loadingIdle ? (
-        <p className="px-(--mocha-space-row) font-mono text-3xs text-muted-foreground/75">
+        <p className="px-(--mocha-space-row) text-2xs text-muted-foreground/75">
           {gt`Loading idle subagents…`}
         </p>
       ) : null}

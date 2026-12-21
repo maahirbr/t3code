@@ -74,12 +74,11 @@ function PlanLayer(props: {
  * the ground colour, so their union reads as one outline. Static: it redraws only on resize.
  */
 export function FloorPlan({
-  plan: planOrLayout,
+  plan,
   ground = "var(--background)",
   line: lineColor,
 }: {
-  /** A function lays the plan out for the measured box, so it can follow the content's edges. */
-  readonly plan: FloorPlanSpec | ((w: number, h: number) => FloorPlanSpec);
+  readonly plan: FloorPlanSpec;
   readonly ground?: string;
   readonly line?: string;
 }) {
@@ -105,7 +104,6 @@ export function FloorPlan({
   if (look !== "mocha") return null;
   const W = size?.w ?? 0;
   const H = size?.h ?? 0;
-  const plan = typeof planOrLayout === "function" ? planOrLayout(W || 1, H || 1) : planOrLayout;
   const rooms = plan.rooms.map(([x, y, w, h]) => [x * W, y * H, w * W, h * H] as const);
   const paths = plan.paths.map((points) =>
     corridor(points.map(([x, y]) => [x * W, y * H] as const)),

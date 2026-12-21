@@ -57,8 +57,14 @@ const lastLineAtom = threadLineFamily(lastAssistantLine);
 const lastRequestAtom = threadLineFamily(lastUserRequest);
 const lastReplyAtom = threadLineFamily(lastUserReply);
 
+interface LineProps {
+  readonly thread: MochaHomeThread;
+  /** The selected card has room for the whole text. */
+  readonly selected: boolean;
+}
+
 /** The request the thread works on, so a question is read next to the goal it serves. */
-function YouAsked(props: { readonly thread: MochaHomeThread }) {
+function YouAsked(props: LineProps) {
   const gt = useGT();
   const text = useAtomValue(
     lastRequestAtom(JSON.stringify([props.thread.environmentId, props.thread.threadId])),
@@ -66,7 +72,7 @@ function YouAsked(props: { readonly thread: MochaHomeThread }) {
   if (text === null || text === props.thread.title) return null;
   return (
     <ContextRow label={gt`You asked`}>
-      <p className="line-clamp-2 wrap-anywhere">
+      <p className={cn("wrap-anywhere", props.selected ? "line-clamp-6" : "line-clamp-2")}>
         <MochaBroadcastText text={text} />
       </p>
     </ContextRow>
@@ -74,7 +80,7 @@ function YouAsked(props: { readonly thread: MochaHomeThread }) {
 }
 
 /** The person's last word since the request, so a second ask does not look like the first. */
-function YouSaid(props: { readonly thread: MochaHomeThread }) {
+function YouSaid(props: LineProps) {
   const gt = useGT();
   const text = useAtomValue(
     lastReplyAtom(JSON.stringify([props.thread.environmentId, props.thread.threadId])),
@@ -82,7 +88,7 @@ function YouSaid(props: { readonly thread: MochaHomeThread }) {
   if (text === null) return null;
   return (
     <ContextRow label={gt`You said`}>
-      <p className="line-clamp-2 wrap-anywhere">
+      <p className={cn("wrap-anywhere", props.selected ? "line-clamp-6" : "line-clamp-2")}>
         <MochaBroadcastText text={text} />
       </p>
     </ContextRow>
@@ -90,7 +96,7 @@ function YouSaid(props: { readonly thread: MochaHomeThread }) {
 }
 
 /** The agent's last line, read only where the card already holds the thread's detail. */
-function AgentLastLine(props: { readonly thread: MochaHomeThread }) {
+function AgentLastLine(props: LineProps) {
   const gt = useGT();
   const line = useAtomValue(
     lastLineAtom(JSON.stringify([props.thread.environmentId, props.thread.threadId])),
@@ -98,7 +104,7 @@ function AgentLastLine(props: { readonly thread: MochaHomeThread }) {
   if (line === null) return null;
   return (
     <ContextRow label={gt`Agent said`}>
-      <p className="line-clamp-2 wrap-anywhere">
+      <p className={cn("wrap-anywhere", props.selected ? "line-clamp-6" : "line-clamp-2")}>
         <MochaBroadcastText text={line} />
       </p>
     </ContextRow>
@@ -118,15 +124,15 @@ export function NeedsYouLines(props: {
   if (props.kind === "approval" || props.kind === "input" || props.kind === "action") {
     return (
       <>
-        <YouAsked thread={props.thread} />
-        <YouSaid thread={props.thread} />
-        <AgentLastLine thread={props.thread} />
+        <YouAsked thread={props.thread} selected={props.selected} />
+        <YouSaid thread={props.thread} selected={props.selected} />
+        <AgentLastLine thread={props.thread} selected={props.selected} />
       </>
     );
   }
   return (
     <>
-      {props.selected ? <YouAsked thread={props.thread} /> : null}
+      {props.selected ? <YouAsked thread={props.thread} selected /> : null}
       <FailureLine thread={props.thread} kind={props.kind} />
     </>
   );
@@ -137,7 +143,7 @@ function FailureLine(props: { readonly thread: MochaHomeThread; readonly kind: N
   if ((props.kind === "failed" || props.kind === "limited") && props.thread.lastError !== null) {
     return (
       <ContextRow label={gt`Error`}>
-        <p className="line-clamp-3 wrap-anywhere text-destructive">
+        <p className="line-clamp-3 wrap-anywhere">
           <MochaBroadcastText text={props.thread.lastError} />
         </p>
       </ContextRow>
@@ -272,17 +278,20 @@ function ApprovalExact(props: {
 export function ApprovalPreview(props: {
   readonly approval: ThreadPendingApproval;
   readonly preview: string;
+  readonly isWhole: boolean;
 }) {
   const wants = useWants();
   return (
     <ContextRow label={wants(props.approval.requestKind)}>
       <p
         className={cn(
-          "truncate max-sm:wrap-anywhere max-sm:whitespace-normal",
+          "wrap-anywhere",
           props.approval.requestKind === "command" && "font-mono text-xs leading-5",
         )}
       >
-        <MochaBroadcastText text={props.preview} />
+        <MochaBroadcastText
+          text={props.isWhole || props.preview.endsWith("…") ? props.preview : `${props.preview} …`}
+        />
       </p>
     </ContextRow>
   );
@@ -463,6 +472,7 @@ export function ApprovalContext(props: {
 export function LimitRecoveryButton(props: {
   readonly thread: MochaHomeThread;
   readonly now: number;
+  readonly selected: boolean;
   readonly canOperate: boolean;
 }) {
   const gt = useGT();
@@ -497,7 +507,12 @@ export function LimitRecoveryButton(props: {
   };
   return (
     <>
-      <CardButton disabled={busy || !props.canOperate} onClick={() => void flip()}>
+      <CardButton
+        filled={props.selected && !toggle.scheduled}
+        goes
+        disabled={busy || !props.canOperate}
+        onClick={() => void flip()}
+      >
         {busy
           ? gt`Saving...`
           : toggle.scheduled
@@ -562,7 +577,7 @@ export function FailedRecovery(props: {
   };
   return (
     <>
-      <CardButton disabled={busy || !props.canOperate} onClick={() => void send()}>
+      <CardButton filled goes disabled={busy || !props.canOperate} onClick={() => void send()}>
         {busy ? gt`Sending` : runId === null ? gt`Ask to retry` : gt`Resume`}
       </CardButton>
       {error === null ? null : (

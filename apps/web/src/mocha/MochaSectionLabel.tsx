@@ -38,7 +38,7 @@ export const MOCHA_PILL =
 export const MOCHA_FIELD =
   "flex h-8 items-center gap-(--mocha-space-row) rounded-(--control-radius) border border-input bg-background px-(--mocha-space-body) focus-within:border-ring";
 export const MOCHA_INPUT =
-  "min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-placeholder disabled:cursor-not-allowed sm:text-sm";
+  "h-full min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-placeholder disabled:cursor-not-allowed sm:text-sm";
 
 /**
  * Secondary actions wait for the pointer or focus on hover devices; touch screens always show them.

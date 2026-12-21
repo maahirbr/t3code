@@ -33,7 +33,7 @@ export function MochaThreadRow(props: {
 }) {
   const { thread } = props;
   return (
-    <li className="flex min-w-0 items-center gap-(--mocha-space-body) px-(--mocha-space-plate) py-(--mocha-space-row)">
+    <li className="flex min-w-0 items-center gap-(--mocha-space-body) px-(--mocha-space-plate) py-(--mocha-space-row) max-sm:flex-col max-sm:items-stretch max-sm:gap-(--mocha-space-row)">
       <div className="min-w-0 flex-1">
         <div className="flex min-w-0 items-center gap-(--mocha-space-row)">
           <button type="button" onClick={props.onOpen} className={MOCHA_TITLE}>
@@ -56,7 +56,9 @@ export function MochaThreadRow(props: {
         </p>
       </div>
       {props.children ? (
-        <div className="flex shrink-0 items-center gap-(--mocha-space-row)">{props.children}</div>
+        <div className="flex shrink-0 items-center gap-(--mocha-space-row) max-sm:*:flex-1">
+          {props.children}
+        </div>
       ) : null}
     </li>
   );

@@ -49,7 +49,9 @@ function MoreToggle(props: {
     <MenuCheckboxItem variant="switch" checked={props.checked} onCheckedChange={props.onChange}>
       <span className="flex items-center gap-4">
         {props.label}
-        {props.hint ? <MenuShortcut>{props.hint}</MenuShortcut> : null}
+        {props.hint ? (
+          <MenuShortcut className="pointer-coarse:hidden">{props.hint}</MenuShortcut>
+        ) : null}
       </span>
     </MenuCheckboxItem>
   );
@@ -81,7 +83,9 @@ function MoreMenu(props: {
         )}
         <MenuItem className="sm:hidden" onClick={() => openReminders()}>
           {gt`Remind me`}
-          <MenuShortcut>{formatKeySpec(keybinds.remind)}</MenuShortcut>
+          <MenuShortcut className="pointer-coarse:hidden">
+            {formatKeySpec(keybinds.remind)}
+          </MenuShortcut>
         </MenuItem>
         <MochaSectionsSubmenu sections={props.sections} now={props.now} />
         <MenuItem onClick={openSkillCandidates}>
@@ -90,7 +94,9 @@ function MoreMenu(props: {
         <MenuItem onClick={openWorktreeJanitor}>{gt`Clean up worktrees`}</MenuItem>
         <MenuItem onClick={openMochaKeybinds}>
           {gt`Keys`}
-          <MenuShortcut>{formatKeySpec(keybinds.openKeybinds)}</MenuShortcut>
+          <MenuShortcut className="pointer-coarse:hidden">
+            {formatKeySpec(keybinds.openKeybinds)}
+          </MenuShortcut>
         </MenuItem>
         <MenuSeparator />
         <LookItems />

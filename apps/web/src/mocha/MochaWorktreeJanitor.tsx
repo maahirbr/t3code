@@ -163,7 +163,7 @@ function JanitorRowView(props: {
           </span>
         )}
       </div>
-      <span className="font-mono text-2xs tabular-nums text-muted-foreground">
+      <span className="text-xs tabular-nums text-muted-foreground">
         {row.idleDays === null
           ? gt`Idle time unknown`
           : gt`${plural(

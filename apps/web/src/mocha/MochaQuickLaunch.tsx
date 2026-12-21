@@ -28,6 +28,7 @@ import {
   SelectValue,
 } from "../components/ui/select";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../components/ui/tooltip";
+import { openCommandPalette } from "../commandPaletteBus";
 import { useLocalStorage } from "../hooks/useLocalStorage";
 import { useScratchProject } from "../hooks/useScratchProject";
 import { cn, newMessageId, newThreadId } from "../lib/utils";
@@ -518,62 +519,72 @@ export function MochaQuickLaunch({
       }}
     >
       <div className="flex min-w-0 items-center gap-(--mocha-space-row) max-sm:flex-wrap">
-        <div className="flex min-w-0 max-w-44 shrink overflow-hidden max-sm:max-w-[45%]">
-          <Select
-            value={selectedEntry?.key ?? ""}
-            disabled={selectableEntries.length === 0}
-            onValueChange={(nextKey) => {
-              if (!nextKey) return;
-              selectProject(nextKey);
-            }}
+        {selectedEntry === null ? (
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => openCommandPalette({ open: "add-project" })}
           >
-            <SelectTrigger size="compact" aria-label={gt`Project`} className="w-full min-w-0">
-              <SelectValue>
-                <span className="block truncate">{selectedEntry?.label ?? gt`Pick a project`}</span>
-              </SelectValue>
-            </SelectTrigger>
-            <SelectPopup alignItemWithTrigger={false} matchTriggerWidth={false}>
-              {pinnedEntries.length > 0 ? (
-                <SelectGroup>
-                  <SelectGroupLabel>
-                    <T>Pinned</T>
-                  </SelectGroupLabel>
-                  {pinnedEntries.map((entry) => (
-                    <SelectItem key={entry.key} value={entry.key}>
-                      <span className="truncate">{entry.label}</span>
-                    </SelectItem>
-                  ))}
-                </SelectGroup>
-              ) : null}
-              {pinnedEntries.length > 0 && repoEntries.length > 0 ? <SelectSeparator /> : null}
-              {repoEntries.length > 0 ? (
-                <SelectGroup>
-                  <SelectGroupLabel>
-                    <T>Projects</T>
-                  </SelectGroupLabel>
-                  {repoEntries.map((entry) => (
-                    <SelectItem key={entry.key} value={entry.key}>
-                      <span className="truncate">{entry.label}</span>
-                    </SelectItem>
-                  ))}
-                </SelectGroup>
-              ) : null}
-              {scratchEntry !== null ? (
-                <>
-                  {pinnedEntries.length + repoEntries.length > 0 ? <SelectSeparator /> : null}
+            <T>Add project</T>
+          </Button>
+        ) : (
+          <div className="flex min-w-0 max-w-44 shrink overflow-hidden max-sm:max-w-[45%]">
+            <Select
+              value={selectedEntry.key}
+              onValueChange={(nextKey) => {
+                if (!nextKey) return;
+                selectProject(nextKey);
+              }}
+            >
+              <SelectTrigger size="compact" aria-label={gt`Project`} className="w-full min-w-0">
+                <SelectValue>
+                  <span className="block truncate">{selectedEntry.label}</span>
+                </SelectValue>
+              </SelectTrigger>
+              <SelectPopup alignItemWithTrigger={false} matchTriggerWidth={false}>
+                {pinnedEntries.length > 0 ? (
                   <SelectGroup>
                     <SelectGroupLabel>
-                      <T>Scratch</T>
+                      <T>Pinned</T>
                     </SelectGroupLabel>
-                    <SelectItem value={scratchEntry.key}>
-                      <span className="truncate">{scratchEntry.label}</span>
-                    </SelectItem>
+                    {pinnedEntries.map((entry) => (
+                      <SelectItem key={entry.key} value={entry.key}>
+                        <span className="truncate">{entry.label}</span>
+                      </SelectItem>
+                    ))}
                   </SelectGroup>
-                </>
-              ) : null}
-            </SelectPopup>
-          </Select>
-        </div>
+                ) : null}
+                {pinnedEntries.length > 0 && repoEntries.length > 0 ? <SelectSeparator /> : null}
+                {repoEntries.length > 0 ? (
+                  <SelectGroup>
+                    <SelectGroupLabel>
+                      <T>Projects</T>
+                    </SelectGroupLabel>
+                    {repoEntries.map((entry) => (
+                      <SelectItem key={entry.key} value={entry.key}>
+                        <span className="truncate">{entry.label}</span>
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                ) : null}
+                {scratchEntry !== null ? (
+                  <>
+                    {pinnedEntries.length + repoEntries.length > 0 ? <SelectSeparator /> : null}
+                    <SelectGroup>
+                      <SelectGroupLabel>
+                        <T>Scratch</T>
+                      </SelectGroupLabel>
+                      <SelectItem value={scratchEntry.key}>
+                        <span className="truncate">{scratchEntry.label}</span>
+                      </SelectItem>
+                    </SelectGroup>
+                  </>
+                ) : null}
+              </SelectPopup>
+            </Select>
+          </div>
+        )}
         <div className="flex min-w-0 max-w-56 shrink overflow-hidden max-sm:max-w-[40%]">
           <Select
             value={selected?.key ?? ""}

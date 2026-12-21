@@ -27,8 +27,7 @@ import { HUE_INK } from "./threadStatusMark.logic";
 
 const IDLE_READ_ATOM = Atom.make(AsyncResult.initial<ProjectReadFileResult, never>(false));
 const REFRESH_MS = 60_000;
-const TAG =
-  "w-10 shrink-0 rounded-xs px-1.5 py-px text-center font-mono text-2xs leading-3.75 tracking-wider uppercase";
+const TAG = "w-10 shrink-0 rounded-xs px-1.5 py-px text-center text-2xs font-medium";
 const ROW_LINK =
   "min-w-0 truncate rounded-sm transition-colors duration-200 ease-out hover:text-foreground focus-visible:outline-1 focus-visible:outline-ring";
 

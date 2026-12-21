@@ -8,15 +8,18 @@ import { MOCHA_LABEL } from "./MochaSectionLabel";
 import { APPROVE_STYLE } from "./needsYouShared";
 
 /**
- * A card's button. `filled` marks the one press the selected card is for, in its skin's Approve
- * colour; every other button is plain. A filled button that cannot act yet looks plain too.
+ * A card's button. `filled` marks the one press the selected card is for; every other button is
+ * plain. `goes` adds the skin's Approve colour, which means the press lets the agent go on. A
+ * filled button that cannot act yet looks plain too.
  */
 export function CardButton({
   filled = false,
+  goes = false,
   disabled = false,
   ...props
 }: Omit<ComponentProps<typeof Button>, "variant" | "size" | "style" | "className"> & {
   readonly filled?: boolean;
+  readonly goes?: boolean;
 }) {
   const isMochaLook = useMochaLook() === "mocha";
   const acts = filled && (!disabled || props["aria-busy"] === true);
@@ -26,8 +29,8 @@ export function CardButton({
       disabled={disabled}
       size="sm"
       variant={acts ? "default" : "outline"}
-      data-mocha-approve={acts ? "" : undefined}
-      style={acts && isMochaLook ? APPROVE_STYLE : undefined}
+      data-mocha-approve={acts && goes ? "" : undefined}
+      style={acts && goes && isMochaLook ? APPROVE_STYLE : undefined}
       className="max-sm:flex-1"
     />
   );
@@ -41,7 +44,7 @@ export function CardFoot(props: { readonly link?: ReactNode; readonly children: 
       className="mt-(--mocha-space-body) flex flex-wrap items-center justify-end gap-(--mocha-space-row)"
     >
       {props.link ? (
-        <div className="mr-auto max-sm:order-1 max-sm:mx-auto">{props.link}</div>
+        <div className="mr-auto max-sm:order-1 max-sm:w-full max-sm:text-center">{props.link}</div>
       ) : null}
       {props.children}
     </div>
