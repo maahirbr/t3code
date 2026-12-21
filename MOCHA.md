@@ -17,7 +17,7 @@
 > **Unofficial.** Mocha is an unofficial custom frontend and fork based on the MIT-licensed [T3 Code](https://github.com/pingdotgg/t3code) source code. It is not affiliated with, endorsed by, or maintained by T3 Tools, Inc. See [TRADEMARK.md](./TRADEMARK.md).
 
 <p align="center">
-  <img src="./.github/mocha/mocha-home.webp" width="100%" alt="Mocha Home with one approval card under Needs You, three suggestions below it, and last week, today, the Launch deck and the vault on the right" />
+  <img src="./.github/mocha/mocha-home.webp" width="100%" alt="Mocha Home: the threads that need you as cards, with one approval open, then running and finished threads, and today, last week and the vault on the right" />
 </p>
 
 ## What it adds
@@ -26,17 +26,18 @@ The [Features page](https://mocha.kagaz.page/features.html) has the shortcut and
 
 **Answer what is waiting**
 
-- **Needs You.** Every thread that waits on you is a card on Mocha Home. You can approve, answer, reply, settle or mute from the card. A card shows what you asked for above what the agent asks, so you can tell when it is on the wrong track. It also shows your last reply. **Wrong question** makes the agent restate your goal, list what it assumed and ask again. **Decline with reason** tells it why. The first card is the one where waiting costs the most. Urgent, newest and oldest are the other orders.
-- **Suggested.** Up to three rows under Needs You, each with its reason: a reminder that is due, a trip while a project still has unpushed work, a usage limit that came back, a thread near its context limit, an email that may need a reply, a thread that went quiet. Fixed rules, no AI. A row opens something or fills a draft. It never sends, commits or runs anything. Mark a kind Not useful twice and it ranks lower for 14 days. Reset that in Sections. The trip row reads the project cards, so it needs the Projects section shown.
-- **Reminders.** Remind yourself about a thread or any text from Home (`T`), a thread's right-click menu, a Needs You card, Scratch or the command palette. They are kept in `state/mocha-reminders.json` in the Mocha project, or in the browser when there is none. A thread reminder does not snooze or mute the thread.
+- **Needs you.** Every thread that waits on you is a card on Home. A card says what kind of answer it wants, how long it has waited, what you asked for, what the agent said and the exact thing it wants to do. You can approve, answer, reply, settle or mute from the card. **What it did last** shows the last changes. **Ask it to rephrase** makes the agent restate your goal, list what it assumed and ask again. **Decline with a reason** tells it why. After an answer, one line says what came of it. The first card is the one where waiting costs the most. You can also sort by newest or oldest.
+- **Review before you approve.** A card you have not opened, and a notice, can approve only a request that fits on it in full. Anything longer, a file change, or a request with a note says **Review** and opens first.
+- **Suggested.** Up to three rows under Ready to review, each with its reason: a reminder that is due, a trip while a project still has unpushed work, a usage limit that came back, a thread near its context limit, an email that may need a reply, a thread that went quiet. Fixed rules, no AI. A row about a thread also says what its last turn came to and what it asks. The row's own button opens something or fills a draft. Only an answer you press goes to the thread. Mark a kind Not useful twice and it ranks lower for 14 days. You can reset that in Sections. The trip row reads the project cards, so it needs the Projects section shown.
+- **Reminders.** Remind yourself about a thread or any text from Home (`T`), a thread's right-click menu, a Needs you card, Scratch or the command palette. They are kept in `state/mocha-reminders.json` in the Mocha project, or in the browser when there is none. A thread reminder does not snooze or mute the thread.
 - **Approve alike.** Approve the same command in several threads at once, after a list of each one.
 - **Decided.** Your last ten decisions, and what came of the newest answer to each thread. A settle, a mute or a planned resume can be undone.
 - **Interrupts.** A small notice at the top right when a thread asks or fails while you are away from Home. Click it to open its card.
 
 **Start work**
 
-- **Quick Launch.** Start a thread from Home with a project and model picker. Chat is pinned, and a Chat prompt goes to the open thread it matches instead of starting a new one. Jev can pick the chat when the match is not sure. It is off by default and needs your own TypeSafe key. You turn it on in Settings, Appearance.
-- **Quota warning and run at reset.** Quick Launch tells you when a model is nearly out, and a prompt can wait for the limit to reset.
+- **Start box.** Pick a project and a model, write the prompt and press Start. It sits under the threads that need you and the ones that run. Chat is pinned, and a Chat prompt goes to the open thread it matches instead of starting a new one. Jev can pick the chat when the match is not sure. It is off by default and needs your own TypeSafe key. You turn it on in Settings, Appearance.
+- **Quota warning and run at reset.** The start box tells you when a model is nearly out, and a prompt can wait for the limit to reset.
 
 **Keep the noise down**
 
@@ -51,27 +52,29 @@ The [Features page](https://mocha.kagaz.page/features.html) has the shortcut and
 
 **Check the work**
 
-- **Ready to Review and guided review.** Finished threads, with a long diff split into sections you read in order.
+- **Ready to review.** Finished threads, each with the first line of its answer and the question it ends on. You can press Yes or No, pick one of its options, or write a reply. A mark shows when the question is about a commit, a push, a merge, a release or a deploy. When a row leaves out part of the message, **Show message** opens the rest, and the buttons come with it.
+- **Guided review.** A long diff, split into sections you read in order.
 - **Held comments and settle notes.** A count of the comments that go out with your next message, and a note on what is left when you settle a thread.
 
 **Watch limits and projects**
 
 - **Quota bars.** How much of each Claude and Antigravity limit is used, when it resets, and when it is likely to run out.
-- **Today, the 14 day strip and the weekly receipt.** Events, resets and releases ahead, and a summary of last week.
+- **Today, the next 14 days and last week.** Events, resets and releases ahead, and a summary of the week before.
 - **Project cards and worktree cleanup.** Running threads and unpushed work for each project, and a list of idle worktrees you can remove.
 
 **Keep things close**
 
-- **Links, Scratch, Vault and Launch deck.** Web links, a scratch pad, notes from an Obsidian vault, and buttons for your apps.
-- **Ambient Glance.** GitHub pushes and CI, mail and calendar, read from local JSON feeds.
+- **Links, Scratch, Vault and Apps.** Web links, a scratch pad, notes from an Obsidian vault, and buttons for your apps.
+- **Updates.** GitHub pushes and CI, mail and calendar, read from local JSON feeds.
 
 **Make it yours**
 
 - **Keybinds.** See and change Mocha's shortcuts with `Cmd+Option+K` or `?`.
-- **Look.** A one-click `Mocha / T3` switch on Home, where T3 is the stock look. Mocha has three skins. Default is flat and neutral, with a floor plan drawn around Home and the chat. Chrome is polished metal, silver in light mode and titanium in dark mode. Ink is a folded paper sheet with punched slots that count state, quota and minutes waited. Each has a light and a dark mode, with a button for it on Home. Sections hides what you do not use on Home. An optional Fleet skin can be built from source.
+- **Sections.** A new browser opens Home with the sections that need no setup. Projects, calendar, notes, links and mail are off until you turn them on under More, Sections.
+- **Look.** More on Home has the skin, the light or dark mode and a switch to T3 Code's own look. Mocha has three skins. Default is flat and neutral. Chrome is polished metal, silver in light mode and titanium in dark mode. Ink is a folded paper sheet, and its slots count state, quota and minutes waited. An optional Fleet skin can be built from source.
 
 <p align="center">
-  <img src="./.github/mocha/mocha-triage.webp" width="100%" alt="Mocha Home with Focus on: one approval card, a reminder that is due and two running threads" />
+  <img src="./.github/mocha/mocha-triage.webp" width="100%" alt="Mocha Home with Focus on: only the cards that wait for an answer, and a sidebar with one project" />
 </p>
 
 ## Install
@@ -104,7 +107,7 @@ This installs to `~/.t3/frontends/mocha`. If you also use Fleet, run `node scrip
 
 ## Optional live feeds
 
-Mocha Home and Ambient Glance read JSON files from `~/Code/mocha/state/`. Each panel stays quiet until its file exists. Run these by hand or on a schedule:
+Mocha Home and Updates read JSON files from `~/Code/mocha/state/`. Each panel stays quiet until its file exists. Run these by hand or on a schedule:
 
 ```bash
 node scripts/mocha-mac-health.mjs     # disk, launchd jobs, Tailscale, battery, memory
