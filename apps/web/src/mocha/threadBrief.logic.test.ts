@@ -30,6 +30,7 @@ describe("readAsk", () => {
     ["a quote", "> rm -rf build\n\nShall I run the command?"],
     ["a table", "| a | b |\n|---|---|\nShould I apply the changes?"],
     ["indented code", "I will run:\n\n    rm -rf build\n\nIs that okay?"],
+    ["a link's target", "Can I run [the tests](https://example.com/other.sh) on main?"],
     ["a long text", `${"It changes a lot. ".repeat(20)}\n\nCan I push the change?`],
     ["a long question", `Can I push${" the change".repeat(40)}?`],
     ["a note after it", "Can I push the fix?\n\nNote: this also deletes the staging database."],

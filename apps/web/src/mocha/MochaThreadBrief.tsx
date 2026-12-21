@@ -42,7 +42,7 @@ function Ask(props: {
   // Until the message reaches the thread, which removes this question: a second press sends nothing.
   const [sent, setSent] = useState(false);
   const root = useRef<HTMLDivElement>(null);
-  const isArmed = useArmedPress(`${props.place} ${fullOpen} ${ask.question ?? ""}`, root);
+  const isArmed = useArmedPress(`${props.place} ${fullOpen}`, root);
   const canReply = canOperate && !message.busy && !sent;
   const reply = async (text: string) => {
     if (!canReply || text.trim() === "") return;
@@ -186,7 +186,15 @@ export function MochaThreadBrief(props: {
   const { said, ask, full } = JSON.parse(text) as ThreadBrief;
   // While the thread runs or waits on a card, an answer here would land in the wrong place.
   return ask !== null && thread.status === "ready" && !thread.planReady ? (
-    <Ask key={ask.question} thread={thread} ask={ask} said={said} full={full} place={props.place} />
+    <Ask
+      // All that the row shows: any other message starts closed, and with the arm delay.
+      key={text}
+      thread={thread}
+      ask={ask}
+      said={said}
+      full={full}
+      place={props.place}
+    />
   ) : (
     <Said text={said} isWhole={false} />
   );

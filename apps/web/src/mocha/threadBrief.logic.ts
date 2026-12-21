@@ -44,6 +44,7 @@ const OPTION_MAX = 80;
 const OPTIONS_MAX = 4;
 
 const LIST_MARK = /^(\s*)((?:\d{1,2}|[A-Za-z])[.)]|[-*+])\s+/;
+const LINK = /\]\(|<\w/;
 /** Code, tables, quotes and pictures, which a row of plain lines cannot show. */
 const FENCE = /(```|~~~)[\s\S]*?(?:\1|$)/g;
 const NOT_A_LINE = /^\s*(?:[|>]|!\[)|^(?: {4}|\t)(?!\s*(?:(?:\d{1,2}|[A-Za-z])[.)]|[-*+])\s)/;
@@ -91,6 +92,8 @@ function readLines(message: string): {
       all &&= raw.trim() === "";
       return [];
     }
+    // The row shows a link's label only, and the label can say something else than its target.
+    all &&= !LINK.test(raw);
     const [, indent = "", mark = null] = LIST_MARK.exec(raw) ?? [];
     const text = plainMarkdownLine(raw.replace(LIST_MARK, ""));
     if (text === "") return [];
