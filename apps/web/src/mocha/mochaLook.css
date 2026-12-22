@@ -286,9 +286,17 @@ html[data-mocha-skin][data-mocha-look="mocha"] [data-slot="composer-shell"] {
   --chat-composer-contrast-outline: var(--mocha-composer-line);
 }
 
-html[data-mocha-skin][data-mocha-look="mocha"] [data-slot="composer-shell"]:focus-within {
+/* Set on the line itself, by the element that owns it. A variable changed on the shell, or a rule
+   that reaches down from it, restyles everything inside the composer on every focus. */
+html[data-mocha-skin][data-mocha-look="mocha"]
+  :is([data-slot="composer-host"], [data-chat-composer-main-surface="true"]):focus-within::after {
+  border-color: var(--mocha-composer-line-focus);
+}
+
+html[data-mocha-skin][data-mocha-look="mocha"]
+  [data-slot="composer-shell"]:focus-within
+  [data-composer-banner-surface="attached"] {
   --chat-composer-outline: var(--mocha-composer-line-focus);
-  --chat-composer-contrast-outline: var(--mocha-composer-line-focus);
 }
 
 html[data-mocha-skin][data-mocha-look="mocha"]
@@ -571,7 +579,7 @@ html[data-mocha-look] [data-active-tab] > button:first-child:hover::after {
   opacity: 1;
 }
 
-html[data-mocha-look="mocha"] [data-sidebar-row] button:has(> .lucide-check) {
+html[data-mocha-look="mocha"] :is([data-sidebar-row] button):has(> .lucide-check) {
   border-radius: 4px;
   color: var(--mocha-settle-rest);
   transition:
@@ -586,8 +594,7 @@ html[data-mocha-look="mocha"] [data-sidebar-row] button > .lucide-check {
 }
 
 html[data-mocha-look="mocha"]
-  [data-sidebar-row]
-  button:has(> .lucide-check):is(:hover, :focus-visible) {
+  :is([data-sidebar-row] button):has(> .lucide-check):is(:hover, :focus-visible) {
   color: var(--mocha-settle);
   background-color: color-mix(in srgb, var(--mocha-settle) 14%, transparent);
 }
@@ -1238,37 +1245,30 @@ html[data-mocha-look="mocha"] [data-preview-view] .scrollbar-gutter-both:has(h2)
   padding-block: 64px var(--mocha-space-section);
 }
 
-html[data-mocha-look="mocha"] [data-preview-view] div:has(> h2) > svg {
+html[data-mocha-look="mocha"] :is([data-preview-view] div):has(> h2) > svg {
   display: none;
 }
 
 /* Recent pages and servers are plain rows on hairlines, flush with their label. */
-html[data-mocha-look="mocha"] [data-preview-view] div:has(> h2) + .rounded-xl {
+html[data-mocha-look="mocha"] :is([data-preview-view] div):has(> h2) + .rounded-xl {
   border-width: 0;
   border-radius: 0;
   background-color: transparent;
 }
 
 html[data-mocha-look="mocha"]
-  [data-preview-view]
-  div:has(> h2)
-  + .rounded-xl
-  button:has(> :nth-child(2)) {
+  :is(:is([data-preview-view] div):has(> h2) + .rounded-xl button):has(> :nth-child(2)) {
   padding-inline-start: 0;
 }
 
 html[data-mocha-look="mocha"]
-  [data-preview-view]
-  div:has(> h2)
-  + .rounded-xl
-  button:has(> :nth-child(2))
+  :is(:is([data-preview-view] div):has(> h2) + .rounded-xl button):has(> :nth-child(2))
   > :first-child {
   display: none;
 }
 
 html[data-mocha-look="mocha"]
-  [data-preview-view]
-  div:has(> h2)
+  :is([data-preview-view] div):has(> h2)
   + .rounded-xl
   .text-xs.text-muted-foreground {
   font-family: var(--font-mono);
@@ -1296,18 +1296,18 @@ html[data-mocha-look="mocha"] [data-preview-view] h1 {
   line-height: 24px;
 }
 
-html[data-mocha-look="mocha"] [data-preview-view] div:has(> h1) > svg {
+html[data-mocha-look="mocha"] :is([data-preview-view] div):has(> h1) > svg {
   width: 28px;
   height: 28px;
   margin-bottom: var(--mocha-space-plate);
 }
 
-html[data-mocha-look="mocha"] [data-preview-view] div:has(> h1) > .rounded-lg {
+html[data-mocha-look="mocha"] :is([data-preview-view] div):has(> h1) > .rounded-lg {
   border-radius: 4px;
   background-color: var(--card);
 }
 
-html[data-mocha-look="mocha"] [data-preview-view] div:has(> h1) > .uppercase {
+html[data-mocha-look="mocha"] :is([data-preview-view] div):has(> h1) > .uppercase {
   font-size: 12px;
   text-transform: none;
 }
@@ -1369,7 +1369,7 @@ html[data-mocha-skin][data-mocha-look="mocha"] .file-preview-virtualizer {
 }
 
 /* Pull request: the crumbs get the same 40px bar as the other panes. */
-html[data-mocha-look="mocha"] [class~="@container/pr-header"] {
+html[data-mocha-look="mocha"] .\@container\/pr-header {
   padding-top: 6px;
   border-color: var(--border);
 }

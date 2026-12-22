@@ -202,7 +202,7 @@ function RunLanes(props: {
             <span className="col-span-2 line-clamp-2">
               <MochaBroadcastText text={item.thread.title} />
             </span>
-            <span aria-hidden className="relative h-(--mocha-bar-height,4px)">
+            <span aria-hidden data-mocha-track="" className="relative h-(--mocha-bar-height,4px)">
               <span className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-border" />
               <span
                 data-mocha-running-bar=""

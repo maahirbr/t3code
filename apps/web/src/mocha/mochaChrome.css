@@ -294,7 +294,7 @@ html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
 /* The thread list is a well cut into the case. */
 html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
   [data-app-sidebar]
-  :has(> [data-slot="scroll-area-viewport"] > [data-slot="sidebar-content"]) {
+  [data-mocha-thread-well] {
   --sidebar: var(--chrome-well);
   --sidebar-stage-fade: var(--chrome-well);
   width: auto;
@@ -416,8 +416,7 @@ html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
 }
 
 /* Meters: mercury in a glass tube. The inline fill is the hue, and it shows as the last drop. */
-html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
-  :is(:has(> :is([data-mocha-bar], [data-mocha-running-bar])), [data-mocha-tube]) {
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"] :is([data-mocha-track], [data-mocha-tube]) {
   height: 10px !important;
   border: 1px solid var(--chrome-well-edge);
   border-radius: 5px;
@@ -427,9 +426,7 @@ html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
     0 1px 0 var(--chrome-light);
 }
 
-html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
-  :has(> :is([data-mocha-bar], [data-mocha-running-bar]))
-  > .bg-border {
+html[data-mocha-look="mocha"][data-mocha-skin="chrome"] [data-mocha-track] > .bg-border {
   display: none;
 }
 
@@ -497,13 +494,13 @@ html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
 /* T3 fades secondary text with alpha, which drops it under 4.5:1 on this palette. Solid ink here. */
 html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
   :is(
-    [class~="text-muted-foreground/60"],
-    [class~="text-muted-foreground/65"],
-    [class~="text-muted-foreground/70"],
-    [class~="text-muted-foreground/75"],
-    [class~="text-muted-foreground/80"],
-    [class~="text-sidebar-muted-foreground/75"],
-    [class~="text-sidebar-muted-foreground/80"]
+    .text-muted-foreground\/60,
+    .text-muted-foreground\/65,
+    .text-muted-foreground\/70,
+    .text-muted-foreground\/75,
+    .text-muted-foreground\/80,
+    .text-sidebar-muted-foreground\/75,
+    .text-sidebar-muted-foreground\/80
   ):not(:hover, [data-popup-open], .group\/subagent:hover *) {
   color: var(--muted-foreground);
 }
@@ -587,7 +584,7 @@ html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
     [data-mocha-ask] > :first-child,
     [data-workspace-area="mocha-home"] article.bg-card:has([data-mocha-running-bar]) > :first-child,
     [data-mocha-project-section] > button,
-    [data-thread-details-panel] section > div:first-child:has(> h3),
+    :is([data-thread-details-panel] section > div:first-child):has(> h3),
     [data-sidebar-row].bg-sidebar-row-active:not(.bg-linear-to-b)
   ) {
   --foreground: #ffffff;
@@ -743,8 +740,9 @@ html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
 }
 
 html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
-  [data-context-menu="true"]:has(button > svg:first-child)
-  button:not(:has(> :is(svg, img):first-child)):not([role="menuitemradio"]) {
+  :is([data-context-menu="true"]:has(button > svg:first-child) button):not(
+    :has(> :is(svg, img):first-child)
+  ):not([role="menuitemradio"]) {
   padding-inline-start: 40px !important;
 }
 
@@ -773,8 +771,7 @@ html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
 }
 
 html[data-mocha-look="mocha"][data-mocha-skin="chrome"]
-  [data-context-menu="true"]:has(button > svg:first-child)
-  div:not([role]):not(:has(*)) {
+  :is([data-context-menu="true"]:has(button > svg:first-child) div):not([role]):not(:has(*)) {
   padding-inline-start: 40px;
 }
 

@@ -329,9 +329,7 @@ html[data-mocha-look="mocha"][data-mocha-skin="ink"] [data-mocha-running-bar] {
   );
 }
 
-html[data-mocha-look="mocha"][data-mocha-skin="ink"]
-  :has(> :is([data-mocha-bar], [data-mocha-running-bar]))
-  > .bg-border {
+html[data-mocha-look="mocha"][data-mocha-skin="ink"] [data-mocha-track] > .bg-border {
   top: 0;
   height: 100%;
   transform: none;
@@ -536,18 +534,18 @@ html[data-mocha-look="mocha"][data-mocha-skin="ink"]
 /* T3 fades secondary text with alpha, which drops it under 4.5:1 on this palette. Solid ink here. */
 html[data-mocha-look="mocha"][data-mocha-skin="ink"]
   :is(
-    [class~="text-muted-foreground/45"],
-    [class~="text-muted-foreground/50"],
-    [class~="text-muted-foreground/55"],
-    [class~="text-muted-foreground/60"],
-    [class~="text-muted-foreground/65"],
-    [class~="text-muted-foreground/70"],
-    [class~="text-muted-foreground/72"],
-    [class~="text-muted-foreground/75"],
-    [class~="text-muted-foreground/80"],
-    [class~="text-muted-foreground/85"],
-    [class~="text-sidebar-muted-foreground/75"],
-    [class~="text-sidebar-muted-foreground/80"]
+    .text-muted-foreground\/45,
+    .text-muted-foreground\/50,
+    .text-muted-foreground\/55,
+    .text-muted-foreground\/60,
+    .text-muted-foreground\/65,
+    .text-muted-foreground\/70,
+    .text-muted-foreground\/72,
+    .text-muted-foreground\/75,
+    .text-muted-foreground\/80,
+    .text-muted-foreground\/85,
+    .text-sidebar-muted-foreground\/75,
+    .text-sidebar-muted-foreground\/80
   ):not(:hover, [data-popup-open], .group\/subagent:hover *) {
   color: var(--muted-foreground);
 }

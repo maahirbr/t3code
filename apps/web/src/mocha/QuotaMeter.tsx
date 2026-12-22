@@ -29,7 +29,7 @@ function QuotaLaneBar({
 }) {
   const width = exhausted ? 100 : Math.max(0, Math.min(100, usedPercent));
   return (
-    <div className="relative w-full" style={{ height: BAR_HEIGHT }}>
+    <div data-mocha-track="" className="relative w-full" style={{ height: BAR_HEIGHT }}>
       <div className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-border" />
       <span
         data-mocha-bar=""
