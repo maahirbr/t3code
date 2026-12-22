@@ -37,7 +37,7 @@ export function MochaThreadRow(props: {
   return (
     <li
       className={cn(
-        "flex min-w-0 gap-(--mocha-space-body) px-(--mocha-space-plate) py-(--mocha-space-row) max-sm:flex-col max-sm:items-stretch max-sm:gap-(--mocha-space-row)",
+        "flex min-w-0 gap-(--mocha-space-body) px-(--mocha-space-plate) py-(--mocha-space-row) max-sm:flex-col max-sm:items-stretch",
         props.below ? "items-start" : "items-center",
       )}
     >
@@ -64,7 +64,7 @@ export function MochaThreadRow(props: {
         {props.below}
       </div>
       {props.children ? (
-        <div className="flex shrink-0 items-center gap-(--mocha-space-row) max-sm:*:flex-1">
+        <div className="flex shrink-0 items-center gap-(--mocha-space-row) max-sm:*:flex-1 pointer-coarse:*:h-9">
           {props.children}
         </div>
       ) : null}

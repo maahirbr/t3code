@@ -27,7 +27,7 @@ export function CardButton({
     <Button
       {...props}
       disabled={disabled}
-      size="sm"
+      size="sm-touch"
       variant={acts ? "default" : "outline"}
       data-mocha-approve={acts && goes ? "" : undefined}
       style={acts && goes && isMochaLook ? APPROVE_STYLE : undefined}
@@ -44,7 +44,9 @@ export function CardFoot(props: { readonly link?: ReactNode; readonly children: 
       className="mt-(--mocha-space-body) flex flex-wrap items-center justify-end gap-(--mocha-space-row)"
     >
       {props.link ? (
-        <div className="mr-auto max-sm:order-1 max-sm:w-full max-sm:text-center">{props.link}</div>
+        <div className="mr-auto max-sm:order-1 max-sm:w-full max-sm:text-center pointer-coarse:*:min-h-11">
+          {props.link}
+        </div>
       ) : null}
       {props.children}
     </div>
@@ -80,7 +82,7 @@ export function CardChoice(props: {
       aria-description={props.description}
       disabled={props.disabled}
       onClick={props.onPick}
-      className="flex min-h-8 w-full cursor-pointer items-center gap-(--mocha-space-row) rounded-(--control-radius) border border-input px-(--mocha-space-body) py-1 text-left text-sm text-foreground outline-none transition-colors duration-200 hover:bg-accent focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-64 aria-checked:border-foreground"
+      className="flex min-h-8 pointer-coarse:min-h-11 w-full cursor-pointer items-center gap-(--mocha-space-row) rounded-(--control-radius) border border-input px-(--mocha-space-body) py-1 text-left text-sm text-foreground outline-none transition-colors duration-200 hover:bg-accent focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-64 aria-checked:border-foreground"
     >
       <i
         aria-hidden

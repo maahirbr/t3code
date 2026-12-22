@@ -257,7 +257,7 @@ function SuggestionRow(props: {
       <div
         role="group"
         aria-labelledby={sentenceId}
-        className="flex items-center gap-(--mocha-space-body)"
+        className="flex items-center gap-(--mocha-space-body) pointer-coarse:*:min-h-11"
       >
         <button type="button" onClick={props.onDone} className={MOCHA_LINK}>
           <T>Done</T>

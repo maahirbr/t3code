@@ -109,13 +109,14 @@ function Ask(props: {
           role="group"
           aria-label={gt`Reply to ${{ title: thread.title }}`}
           onClickCapture={holdEarlyPress}
-          className="mt-(--mocha-space-row) flex flex-wrap items-center gap-(--mocha-space-row)"
+          className="mt-(--mocha-space-row) flex flex-wrap items-center gap-(--mocha-space-row) pointer-coarse:[&>button]:min-h-11 pointer-coarse:[&>button]:min-w-11"
         >
           {(ask.isWhole || fullOpen ? ask.replies : []).map((option) => (
             <Button
               key={option.text}
               size="xs-multiline"
               variant="outline"
+              className="max-sm:grow"
               disabled={!canReply}
               onClick={() => void reply(option.text)}
             >
