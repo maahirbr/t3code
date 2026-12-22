@@ -63,7 +63,14 @@ describe("readAsk", () => {
       "yes",
       "no",
     ]);
-    expect(labels(`Build 9 waits.\n\n${text} I already did it.`)).toEqual([]);
+    for (const closing of [
+      "I already did it.",
+      "I'd suggest waiting for CI instead.",
+      "I'd say yes, but only if the tests pass.",
+      "I'd say yes. Otherwise I'll revert it.",
+    ]) {
+      expect(labels(`Build 9 waits.\n\n${text} ${closing}`)).toEqual([]);
+    }
     expect(labels("Can I push it? I'd say yes.")).toEqual([]);
   });
 

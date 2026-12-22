@@ -2,7 +2,7 @@ import { useAtomValue } from "@effect/atom-react";
 import { AuthOrchestrationOperateScope } from "@t3tools/contracts";
 import { T, useGT } from "gt-react";
 import { GitBranchIcon } from "lucide-react";
-import { useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { useId, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 
 import { Button } from "../components/ui/button";
@@ -45,6 +45,7 @@ function Ask(props: {
   const [sent, setSent] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const opened = useRef<HTMLDivElement>(null);
+  const showId = useId();
   const isAllShown = ask.isWhole || fullOpen;
   const isArmed = useArmedPress(`${props.place} ${fullOpen}`, root);
   const canReply = canOperate && !message.busy && !sent;
@@ -69,7 +70,8 @@ function Ask(props: {
     root.current?.scrollIntoView({ block: "nearest" });
   };
   const holdEarlyPress = (event: MouseEvent) => {
-    if (isArmed()) return;
+    // A slow double press can outlast the arm delay.
+    if (isArmed() && event.detail <= 1) return;
     event.preventDefault();
     event.stopPropagation();
   };
@@ -132,6 +134,7 @@ function Ask(props: {
               className="max-sm:pointer-coarse:grow"
               disabled={!canReply}
               onClick={() => answer(option.text)}
+              aria-describedby={isAllShown ? undefined : showId}
             >
               {option.type === "yes" ? (
                 <T context="a one-word answer to the agent's question">Yes</T>
@@ -153,6 +156,7 @@ function Ask(props: {
           </button>
           {full === null ? null : (
             <button
+              id={showId}
               type="button"
               aria-expanded={fullOpen}
               onClick={() => setFullOpen(!fullOpen)}

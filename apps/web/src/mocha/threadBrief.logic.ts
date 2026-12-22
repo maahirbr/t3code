@@ -66,7 +66,10 @@ const POINTS_BACK =
 
 /** "I'd say yes, because…" after the question gives advice. It does not answer in your place. */
 const ADVISES =
-  /^(?:I['’]d (?:say|suggest|recommend)|I (?:would )?(?:suggest|recommend)|I would say|My (?:recommendation|suggestion|advice))\b/i;
+  /^(?:(?:I['’]d|I would) say|My (?:recommendation|suggestion|advice)(?: is|:)) (?:yes|no)\b/i;
+/** Advice with a condition or another choice in it: a bare yes could agree to either. */
+const HAS_A_CATCH =
+  /\b(?:or|but|if|unless|until|once|after|before|first|wait|except|instead|rather|otherwise|only|option)\b/i;
 
 const GIT_WORDS: ReadonlyArray<readonly [string, RegExp]> = [
   ["commit", /\bcommit(?:s|ted|ting)?\b/i],
@@ -187,7 +190,11 @@ export function readAsk(message: string): ThreadAsk | null {
     // "Is it done? Yes, I checked." answers itself, and an undrawn character can hide a word.
     if (last === undefined || only === undefined) return [];
     const closing = last.text.slice(last.text.indexOf(only) + only.length).trim();
-    if (closing !== "" && !ADVISES.test(closing)) return [];
+    const isAdvice =
+      ADVISES.test(closing) &&
+      !HAS_A_CATCH.test(closing) &&
+      closing.split(SENTENCE_END).length === 1;
+    if (closing !== "" && !isAdvice) return [];
     if (POINTS_AWAY.test(only) || message.length > FULL_MAX || !drawsWhole(message)) return [];
     if (options.length > 0) {
       const isTheList =
