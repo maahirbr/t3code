@@ -16,6 +16,8 @@ import { AppRoot } from "./AppRoot";
 import { whenLocaleReady } from "./i18n/runtime";
 import { chunkLoadState } from "./lib/chunkReloadGuard";
 import { initMocha } from "./mocha/mochaInit"; // mocha-layer: init
+import { preloadThreadRouteView } from "./components/threadRouteViewChunk"; // mocha-layer: phone-load
+import { resolveThreadRouteTarget } from "./threadRoutes"; // mocha-layer: phone-load
 
 const stopMocha = initMocha(); // mocha-layer: init
 import.meta.hot?.dispose(stopMocha); // mocha-layer: init
@@ -41,9 +43,10 @@ const initialRouteLoad = router.load();
 if (isElectron) {
   // Preload the /_chat route chunk while Electron's root auth check waits on the local server.
   const chatRoute = router.routesById["/_chat"];
-  const { matchedRoutes } = router.getMatchedRoutes(router.state.location.pathname);
+  const { matchedRoutes, routeParams } = router.getMatchedRoutes(router.state.location.pathname);
   if (matchedRoutes.includes(chatRoute)) {
     void router.loadRouteChunk(chatRoute)?.catch(() => undefined);
+    if (resolveThreadRouteTarget(routeParams) !== null) preloadThreadRouteView(); // mocha-layer: phone-load
   }
 }
 
