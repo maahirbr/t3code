@@ -23,6 +23,7 @@ import { toastManager } from "../components/ui/toast";
 import { WorkspacePageHeader } from "../components/WorkspacePageHeader";
 import { isElectron } from "../env";
 import { useLocalStorage } from "../hooks/useLocalStorage";
+import { useMediaQuery } from "../hooks/useMediaQuery";
 import { useNowMinute } from "../hooks/useNowMinute";
 import { useThreadActions } from "../hooks/useThreadActions";
 import { planThreadUndo } from "@t3tools/client-runtime/state/thread-undo";
@@ -227,12 +228,29 @@ const keepCardFocus = (home: HTMLElement | null) => {
   return () => home.removeEventListener("focusout", onFocusOut);
 };
 
+/** Whether the element it is put on holds anything, since a panel without data draws nothing. */
+function useIsFilled() {
+  const [isFilled, setIsFilled] = useState(false);
+  const watch = (element: HTMLElement | null) => {
+    if (element === null) return;
+    const read = () => setIsFilled(element.childElementCount > 0);
+    const observer = new MutationObserver(read);
+    observer.observe(element, { childList: true });
+    read();
+    return () => {
+      observer.disconnect();
+      setIsFilled(false);
+    };
+  };
+  return [isFilled, watch] as const;
+}
+
 const threadRefOf = (thread: MochaHomeThread) => ({
   environmentId: thread.environmentId,
   threadId: thread.threadId,
 });
 
-/** `/mocha`: what needs you first, then what runs, then today's count, with the vault beside it. */
+/** `/mocha`: what needs you first. A wide window puts what runs and what is suggested beside it. */
 export function MochaHome(props: {
   readonly capture: boolean;
   /** The thread key of the Needs you card an alert opened Home for. */
@@ -274,6 +292,9 @@ export function MochaHome(props: {
     quotaKey,
   });
   const openThread = useOpenMochaThread();
+  const [hasPanels, watchPanels] = useIsFilled();
+  // Only beside panels that stay: a run that starts or ends must not change the page's columns.
+  const isBeside = useMediaQuery("xl") && hasPanels;
   const captureRef = useRef<HTMLInputElement>(null);
   const launchRef = useRef<HTMLTextAreaElement>(null);
   const quickLaunch = useRef<QuickLaunchHandle>(null);
@@ -478,6 +499,41 @@ export function MochaHome(props: {
       />
     );
 
+  const runningSection =
+    running.length > 0 ? (
+      <section aria-labelledby="mocha-running" className={MOCHA_SECTION}>
+        <MochaSectionLabel id="mocha-running">
+          {gt`Running · ${{ count: running.length }}`}
+        </MochaSectionLabel>
+        <MochaThreadRows cap={focus ? running.length : RUNNING_CAP}>
+          {running.map((item) => (
+            <MochaThreadRow
+              key={item.thread.key}
+              thread={item.thread}
+              state={
+                item.elapsedMinutes < 1
+                  ? gt`started just now`
+                  : gt`started ${{ time: formatWaiting(item.elapsedMinutes) }} ago`
+              }
+              onOpen={() => openItem(item)}
+            />
+          ))}
+        </MochaThreadRows>
+      </section>
+    ) : null;
+  const suggestedSection = sections.shows("suggested") ? (
+    <MochaSuggested
+      suggestions={suggestions}
+      reminders={reminders}
+      now={now}
+      actions={{
+        openThread: (thread) => openItem({ thread }),
+        draftForChat,
+        focusLaunch,
+      }}
+    />
+  ) : null;
+
   return (
     <MochaGuidedReviewHost>
       <SidebarInset
@@ -518,7 +574,9 @@ export function MochaHome(props: {
                 className={cn(
                   "mx-auto grid max-w-6xl grid-cols-1 gap-x-8 gap-y-(--mocha-space-section) px-6 pt-6 pb-12 max-sm:px-4 max-sm:pt-4",
                   // One centred column while nothing stands beside it.
-                  "not-[:has(>aside>*)]:*:mx-auto not-[:has(>aside>*)]:*:w-full not-[:has(>aside>*)]:*:max-w-3xl xl:[&:has(>aside>*)]:grid-cols-[minmax(0,1fr)_340px]",
+                  hasPanels
+                    ? "xl:grid-cols-[minmax(0,1fr)_340px]"
+                    : "*:mx-auto *:w-full *:max-w-3xl",
                 )}
               >
                 <div
@@ -579,27 +637,7 @@ export function MochaHome(props: {
                     </section>
                   ) : null}
 
-                  {running.length > 0 ? (
-                    <section aria-labelledby="mocha-running" className={MOCHA_SECTION}>
-                      <MochaSectionLabel id="mocha-running">
-                        {gt`Running · ${{ count: running.length }}`}
-                      </MochaSectionLabel>
-                      <MochaThreadRows cap={focus ? running.length : RUNNING_CAP}>
-                        {running.map((item) => (
-                          <MochaThreadRow
-                            key={item.thread.key}
-                            thread={item.thread}
-                            state={
-                              item.elapsedMinutes < 1
-                                ? gt`started just now`
-                                : gt`started ${{ time: formatWaiting(item.elapsedMinutes) }} ago`
-                            }
-                            onOpen={() => openItem(item)}
-                          />
-                        ))}
-                      </MochaThreadRows>
-                    </section>
-                  ) : null}
+                  {isBeside ? null : runningSection}
 
                   {focus ? null : (
                     <MochaQuickLaunch
@@ -652,18 +690,7 @@ export function MochaHome(props: {
                     </section>
                   ) : null}
 
-                  {sections.shows("suggested") ? (
-                    <MochaSuggested
-                      suggestions={suggestions}
-                      reminders={reminders}
-                      now={now}
-                      actions={{
-                        openThread: (thread) => openItem({ thread }),
-                        draftForChat,
-                        focusLaunch,
-                      }}
-                    />
-                  ) : null}
+                  {isBeside ? null : suggestedSection}
 
                   {shows("needs-you") ? (
                     <MochaDecidedLog
@@ -704,20 +731,24 @@ export function MochaHome(props: {
 
                 {focus ? null : (
                   <aside className="grid min-w-0 grid-cols-1 content-start gap-(--mocha-space-section)">
-                    {shows("planner") ? <MochaPlannerStrip github={github} now={now} /> : null}
-                    {shows("receipt") ? <MochaWeeklyReceipt github={github} now={now} /> : null}
-                    {shows("today") ? <MochaToday now={now} /> : null}
-                    {shows("apps") ? <MochaAppDeck /> : null}
-                    {shows("vault") ? <VaultInboxPanel inputRef={captureRef} now={now} /> : null}
-                    {shows("links") ? <MochaLinks /> : null}
-                    {shows("scratch") ? (
-                      <MochaScratch
-                        onSendToChat={(text) => quickLaunch.current?.draftForChat(text)}
-                        onRemind={(text) => openReminders({ thread: null, text })}
-                      />
-                    ) : null}
-                    {shows("mail") ? <MochaMailPeek /> : null}
-                    <MacJobsPanel now={now} />
+                    {isBeside ? runningSection : null}
+                    {isBeside ? suggestedSection : null}
+                    <div ref={watchPanels} className="contents">
+                      {shows("planner") ? <MochaPlannerStrip github={github} now={now} /> : null}
+                      {shows("receipt") ? <MochaWeeklyReceipt github={github} now={now} /> : null}
+                      {shows("today") ? <MochaToday now={now} /> : null}
+                      {shows("apps") ? <MochaAppDeck /> : null}
+                      {shows("vault") ? <VaultInboxPanel inputRef={captureRef} now={now} /> : null}
+                      {shows("links") ? <MochaLinks /> : null}
+                      {shows("scratch") ? (
+                        <MochaScratch
+                          onSendToChat={(text) => quickLaunch.current?.draftForChat(text)}
+                          onRemind={(text) => openReminders({ thread: null, text })}
+                        />
+                      ) : null}
+                      {shows("mail") ? <MochaMailPeek /> : null}
+                      <MacJobsPanel now={now} />
+                    </div>
                   </aside>
                 )}
               </div>

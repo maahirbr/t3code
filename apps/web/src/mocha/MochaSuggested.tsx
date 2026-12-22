@@ -244,20 +244,26 @@ function SuggestionRow(props: {
   // "In 1 hour" is for a new reminder: Later means past the current stretch of work.
   const later = reminderPresets(new Date(now), m).filter(({ id }) => !id.startsWith("after:"));
   return (
-    <li className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-(--mocha-space-plate) gap-y-(--mocha-space-mark) px-(--mocha-space-plate) py-(--mocha-space-row) pointer-coarse:*:data-[slot=button]:h-9">
-      <p id={sentenceId} className="line-clamp-3 min-w-0 text-sm wrap-anywhere text-foreground">
+    <li className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-(--mocha-space-plate) gap-y-(--mocha-space-mark) px-(--mocha-space-plate) py-(--mocha-space-row)">
+      <p
+        id={sentenceId}
+        className="col-span-full line-clamp-4 min-w-0 text-sm wrap-anywhere text-foreground @md:col-span-1 @md:line-clamp-3"
+      >
         <Sentence fact={suggestion.fact} now={now} />
       </p>
-      <MainAction fact={suggestion.fact} actions={props.actions} describedBy={sentenceId} />
+      {/* Beside the sentence where there is room, else at the end of the row's last line. */}
+      <div className="col-start-2 row-start-3 self-center justify-self-end @md:row-start-1 @md:self-start pointer-coarse:*:h-9">
+        <MainAction fact={suggestion.fact} actions={props.actions} describedBy={sentenceId} />
+      </div>
       {thread === null ? null : (
-        <div className="col-span-full min-w-0 empty:hidden">
+        <div className="col-span-full row-start-2 min-w-0 pb-(--mocha-space-mark) empty:hidden">
           <MochaThreadBrief thread={thread} place={props.place} />
         </div>
       )}
       <div
         role="group"
         aria-labelledby={sentenceId}
-        className="flex items-center gap-(--mocha-space-body) pointer-coarse:*:min-h-11"
+        className="row-start-3 flex items-center gap-(--mocha-space-body) pointer-coarse:*:min-h-11"
       >
         <button type="button" onClick={props.onDone} className={MOCHA_LINK}>
           <T>Done</T>
@@ -358,7 +364,7 @@ export function MochaSuggested(props: {
         <T>Suggested</T>
       </MochaSectionLabel>
       {suggestions.length > 0 ? (
-        <ul className="grid grid-cols-1 rounded-(--radius) bg-card py-(--mocha-space-mark)">
+        <ul className="@container grid grid-cols-1 rounded-(--radius) bg-card py-(--mocha-space-mark)">
           {suggestions.map((suggestion, index) => (
             <SuggestionRow
               key={suggestion.id}
