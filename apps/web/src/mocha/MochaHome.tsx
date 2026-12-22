@@ -95,6 +95,7 @@ import {
 import { MochaToday } from "./MochaToday";
 import { MochaWeeklyReceipt } from "./MochaWeeklyReceipt";
 import { deriveQuotaMeterSnapshot } from "./quotaMeter.logic";
+import { FloorPlan, type FloorPlanSpec } from "./FloorPlan";
 import { clearThreadMute, setThreadMute } from "./threadMute";
 import { MochaThreadBrief } from "./MochaThreadBrief";
 import { MochaThreadRow, MochaThreadRows } from "./MochaThreadRow";
@@ -107,6 +108,48 @@ import { VaultInboxPanel } from "./VaultInboxPanel";
 import { mochaBroadcastText } from "./mochaBroadcast";
 import { isDialogOpen } from "./needsYouShared";
 import { formatClock } from "./localTime.logic";
+
+// Home's desk with its side padding: `max-w-6xl`, or one `max-w-3xl` column.
+const DESK_WIDTH = 1152;
+const COLUMN_WIDTH = 816;
+const DESK_PADDING = 24;
+const PLAN_OFFSET = 12;
+const WIDE_GUTTER = 88;
+
+/**
+ * One room drawn just outside the desk, with corridors that leave through wide gutters. Every line
+ * stays outside the text at any size; narrow windows keep the room alone.
+ */
+function planAround(desk: number, w: number, h: number): FloorPlanSpec {
+  const isPhone = w < 640;
+  const gutter = Math.max(0, (w - desk) / 2) + DESK_PADDING;
+  // A phone's padding is 16px, so its line sits 8px out.
+  const left = isPhone ? 8 : gutter - PLAN_OFFSET;
+  const top = isPhone ? 8 : DESK_PADDING - PLAN_OFFSET;
+  const right = w - left;
+  const bottom = h - DESK_PADDING;
+  const x = (px: number) => px / w;
+  const y = (px: number) => px / h;
+  const rooms = [[x(left), y(top), x(right - left), y(bottom - top)]] as const;
+  if (gutter < WIDE_GUTTER) return { rooms, paths: [] };
+  return {
+    rooms,
+    paths: [
+      [
+        [x(right - 16), 0.3],
+        [1.05, 0.3],
+      ],
+      [
+        [x(left + 16), 0.62],
+        [-0.05, 0.62],
+      ],
+    ],
+    dots: [x(right + 20), 0.42, x(left - 40), 0.4],
+  };
+}
+
+const deskPlan = (w: number, h: number) => planAround(DESK_WIDTH, w, h);
+const columnPlan = (w: number, h: number) => planAround(COLUMN_WIDTH, w, h);
 
 // The cost order needs only whether each quota lane is out, so Home skips every other provider push.
 const quotaKeyAtom = Atom.family((now: number) =>
@@ -552,6 +595,7 @@ export function MochaHome(props: {
             <MochaBroadcastPill />
             {focus ? <MochaFocusPill /> : null}
             <div
+              data-mocha-meta=""
               className={cn(
                 MOCHA_LABEL,
                 "hidden min-w-0 items-center gap-(--mocha-space-plate) overflow-hidden whitespace-nowrap md:flex",
@@ -569,7 +613,8 @@ export function MochaHome(props: {
           </WorkspacePageHeader>
 
           <div className="scrollbar-gutter-both min-h-0 flex-1 overflow-y-auto">
-            <div className="min-h-full">
+            <div className="relative isolate min-h-full">
+              <FloorPlan plan={hasPanels ? deskPlan : columnPlan} />
               <div
                 className={cn(
                   "mx-auto grid max-w-6xl grid-cols-1 gap-x-8 gap-y-(--mocha-space-section) px-6 pt-6 pb-12 max-sm:px-4 max-sm:pt-4",

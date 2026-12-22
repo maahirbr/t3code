@@ -68,6 +68,7 @@ function CardMeta({ item }: { readonly item: NeedsYouItem }) {
   const { thread, cost } = item;
   return (
     <div
+      data-mocha-meta=""
       className={cn(
         MOCHA_LABEL,
         "flex min-w-0 flex-wrap items-center gap-x-(--mocha-space-body) gap-y-(--mocha-space-mark)",

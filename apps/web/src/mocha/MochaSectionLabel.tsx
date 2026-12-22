@@ -55,6 +55,7 @@ export function MochaSectionLabel(props: {
   return (
     <h2
       id={props.id}
+      data-mocha-label=""
       className={cn("text-sm leading-6 font-medium tabular-nums text-foreground", props.className)}
     >
       {props.children}

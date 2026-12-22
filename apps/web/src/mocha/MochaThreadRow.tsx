@@ -52,6 +52,7 @@ export function MochaThreadRow(props: {
           />
         </div>
         <p
+          data-mocha-meta=""
           className={cn(
             MOCHA_LABEL,
             "flex min-w-0 items-center gap-(--mocha-space-body) whitespace-nowrap",

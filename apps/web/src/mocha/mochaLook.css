@@ -3,7 +3,7 @@
    tokens are per appearance, so "t3" leaves stock T3 untouched. The other skins take these rules
    with their own tokens. [data-mocha-skin] is always set: it lifts a rule above T3's own.
    Values: the Mocha design taste notes and wireframes/mocha-layer-v1.html.
-   Type is T3's own: the user's fonts, mono only for code, paths and addresses. */
+   Type is T3's own: the user's fonts, mono only for code, paths, addresses and Home's labels. */
 
 /* mocha-layer: spacing
    The one spacing scale. Every Mocha surface picks a role, never a raw number. */
@@ -1131,6 +1131,38 @@ html:is([data-mocha-look="t3"], [data-mocha-skin]:not(.dark))
 html.dark[data-mocha-look="t3"]
   [data-slot="context-chip"][data-chip-shape="inline"][data-state="unresolved"] {
   --mocha-chip-accent: #b8b8b8;
+}
+
+/* mocha-layer: home
+   The Default skin draws Home as a plan: labels and live facts are mono caps, a section label sits
+   in brackets, and what you act on has an outline. Sentences and buttons keep T3's own type. */
+html[data-mocha-look="mocha"][data-mocha-skin="default"]
+  :is([data-mocha-label], [data-mocha-meta]) {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="default"] [data-mocha-label]::before {
+  content: "[ " / "";
+  color: var(--muted-foreground);
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="default"] [data-mocha-label]::after {
+  content: " ]" / "";
+  color: var(--muted-foreground);
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="default"]
+  [data-mocha-card]:not([aria-current="true"]) {
+  border-color: var(--mocha-plan-line);
+}
+
+html[data-mocha-look="mocha"][data-mocha-skin="default"]
+  [data-workspace-area="mocha-home"]
+  form.bg-card {
+  box-shadow: inset 0 0 0 1px var(--mocha-plan-line);
 }
 
 /* mocha-layer: home
