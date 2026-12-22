@@ -144,7 +144,9 @@ function LookItems() {
       {look === "mocha" ? (
         <MenuSub>
           <MenuSubTrigger>
-            <T>Skin</T>
+            <SubTriggerLabel>
+              <T>Skin</T>
+            </SubTriggerLabel>
             <MenuItemDetail>{names[skin]}</MenuItemDetail>
           </MenuSubTrigger>
           <MenuSubPopup>
@@ -160,7 +162,9 @@ function LookItems() {
       ) : null}
       <MenuSub>
         <MenuSubTrigger>
-          <T>Appearance</T>
+          <SubTriggerLabel>
+            <T>Appearance</T>
+          </SubTriggerLabel>
           {appearance ? <MenuItemDetail>{m(appearance.label)}</MenuItemDetail> : null}
         </MenuSubTrigger>
         <MenuSubPopup>
@@ -183,6 +187,11 @@ function LookItems() {
       </MenuItem>
     </>
   );
+}
+
+/** Takes the free width, which the value and the arrow would otherwise split between them. */
+function SubTriggerLabel({ children }: { readonly children: ReactNode }) {
+  return <span className="flex-1">{children}</span>;
 }
 
 function PickItem(props: { readonly value: string; readonly children: ReactNode }) {
