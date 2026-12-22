@@ -2,7 +2,8 @@ import { useAtomValue } from "@effect/atom-react";
 import { AuthOrchestrationOperateScope } from "@t3tools/contracts";
 import { T, useGT } from "gt-react";
 import { GitBranchIcon } from "lucide-react";
-import { useRef, useState, type MouseEvent } from "react";
+import { useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 
 import { Button } from "../components/ui/button";
 import { cn } from "../lib/utils";
@@ -31,6 +32,7 @@ function Ask(props: {
   readonly full: string | null;
   /** The row's place: an answer in a row above can move this one under the pointer. */
   readonly place: number;
+  readonly onSettle: (() => void) | undefined;
 }) {
   const gt = useGT();
   const { thread, ask, full } = props;
@@ -42,6 +44,8 @@ function Ask(props: {
   // Until the message reaches the thread, which removes this question: a second press sends nothing.
   const [sent, setSent] = useState(false);
   const root = useRef<HTMLDivElement>(null);
+  const opened = useRef<HTMLDivElement>(null);
+  const isAllShown = ask.isWhole || fullOpen;
   const isArmed = useArmedPress(`${props.place} ${fullOpen}`, root);
   const canReply = canOperate && !message.busy && !sent;
   const reply = async (text: string) => {
@@ -56,6 +60,14 @@ function Ask(props: {
       root.current.closest("li")?.querySelector("button")?.focus();
     }
   };
+  /** An answer goes only to text you have seen: the first press shows the rest of the message. */
+  const answer = (text: string) => {
+    if (isAllShown) return void reply(text);
+    flushSync(() => setFullOpen(true));
+    // Off the button, so a held Enter key cannot go on to send.
+    opened.current?.focus();
+    root.current?.scrollIntoView({ block: "nearest" });
+  };
   const holdEarlyPress = (event: MouseEvent) => {
     if (isArmed()) return;
     event.preventDefault();
@@ -65,6 +77,7 @@ function Ask(props: {
     <div ref={root}>
       {fullOpen && full !== null ? (
         <div
+          ref={opened}
           role="region"
           aria-label={thread.title}
           tabIndex={0}
@@ -111,14 +124,14 @@ function Ask(props: {
           onClickCapture={holdEarlyPress}
           className="mt-(--mocha-space-row) flex flex-wrap items-center gap-(--mocha-space-row) pointer-coarse:[&>button]:min-h-11 pointer-coarse:[&>button]:min-w-11"
         >
-          {(ask.isWhole || fullOpen ? ask.replies : []).map((option) => (
+          {(isAllShown || full !== null ? ask.replies : []).map((option) => (
             <Button
               key={option.text}
               size="xs-multiline"
               variant="outline"
               className="max-sm:pointer-coarse:grow"
               disabled={!canReply}
-              onClick={() => void reply(option.text)}
+              onClick={() => answer(option.text)}
             >
               {option.type === "yes" ? (
                 <T context="a one-word answer to the agent's question">Yes</T>
@@ -127,6 +140,7 @@ function Ask(props: {
               ) : (
                 <MochaBroadcastText text={option.label} />
               )}
+              {isAllShown ? null : "…"}
             </Button>
           ))}
           <button
@@ -145,6 +159,16 @@ function Ask(props: {
               className={MOCHA_LINK}
             >
               {fullOpen ? <T>Hide message</T> : <T>Show message</T>}
+            </button>
+          )}
+          {props.onSettle === undefined ? null : (
+            <button
+              type="button"
+              onClick={props.onSettle}
+              aria-label={gt`Settle ${{ title: thread.title }}`}
+              className={MOCHA_LINK}
+            >
+              <T>Settle</T>
             </button>
           )}
           {ask.git.length > 0 ? (
@@ -175,6 +199,27 @@ function Said(props: { readonly text: string | null; readonly isWhole: boolean }
   );
 }
 
+function useThreadBrief(thread: MochaHomeThread) {
+  const text = useAtomValue(briefAtom(JSON.stringify([thread.environmentId, thread.threadId])));
+  const brief = text === null ? null : (JSON.parse(text) as ThreadBrief);
+  // While the thread runs or waits on a card, an answer here would land in the wrong place.
+  const canAnswer = thread.status === "ready" && !thread.planReady;
+  return {
+    text,
+    said: brief?.said ?? null,
+    full: brief?.full ?? null,
+    ask: canAnswer ? (brief?.ask ?? null) : null,
+  };
+}
+
+/** The row's own Settle, for a thread that asks nothing. One that asks puts its answers first. */
+export function MochaUnlessAsking(props: {
+  readonly thread: MochaHomeThread;
+  readonly children: ReactNode;
+}) {
+  return useThreadBrief(props.thread).ask === null ? props.children : null;
+}
+
 /**
  * Under a row about a thread: what its last turn came to, then what it asks. It opens the thread's
  * detail stream, so only lists with a small cap may use it.
@@ -182,13 +227,12 @@ function Said(props: { readonly text: string | null; readonly isWhole: boolean }
 export function MochaThreadBrief(props: {
   readonly thread: MochaHomeThread;
   readonly place: number;
+  /** For a row that leaves Settle to the question, after its answers. */
+  readonly onSettle?: () => void;
 }) {
   const { thread } = props;
-  const text = useAtomValue(briefAtom(JSON.stringify([thread.environmentId, thread.threadId])));
-  if (text === null) return null;
-  const { said, ask, full } = JSON.parse(text) as ThreadBrief;
-  // While the thread runs or waits on a card, an answer here would land in the wrong place.
-  return ask !== null && thread.status === "ready" && !thread.planReady ? (
+  const { text, said, ask, full } = useThreadBrief(thread);
+  return ask !== null ? (
     <Ask
       // All that the row shows: any other message starts closed, and with the arm delay.
       key={text}
@@ -197,6 +241,7 @@ export function MochaThreadBrief(props: {
       said={said}
       full={full}
       place={props.place}
+      onSettle={props.onSettle}
     />
   ) : (
     <Said text={said} isWhole={false} />

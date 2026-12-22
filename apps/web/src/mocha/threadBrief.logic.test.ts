@@ -57,6 +57,16 @@ describe("readAsk", () => {
     expect(labels("Is the fix complete? Yes. I verified it.")).toEqual([]);
   });
 
+  it("still offers yes and no when the agent only gives its advice after the question", () => {
+    const text = "Is it OK to use that text and make the same edit in review-notes.md?";
+    expect(labels(`Build 9 waits.\n\n${text} I'd say yes, because the line is old.`)).toEqual([
+      "yes",
+      "no",
+    ]);
+    expect(labels(`Build 9 waits.\n\n${text} I already did it.`)).toEqual([]);
+    expect(labels("Can I push it? I'd say yes.")).toEqual([]);
+  });
+
   it("answers no single question when a message asks several", () => {
     expect(
       readAsk("1. Can I push the layout?\n2. Which films do you want?\nThe rest waits."),

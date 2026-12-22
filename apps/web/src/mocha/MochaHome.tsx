@@ -96,7 +96,7 @@ import { MochaToday } from "./MochaToday";
 import { MochaWeeklyReceipt } from "./MochaWeeklyReceipt";
 import { deriveQuotaMeterSnapshot } from "./quotaMeter.logic";
 import { clearThreadMute, setThreadMute } from "./threadMute";
-import { MochaThreadBrief } from "./MochaThreadBrief";
+import { MochaThreadBrief, MochaUnlessAsking } from "./MochaThreadBrief";
 import { MochaThreadRow, MochaThreadRows } from "./MochaThreadRow";
 import { suggestedThreadKeys } from "./suggestions.logic";
 import { remindAboutThread } from "./threadRemind";
@@ -654,23 +654,8 @@ export function MochaHome(props: {
                         {gt`Ready to review · ${{ count: readyToReview.length }}`}
                       </MochaSectionLabel>
                       <MochaThreadRows cap={READY_TO_REVIEW_CAP}>
-                        {readyToReview.map((item, index) => (
-                          <MochaThreadRow
-                            key={item.thread.key}
-                            thread={item.thread}
-                            below={
-                              // Each brief streams its thread, so "Show more" must not add any.
-                              index < READY_TO_REVIEW_CAP ? (
-                                <MochaThreadBrief thread={item.thread} place={index} />
-                              ) : null
-                            }
-                            state={
-                              item.finishedMinutes < 1
-                                ? gt`finished just now`
-                                : gt`finished ${{ time: formatWaiting(item.finishedMinutes) }} ago`
-                            }
-                            onOpen={() => openItem(item)}
-                          >
+                        {readyToReview.map((item, index) => {
+                          const settle = (
                             <Button
                               size="xs"
                               variant="outline"
@@ -679,13 +664,41 @@ export function MochaHome(props: {
                             >
                               <T>Settle</T>
                             </Button>
-                            <MochaReviewTurnButton
-                              compact
-                              threadRef={threadRefOf(item.thread)}
-                              threadTitle={item.thread.title}
-                            />
-                          </MochaThreadRow>
-                        ))}
+                          );
+                          return (
+                            <MochaThreadRow
+                              key={item.thread.key}
+                              thread={item.thread}
+                              below={
+                                // Each brief streams its thread, so "Show more" must not add any.
+                                index < READY_TO_REVIEW_CAP ? (
+                                  <MochaThreadBrief
+                                    thread={item.thread}
+                                    place={index}
+                                    onSettle={() => settleItem(item)}
+                                  />
+                                ) : null
+                              }
+                              state={
+                                item.finishedMinutes < 1
+                                  ? gt`finished just now`
+                                  : gt`finished ${{ time: formatWaiting(item.finishedMinutes) }} ago`
+                              }
+                              onOpen={() => openItem(item)}
+                            >
+                              {index < READY_TO_REVIEW_CAP ? (
+                                <MochaUnlessAsking thread={item.thread}>{settle}</MochaUnlessAsking>
+                              ) : (
+                                settle
+                              )}
+                              <MochaReviewTurnButton
+                                compact
+                                threadRef={threadRefOf(item.thread)}
+                                threadTitle={item.thread.title}
+                              />
+                            </MochaThreadRow>
+                          );
+                        })}
                       </MochaThreadRows>
                     </section>
                   ) : null}

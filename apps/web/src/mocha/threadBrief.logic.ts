@@ -24,7 +24,7 @@ export interface ThreadAsk {
   readonly above: string;
   /** `above`, the question and the options are the whole message, so a row can show all of it. */
   readonly isWhole: boolean;
-  /** Safe to offer only while the whole message is on screen. */
+  /** Safe to send only while the whole message is on screen. */
   readonly replies: ReadonlyArray<QuickReply>;
 }
 
@@ -63,6 +63,10 @@ const TWO_WAYS = /\b(?:mind|not|problem|object|objections?|against|concerns?)\b|
 const POINTS_AWAY = /\b(?:above|below|attached|following|earlier|previous)\b/i;
 const POINTS_BACK =
   /\b(?:go ahead|proceed|continue|start|begin|it|this|that|these|those|them|they|both|so)\b/i;
+
+/** "I'd say yes, because…" after the question gives advice. It does not answer in your place. */
+const ADVISES =
+  /^(?:I['’]d (?:say|suggest|recommend)|I (?:would )?(?:suggest|recommend)|I would say|My (?:recommendation|suggestion|advice))\b/i;
 
 const GIT_WORDS: ReadonlyArray<readonly [string, RegExp]> = [
   ["commit", /\bcommit(?:s|ted|ting)?\b/i],
@@ -140,7 +144,7 @@ const drawsWhole = (text: string) =>
   approvalTextParts(text).parts.every((part) => part.named !== true);
 
 /**
- * The question a finished turn ends on, and the replies that fit it. They may be offered only while
+ * The question a finished turn ends on, and the replies that fit it. They may be sent only while
  * the whole message is on screen: a note, a table or a code block that a row leaves out can change
  * what a yes agrees to.
  */
@@ -181,7 +185,9 @@ export function readAsk(message: string): ThreadAsk | null {
 
   function repliesTo(): ReadonlyArray<QuickReply> {
     // "Is it done? Yes, I checked." answers itself, and an undrawn character can hide a word.
-    if (last === undefined || only === undefined || !last.text.endsWith(only)) return [];
+    if (last === undefined || only === undefined) return [];
+    const closing = last.text.slice(last.text.indexOf(only) + only.length).trim();
+    if (closing !== "" && !ADVISES.test(closing)) return [];
     if (POINTS_AWAY.test(only) || message.length > FULL_MAX || !drawsWhole(message)) return [];
     if (options.length > 0) {
       const isTheList =
@@ -201,7 +207,7 @@ export function readAsk(message: string): ThreadAsk | null {
         text: mark === null || /^[-*+]$/.test(mark) ? text : `${mark} ${text}`,
       }));
     }
-    const standsAlone = lines.length === 1 && last.text === only && all;
+    const standsAlone = lines.length === 1 && last.text.startsWith(only) && all;
     const canAgree =
       YES_NO.test(only) &&
       !NEEDS_WORDS.test(only) &&
