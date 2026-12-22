@@ -52,7 +52,7 @@ The [Features page](https://mocha.kagaz.page/features.html) has the shortcut and
 
 **Check the work**
 
-- **Ready to review.** Finished threads, each with the first line of its answer and the question it ends on. You can press Yes or No, pick one of its options, or write a reply. A mark shows when the question is about a commit, a push, a merge, a release or a deploy. When a row leaves out part of the message, **Show message** opens the rest, and the buttons come with it.
+- **Ready to review.** Finished threads, each with the first line of its answer and the question it ends on. You can press Yes or No, pick one of its options, or write a reply. A mark shows when the question is about a commit, a push, a merge, a release or a deploy. When a row leaves out part of the message, the buttons end in three dots: the first press opens the message, and the second sends the answer. In the sidebar and in alerts, a finished thread that asks something says **Question**.
 - **Guided review.** A long diff, split into sections you read in order.
 - **Held comments and settle notes.** A count of the comments that go out with your next message, and a note on what is left when you settle a thread.
 
@@ -72,6 +72,7 @@ The [Features page](https://mocha.kagaz.page/features.html) has the shortcut and
 - **Keybinds.** See and change Mocha's shortcuts with `Cmd+Option+K` or `?`.
 - **Sections.** In a new browser, Home opens with what needs you, what runs, what is ready to review and Suggested. You turn on the rest under More, Sections.
 - **Look.** More on Home has the skin, the light or dark mode and a switch to T3 Code's own look. Mocha has three skins. Default is flat and neutral. Chrome is polished metal, silver in light mode and titanium in dark mode. Ink is a folded paper sheet, and its slots count state, quota and minutes waited. An optional Fleet skin can be built from source.
+- **Version.** Settings, About shows Mocha's version and build.
 
 <p align="center">
   <img src="./.github/mocha/mocha-triage.webp" width="100%" alt="Mocha Home with Focus on: only the cards that wait for an answer, and a sidebar with one project" />
