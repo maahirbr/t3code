@@ -85,7 +85,7 @@ function CardMeta({ item }: { readonly item: NeedsYouItem }) {
       {thread.projectName ? <span className="truncate">{thread.projectName}</span> : null}
       <ModelName thread={thread} />
       {thread.branch ? (
-        <span className="max-w-48 truncate max-sm:hidden">
+        <span className="max-w-48 truncate normal-case max-sm:hidden">
           <MochaBroadcastText text={thread.branch} />
         </span>
       ) : null}

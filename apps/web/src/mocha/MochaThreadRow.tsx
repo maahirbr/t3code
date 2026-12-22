@@ -58,9 +58,11 @@ export function MochaThreadRow(props: {
             "flex min-w-0 items-center gap-(--mocha-space-body) whitespace-nowrap",
           )}
         >
-          {thread.projectName ? <span className="truncate">{thread.projectName}</span> : null}
+          {thread.projectName ? (
+            <span className="shrink-99 truncate">{thread.projectName}</span>
+          ) : null}
           <ModelName thread={thread} />
-          <span className="shrink-0">{props.state}</span>
+          <span className="truncate">{props.state}</span>
         </p>
         {props.below}
       </div>

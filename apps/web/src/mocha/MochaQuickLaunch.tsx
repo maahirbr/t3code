@@ -515,6 +515,7 @@ export function MochaQuickLaunch({
   return (
     <form
       aria-label={gt`Start a thread`}
+      data-mocha-launch=""
       className="flex min-w-0 flex-col gap-(--mocha-space-mark) rounded-(--radius) bg-card p-(--mocha-space-body)"
       onSubmit={(event) => {
         event.preventDefault();

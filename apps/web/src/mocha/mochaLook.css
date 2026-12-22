@@ -1137,6 +1137,7 @@ html.dark[data-mocha-look="t3"]
    The Default skin draws Home as a plan: labels and live facts are mono caps, a section label sits
    in brackets, and what you act on has an outline. Sentences and buttons keep T3's own type. */
 html[data-mocha-look="mocha"][data-mocha-skin="default"]
+  [data-workspace-area="mocha-home"]
   :is([data-mocha-label], [data-mocha-meta]) {
   font-family: var(--font-mono);
   font-size: 11px;
@@ -1144,12 +1145,16 @@ html[data-mocha-look="mocha"][data-mocha-skin="default"]
   text-transform: uppercase;
 }
 
-html[data-mocha-look="mocha"][data-mocha-skin="default"] [data-mocha-label]::before {
+html[data-mocha-look="mocha"][data-mocha-skin="default"]
+  [data-workspace-area="mocha-home"]
+  [data-mocha-label]::before {
   content: "[ " / "";
   color: var(--muted-foreground);
 }
 
-html[data-mocha-look="mocha"][data-mocha-skin="default"] [data-mocha-label]::after {
+html[data-mocha-look="mocha"][data-mocha-skin="default"]
+  [data-workspace-area="mocha-home"]
+  [data-mocha-label]::after {
   content: " ]" / "";
   color: var(--muted-foreground);
 }
@@ -1159,9 +1164,7 @@ html[data-mocha-look="mocha"][data-mocha-skin="default"]
   border-color: var(--mocha-plan-line);
 }
 
-html[data-mocha-look="mocha"][data-mocha-skin="default"]
-  [data-workspace-area="mocha-home"]
-  form.bg-card {
+html[data-mocha-look="mocha"][data-mocha-skin="default"] [data-mocha-launch] {
   box-shadow: inset 0 0 0 1px var(--mocha-plan-line);
 }
 

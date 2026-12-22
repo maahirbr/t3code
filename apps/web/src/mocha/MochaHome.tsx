@@ -132,19 +132,21 @@ function planAround(desk: number, w: number, h: number): FloorPlanSpec {
   const y = (px: number) => px / h;
   const rooms = [[x(left), y(top), x(right - left), y(bottom - top)]] as const;
   if (gutter < WIDE_GUTTER) return { rooms, paths: [] };
+  // From the top, so a card that opens does not move them.
+  const down = (px: number) => Math.min(px / h, px / 900);
   return {
     rooms,
     paths: [
       [
-        [x(right - 16), 0.3],
-        [1.05, 0.3],
+        [x(right - 16), down(270)],
+        [1.05, down(270)],
       ],
       [
-        [x(left + 16), 0.62],
-        [-0.05, 0.62],
+        [x(left + 16), down(560)],
+        [-0.05, down(560)],
       ],
     ],
-    dots: [x(right + 20), 0.42, x(left - 40), 0.4],
+    dots: [x(right + 20), down(380), x(left - 40), down(360)],
   };
 }
 
