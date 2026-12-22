@@ -1,7 +1,7 @@
 export const HOME_HIDDEN_STORAGE_KEY = "mocha:home-hidden:v1";
 
 /** What a first visit leaves out: sections that need a feed, and ones with nothing in them yet. */
-export const STARTER_HIDDEN = [
+const STARTER_HIDDEN = [
   "projects",
   "gone-quiet",
   "activity",

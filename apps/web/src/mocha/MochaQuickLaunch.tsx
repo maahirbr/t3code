@@ -126,10 +126,13 @@ export function MochaQuickLaunch({
   ref,
   inputRef,
   now,
+  connected,
 }: {
   readonly ref?: Ref<QuickLaunchHandle>;
   readonly inputRef: RefObject<HTMLTextAreaElement | null>;
   readonly now: number;
+  /** False while the project list may still arrive. */
+  readonly connected: boolean;
 }) {
   const gt = useGT();
   const navigate = useNavigate();
@@ -524,9 +527,10 @@ export function MochaQuickLaunch({
             type="button"
             size="sm"
             variant="outline"
+            disabled={!connected}
             onClick={() => openCommandPalette({ open: "add-project" })}
           >
-            <T>Add project</T>
+            {connected ? <T>Add project</T> : gt`Project`}
           </Button>
         ) : (
           <div className="flex min-w-0 max-w-44 shrink overflow-hidden max-sm:max-w-[45%]">

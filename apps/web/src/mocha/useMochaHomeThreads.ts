@@ -4,7 +4,8 @@ import { resolveThreadListRowStatus } from "@t3tools/client-runtime/state/thread
 import type { ScopedThreadRef } from "@t3tools/contracts";
 import { useNavigate } from "@tanstack/react-router";
 
-import { useProjects } from "../state/entities";
+import { useAllEnvironmentShellsBootstrapped, useProjects } from "../state/entities";
+import { liveShellEnvironmentIdsAtom } from "../state/shell";
 import { environmentThreadShells } from "../state/threads";
 import { revealThreadPopout } from "../threadPopoutStore";
 import {
@@ -49,6 +50,12 @@ export function useMochaHomeThreads(): ReadonlyArray<MochaHomeThread> {
       ? thread
       : { ...thread, runningChildren: counts.running, askingChildren: counts.asking };
   });
+}
+
+/** False while Home has no answer from a server yet, so an empty list proves nothing. */
+export function useMochaConnected(): boolean {
+  const bootstrapped = useAllEnvironmentShellsBootstrapped();
+  return useAtomValue(liveShellEnvironmentIdsAtom).size > 0 && bootstrapped;
 }
 
 /** Raises a popped-out window when the thread has one, otherwise opens it in the main view. */

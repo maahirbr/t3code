@@ -99,7 +99,7 @@ import { MochaThreadBrief } from "./MochaThreadBrief";
 import { MochaThreadRow, MochaThreadRows } from "./MochaThreadRow";
 import { suggestedThreadKeys } from "./suggestions.logic";
 import { remindAboutThread } from "./threadRemind";
-import { useMochaHomeThreads, useOpenMochaThread } from "./useMochaHomeThreads";
+import { useMochaConnected, useMochaHomeThreads, useOpenMochaThread } from "./useMochaHomeThreads";
 import { useSuggestions } from "./useSuggestions";
 import { findVaultProject } from "./vaultInbox.logic";
 import { VaultInboxPanel } from "./VaultInboxPanel";
@@ -245,6 +245,7 @@ export function MochaHome(props: {
   const nowMinute = useNowMinute();
   const now = Date.parse(`${nowMinute}:00Z`);
   const threads = useMochaHomeThreads();
+  const connected = useMochaConnected();
   const [storedSort, setSort] = useLocalStorage(
     NEEDS_YOU_SORT_STORAGE_KEY,
     "priority",
@@ -529,9 +530,11 @@ export function MochaHome(props: {
                     <section aria-labelledby="mocha-needs-you" className={MOCHA_SECTION}>
                       <div className={MOCHA_SECTION_HEADER}>
                         <MochaSectionLabel id="mocha-needs-you">
-                          {needsYou.length === 0
-                            ? gt`Nothing needs you`
-                            : gt`Needs you · ${{ count: needsYou.length }}`}
+                          {needsYou.length > 0
+                            ? gt`Needs you · ${{ count: needsYou.length }}`
+                            : connected
+                              ? gt`Nothing needs you`
+                              : gt`Connecting…`}
                         </MochaSectionLabel>
                         {needsYou.length > 1 ? (
                           <div className="flex items-center gap-(--mocha-space-plate)">
@@ -564,7 +567,7 @@ export function MochaHome(props: {
                           </Fragment>
                         ))}
                         {result !== null && result.index >= needsYou.length ? resultRow : null}
-                        {needsYou.length === 0 && result === null ? (
+                        {needsYou.length === 0 && result === null && connected ? (
                           <p className="text-sm text-muted-foreground">
                             <T>
                               When an agent asks for approval, asks a question or fails, it shows
@@ -599,7 +602,12 @@ export function MochaHome(props: {
                   ) : null}
 
                   {focus ? null : (
-                    <MochaQuickLaunch ref={quickLaunch} inputRef={launchRef} now={now} />
+                    <MochaQuickLaunch
+                      ref={quickLaunch}
+                      inputRef={launchRef}
+                      now={now}
+                      connected={connected}
+                    />
                   )}
 
                   {readyToReview.length > 0 && !focus ? (
