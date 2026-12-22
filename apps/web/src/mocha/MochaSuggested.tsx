@@ -244,7 +244,7 @@ function SuggestionRow(props: {
   // "In 1 hour" is for a new reminder: Later means past the current stretch of work.
   const later = reminderPresets(new Date(now), m).filter(({ id }) => !id.startsWith("after:"));
   return (
-    <li className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-(--mocha-space-plate) gap-y-(--mocha-space-mark) px-(--mocha-space-plate) py-(--mocha-space-row)">
+    <li className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-(--mocha-space-plate) gap-y-(--mocha-space-mark) px-(--mocha-space-plate) py-(--mocha-space-row) pointer-coarse:*:data-[slot=button]:h-9">
       <p id={sentenceId} className="line-clamp-3 min-w-0 text-sm wrap-anywhere text-foreground">
         <Sentence fact={suggestion.fact} now={now} />
       </p>

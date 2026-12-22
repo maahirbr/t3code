@@ -27,7 +27,7 @@ export function CardButton({
     <Button
       {...props}
       disabled={disabled}
-      size="sm-touch"
+      size="sm"
       variant={acts ? "default" : "outline"}
       data-mocha-approve={acts && goes ? "" : undefined}
       style={acts && goes && isMochaLook ? APPROVE_STYLE : undefined}
@@ -41,7 +41,7 @@ export function CardFoot(props: { readonly link?: ReactNode; readonly children: 
   return (
     <div
       data-mocha-card-foot=""
-      className="mt-(--mocha-space-body) flex flex-wrap items-center justify-end gap-(--mocha-space-row)"
+      className="mt-(--mocha-space-body) flex flex-wrap items-center justify-end gap-(--mocha-space-row) pointer-coarse:[&>button]:h-11"
     >
       {props.link ? (
         <div className="mr-auto max-sm:order-1 max-sm:w-full max-sm:text-center pointer-coarse:*:min-h-11">

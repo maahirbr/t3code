@@ -8,7 +8,10 @@ import {
   useRenderThread,
 } from "../components/threadRouteViewChunk";
 import { GlobalVoiceInputIndicator } from "../components/chat/GlobalVoiceInputIndicator";
-import { isAppModalPage } from "../components/sidebar/mainAppLocation";
+import {
+  getAppModalReturnThreadTarget,
+  isAppModalPage,
+} from "../components/sidebar/mainAppLocation";
 import { SidebarInset } from "../components/ui/sidebar";
 import { resolveThreadRouteTarget } from "../threadRoutes";
 import { retainThreadFindForRoute } from "../components/chat/threadFindStore";
@@ -46,7 +49,7 @@ function ChatRouteLayout() {
 }
 
 export const Route = createFileRoute("/_chat")({
-  beforeLoad: async ({ context, location, params }) => {
+  beforeLoad: async ({ context, location, params, preload }) => {
     if (
       context.authGateState.status !== "authenticated" &&
       context.authGateState.status !== "hosted-static"
@@ -54,8 +57,15 @@ export const Route = createFileRoute("/_chat")({
       throw redirect({ to: "/pair", replace: true });
     }
     const appModalPage = isAppModalPage(location.pathname);
-    // Settings and Usage can show a thread behind them.
-    if (appModalPage || resolveThreadRouteTarget(params) !== null) await loadThreadRouteView();
+    // Settings and Usage show the thread that opened them behind the page.
+    const target = appModalPage
+      ? getAppModalReturnThreadTarget()
+      : resolveThreadRouteTarget(params);
+    if (target !== null) {
+      // A link under the pointer must not reload the app when the download fails.
+      if (preload) preloadThreadRouteView();
+      else await loadThreadRouteView();
+    }
     return { appModalPage };
   },
   component: ChatRouteLayout,

@@ -37,7 +37,7 @@ export function MochaThreadRow(props: {
   return (
     <li
       className={cn(
-        "flex min-w-0 gap-(--mocha-space-body) px-(--mocha-space-plate) py-(--mocha-space-row) max-sm:flex-col max-sm:items-stretch",
+        "flex min-w-0 gap-(--mocha-space-body) px-(--mocha-space-plate) py-(--mocha-space-row) max-sm:flex-col max-sm:items-stretch max-sm:pointer-fine:gap-(--mocha-space-row)",
         props.below ? "items-start" : "items-center",
       )}
     >

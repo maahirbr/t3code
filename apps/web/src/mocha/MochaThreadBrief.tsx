@@ -116,7 +116,7 @@ function Ask(props: {
               key={option.text}
               size="xs-multiline"
               variant="outline"
-              className="max-sm:grow"
+              className="max-sm:pointer-coarse:grow"
               disabled={!canReply}
               onClick={() => void reply(option.text)}
             >
