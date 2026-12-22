@@ -37,6 +37,7 @@ import {
   NeedsYouNoteForm,
 } from "./MochaNeedsYouContext";
 import { MOCHA_LINK } from "./MochaSectionLabel";
+import { MochaAskBody } from "./MochaThreadBrief";
 import { failureMessage, useCardKeys } from "./needsYouShared";
 import { useThreadMessage } from "./useThreadMessage";
 
@@ -111,6 +112,7 @@ interface NeedsYouActionsProps {
   readonly selected: boolean;
   readonly onOpen: () => void;
   readonly now: number;
+  readonly place: number;
 }
 
 /**
@@ -219,6 +221,18 @@ function useActionsNode(
           <T>Show plan</T>
         </CardButton>
       </CardFoot>
+    );
+  }
+
+  if (kind === "ask") {
+    return (
+      <MochaAskBody
+        thread={thread}
+        selected={props.selected}
+        place={props.place}
+        canOperate={canOperate}
+        openButton={openButton}
+      />
     );
   }
 

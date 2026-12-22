@@ -42,7 +42,15 @@ export interface NeedsYouCost {
 }
 
 interface CostInput {
-  readonly kind: "approval" | "input" | "action" | "request" | "plan" | "failed" | "limited";
+  readonly kind:
+    | "approval"
+    | "input"
+    | "action"
+    | "request"
+    | "plan"
+    | "ask"
+    | "failed"
+    | "limited";
   readonly waitingMinutes: number;
   readonly thread: {
     readonly asyncQuestion: boolean;
@@ -67,6 +75,7 @@ export function needsYouKindWeight(input: Pick<CostInput, "kind" | "thread">): n
       return input.thread.asyncQuestion ? 1 : 3;
     case "plan":
       return 2;
+    case "ask":
     case "failed":
       return 1;
     case "limited": {

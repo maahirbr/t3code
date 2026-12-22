@@ -56,6 +56,7 @@ function peerStatusLabel(peer: MochaHomeThread, gt: ReturnType<typeof useGT>): s
     case "offline":
       return gt({ context: "thread status" })`Offline`;
     case "ready":
+      if (peer.ask !== null) return gt({ context: "thread status" })`Question`;
       return peer.readyForReview
         ? gt({ context: "thread status" })`Done`
         : gt({ context: "thread status" })`Ready`;

@@ -30,6 +30,7 @@ function KindLabel({ kind }: { readonly kind: NeedsYouKind }) {
     case "approval":
       return <T>Approval</T>;
     case "input":
+    case "ask":
       return <T>Question</T>;
     case "action":
       return gt({
@@ -178,6 +179,8 @@ export function NeedsYouCard(props: {
   readonly scrollTo: boolean;
   readonly now: number;
   readonly selected: boolean;
+  /** Its place in the list. */
+  readonly place: number;
   readonly onSelect: () => void;
   readonly onOpen: () => void;
   readonly onSettle: () => void;
@@ -187,9 +190,15 @@ export function NeedsYouCard(props: {
   const { item, selected, onOpen } = props;
   const { thread } = item;
   const ref = { environmentId: thread.environmentId, threadId: thread.threadId };
-  const { requestKey, actions } = useNeedsYouActions({ item, selected, onOpen, now: props.now });
-  // Selecting a card can put Approve where the button that selected it was.
-  const isArmed = useArmedPress(`${selected} ${requestKey}`);
+  const { requestKey, actions } = useNeedsYouActions({
+    item,
+    selected,
+    onOpen,
+    now: props.now,
+    place: props.place,
+  });
+  // Selecting a card, or a new card above it, can put Approve where another button was.
+  const isArmed = useArmedPress(`${props.place} ${selected} ${requestKey}`);
   const holdEarlyPress = (event: MouseEvent) => {
     if (isArmed() || !isFootPress(event)) return;
     event.preventDefault();

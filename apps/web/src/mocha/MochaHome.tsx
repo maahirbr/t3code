@@ -96,7 +96,7 @@ import { MochaToday } from "./MochaToday";
 import { MochaWeeklyReceipt } from "./MochaWeeklyReceipt";
 import { deriveQuotaMeterSnapshot } from "./quotaMeter.logic";
 import { clearThreadMute, setThreadMute } from "./threadMute";
-import { MochaThreadBrief, MochaUnlessAsking } from "./MochaThreadBrief";
+import { MochaThreadBrief } from "./MochaThreadBrief";
 import { MochaThreadRow, MochaThreadRows } from "./MochaThreadRow";
 import { suggestedThreadKeys } from "./suggestions.logic";
 import { remindAboutThread } from "./threadRemind";
@@ -454,7 +454,7 @@ export function MochaHome(props: {
     } else if (is(keybinds.prev) || is("arrowup")) {
       event.preventDefault();
       select(moveSelection(selected, -1, count));
-    } else if (is(keybinds.open) && item) {
+    } else if (is(keybinds.open) && item && !event.repeat) {
       // A focused button handles its own Enter.
       if (event.target instanceof HTMLElement && event.target.closest("button, a")) return;
       event.preventDefault();
@@ -614,6 +614,7 @@ export function MochaHome(props: {
                               scrollTo={item.thread.key === props.card}
                               now={now}
                               selected={index === selected}
+                              place={index}
                               onSelect={() => {
                                 if (index !== selected) select(index);
                               }}
@@ -655,16 +656,6 @@ export function MochaHome(props: {
                       </MochaSectionLabel>
                       <MochaThreadRows cap={READY_TO_REVIEW_CAP}>
                         {readyToReview.map((item, index) => {
-                          const settle = (
-                            <Button
-                              size="xs"
-                              variant="outline"
-                              onClick={() => settleItem(item)}
-                              aria-label={gt`Settle ${{ title: item.thread.title }}`}
-                            >
-                              <T>Settle</T>
-                            </Button>
-                          );
                           return (
                             <MochaThreadRow
                               key={item.thread.key}
@@ -672,11 +663,7 @@ export function MochaHome(props: {
                               below={
                                 // Each brief streams its thread, so "Show more" must not add any.
                                 index < READY_TO_REVIEW_CAP ? (
-                                  <MochaThreadBrief
-                                    thread={item.thread}
-                                    place={index}
-                                    onSettle={() => settleItem(item)}
-                                  />
+                                  <MochaThreadBrief thread={item.thread} place={index} />
                                 ) : null
                               }
                               state={
@@ -686,11 +673,14 @@ export function MochaHome(props: {
                               }
                               onOpen={() => openItem(item)}
                             >
-                              {index < READY_TO_REVIEW_CAP ? (
-                                <MochaUnlessAsking thread={item.thread}>{settle}</MochaUnlessAsking>
-                              ) : (
-                                settle
-                              )}
+                              <Button
+                                size="xs"
+                                variant="outline"
+                                onClick={() => settleItem(item)}
+                                aria-label={gt`Settle ${{ title: item.thread.title }}`}
+                              >
+                                <T>Settle</T>
+                              </Button>
                               <MochaReviewTurnButton
                                 compact
                                 threadRef={threadRefOf(item.thread)}

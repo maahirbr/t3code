@@ -27,6 +27,9 @@ function parseRunKey(key: string): FinishedRun {
 /** By run, and a finished run never changes, so each is read once. Null: it ends on no question. */
 const asks = new Map<string, FinishedAsk | null>();
 const reads = new Set<string>();
+/** Runs that did not load in time get one more read, not one for as long as a machine is away. */
+const retried = new Set<string>();
+const RETRY_MS = 30_000;
 const listeners = new Set<() => void>();
 let queue: Promise<unknown> = Promise.resolve();
 
@@ -61,6 +64,22 @@ function readOnce(
   });
 }
 
+const PUBLISH_WAIT_MS = 1_000;
+let publishTimer: ReturnType<typeof setTimeout> | undefined;
+/** What the page shows of `asks`: a copy, so a component can hold it as its snapshot. */
+let shown: ReadonlyMap<string, FinishedAsk | null> = new Map();
+
+/**
+ * Runs read in a row show up together. One by one, Home's cards would jump, and the first one read
+ * would stay the selected card with others above it.
+ */
+function publish(): void {
+  clearTimeout(publishTimer);
+  publishTimer = undefined;
+  shown = new Map(asks);
+  for (const listener of listeners) listener();
+}
+
 function readRun(
   registry: AtomRegistry.AtomRegistry,
   run: FinishedRun,
@@ -70,11 +89,22 @@ function readRun(
   const known = asks.get(key);
   if (known !== undefined) return Promise.resolve(known);
   const read = turn.then(async () => {
-    const ask = asks.has(key) ? asks.get(key) : await readOnce(registry, run);
-    reads.delete(key);
-    if (ask === undefined) return null;
+    let ask = asks.get(key);
+    try {
+      if (ask === undefined) ask = await readOnce(registry, run);
+    } finally {
+      reads.delete(key);
+    }
+    if (ask === undefined) {
+      if (!retried.has(key)) {
+        retried.add(key);
+        setTimeout(() => requestAsk(run), RETRY_MS);
+      }
+      return null;
+    }
     asks.set(key, ask);
-    for (const listener of listeners) listener();
+    if (reads.size === 0) publish();
+    else publishTimer ??= setTimeout(publish, PUBLISH_WAIT_MS);
     return ask;
   });
   reads.add(key);
@@ -127,9 +157,36 @@ interface FinishedThread {
   readonly latestRun: { readonly runId: RunId } | null;
 }
 
+/** Reads each run named in `keys`, which are joined so this runs only when one comes or goes. */
+function useAskReads(keys: string): void {
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- loads the finished threads' last words from their servers
+  useEffect(() => {
+    if (keys === "") return;
+    for (const key of keys.split("\n")) requestAsk(parseRunKey(key));
+  }, [keys]);
+}
+
+const HOME_READ_LIMIT = 20;
+
+/**
+ * What each of these finished runs asks, in their order; null while that is not known. Only the
+ * first ones are read, so an old backlog does not load every one of its threads.
+ */
+export function useFinishedAsks(
+  runs: ReadonlyArray<FinishedRun>,
+): ReadonlyArray<FinishedAsk | null> {
+  const keys = runs.map(runKey);
+  useAskReads(keys.slice(0, HOME_READ_LIMIT).join("\n"));
+  const known = useSyncExternalStore(
+    subscribe,
+    () => shown,
+    () => shown,
+  );
+  return keys.map((key) => known.get(key) ?? null);
+}
+
 /** Whether one of these finished threads ends on a question. Pass only the ones a row calls done. */
 export function useAsksQuestion(threads: ReadonlyArray<FinishedThread>): boolean {
-  // Joined, so the effect below runs only when a run comes or goes.
   const keys = threads
     .flatMap(({ environmentId, id, latestRun }) =>
       latestRun === null
@@ -137,11 +194,7 @@ export function useAsksQuestion(threads: ReadonlyArray<FinishedThread>): boolean
         : [runKey({ ref: { environmentId, threadId: id }, runId: latestRun.runId })],
     )
     .join("\n");
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- loads the finished threads' last words from their servers
-  useEffect(() => {
-    if (keys === "") return;
-    for (const key of keys.split("\n")) requestAsk(parseRunKey(key));
-  }, [keys]);
-  const isAsking = () => keys.split("\n").some((key) => (asks.get(key) ?? null) !== null);
+  useAskReads(keys);
+  const isAsking = () => keys.split("\n").some((key) => (shown.get(key) ?? null) !== null);
   return useSyncExternalStore(subscribe, isAsking, isAsking);
 }

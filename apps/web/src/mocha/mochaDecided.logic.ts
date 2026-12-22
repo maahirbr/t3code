@@ -178,7 +178,7 @@ const SENT_KINDS: ReadonlySet<DecidedKind> = new Set<DecidedKind>([
 
 type OutcomeThread = Pick<
   MochaHomeThread,
-  "status" | "planReady" | "runCompletedAt" | "runStopped" | "latestMessageAt"
+  "status" | "planReady" | "ask" | "runCompletedAt" | "runStopped" | "latestMessageAt"
 >;
 
 // A reply, or the reason sent with a decline, lands around the decision itself.
@@ -214,10 +214,12 @@ function decidedOutcome(entry: DecidedEntry, thread: OutcomeThread): DecidedOutc
   if ((parseIsoMs(thread.latestMessageAt) ?? 0) > decidedAt + OWN_MESSAGE_MS) return null;
   if (isRunning(thread)) return "working";
   const kind = needsYouKind(thread);
-  if (kind !== null && kind !== "failed" && kind !== "limited") return "asks";
+  const isStopped = kind === "failed" || kind === "limited";
+  if (kind !== null && kind !== "ask" && !isStopped) return "asks";
   // The run on screen must have ended after the decision, or it is not what the decision led to.
   const completedAt = parseIsoMs(thread.runCompletedAt);
   if (completedAt === null || completedAt < decidedAt) return null;
-  if (kind !== null || thread.runStopped) return "failed";
+  if (kind === "ask") return "asks";
+  if (isStopped || thread.runStopped) return "failed";
   return thread.status === "ready" ? "finished" : null;
 }

@@ -19,6 +19,7 @@ import {
 } from "@t3tools/contracts";
 
 import { isLatestRunSettled } from "../session-logic";
+import type { FinishedAsk } from "./finishedAsk";
 import { needsYouCost, type NeedsYouCost } from "./mochaDecision.logic";
 import type { QuotaLane } from "./quotaMeter.logic";
 import {
@@ -63,6 +64,8 @@ export interface MochaHomeThread {
   readonly snoozedUntil: string | null;
   /** A finished run the user has not opened since: T3's `Done` row status. */
   readonly readyForReview: boolean;
+  /** What an unseen finished run ends on; null when it asks nothing or is not read yet. */
+  readonly ask: FinishedAsk | null;
   /** The sidebar's `Plan Ready`: a plan-mode thread whose proposed plan waits on a decision. */
   readonly planReady: boolean;
   /** The failed run's error, as the server wrote it. */
@@ -148,6 +151,7 @@ export function toMochaHomeThread(
     settledAt: shell.settledAt,
     snoozedUntil: shell.snoozedUntil,
     readyForReview: shell.settledAt === null && hasUnseenCompletion(shell),
+    ask: null,
     planReady: isPlanReady(shell),
     lastError: shell.runtime?.lastError ?? null,
     asyncQuestion: shell.hasPendingUserInput && isLatestRunSettled(shell.latestRun, shell.runtime),
@@ -206,6 +210,7 @@ export type NeedsYouKind =
   | "action"
   | "request"
   | "plan"
+  | "ask"
   | "failed"
   | "limited";
 
@@ -230,10 +235,23 @@ export function isParked(
 
 /** What a thread asks of you, or null. A ready plan only counts once nothing else is going on. */
 export function needsYouKind(
-  thread: Pick<MochaHomeThread, "status" | "planReady">,
+  thread: Pick<MochaHomeThread, "status" | "planReady" | "ask">,
 ): NeedsYouKind | null {
   if (NEEDS_YOU_STATUSES.has(thread.status)) return thread.status as NeedsYouKind;
-  return thread.status === "ready" && thread.planReady ? "plan" : null;
+  if (thread.status !== "ready") return null;
+  return thread.planReady ? "plan" : thread.ask !== null ? "ask" : null;
+}
+
+/** A finished run nobody has opened. Whether it asks something decides which list it is in. */
+export function isUnseenFinish(
+  thread: Pick<MochaHomeThread, "readyForReview" | "status" | "planReady" | "muteLevel">,
+): boolean {
+  return (
+    thread.readyForReview &&
+    thread.status === "ready" &&
+    !thread.planReady &&
+    thread.muteLevel !== "all"
+  );
 }
 
 function isNeedsYou(thread: MochaHomeThread, now: number): boolean {
@@ -299,7 +317,8 @@ const isAsk = (kind: NeedsYouKind) =>
   kind === "input" ||
   kind === "action" ||
   kind === "request" ||
-  kind === "plan";
+  kind === "plan" ||
+  kind === "ask";
 
 /** Which quota lanes are out, as one string, so a subscriber re-renders only when a lane flips. */
 export function quotaStatesKey(readouts: ReadonlyArray<ResetReadout>): string {
@@ -362,20 +381,13 @@ export interface ReadyToReviewItem {
   readonly hue: string;
 }
 
-/** Unread `Done` threads that are not settled, snoozed or fully muted, newest finish first. */
+/** Unread `Done` threads that ask nothing and are not parked or fully muted, newest finish first. */
 export function deriveReadyToReview(
   threads: ReadonlyArray<MochaHomeThread>,
   now: number,
 ): ReadonlyArray<ReadyToReviewItem> {
   return threads
-    .filter(
-      (thread) =>
-        thread.readyForReview &&
-        thread.status === "ready" &&
-        !thread.planReady &&
-        thread.muteLevel !== "all" &&
-        !isParked(thread, now),
-    )
+    .filter((thread) => isUnseenFinish(thread) && thread.ask === null && !isParked(thread, now))
     .map((thread) => ({
       thread,
       finishedMinutes: minutesSince(thread.runCompletedAt, now),

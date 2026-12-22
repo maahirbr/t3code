@@ -54,6 +54,7 @@ function thread(id: string, overrides: Partial<MochaHomeThread> = {}): MochaHome
     settledAt: null,
     snoozedUntil: null,
     readyForReview: false,
+    ask: null,
     planReady: false,
     lastError: null,
     asyncQuestion: false,

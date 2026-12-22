@@ -133,6 +133,7 @@ export function NeedsYouLines(props: {
   return (
     <>
       {props.selected ? <YouAsked thread={props.thread} selected /> : null}
+      {props.selected && props.kind === "ask" ? <YouSaid thread={props.thread} selected /> : null}
       <FailureLine thread={props.thread} kind={props.kind} />
     </>
   );

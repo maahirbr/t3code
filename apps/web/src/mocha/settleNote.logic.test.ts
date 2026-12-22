@@ -36,6 +36,7 @@ function thread(id: string, projectKey: string, settledAt: string | null): Mocha
     settledAt,
     snoozedUntil: null,
     readyForReview: false,
+    ask: null,
     planReady: false,
     lastError: null,
     asyncQuestion: false,

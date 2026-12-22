@@ -7,6 +7,7 @@ import {
   deriveRunning,
   isRunning,
   isStaleScratchTitle,
+  needsYouKind,
   type MochaHomeThread,
   type Momentum,
   type RunningItem,
@@ -240,22 +241,9 @@ export function deriveFailedReleases(github: GithubFeed | null): ReadonlyArray<G
 const PROJECT_PANEL_THREAD_LIMIT = 3;
 export const PROJECT_PANEL_COLLAPSED_STORAGE_KEY = "mocha:right-panel-project-collapsed:v1";
 
-const NEEDS_YOU_STATUSES: ReadonlySet<MochaHomeThread["status"]> = new Set([
-  "approval",
-  "input",
-  "action",
-  "request",
-  "failed",
-  "limited",
-]);
-
 function peerThreadPriority(thread: MochaHomeThread): number {
   if (isRunning(thread)) return 3;
-  if (
-    thread.settledAt === null &&
-    NEEDS_YOU_STATUSES.has(thread.status) &&
-    thread.muteLevel !== "all"
-  ) {
+  if (thread.settledAt === null && needsYouKind(thread) !== null && thread.muteLevel !== "all") {
     return 2;
   }
   return thread.settledAt === null ? 1 : 0;

@@ -64,6 +64,7 @@ function thread(id: string, overrides: Partial<MochaHomeThread> = {}): MochaHome
     settledAt: null,
     snoozedUntil: null,
     readyForReview: false,
+    ask: null,
     planReady: false,
     lastError: null,
     asyncQuestion: false,
@@ -152,6 +153,35 @@ describe("deriveNeedsYou", () => {
     );
     expect(failed?.hue).toBe(FAILED_HUE);
     expect(input?.hue).toBe(ASK_HUE);
+  });
+});
+
+describe("a finished thread that ends on a question", () => {
+  const ask = { question: "Should I push it?", count: 1 };
+  const done = { readyForReview: true, runCompletedAt: minutesAgo(5), waitingSince: minutesAgo(5) };
+
+  it("needs you instead of waiting for a review, above failures", () => {
+    const threads = [
+      thread("failed", { status: "failed" }),
+      thread("done", done),
+      thread("asks", { ...done, ask }),
+    ];
+    expect(deriveNeedsYou(threads, NOW).map((item) => [item.thread.threadId, item.kind])).toEqual([
+      ["asks", "ask"],
+      ["failed", "failed"],
+    ]);
+    expect(countNeedsYou(threads, NOW)).toBe(2);
+    expect(deriveReadyToReview(threads, NOW).map((item) => item.thread.threadId)).toEqual(["done"]);
+  });
+
+  it("stays quiet while it runs again, is settled or is fully muted", () => {
+    const threads = [
+      thread("runs", { ...done, ask, status: "working" }),
+      thread("settled", { ...done, ask, settledAt: minutesAgo(1) }),
+      thread("muted", { ...done, ask, muteLevel: "all" }),
+    ];
+    expect(deriveNeedsYou(threads, NOW)).toEqual([]);
+    expect(deriveReadyToReview(threads, NOW)).toEqual([]);
   });
 });
 

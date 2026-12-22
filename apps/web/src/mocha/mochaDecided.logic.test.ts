@@ -160,6 +160,7 @@ describe("decidedOutcomes", () => {
   const at = "2026-12-19T10:00:00.000Z";
   const after = "2026-12-19T10:01:00.000Z";
   const before = "2026-12-19T09:59:00.000Z";
+  const ask = { question: "Push it?", count: 1 };
   type Thread =
     Parameters<typeof decidedOutcomes>[1] extends ReadonlyMap<string, infer T> ? T : never;
   const read = (thread: Partial<Thread>, log = [entry(at)]) => [
@@ -171,6 +172,7 @@ describe("decidedOutcomes", () => {
           {
             status: "ready",
             planReady: false,
+            ask: null,
             runCompletedAt: after,
             runStopped: false,
             latestMessageAt: at,
@@ -188,10 +190,13 @@ describe("decidedOutcomes", () => {
     expect(read({ status: "failed" })).toEqual([[0, "failed"]]);
     expect(read({ runStopped: true })).toEqual([[0, "failed"]]);
     expect(read({})).toEqual([[0, "finished"]]);
+    expect(read({ ask })).toEqual([[0, "asks"]]);
   });
 
   it("claims nothing from a run that ended before the decision", () => {
     expect(read({ runCompletedAt: before })).toEqual([]);
+    // The question just answered: its run is still the latest until the next one starts.
+    expect(read({ ask, runCompletedAt: before })).toEqual([]);
     expect(read({ status: "failed", runCompletedAt: before })).toEqual([]);
     expect(read({ runCompletedAt: null })).toEqual([]);
   });

@@ -11,7 +11,10 @@ import { useProjects } from "../state/entities";
 import { allEnvironmentShellsBootstrappedAtom, environmentShell } from "../state/shell";
 import { environmentThreadShells } from "../state/threads";
 import { revealThreadPopout } from "../threadPopoutStore";
+import { useFinishedAsks, type FinishedRun } from "./finishedAsk";
+import { parseIsoMs } from "./localTime.logic";
 import {
+  isUnseenFinish,
   tallyChild,
   toMochaHomeThread,
   type ChildTally,
@@ -31,6 +34,7 @@ export function useMochaHomeThreads(): ReadonlyArray<MochaHomeThread> {
     ]),
   );
   const threads: MochaHomeThread[] = [];
+  const finished: { thread: MochaHomeThread; run: FinishedRun }[] = [];
   const children: ChildTally = new Map();
   for (const shell of shells) {
     const project = projectsByKey.get(
@@ -43,15 +47,36 @@ export function useMochaHomeThreads(): ReadonlyArray<MochaHomeThread> {
         null,
       project?.workspaceRoot ?? null,
     );
-    if (thread !== null) threads.push(thread);
-    else tallyChild(children, shell, resolveThreadListRowStatus(shell));
+    if (thread === null) {
+      tallyChild(children, shell, resolveThreadListRowStatus(shell));
+      continue;
+    }
+    threads.push(thread);
+    if (shell.latestRun !== null && isUnseenFinish(thread)) {
+      const ref = { environmentId: shell.environmentId, threadId: shell.id };
+      finished.push({ thread, run: { ref, runId: shell.latestRun.runId } });
+    }
   }
-  if (children.size === 0) return threads;
+  // Newest first, because only the first ones are read.
+  finished.sort(
+    (a, b) =>
+      (parseIsoMs(b.thread.runCompletedAt) ?? 0) - (parseIsoMs(a.thread.runCompletedAt) ?? 0),
+  );
+  const found = useFinishedAsks(finished.map(({ run }) => run));
+  const asks = new Map(finished.map(({ thread }, index) => [thread.key, found[index] ?? null]));
   return threads.map((thread) => {
     const counts = children.get(thread.key);
-    return counts === undefined
-      ? thread
-      : { ...thread, runningChildren: counts.running, askingChildren: counts.asking };
+    const ask = asks.get(thread.key) ?? null;
+    if (counts === undefined && ask === null) return thread;
+    return {
+      ...thread,
+      runningChildren: counts?.running ?? 0,
+      askingChildren: counts?.asking ?? 0,
+      ask,
+      // It has waited since its turn ended, whatever touched the thread later.
+      waitingSince:
+        ask === null ? thread.waitingSince : (thread.runCompletedAt ?? thread.waitingSince),
+    };
   });
 }
 

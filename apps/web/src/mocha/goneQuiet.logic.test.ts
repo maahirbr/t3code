@@ -39,6 +39,7 @@ function thread(
     settledAt: null,
     snoozedUntil: null,
     readyForReview: false,
+    ask: null,
     planReady: false,
     lastError: null,
     asyncQuestion: false,
