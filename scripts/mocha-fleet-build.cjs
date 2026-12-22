@@ -169,6 +169,18 @@ try {
       code = `${code.slice(0, exportAt)}${scratch} as mochaScratch,${code.slice(exportAt)}`;
     fs.writeFileSync(staged, code);
   }
+  // The chat loads with the first thread, so the bundler names its chunk after the thread route.
+  // Fleet looks for `ChatView`.
+  const threadChunk = chunks.find((name) => /^ThreadRouteView-[\w-]+\.js$/.test(name));
+  if (threadChunk && !chunks.some((name) => /^ChatView-[\w-]+\.js$/.test(name))) {
+    const chatChunk = threadChunk.replace("ThreadRouteView", "ChatView");
+    fs.renameSync(path.join(assets, threadChunk), path.join(assets, chatChunk));
+    for (const name of fs.readdirSync(assets).filter((file) => file.endsWith(".js"))) {
+      const code = fs.readFileSync(path.join(assets, name), "utf8");
+      if (code.includes(threadChunk))
+        fs.writeFileSync(path.join(assets, name), code.replaceAll(threadChunk, chatChunk));
+    }
+  }
   // Fleet finds the terminal renderer by `theme` being its first option. 0.1.17 put `host` first.
   const authName = chunks.find((name) => /^ProviderAuthTerminal-[\w-]+\.js$/.test(name));
   if (authName) {
