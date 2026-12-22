@@ -4,16 +4,25 @@ import { HouseIcon } from "lucide-react";
 
 import { useSidebarMobile } from "../components/ui/sidebar";
 import { MochaBroadcastPill } from "./MochaBroadcastUi";
-import { countNeedsYou } from "./mochaHome.logic";
+import { countDone, countNeedsYou } from "./mochaHome.logic";
+import { useMochaFocus } from "./mochaFocus";
 import { MochaKeybindsHost } from "./MochaKeybindsDialog";
 import { MochaReminderDot } from "./MochaRemindersHost";
 import { useMochaHomeThreads } from "./useMochaHomeThreads";
 
-/** Top sidebar row: Mocha Home, with the live count of threads waiting on you. Also hosts Mocha's keybinds. */
+/** Top sidebar row: Mocha Home, with the live counts of threads that wait on you and that are done. Also hosts Mocha's keybinds. */
 export function MochaHomeSidebarLink() {
   const gt = useGT();
   const { isMobile, setOpenMobile } = useSidebarMobile();
-  const count = countNeedsYou(useMochaHomeThreads());
+  const threads = useMochaHomeThreads();
+  const count = countNeedsYou(threads);
+  // Focus leaves out what can wait, and Home does the same.
+  const done = useMochaFocus() ? 0 : countDone(threads);
+  const home = gt({ context: "the home screen" })`Home`;
+  const needsYou = gt`${plural({ count }, { one: part`${{ count }} thread needs you`, other: part`${{ count }} threads need you` })}`;
+  const finished = gt({
+    context: "count of threads whose agent has finished, beside the Home link",
+  })`${plural({ count: done }, { one: part`${{ count: done }} done`, other: part`${{ count: done }} done` })}`;
   return (
     <>
       <MochaKeybindsHost />
@@ -25,11 +34,9 @@ export function MochaHomeSidebarLink() {
           onClick={() => {
             if (isMobile) setOpenMobile(false);
           }}
-          aria-label={
-            count > 0
-              ? gt`Home, ${plural({ count }, { one: part`${{ count }} thread needs you`, other: part`${{ count }} threads need you` })}`
-              : gt({ context: "the home screen" })`Home`
-          }
+          aria-label={[home, count > 0 && needsYou, done > 0 && finished]
+            .filter(Boolean)
+            .join(", ")}
           className="flex h-8 min-w-min flex-1 items-center gap-(--mocha-space-row) rounded-md px-(--mocha-space-row) text-sm font-medium text-sidebar-muted-foreground outline-none hover:bg-sidebar-row-hover hover:text-sidebar-foreground focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring/70 data-[status=active]:bg-sidebar-row-active data-[status=active]:text-sidebar-foreground"
         >
           <HouseIcon aria-hidden className="size-4 shrink-0 text-(--sidebar-icon-color)" />
@@ -37,18 +44,22 @@ export function MochaHomeSidebarLink() {
             <T context="the home screen">Home</T>
           </span>
           <MochaReminderDot />
-          {count > 0 ? (
-            <span
-              aria-hidden
-              className="flex shrink-0 items-center gap-(--mocha-space-mark) text-xs whitespace-nowrap text-warning-foreground tabular-nums"
-            >
-              <i className="size-1.5 rounded-full bg-current" />
-              {gt`${plural(
-                { count },
-                { one: part`${{ count }} needs you`, other: part`${{ count }} need you` },
-              )}`}
-            </span>
-          ) : null}
+          {/* One line high: in a long language the second count wraps out of sight. */}
+          <span
+            aria-hidden
+            className="flex h-4 min-w-0 flex-wrap justify-end gap-x-(--mocha-space-row) overflow-hidden text-xs whitespace-nowrap tabular-nums"
+          >
+            {count > 0 ? (
+              <span className="flex items-center gap-(--mocha-space-mark) text-warning-foreground">
+                <i className="size-1.5 rounded-full bg-current" />
+                {gt`${plural(
+                  { count },
+                  { one: part`${{ count }} needs you`, other: part`${{ count }} need you` },
+                )}`}
+              </span>
+            ) : null}
+            {done > 0 ? <span className="text-success-foreground">{finished}</span> : null}
+          </span>
         </Link>
         <MochaBroadcastPill />
       </div>

@@ -20,7 +20,7 @@
   <img src="./.github/mocha/mocha-home.webp" width="100%" alt="Mocha Home in the Default skin: the threads that need you as cards, with one approval open, and the running threads, suggestions and the next 14 days on the right" />
 </p>
 
-Mocha adds a home desk for your agent threads: what needs you, what is running, what is ready to review. It also adds a box to start a thread, per-thread mute, quota bars, inline subagents, a deck for your apps, and three skins (Default, Chrome and Ink), each with a light and a dark mode. [MOCHA.md](./MOCHA.md) has the full list.
+Mocha adds a home desk for your agent threads: what needs you, what is running, what is done. It also adds a box to start a thread, per-thread mute, quota bars, inline subagents, a deck for your apps, and three skins (Default, Chrome and Ink), each with a light and a dark mode. [MOCHA.md](./MOCHA.md) has the full list.
 
 ## Quick install
 

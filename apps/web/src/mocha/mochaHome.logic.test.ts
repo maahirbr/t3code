@@ -99,7 +99,7 @@ describe("deriveNeedsYou", () => {
     ]);
   });
 
-  it("lists a ready plan as a plan and keeps it out of Ready to review", () => {
+  it("lists a ready plan as a plan and keeps it out of Done", () => {
     const threads = [
       thread("p", { planReady: true, readyForReview: true, interactionMode: "plan" }),
       thread("busy", { status: "working", planReady: true }),

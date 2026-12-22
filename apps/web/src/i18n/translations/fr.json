@@ -3673,17 +3673,6 @@
     "."
   ],
   "45f91912966f413c": "Sections",
-  "92f66d779ee080f4": [
-    "Home, ",
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " fil vous attend"],
-        "other": [["count"], " fils vous attendent"]
-      }
-    ]
-  ],
   "b67dfd6af7548dc9": "Épinglé",
   "fcd18ba31337476d": "Brouillon",
   "5fa281c639117f55": "Démarrage",
@@ -9255,6 +9244,26 @@
   "636ff2633ab8e813": "Utiliser le frontend intégré",
   "e1ee7933d7e81c9e": "Rapport d’erreur",
   "dc51ec5b41e61ba0": "Accueil",
+  "7806019415edaa60": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " fil vous attend"],
+        "other": [["count"], " fils vous attendent"]
+      }
+    ]
+  ],
+  "1d148baa0057855d": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " terminé"],
+        "other": [["count"], " terminés"]
+      }
+    ]
+  ],
   "eb61a3b5f74c6a29": [
     [
       "count",
@@ -14010,7 +14019,6 @@
   "00b5b0db36f95680": "Passer au thème par défaut",
   "69045444f368955d": "Passer au thème Chrome",
   "174577b5337940ed": "Passer au thème Ink",
-  "cc84c4620513d2d3": ["Prêt à relire · ", ["count"]],
   "811514e00e852d36": "terminé à l’instant",
   "67caa55d3a5cb548": ["terminé il y a ", ["time"]],
   "8397e4a04686d6b5": "Focus activé",
@@ -16350,6 +16358,7 @@
   "6719e8754ea6493a": ["En cours · ", ["count"]],
   "2d8716a6215e31cc": "démarré à l’instant",
   "8d2ff18a9cdf0bdc": ["démarré il y a ", ["time"]],
+  "b8e6a179c3f30f47": ["Terminés · ", ["count"]],
   "07946f71c2865efe": "Basculer le mode focus",
   "37adc99070ce5abe": "Désactiver le mode focus",
   "f1699b124caf26b2": "Activer le mode focus",

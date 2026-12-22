@@ -3619,17 +3619,6 @@
     "."
   ],
   "45f91912966f413c": "Avsnitt",
-  "92f66d779ee080f4": [
-    "Home, ",
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " tråd behöver dig"],
-        "other": [["count"], " trådar behöver dig"]
-      }
-    ]
-  ],
   "b67dfd6af7548dc9": "Fäst",
   "fcd18ba31337476d": "Anteckningar",
   "5fa281c639117f55": "Startar",
@@ -9152,6 +9141,26 @@
   "636ff2633ab8e813": "Använd det medföljande gränssnittet",
   "e1ee7933d7e81c9e": "Felrapport",
   "dc51ec5b41e61ba0": "Hem",
+  "7806019415edaa60": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " tråd behöver dig"],
+        "other": [["count"], " trådar behöver dig"]
+      }
+    ]
+  ],
+  "1d148baa0057855d": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " klar"],
+        "other": [["count"], " klara"]
+      }
+    ]
+  ],
   "eb61a3b5f74c6a29": [
     [
       "count",
@@ -13874,7 +13883,6 @@
   "00b5b0db36f95680": "Byt till standardtemat",
   "69045444f368955d": "Byt till Chrome-temat",
   "174577b5337940ed": "Byt till Ink-temat",
-  "cc84c4620513d2d3": ["Redo att granska · ", ["count"]],
   "811514e00e852d36": "blev klar nyss",
   "67caa55d3a5cb548": ["blev klar för ", ["time"], " sedan"],
   "8397e4a04686d6b5": "Fokus aktivt",
@@ -16196,6 +16204,7 @@
   "6719e8754ea6493a": ["Körs · ", ["count"]],
   "2d8716a6215e31cc": "startade nyss",
   "8d2ff18a9cdf0bdc": ["startade för ", ["time"], " sedan"],
+  "b8e6a179c3f30f47": ["Klara · ", ["count"]],
   "07946f71c2865efe": "Växla fokusläge",
   "37adc99070ce5abe": "Stäng av fokusläge",
   "f1699b124caf26b2": "Slå på fokusläge",

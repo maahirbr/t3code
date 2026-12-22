@@ -400,6 +400,10 @@ export function deriveReadyToReview(
     );
 }
 
+export function countDone(threads: ReadonlyArray<MochaHomeThread>, now = Date.now()): number {
+  return deriveReadyToReview(threads, now).length;
+}
+
 export interface RunningItem {
   readonly thread: MochaHomeThread;
   readonly elapsedMinutes: number;

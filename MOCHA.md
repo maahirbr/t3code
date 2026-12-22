@@ -28,7 +28,7 @@ The [Features page](https://mocha.kagaz.page/features.html) has the shortcut and
 
 - **Needs you.** Every thread that waits on you is a card on Home. A card says what kind of answer it wants, how long it has waited, what you asked for, what the agent said and the exact thing it wants to do. You can approve, answer, reply, settle or mute from the card. **What it did last** shows the last changes. **Ask it to rephrase** makes the agent restate your goal, list what it assumed and ask again. **Decline with a reason** tells it why. A finished thread that ends on a question is a card here too, until you answer it or open the thread. You can press Yes or No, pick one of its options, or write a reply. A mark shows when the question is about a commit, a push, a merge, a release or a deploy. When the card leaves out part of the message, the buttons end in three dots: the first press opens the message, and the second sends the answer. After an answer, one line says what came of it. The first card is the one where waiting costs the most. You can also sort by newest or oldest. A request with several questions is one card: it steps through them, and sends the answers together from the last one.
 - **Review before you approve.** A card you have not opened, and a notice, can approve only a request that fits on it in full. Anything longer, a file change, or a request with a note says **Review** and opens first.
-- **Suggested.** Up to three rows under Ready to review, each with its reason: a reminder that is due, a trip while a project still has unpushed work, a usage limit that came back, a thread near its context limit, an email that may need a reply, a thread that went quiet. Fixed rules, no AI. A row about a thread also says what its last turn came to and what it asks. The row's own button opens something or fills a draft. Only an answer you press goes to the thread. Mark a kind Not useful twice and it ranks lower for 14 days. You can reset that in Sections. The trip row reads the project cards, so it needs the Projects section shown.
+- **Suggested.** Up to three rows, each with its reason: a reminder that is due, a trip while a project still has unpushed work, a usage limit that came back, a thread near its context limit, an email that may need a reply, a thread that went quiet. Fixed rules, no AI. A row about a thread also says what its last turn came to and what it asks. The row's own button opens something or fills a draft. Only an answer you press goes to the thread. Mark a kind Not useful twice and it ranks lower for 14 days. You can reset that in Sections. The trip row reads the project cards, so it needs the Projects section shown.
 - **Reminders.** Remind yourself about a thread or any text from Home (`T`), a thread's right-click menu, a Needs you card, Scratch or the command palette. They are kept in `state/mocha-reminders.json` in the Mocha project, or in the browser when there is none. A thread reminder does not snooze or mute the thread.
 - **Approve alike.** Approve the same command in several threads at once, after a list of each one.
 - **Decided.** Your last ten decisions, and what came of the newest answer to each thread. A settle, a mute or a planned resume can be undone.
@@ -52,7 +52,7 @@ The [Features page](https://mocha.kagaz.page/features.html) has the shortcut and
 
 **Check the work**
 
-- **Ready to review.** Finished threads that ask nothing, each with the first line of its answer. One that ends on a question moves up to Needs you. In the sidebar and in alerts, it says **Question**.
+- **Done.** Finished threads that ask nothing and that you have not opened yet. They are at the top of the right column, or under Needs you in a narrow window, and the Home row in the sidebar counts them. Each one shows the first line of its answer. One that ends on a question moves up to Needs you. In the sidebar and in alerts, it says **Question**.
 - **Guided review.** A long diff, split into sections you read in order.
 - **Held comments and settle notes.** A count of the comments that go out with your next message, and a note on what is left when you settle a thread.
 
@@ -70,7 +70,7 @@ The [Features page](https://mocha.kagaz.page/features.html) has the shortcut and
 **Make it yours**
 
 - **Keybinds.** See and change Mocha's shortcuts with `Cmd+Option+K` or `?`.
-- **Sections.** In a new browser, Home opens with what needs you, what runs, what is ready to review and Suggested. You turn on the rest under More, Sections.
+- **Sections.** In a new browser, Home opens with what needs you, what runs, what is done and Suggested. You turn on the rest under More, Sections.
 - **Look.** More on Home has the skin, the light or dark mode and a switch to T3 Code's own look. Mocha has three skins. Default is flat and neutral. Chrome is polished metal, silver in light mode and titanium in dark mode. Ink is a folded paper sheet, and its slots count state, quota and minutes waited. An optional Fleet skin can be built from source.
 - **Version.** Settings, About shows Mocha's version and build.
 

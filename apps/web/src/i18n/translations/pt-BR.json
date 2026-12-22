@@ -3650,17 +3650,6 @@
     "."
   ],
   "45f91912966f413c": "Seções",
-  "92f66d779ee080f4": [
-    "Home, ",
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " thread precisa de você"],
-        "other": [["count"], " threads precisam de você"]
-      }
-    ]
-  ],
   "b67dfd6af7548dc9": "Fixado",
   "fcd18ba31337476d": "Rascunho",
   "5fa281c639117f55": "Iniciando",
@@ -9236,6 +9225,26 @@
   "636ff2633ab8e813": "Usar o frontend incluído",
   "e1ee7933d7e81c9e": "Relatório de erro",
   "dc51ec5b41e61ba0": "Início",
+  "7806019415edaa60": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " thread precisa de você"],
+        "other": [["count"], " threads precisam de você"]
+      }
+    ]
+  ],
+  "1d148baa0057855d": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " concluída"],
+        "other": [["count"], " concluídas"]
+      }
+    ]
+  ],
   "eb61a3b5f74c6a29": [
     [
       "count",
@@ -13972,7 +13981,6 @@
   "00b5b0db36f95680": "Mudar para o tema padrão",
   "69045444f368955d": "Mudar para o tema Chrome",
   "174577b5337940ed": "Mudar para o tema Ink",
-  "cc84c4620513d2d3": ["Pronto para revisar · ", ["count"]],
   "811514e00e852d36": "terminou agora mesmo",
   "67caa55d3a5cb548": ["terminou há ", ["time"]],
   "8397e4a04686d6b5": "Foco ativado",
@@ -16313,6 +16321,7 @@
   "6719e8754ea6493a": ["Em execução · ", ["count"]],
   "2d8716a6215e31cc": "iniciada agora mesmo",
   "8d2ff18a9cdf0bdc": ["iniciada há ", ["time"]],
+  "b8e6a179c3f30f47": ["Concluídas · ", ["count"]],
   "07946f71c2865efe": "Alternar modo foco",
   "37adc99070ce5abe": "Desativar modo foco",
   "f1699b124caf26b2": "Ativar modo foco",

@@ -3685,17 +3685,6 @@
     "."
   ],
   "45f91912966f413c": "Bereiche",
-  "92f66d779ee080f4": [
-    "Home, ",
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " Thread braucht dich"],
-        "other": [["count"], " Threads brauchen dich"]
-      }
-    ]
-  ],
   "b67dfd6af7548dc9": "Angeheftet",
   "fcd18ba31337476d": "Notizen",
   "5fa281c639117f55": "Wird gestartet",
@@ -9282,6 +9271,26 @@
   "636ff2633ab8e813": "Mitgeliefertes Frontend verwenden",
   "e1ee7933d7e81c9e": "Fehlerbericht",
   "dc51ec5b41e61ba0": "Start",
+  "7806019415edaa60": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Thread braucht dich"],
+        "other": [["count"], " Threads brauchen dich"]
+      }
+    ]
+  ],
+  "1d148baa0057855d": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " fertig"],
+        "other": [["count"], " fertig"]
+      }
+    ]
+  ],
   "eb61a3b5f74c6a29": [
     [
       "count",
@@ -14066,7 +14075,6 @@
   "00b5b0db36f95680": "Zum Standard-Skin wechseln",
   "69045444f368955d": "Zum Chrome-Skin wechseln",
   "174577b5337940ed": "Zum Ink-Skin wechseln",
-  "cc84c4620513d2d3": ["Bereit zur Prüfung · ", ["count"]],
   "811514e00e852d36": "gerade fertig geworden",
   "67caa55d3a5cb548": ["vor ", ["time"], " fertig geworden"],
   "8397e4a04686d6b5": "Fokus an",
@@ -16332,6 +16340,7 @@
   "6719e8754ea6493a": ["Läuft · ", ["count"]],
   "2d8716a6215e31cc": "gerade gestartet",
   "8d2ff18a9cdf0bdc": ["vor ", ["time"], " gestartet"],
+  "b8e6a179c3f30f47": ["Fertig · ", ["count"]],
   "07946f71c2865efe": "Fokusmodus umschalten",
   "37adc99070ce5abe": "Fokusmodus ausschalten",
   "f1699b124caf26b2": "Fokusmodus einschalten",

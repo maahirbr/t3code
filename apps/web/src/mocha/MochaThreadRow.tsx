@@ -32,13 +32,19 @@ export function MochaThreadRow(props: {
   readonly children?: ReactNode;
   /** What the thread said last, above the buttons on a phone. */
   readonly below?: ReactNode;
+  /** The buttons go under the text, for a narrow column. */
+  readonly stacked?: boolean;
 }) {
   const { thread } = props;
   return (
     <li
       className={cn(
         "flex min-w-0 gap-(--mocha-space-body) px-(--mocha-space-plate) py-(--mocha-space-row) max-sm:flex-col max-sm:items-stretch max-sm:pointer-fine:gap-(--mocha-space-row)",
-        props.below ? "items-start" : "items-center",
+        props.stacked
+          ? "flex-col items-stretch gap-(--mocha-space-row)"
+          : props.below
+            ? "items-start"
+            : "items-center",
       )}
     >
       <div className="min-w-0 flex-1">
@@ -67,7 +73,12 @@ export function MochaThreadRow(props: {
         {props.below}
       </div>
       {props.children ? (
-        <div className="flex shrink-0 items-center gap-(--mocha-space-row) max-sm:*:flex-1 pointer-coarse:*:h-9">
+        <div
+          className={cn(
+            "flex shrink-0 items-center gap-(--mocha-space-row) max-sm:*:flex-1 pointer-coarse:*:h-9",
+            props.stacked && "justify-end",
+          )}
+        >
           {props.children}
         </div>
       ) : null}

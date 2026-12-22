@@ -295,7 +295,7 @@ const threadRefOf = (thread: MochaHomeThread) => ({
   threadId: thread.threadId,
 });
 
-/** `/mocha`: what needs you first. A wide window puts what runs and what is suggested beside it. */
+/** `/mocha`: what needs you first. A wide window puts what is done, runs or is suggested beside it. */
 export function MochaHome(props: {
   readonly capture: boolean;
   /** The thread key of the Needs you card an alert opened Home for. */
@@ -566,6 +566,51 @@ export function MochaHome(props: {
         </MochaThreadRows>
       </section>
     ) : null;
+  const doneSection =
+    readyToReview.length > 0 && !focus ? (
+      <section aria-labelledby="mocha-done" className={MOCHA_SECTION}>
+        <MochaSectionLabel id="mocha-done">
+          {gt({
+            context: "heading of the list of threads whose agent has finished",
+          })`Done · ${{ count: readyToReview.length }}`}
+        </MochaSectionLabel>
+        <MochaThreadRows cap={READY_TO_REVIEW_CAP}>
+          {readyToReview.map((item, index) => (
+            <MochaThreadRow
+              key={item.thread.key}
+              thread={item.thread}
+              stacked={isBeside}
+              below={
+                // Each brief streams its thread, so "Show more" must not add any.
+                index < READY_TO_REVIEW_CAP ? (
+                  <MochaThreadBrief thread={item.thread} place={index} />
+                ) : null
+              }
+              state={
+                item.finishedMinutes < 1
+                  ? gt`finished just now`
+                  : gt`finished ${{ time: formatWaiting(item.finishedMinutes) }} ago`
+              }
+              onOpen={() => openItem(item)}
+            >
+              <Button
+                size="xs"
+                variant="outline"
+                onClick={() => settleItem(item)}
+                aria-label={gt`Settle ${{ title: item.thread.title }}`}
+              >
+                <T>Settle</T>
+              </Button>
+              <MochaReviewTurnButton
+                compact
+                threadRef={threadRefOf(item.thread)}
+                threadTitle={item.thread.title}
+              />
+            </MochaThreadRow>
+          ))}
+        </MochaThreadRows>
+      </section>
+    ) : null;
   const suggestedSection = sections.shows("suggested") ? (
     <MochaSuggested
       suggestions={suggestions}
@@ -685,6 +730,8 @@ export function MochaHome(props: {
                     </section>
                   ) : null}
 
+                  {isBeside ? null : doneSection}
+
                   {isBeside ? null : runningSection}
 
                   {focus ? null : (
@@ -695,50 +742,6 @@ export function MochaHome(props: {
                       connected={connected}
                     />
                   )}
-
-                  {readyToReview.length > 0 && !focus ? (
-                    <section aria-labelledby="mocha-ready" className={MOCHA_SECTION}>
-                      <MochaSectionLabel id="mocha-ready">
-                        {gt`Ready to review · ${{ count: readyToReview.length }}`}
-                      </MochaSectionLabel>
-                      <MochaThreadRows cap={READY_TO_REVIEW_CAP}>
-                        {readyToReview.map((item, index) => {
-                          return (
-                            <MochaThreadRow
-                              key={item.thread.key}
-                              thread={item.thread}
-                              below={
-                                // Each brief streams its thread, so "Show more" must not add any.
-                                index < READY_TO_REVIEW_CAP ? (
-                                  <MochaThreadBrief thread={item.thread} place={index} />
-                                ) : null
-                              }
-                              state={
-                                item.finishedMinutes < 1
-                                  ? gt`finished just now`
-                                  : gt`finished ${{ time: formatWaiting(item.finishedMinutes) }} ago`
-                              }
-                              onOpen={() => openItem(item)}
-                            >
-                              <Button
-                                size="xs"
-                                variant="outline"
-                                onClick={() => settleItem(item)}
-                                aria-label={gt`Settle ${{ title: item.thread.title }}`}
-                              >
-                                <T>Settle</T>
-                              </Button>
-                              <MochaReviewTurnButton
-                                compact
-                                threadRef={threadRefOf(item.thread)}
-                                threadTitle={item.thread.title}
-                              />
-                            </MochaThreadRow>
-                          );
-                        })}
-                      </MochaThreadRows>
-                    </section>
-                  ) : null}
 
                   {isBeside ? null : suggestedSection}
 
@@ -781,6 +784,7 @@ export function MochaHome(props: {
 
                 {focus ? null : (
                   <aside className="grid min-w-0 grid-cols-1 content-start gap-(--mocha-space-section)">
+                    {isBeside ? doneSection : null}
                     {isBeside ? runningSection : null}
                     {isBeside ? suggestedSection : null}
                     <div ref={watchPanels} className="contents">

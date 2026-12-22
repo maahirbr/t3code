@@ -3563,17 +3563,6 @@
     "."
   ],
   "45f91912966f413c": "Sections",
-  "92f66d779ee080f4": [
-    "Home, ",
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " thread needs you"],
-        "other": [["count"], " threads need you"]
-      }
-    ]
-  ],
   "b67dfd6af7548dc9": "Pinned",
   "fcd18ba31337476d": "Scratch",
   "5fa281c639117f55": "Starting",
@@ -9053,6 +9042,26 @@
   "636ff2633ab8e813": "Use bundled frontend",
   "e1ee7933d7e81c9e": "Error report",
   "dc51ec5b41e61ba0": "Home",
+  "7806019415edaa60": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " thread needs you"],
+        "other": [["count"], " threads need you"]
+      }
+    ]
+  ],
+  "1d148baa0057855d": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " done"],
+        "other": [["count"], " done"]
+      }
+    ]
+  ],
   "eb61a3b5f74c6a29": [
     [
       "count",
@@ -13730,7 +13739,6 @@
   "00b5b0db36f95680": "Switch to Default skin",
   "69045444f368955d": "Switch to Chrome skin",
   "174577b5337940ed": "Switch to Ink skin",
-  "cc84c4620513d2d3": ["Ready to review · ", ["count"]],
   "811514e00e852d36": "finished just now",
   "67caa55d3a5cb548": ["finished ", ["time"], " ago"],
   "8397e4a04686d6b5": "Focus on",
@@ -16079,6 +16087,7 @@
   "6719e8754ea6493a": ["Running · ", ["count"]],
   "2d8716a6215e31cc": "started just now",
   "8d2ff18a9cdf0bdc": ["started ", ["time"], " ago"],
+  "b8e6a179c3f30f47": ["Done · ", ["count"]],
   "07946f71c2865efe": "Toggle Focus mode",
   "37adc99070ce5abe": "Turn off Focus mode",
   "f1699b124caf26b2": "Turn on Focus mode",

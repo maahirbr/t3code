@@ -37,7 +37,7 @@ function lastMovedAt(thread: MochaHomeThread): number {
 
 /**
  * Open threads with no movement for two days, longest quiet first. Settled, server-snoozed, fully
- * muted and running threads stay out, and so do threads Needs you or Ready to review lists.
+ * muted and running threads stay out, and so do threads Needs you or Done lists.
  */
 export function deriveGoneQuiet(
   threads: ReadonlyArray<MochaHomeThread>,

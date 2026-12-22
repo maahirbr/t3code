@@ -4324,19 +4324,6 @@
     "."
   ],
   "45f91912966f413c": "Sekcje",
-  "92f66d779ee080f4": [
-    "Strona główna, ",
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " wątek czeka na Ciebie"],
-        "few": [["count"], " wątki czekają na Ciebie"],
-        "many": [["count"], " wątków czeka na Ciebie"],
-        "other": [["count"], " wątku czeka na Ciebie"]
-      }
-    ]
-  ],
   "b67dfd6af7548dc9": "Przypięte",
   "fcd18ba31337476d": "Notatnik",
   "5fa281c639117f55": "Rozpoczynanie",
@@ -10182,6 +10169,30 @@
   "636ff2633ab8e813": "Użyj wbudowanego frontendu",
   "e1ee7933d7e81c9e": "Raport o błędach",
   "dc51ec5b41e61ba0": "Strona główna",
+  "7806019415edaa60": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " wątek czeka na Ciebie"],
+        "few": [["count"], " wątki czekają na Ciebie"],
+        "many": [["count"], " wątków czeka na Ciebie"],
+        "other": [["count"], " wątku czeka na Ciebie"]
+      }
+    ]
+  ],
+  "1d148baa0057855d": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " gotowy"],
+        "few": [["count"], " gotowe"],
+        "many": [["count"], " gotowych"],
+        "other": [["count"], " gotowe"]
+      }
+    ]
+  ],
   "eb61a3b5f74c6a29": [
     [
       "count",
@@ -15096,7 +15107,6 @@
   "00b5b0db36f95680": "Przełącz na domyślną skórkę",
   "69045444f368955d": "Przełącz na skórkę Chrome",
   "174577b5337940ed": "Przełącz na skórkę Ink",
-  "cc84c4620513d2d3": ["Gotowe do przeglądu · ", ["count"]],
   "811514e00e852d36": "ukończono przed chwilą",
   "67caa55d3a5cb548": ["ukończono ", ["time"], " temu"],
   "8397e4a04686d6b5": "Skupienie: włączone",
@@ -17658,6 +17668,7 @@
   "6719e8754ea6493a": ["Działa · ", ["count"]],
   "2d8716a6215e31cc": "rozpoczęto przed chwilą",
   "8d2ff18a9cdf0bdc": ["rozpoczęto ", ["time"], " temu"],
+  "b8e6a179c3f30f47": ["Gotowe · ", ["count"]],
   "07946f71c2865efe": "Przełącz tryb skupienia",
   "37adc99070ce5abe": "Wyłącz tryb skupienia",
   "f1699b124caf26b2": "Włącz tryb skupienia",
