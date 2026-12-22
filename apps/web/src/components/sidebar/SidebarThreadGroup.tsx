@@ -59,6 +59,7 @@ import {
   SnoozeWakeLabel,
   TopStatusIcon,
   resolveThreadStatusPresentation,
+  useQuestionStatus, // mocha-layer: ask
 } from "./SidebarThreadRow";
 import { Button } from "../ui/button";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
@@ -108,6 +109,7 @@ function resolveHeadingStatus(
 ) {
   let best: { status: ThreadListStatus; unread: boolean; goal: boolean; rank: number } | null =
     null;
+  const unreadThreads: Thread[] = []; // mocha-layer: ask
   for (const thread of members) {
     const lastVisitedAt = resolveThreadLastVisitedAt(
       thread.lastVisitedAt,
@@ -116,13 +118,14 @@ function resolveHeadingStatus(
     const row = { ...thread, lastVisitedAt };
     const status = resolveThreadListRowStatus(row);
     const unread = status === "ready" && hasUnseenCompletion(row);
+    if (unread) unreadThreads.push(thread); // mocha-layer: ask
     const rank =
       status === "ready" ? (unread ? UNREAD_DONE_RANK : undefined) : HEADING_STATUS_RANK[status];
     if (rank !== undefined && (best === null || rank < best.rank)) {
       best = { status, unread, goal: thread.goal?.status === "active", rank };
     }
   }
-  return best;
+  return best === null ? null : { ...best, unreadThreads };
 }
 
 /** The group of a heading's row id. Undefined for a thread row. */
@@ -320,9 +323,11 @@ export function SidebarThreadGroup(props: {
     ? resolveHeadingStatus(members, localLastVisitedAtById)
     : null;
   const mochaFocus = useMochaFocus(); // mocha-layer: focus
-  const status = headingStatus
-    ? resolveThreadStatusPresentation(gt, { ...headingStatus, woke: false })
-    : null;
+  // mocha-layer: ask
+  const status = useQuestionStatus(
+    headingStatus?.unread ? headingStatus.unreadThreads : [],
+    headingStatus ? resolveThreadStatusPresentation(gt, { ...headingStatus, woke: false }) : null,
+  );
   const pullRequestCount = threadGroupPullRequestCount(members);
   const pullRequestLabel = `${pullRequestCount}${props.outline.partial ? "+" : ""}`;
   const { listeners, node, setNodeRef, transform, transition, isDragging } = useSortable({

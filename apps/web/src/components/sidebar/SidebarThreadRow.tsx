@@ -157,6 +157,7 @@ import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { MutedThreadGlyph } from "../../mocha/MutedThreadGlyph"; // mocha-layer: mute
 import { useMochaLook } from "../../mocha/mochaLook"; // mocha-layer: mocha-look
 import { useMochaFocus } from "../../mocha/mochaFocus"; // mocha-layer: focus
+import { useAsksQuestion } from "../../mocha/finishedAsk"; // mocha-layer: ask
 import { ThreadStatusMark } from "../../mocha/ThreadStatusMark"; // mocha-layer: mocha-look
 import { playSettleTick } from "../../mocha/settleTick"; // mocha-layer: settle-tick
 import { useSubagentRowDropdown } from "../../mocha/SubagentThreadPopover"; // mocha-layer: subagents
@@ -855,8 +856,26 @@ export function resolveSidebarThreadStatus(
   return { status, topStatus, isWoke, isUnread };
 }
 
+type TopStatus = ReturnType<typeof resolveSidebarThreadStatus>["topStatus"];
+
+// mocha-layer: ask
+/** `Question` in place of `Done` when a finished run the user has not seen ends on a question. */
+export function useQuestionStatus(
+  threads: Parameters<typeof useAsksQuestion>[0],
+  topStatus: TopStatus,
+): TopStatus {
+  const gt = useGT();
+  const isDone = topStatus?.icon === "done";
+  if (!useAsksQuestion(isDone ? threads : []) || !isDone) return topStatus;
+  return {
+    label: gt({ context: "thread status: the agent finished and ended on a question" })`Question`,
+    icon: "input",
+    className: "text-indigo-600 dark:text-indigo-300",
+  };
+}
+
 export function ThreadTopStatusLabel(props: {
-  topStatus: NonNullable<ReturnType<typeof resolveSidebarThreadStatus>["topStatus"]>;
+  topStatus: NonNullable<TopStatus>;
   status: ThreadListStatus;
   thread: Pick<SidebarThreadSummary, "environmentId" | "latestRun" | "runtime">;
   icon?: ReactNode; // mocha-layer: mocha-look
@@ -1130,12 +1149,13 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
     ? resolveThreadCurrentPullRequestLink(thread.pullRequests)
     : null;
 
-  const { isUnread, status, isWoke, topStatus } = resolveSidebarThreadStatus(
-    thread,
-    lastVisitedAt,
-    props.wokeAt,
-    gt,
-  );
+  const {
+    isUnread,
+    status,
+    isWoke,
+    topStatus: ownStatus,
+  } = resolveSidebarThreadStatus(thread, lastVisitedAt, props.wokeAt, gt);
+  const topStatus = useQuestionStatus(props.preview ? [] : [thread], ownStatus); // mocha-layer: ask
   const shouldRecede = shouldRecedeThreadListRow({
     status,
     isUnread,
@@ -1172,7 +1192,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
     mochaLook === "mocha" ? (
       <ThreadStatusMark
         threadRef={threadRef}
-        status={status}
+        status={topStatus?.icon === "input" ? "input" : status}
         isUnread={isUnread}
         isWoke={isWoke}
         modelIds={[thread.modelSelection.model, modelInstanceId, providerEntry?.driverKind]}

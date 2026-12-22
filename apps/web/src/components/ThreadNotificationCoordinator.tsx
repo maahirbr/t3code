@@ -59,6 +59,7 @@ import * as mute from "../mocha/threadMuteGate"; // mocha-layer: mute
 import { mochaBroadcastText } from "../mocha/mochaBroadcast"; // mocha-layer: broadcast
 import { closeMochaInterrupts, presentMochaToast } from "../mocha/mochaNotify"; // mocha-layer: notify
 import { isMochaFocusTunnelOn } from "../mocha/mochaFocus"; // mocha-layer: focus
+import { readFinishedAskSoon, type FinishedAsk } from "../mocha/finishedAsk"; // mocha-layer: ask
 
 interface NotificationState extends ThreadNotificationObservation {
   readonly raw: OrchestrationV2ThreadShell;
@@ -198,9 +199,11 @@ export function startThreadNotifications(
     state: NotificationState,
     kind: ThreadNotificationKind,
     m: MessageResolver,
+    ask: FinishedAsk | null, // mocha-layer: ask
   ) => {
     const { thread, status } = state;
-    if (mute.threadMuteBlocks({ environmentId, threadId: thread.id }, kind)) return; // mocha-layer: mute
+    // mocha-layer: mute
+    if (mute.threadMuteBlocks({ environmentId, threadId: thread.id }, kind, ask !== null)) return;
     if (
       !inProjectScope(environmentId, thread) ||
       registry
@@ -211,20 +214,24 @@ export function startThreadNotifications(
     const { notificationMode: mode, inAppNotificationsEnabled } = getClientSettings();
     const active = activeThread();
     const title =
-      kind === "completion"
-        ? m(msg("Thread completed"))
-        : status === "approval"
-          ? m(msg("Approval needed"))
-          : status === "limited"
-            ? m(msg("Usage limit reached"))
-            : status === "failed"
-              ? m(msg("Thread failed"))
-              : status === "request"
-                ? m(msg("Guest request"))
-                : m(msg("Input needed"));
+      ask !== null // mocha-layer: ask
+        ? ask.question === null
+          ? m(msg`${{ count: ask.count }} questions`)
+          : mochaBroadcastText(ask.question)
+        : kind === "completion"
+          ? m(msg("Thread completed"))
+          : status === "approval"
+            ? m(msg("Approval needed"))
+            : status === "limited"
+              ? m(msg("Usage limit reached"))
+              : status === "failed"
+                ? m(msg("Thread failed"))
+                : status === "request"
+                  ? m(msg("Guest request"))
+                  : m(msg("Input needed"));
     // mocha-layer: mute
     if (hasNotificationSound(mode) && mute.threadMuteAllowsSound(environmentId, thread.id)) {
-      void playNotificationSound(kind, () =>
+      void playNotificationSound(ask === null ? kind : "input", () =>
         hasNotificationSound(getClientSettings().notificationMode),
       );
     }
@@ -244,13 +251,20 @@ export function startThreadNotifications(
       const toastKey = threadKey({ environmentId, threadId: thread.id });
       const toastId: ToastId = toastManager.add({
         onRemove: (): void => forgetToast(toastKey, toastId),
-        type: kind === "completion" ? "success" : status === "failed" ? "error" : "warning",
+        type:
+          ask !== null
+            ? "info"
+            : kind === "completion"
+              ? "success"
+              : status === "failed"
+                ? "error"
+                : "warning",
         title,
         description: mochaBroadcastText(thread.title), // mocha-layer: broadcast
         data: {
           hideCopyButton: true,
           leadingIcon:
-            kind === "completion" ? (
+            kind === "completion" && ask === null ? (
               <CircleCheckIcon aria-hidden className="size-4 text-success-foreground" />
             ) : status === "approval" ? (
               <ShieldQuestionIcon aria-hidden className="size-4 text-warning-foreground" />
@@ -413,11 +427,20 @@ export function startThreadNotifications(
         createThreadNotificationGate<ThreadId>((threadId, kind) => {
           const state = entry.previous.get(threadId);
           if (!state) return;
-          void getMessages().then((m) => {
+          // mocha-layer: ask
+          const run = kind === "completion" ? state.thread.latestRun : null;
+          const ask =
+            run === null
+              ? null
+              : readFinishedAskSoon(registry, {
+                  ref: { environmentId, threadId },
+                  runId: run.runId,
+                });
+          void Promise.all([getMessages(), ask]).then(([m, asked]) => {
             if (watched.get(environmentId) !== entry) return;
             const current = entry.previous.get(threadId);
             if (current && visitedAtMs(current.thread) <= visitedAtMs(state.thread)) {
-              present(environmentId, state, kind, m);
+              present(environmentId, state, kind, m, asked);
             }
           });
         }),

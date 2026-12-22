@@ -108,6 +108,14 @@ vi.mock(import("../mocha/mochaFocus"), async (original) => ({
   ...(await original()),
   isMochaFocusTunnelOn: () => focusTunnel.on,
 }));
+// mocha-layer: ask
+const finished = vi.hoisted(() => ({
+  ask: null as { question: string | null; count: number } | null,
+}));
+vi.mock(import("../mocha/finishedAsk"), async (original) => ({
+  ...(await original()),
+  readFinishedAskSoon: async () => finished.ask,
+}));
 vi.mock(import("../threadPopoutStore"), async (original) => ({
   ...(await original()),
   isThreadPoppedOut: (() => state.poppedOut) as never,
@@ -245,6 +253,7 @@ function setup() {
   stack.defer(() => testRegistry.dispose());
   state.mode = "notifications";
   state.inApp = false;
+  finished.ask = null;
   state.settingsListeners.clear();
   useUiStateStore.setState({ sidebarProjectScopeKeys: [] });
   stack.defer(() => useUiStateStore.setState({ sidebarProjectScopeKeys: [] }));
@@ -489,6 +498,25 @@ it("closes a completion notification once the thread is read on another client",
   expect(state.badge).toHaveBeenLastCalledWith(0);
 });
 
+// mocha-layer: ask
+it("a finished run that ends on a question alerts with the question", async () => {
+  await using app = setup();
+  finished.ask = { question: "Can I push it to main?", count: 1 };
+  app.start();
+  state.shells.set(
+    "one",
+    shell({
+      latestTurn: { turnId: "turn", state: "completed", completedAt: "2026-09-13T07:00:00.000Z" },
+    }),
+  );
+  await vi.waitFor(() => expect(TestNotification.sent).toHaveLength(1));
+  expect(TestNotification.sent[0]).toMatchObject({
+    title: "Can I push it to main?",
+    options: { body: "Test thread" },
+  });
+  expect(state.sound).not.toHaveBeenCalledWith("completion", expect.anything());
+});
+
 it("gives each Windows notification for a thread its own tag and closes the previous one", async () => {
   await using app = setup();
   using _platform = vi.spyOn(navigator, "platform", "get").mockReturnValue("Win32");
@@ -685,6 +713,10 @@ describe("mocha-layer mute: levels", () => {
     await flushNotices();
     expect(muteTitles()).toEqual(["Approval needed"]);
     expect(state.sound).toHaveBeenCalledWith("input", expect.any(Function));
+    finished.ask = { question: "Can I push it to main?", count: 1 };
+    app.set(completed("next", 20));
+    await flushNotices();
+    expect(muteTitles()).toEqual(["Approval needed", "Can I push it to main?"]);
     expect(readThreadMute(muteRef)).toBe("until-needs-me");
   });
 

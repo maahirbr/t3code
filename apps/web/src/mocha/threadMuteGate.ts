@@ -14,14 +14,11 @@ interface ObserveOptions {
 
 /**
  * Folds the mute into the options `observe()` takes, so the gate marks suppressed alerts as
- * handled and unmuting never replays them. `until-done` stays out: its completion must reach
- * `threadMuteBlocks`, after the gate's background-wake grace, to end the mute.
+ * handled and unmuting never replays them. The other levels wait for `threadMuteBlocks`: a
+ * completion ends an `until-done` mute, and one that asks something passes `until-needs-me`.
  */
 function withThreadMute(ref: ScopedThreadRef, options: ObserveOptions): ObserveOptions {
-  const level = readThreadMute(ref);
-  if (level === "all") return { ...options, archived: true };
-  if (level === "until-needs-me") return { ...options, quiet: true };
-  return options;
+  return readThreadMute(ref) === "all" ? { ...options, archived: true } : options;
 }
 
 type NotificationGate = ReturnType<typeof createThreadNotificationGate<ThreadId>>;
@@ -41,15 +38,19 @@ export function withThreadMuteGate(
  * Whether the mute drops this notification, read when it presents so a grace timer that fires
  * after a mute change obeys the new level. The completion an `until-done` mute waits for ends it.
  */
-export function threadMuteBlocks(ref: ScopedThreadRef, kind: ThreadNotificationKind): boolean {
+export function threadMuteBlocks(
+  ref: ScopedThreadRef,
+  kind: ThreadNotificationKind,
+  asksQuestion: boolean,
+): boolean {
   const level = readThreadMute(ref);
   if (level === "all") return true;
   if (kind === "input") return false;
   if (level === "until-done") {
     clearThreadMute(ref);
-    return true;
+    return !asksQuestion;
   }
-  return level === "until-needs-me";
+  return level === "until-needs-me" && !asksQuestion;
 }
 
 export function threadMuteAllowsSound(environmentId: EnvironmentId, threadId: ThreadId): boolean {

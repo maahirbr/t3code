@@ -43,6 +43,7 @@ import {
   SidebarProviderStack,
   ThreadTopStatusLabel,
   type SidebarProviderEntry,
+  useQuestionStatus, // mocha-layer: ask
 } from "../sidebar/SidebarThreadRow";
 import { CommandFooter, CommandListHeading, CommandOverlayPopup } from "../ui/command";
 import { Kbd, KbdGroup } from "../ui/kbd";
@@ -356,18 +357,22 @@ function RecentThreadRow(props: {
   const thread = useQuietThreadShell(parseScopedThreadKey(threadKey));
   const gt = useGT();
   const localLastVisitedAt = useUiStateStore((state) => state.threadLastVisitedAtById[threadKey]);
-  if (thread === null || thread.archivedAt !== null) return null;
+  const own =
+    thread === null
+      ? null
+      : resolveSidebarThreadStatus(
+          thread,
+          resolveThreadLastVisitedAt(thread.lastVisitedAt, localLastVisitedAt),
+          threadWokeAt(thread, { now: view.now }),
+          gt,
+        );
+  const topStatus = useQuestionStatus(thread === null ? [] : [thread], own?.topStatus ?? null); // mocha-layer: ask
+  if (thread === null || own === null || thread.archivedAt !== null) return null;
   const current = index === 0 && !view.open.covered;
   const selected = index === view.open.highlight;
   const projectKey = `${thread.environmentId}:${thread.projectId}`;
   const project = props.projectLookups.projectByKey.get(projectKey) ?? null;
   const environmentLabel = props.environmentLabelById.get(thread.environmentId) ?? null;
-  const { status, topStatus } = resolveSidebarThreadStatus(
-    thread,
-    resolveThreadLastVisitedAt(thread.lastVisitedAt, localLastVisitedAt),
-    threadWokeAt(thread, { now: view.now }),
-    gt,
-  );
   const spoken = [
     thread.title,
     project?.title,
@@ -406,7 +411,7 @@ function RecentThreadRow(props: {
           <span className="min-w-0 flex-1 truncate font-medium">{thread.title}</span>
           <span className="flex shrink-0 items-center text-muted-foreground text-xs tabular-nums">
             {topStatus ? (
-              <ThreadTopStatusLabel topStatus={topStatus} status={status} thread={thread} />
+              <ThreadTopStatusLabel topStatus={topStatus} status={own.status} thread={thread} />
             ) : current ? (
               gt({ context: "the thread you are on now" })`Current`
             ) : (
