@@ -1,3 +1,5 @@
+// oxlint-disable-next-line effecttsgo/node-builtin-import -- mocha-layer: version. Runs before an Effect runtime exists.
+import * as NodeChildProcess from "node:child_process";
 import * as NodeZlib from "node:zlib";
 
 import react from "@vitejs/plugin-react";
@@ -21,6 +23,25 @@ import { desktopFrontendPlugin } from "./vite/desktopFrontend";
 import { tailwindPlugins } from "./vite/tailwind";
 import { warmBundledDevPlugin } from "./vite/warmBundledDev";
 import { formatAppDisplayName, resolveWebAppStageLabel } from "./src/branding.logic";
+
+// mocha-layer: version
+const git = (...args: ReadonlyArray<string>) => {
+  try {
+    return NodeChildProcess.execFileSync("git", args, {
+      cwd: import.meta.dirname,
+      encoding: "utf8",
+      stdio: "pipe",
+    }).trim();
+  } catch {
+    return "";
+  }
+};
+const mochaCommit = git("rev-parse", "--short=10", "HEAD");
+// Mocha's own commits sit on top of a T3 Code release, so its tag is never on HEAD itself.
+const mergedT3Version = () =>
+  git("describe", "--tags", "--abbrev=0", "--match=v[0-9]*.[0-9]*.[0-9]*", "--exclude=*-*").slice(
+    1,
+  );
 
 const repoEnv = loadRepoEnv();
 Object.assign(process.env, repoEnv);
@@ -413,7 +434,8 @@ export default defineConfig(({ command, mode }) => {
   const configuredAppVersion =
     process.env.APP_VERSION?.trim() ||
     (command === "build" && !builtDev
-      ? resolveTaggedSourceVersion(`${import.meta.dirname}/../..`, pkg.version)
+      ? mergedT3Version() || // mocha-layer: version
+        resolveTaggedSourceVersion(`${import.meta.dirname}/../..`, pkg.version)
       : pkg.version);
   return {
     run: {
@@ -484,6 +506,7 @@ export default defineConfig(({ command, mode }) => {
       ),
       "import.meta.env.VITE_RELEASE_CHANNEL": JSON.stringify(configuredReleaseChannel),
       "import.meta.env.APP_VERSION": JSON.stringify(configuredAppVersion),
+      "import.meta.env.MOCHA_COMMIT": JSON.stringify(mochaCommit), // mocha-layer: version
     },
     resolve: {
       tsconfigPaths: true,

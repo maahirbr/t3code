@@ -44,6 +44,8 @@ import * as Equal from "effect/Equal";
 import * as Schema from "effect/Schema";
 import { APP_VERSION, HOSTED_APP_CHANNEL, HOSTED_APP_CHANNEL_LABEL } from "../../branding";
 import { AboutVersionTitle } from "./AboutVersionTitle";
+import { DEFAULT_MOCHA_BRAND } from "../../mocha/mochaBrand"; // mocha-layer: version
+import { MOCHA_BUILD } from "../../mocha/mochaVersion"; // mocha-layer: version
 import { CliCommandSettingsRow } from "./CliCommandSettingsRow";
 import { MobileAppSettingsRow } from "./MobileAppSettingsRow";
 import {
@@ -2644,6 +2646,10 @@ export function AboutSettingsPanel() {
             }
           />
         ) : null}
+        {/* mocha-layer: version */}
+        <SettingsRow
+          title={<AboutVersionTitle label={DEFAULT_MOCHA_BRAND.label} version={MOCHA_BUILD} />}
+        />
         {isElectron || HOSTED_APP_CHANNEL ? (
           <AboutVersionSection />
         ) : (
