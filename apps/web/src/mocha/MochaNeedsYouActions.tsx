@@ -28,7 +28,7 @@ import {
 import { matchesKeySpec, useMochaKeybinds } from "./mochaKeybinds";
 import { canApproveFromPreview, previewShowsWhole } from "./mochaNotify.logic";
 import { CardButton, CardChoice, CardFoot, ErrorLine } from "./MochaCardParts";
-import { MochaPlanBody, MochaQuestionBody } from "./MochaNeedsYouBodies";
+import { MochaPlanBody, MochaQuestionBody, QuestionLine } from "./MochaNeedsYouBodies";
 import {
   ApprovalContext,
   ApprovalPreview,
@@ -43,20 +43,27 @@ import { useThreadMessage } from "./useThreadMessage";
 
 const NO_PENDING_ATOM = Atom.make<PendingThreadRequests | null>(null);
 
-/** True while a question's composer draft holds images or files: only the thread can send those. */
+/** True while a question's composer draft holds images, files or thread links: only the thread can send those. */
 function useQuestionDraftHasAttachments(
   ref: ScopedThreadRef,
   pending: PendingThreadRequests | null,
 ) {
   const input = pending?.userInputs.length === 1 ? pending.userInputs[0] : undefined;
-  const questionId = input?.questions.length === 1 ? input.questions[0]?.id : undefined;
-  return useComposerDraftStore((store) => {
-    if (input === undefined || questionId === undefined) return false;
-    const draft = store.getComposerDraft(
-      questionAttachmentDraftId(ref.environmentId, ref.threadId, input.requestId, questionId),
-    );
-    return (draft?.images.length ?? 0) + (draft?.files.length ?? 0) > 0;
-  });
+  return useComposerDraftStore(
+    (store) =>
+      input !== undefined &&
+      input.questions.some((question) => {
+        const draft = store.getComposerDraft(
+          questionAttachmentDraftId(ref.environmentId, ref.threadId, input.requestId, question.id),
+        );
+        return (
+          (draft?.images.length ?? 0) +
+            (draft?.files.length ?? 0) +
+            (draft?.threadContexts.length ?? 0) >
+          0
+        );
+      }),
+  );
 }
 
 /**
@@ -104,7 +111,10 @@ export function useNeedsYouApproval(ref: ScopedThreadRef, kind: NeedsYouKind) {
     return (await respond(action.approval.requestId, decision))?._tag === "Success";
   };
 
-  return { action, canOperate, busy, error, decide, respond };
+  /** What the agent asks, also when only the thread can answer it. */
+  const questions = kind === "input" ? (pending?.userInputs[0]?.questions ?? []) : [];
+
+  return { action, canOperate, busy, error, decide, respond, questions };
 }
 
 interface NeedsYouActionsProps {
@@ -116,8 +126,8 @@ interface NeedsYouActionsProps {
 }
 
 /**
- * The in-place answer for a Needs You card: approve or decline one live approval, answer one
- * question, decide a ready plan, or a one-line reply. A click on an unselected card's button also
+ * The in-place answer for a Needs You card: approve or decline one live approval, answer its
+ * questions, decide a ready plan, or a one-line reply. A click on an unselected card's button also
  * selects the card, so a button that only opens more of it needs no handler of its own.
  */
 export function useNeedsYouActions(props: NeedsYouActionsProps): {
@@ -242,7 +252,6 @@ function useActionsNode(
         key={action.input.requestId}
         thread={thread}
         input={action.input}
-        question={action.question}
         selected={props.selected}
         canOperate={canOperate}
       />
@@ -354,7 +363,16 @@ function useActionsNode(
     );
   }
 
-  if (!canReply) return <CardFoot>{openButton}</CardFoot>;
+  if (!canReply) {
+    return (
+      <>
+        {approval.questions.length > 0 ? (
+          <QuestionLine questions={approval.questions} index={0} />
+        ) : null}
+        <CardFoot>{openButton}</CardFoot>
+      </>
+    );
+  }
 
   if (replyOpen) {
     return (

@@ -535,11 +535,7 @@ export function quotaBadge(
 /** What a Needs You card can do in place; `open` when only the full thread view can answer. */
 export type NeedsYouAction =
   | { readonly type: "approve"; readonly approval: ThreadPendingApproval; readonly preview: string }
-  | {
-      readonly type: "question";
-      readonly input: ThreadPendingUserInput;
-      readonly question: ThreadPendingUserInput["questions"][number];
-    }
+  | { readonly type: "question"; readonly input: ThreadPendingUserInput }
   | { readonly type: "message" }
   | { readonly type: "open" };
 
@@ -567,9 +563,9 @@ export function canApproveInPlace(approval: ThreadPendingApproval): boolean {
 }
 
 /**
- * One live approval, or one live request with one question, can be answered on the card.
- * Failures and limits take a follow-up message. Several questions, a message-mode question, or a
- * draft that holds attachments open the thread instead of a partial form.
+ * One live approval, or one live request with its questions, can be answered on the card. Failures
+ * and limits take a follow-up message. A message-mode request, or a draft that holds attachments,
+ * opens the thread instead of a partial form.
  */
 export function resolveNeedsYouAction(
   kind: NeedsYouKind,
@@ -591,20 +587,20 @@ export function resolveNeedsYouAction(
   }
   if (kind === "input") {
     const input = pending.userInputs[0];
-    const question = input?.questions[0];
     if (
       pending.userInputs.length !== 1 ||
       !input ||
       input.responseCapability !== "live" ||
       input.responseMode !== undefined ||
-      input.questions.length !== 1 ||
-      !question ||
-      (question.options.length === 0 && question.allowCustomAnswer === false) ||
+      input.questions.length === 0 ||
+      input.questions.some(
+        (question) => question.options.length === 0 && question.allowCustomAnswer === false,
+      ) ||
       draftHasAttachments
     ) {
       return { type: "open" };
     }
-    return { type: "question", input, question };
+    return { type: "question", input };
   }
   return { type: "open" };
 }

@@ -12,7 +12,8 @@ import {
   type ThreadPendingUserInput,
 } from "@t3tools/client-runtime/state/thread-requests";
 import { useGT } from "gt-react";
-import { useRef, useState } from "react";
+import { useRef, useState, type MouseEvent, type Ref } from "react";
+import { flushSync } from "react-dom";
 
 import ChatMarkdown from "../components/ChatMarkdown";
 import { toastManager } from "../components/ui/toast";
@@ -27,6 +28,7 @@ import { usePendingUserInputAnswers } from "../questionAttachments";
 import { buildFileReviewComment } from "../reviewCommentContext";
 import { environmentThreadDetails, threadEnvironment } from "../state/threads";
 import { useOrchestrationCommand } from "../state/use-orchestration-command";
+import { MochaBroadcastText } from "./MochaBroadcastUi";
 import { mochaBroadcastText, useMochaBroadcastText } from "./mochaBroadcast";
 import { recordDecision } from "./mochaDecided";
 import { activeProposedPlan, wrongQuestionAnswer } from "./mochaDecision.logic";
@@ -35,38 +37,67 @@ import { matchesKeySpec, useMochaKeybinds } from "./mochaKeybinds";
 import { NeedsYouNoteForm } from "./MochaNeedsYouContext";
 import { CardButton, CardChoice, CardFoot, ContextRow, ErrorLine } from "./MochaCardParts";
 import { MOCHA_FIELD, MOCHA_INPUT, MOCHA_LABEL, MOCHA_LINK } from "./MochaSectionLabel";
-import { failureMessage, useCardKeys } from "./needsYouShared";
+import { failureMessage, useArmedPress, useCardKeys } from "./needsYouShared";
 
 type Question = ThreadPendingUserInput["questions"][number];
 
 const EMPTY_DRAFTS: Record<string, PendingUserInputDraftAnswer> = {};
 
+/** What the agent asks, and which one of its questions this is. */
+export function QuestionLine(props: {
+  readonly questions: ReadonlyArray<Question>;
+  readonly index: number;
+  readonly textRef?: Ref<HTMLParagraphElement>;
+}) {
+  const gt = useGT();
+  const question = props.questions[props.index];
+  if (question === undefined) return null;
+  return (
+    <ContextRow label={gt`Agent asks`}>
+      {props.questions.length > 1 ? (
+        <p className={MOCHA_LABEL}>
+          {props.index + 1}/{props.questions.length}
+        </p>
+      ) : null}
+      <p ref={props.textRef} tabIndex={-1} className="wrap-anywhere outline-none">
+        <MochaBroadcastText text={question.question} />
+      </p>
+    </ContextRow>
+  );
+}
+
 /**
- * One question answered on the card. The draft lives in the composer's question store, so a
+ * The questions of one request, answered on the card one at a time and sent together. The draft lives in the composer's question store, so a
  * choice made here is still there when the thread opens, and the other way round.
  */
 export function MochaQuestionBody(props: {
   readonly thread: MochaHomeThread;
   readonly input: ThreadPendingUserInput;
-  readonly question: Question;
   readonly selected: boolean;
   readonly canOperate: boolean;
 }) {
   const gt = useGT();
   const keybinds = useMochaKeybinds();
-  const { thread, input, question } = props;
+  const { thread, input } = props;
+  const { questions } = input;
+  const [index, setIndex] = useState(0);
+  const question = questions[index]!;
+  const isLast = index === questions.length - 1;
   const ref = { environmentId: thread.environmentId, threadId: thread.threadId };
   const draftKey = userInputDraftKey(thread.environmentId, thread.threadId, input.requestId);
   const stored = usePendingUserInputAnswers((state) => state[draftKey] ?? EMPTY_DRAFTS);
-  const drafts = seedUserInputDraftAnswers([question], stored);
+  const drafts = seedUserInputDraftAnswers(questions, stored);
   const draft = drafts[question.id];
-  const answers = buildPendingUserInputAnswers([question], drafts);
+  const answers = buildPendingUserInputAnswers(questions, drafts);
+  const isAnswered = buildPendingUserInputAnswers([question], drafts) !== null;
   const respondToUserInput = useOrchestrationCommand(threadEnvironment.respondToUserInput, {
     reportFailure: false,
   });
+  const [wrongOpen, setWrongOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const customRef = useRef<HTMLInputElement>(null);
+  const questionRef = useRef<HTMLParagraphElement>(null);
   const questionText = useMochaBroadcastText(question.question);
   const allowsCustom = question.allowCustomAnswer !== false;
 
@@ -78,6 +109,31 @@ export function MochaQuestionBody(props: {
   const toggle = (value: string) =>
     write(togglePendingUserInputOptionSelection(question, draft, value));
 
+  const goTo = (next: number) => {
+    flushSync(() => setIndex(next));
+    // Off the button, so a held Enter key cannot run on through the questions and send them.
+    (questions[next]!.options.length === 0 ? customRef : questionRef).current?.focus({
+      preventScroll: true,
+    });
+    questionRef.current?.scrollIntoView({ block: "nearest" });
+  };
+  /** Only the last question sends, so every one of them has been on screen. */
+  const advance = () => {
+    if (isLast) void submit();
+    else if (isAnswered && !busy) goTo(index + 1);
+  };
+  const armKey = `${input.requestId} ${index}`;
+  const isArmed = useArmedPress(`${armKey} ${props.selected} ${wrongOpen}`);
+  const holdEarlyPress = (event: MouseEvent) => {
+    if (!(event.target instanceof Element) || event.target.closest("button") === null) return;
+    // What comes on screen after a press stands where that press was: a choice, or the next Send.
+    // A slow double press can outlast the arm delay, which matters only where a press sends.
+    const canSend = isLast && event.target.closest("[data-mocha-card-foot]") !== null;
+    if (isArmed() && (event.detail <= 1 || !canSend)) return;
+    event.preventDefault();
+    event.stopPropagation();
+  };
+
   // Only a choice the agent offered can be the wrong one. A bare text field may be a form value.
   const wrongAnswers = (text: string) =>
     question.options.length === 0
@@ -85,8 +141,8 @@ export function MochaQuestionBody(props: {
       : buildPendingUserInputAnswers([question], {
           [question.id]: setPendingUserInputCustomAnswer(question, undefined, text),
         });
-  const canSayWrong = allowsCustom && wrongAnswers(wrongQuestionAnswer("")) !== null;
-  const [wrongOpen, setWrongOpen] = useState(false);
+  const canSayWrong =
+    questions.length === 1 && allowsCustom && wrongAnswers(wrongQuestionAnswer("")) !== null;
   const [note, setNote] = useState("");
 
   const submit = async (
@@ -105,38 +161,47 @@ export function MochaQuestionBody(props: {
     if (result._tag === "Success") recordDecision(thread, { kind: "answer", decision });
   };
 
-  useCardKeys(props.selected, input.requestId, (event, armed) => {
+  useCardKeys(props.selected, armKey, (event, armed) => {
     const digit = digitOf(event.key);
     if (digit !== null && !event.metaKey && !event.ctrlKey && !event.altKey) {
       // Digits choose; only the approve key sends.
       const value = questionOptionValue(question, digit);
       if (value === null) return;
       event.preventDefault();
-      toggle(value);
+      if (armed) toggle(value);
     } else if (wrongOpen) {
       // The note replaces the answer row, so the keys for that row must not send an answer.
       return;
     } else if (matchesKeySpec(event, keybinds.approve)) {
       event.preventDefault();
-      if (armed) void submit();
+      if (armed) advance();
     } else if (allowsCustom && matchesKeySpec(event, keybinds.reply)) {
       event.preventDefault();
       customRef.current?.focus();
     }
   });
 
+  if (!props.selected && questions.length > 1) {
+    return (
+      <>
+        <QuestionLine questions={questions} index={index} />
+        <CardFoot>
+          <CardButton disabled={!props.canOperate}>{gt`Answer`}</CardButton>
+        </CardFoot>
+      </>
+    );
+  }
+
   return (
-    <>
-      <ContextRow label={gt`Agent asks`}>
-        <p className="wrap-anywhere">{questionText}</p>
-      </ContextRow>
+    <div onClickCapture={holdEarlyPress}>
+      <QuestionLine questions={questions} index={index} textRef={questionRef} />
       {question.options.length > 0 ? (
         <div
           role={question.multiSelect ? "group" : "radiogroup"}
           aria-label={questionText}
           className="mt-(--mocha-space-body) grid gap-(--mocha-space-mark)"
         >
-          {question.options.map((option, index) => {
+          {question.options.map((option, optionIndex) => {
             const value = option.value ?? option.label;
             return (
               <div key={value}>
@@ -144,8 +209,13 @@ export function MochaQuestionBody(props: {
                   multi={question.multiSelect === true}
                   checked={isPendingUserInputOptionSelected(question, draft, value)}
                   disabled={busy || !props.canOperate}
-                  digit={index + 1}
+                  digit={optionIndex + 1}
                   label={option.label}
+                  detail={
+                    props.selected && option.description?.trim() !== option.label.trim()
+                      ? option.description?.trim() || undefined
+                      : undefined
+                  }
                   onPick={() => toggle(value)}
                 />
                 {props.selected && option.preview ? (
@@ -189,10 +259,11 @@ export function MochaQuestionBody(props: {
               className={cn(MOCHA_FIELD, "mt-(--mocha-space-row)")}
               onSubmit={(event) => {
                 event.preventDefault();
-                void submit();
+                advance();
               }}
             >
               <input
+                key={question.id}
                 ref={customRef}
                 data-mocha-sensitive=""
                 value={draft?.customAnswer ?? ""}
@@ -201,6 +272,8 @@ export function MochaQuestionBody(props: {
                   write(setPendingUserInputCustomAnswer(question, draft, event.currentTarget.value))
                 }
                 onKeyDown={(event) => {
+                  // A held Enter must not run on into the next question, or send.
+                  if (event.key === "Enter" && event.repeat) event.preventDefault();
                   if (event.key !== "Escape") return;
                   event.preventDefault();
                   event.currentTarget.blur();
@@ -213,7 +286,16 @@ export function MochaQuestionBody(props: {
           ) : null}
           <CardFoot
             link={
-              canSayWrong ? (
+              index > 0 ? (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => goTo(index - 1)}
+                  className={MOCHA_LINK}
+                >
+                  {gt({ context: "button that goes to the previous question" })`Previous`}
+                </button>
+              ) : canSayWrong ? (
                 <button
                   type="button"
                   disabled={busy || !props.canOperate}
@@ -227,12 +309,18 @@ export function MochaQuestionBody(props: {
           >
             <CardButton
               filled
-              goes
-              disabled={answers === null || busy || !props.canOperate}
+              goes={isLast}
+              disabled={(isLast ? answers === null : !isAnswered) || busy || !props.canOperate}
               aria-busy={busy || undefined}
-              onClick={() => void submit()}
+              onClick={advance}
             >
-              {busy ? gt`Sending` : gt`Send answer`}
+              {busy
+                ? gt`Sending`
+                : !isLast
+                  ? gt({ context: "button that goes to the next question" })`Next`
+                  : questions.length > 1
+                    ? gt`Send answers`
+                    : gt`Send answer`}
             </CardButton>
           </CardFoot>
         </>
@@ -242,7 +330,7 @@ export function MochaQuestionBody(props: {
         </CardFoot>
       ) : null}
       <ErrorLine error={error} />
-    </>
+    </div>
   );
 }
 

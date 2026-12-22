@@ -444,14 +444,17 @@ describe("resolveNeedsYouAction", () => {
     ).toEqual(open);
   });
 
-  it("answers one live question on the card and opens anything richer", () => {
+  it("answers a live request on the card, also with several questions, and opens anything richer", () => {
     const one = input();
     expect(resolveNeedsYouAction("input", pending({ userInputs: [one] }))).toEqual({
       type: "question",
       input: one,
-      question: one.questions[0],
     });
     const base = one.questions[0]!;
+    const several = input({ questions: [base, { ...base, id: "q2" }] });
+    expect(resolveNeedsYouAction("input", pending({ userInputs: [several] })).type).toBe(
+      "question",
+    );
     const choices = input({
       questions: [
         {
@@ -467,8 +470,8 @@ describe("resolveNeedsYouAction", () => {
       "question",
     );
     for (const richer of [
-      input({ questions: [base, { ...base, id: "q2" }] }),
-      input({ questions: [{ ...base, allowCustomAnswer: false }] }),
+      input({ questions: [] }),
+      input({ questions: [base, { ...base, id: "q2", allowCustomAnswer: false }] }),
       input({ responseCapability: "not_resumable" }),
       input({ responseMode: "message" }),
     ]) {

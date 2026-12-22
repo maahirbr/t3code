@@ -72,6 +72,8 @@ export function CardChoice(props: {
   readonly digit: number;
   readonly label: string;
   readonly description?: string | undefined;
+  /** A second line that says what picking it means. */
+  readonly detail?: string | undefined;
   readonly onPick: () => void;
 }) {
   return (
@@ -79,7 +81,7 @@ export function CardChoice(props: {
       type="button"
       role={props.multi ? "checkbox" : "radio"}
       aria-checked={props.checked}
-      aria-description={props.description}
+      aria-description={props.description ?? props.detail}
       disabled={props.disabled}
       onClick={props.onPick}
       className="flex min-h-8 pointer-coarse:min-h-11 w-full cursor-pointer items-center gap-(--mocha-space-row) rounded-(--control-radius) border border-input px-(--mocha-space-body) py-1 text-left text-sm text-foreground outline-none transition-colors duration-200 hover:bg-accent focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-64 aria-checked:border-foreground"
@@ -94,6 +96,11 @@ export function CardChoice(props: {
       />
       <span className="min-w-0 flex-1 wrap-anywhere">
         <MochaBroadcastText text={props.label} />
+        {props.detail === undefined ? null : (
+          <span aria-hidden className="block text-xs text-muted-foreground">
+            <MochaBroadcastText text={props.detail} />
+          </span>
+        )}
       </span>
       {props.digit <= 9 ? (
         <span aria-hidden className={cn(MOCHA_LABEL, "pointer-coarse:hidden")}>
