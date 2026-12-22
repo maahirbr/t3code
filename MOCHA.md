@@ -17,7 +17,7 @@
 > **Unofficial.** Mocha is an unofficial custom frontend and fork based on the MIT-licensed [T3 Code](https://github.com/pingdotgg/t3code) source code. It is not affiliated with, endorsed by, or maintained by T3 Tools, Inc. See [TRADEMARK.md](./TRADEMARK.md).
 
 <p align="center">
-  <img src="./.github/mocha/mocha-home.webp" width="100%" alt="Mocha Home: the threads that need you as cards, with one approval open, then running and finished threads, and today, last week and the vault on the right" />
+  <img src="./.github/mocha/mocha-home.webp" width="100%" alt="Mocha Home: the threads that need you as cards, with one approval open, and the running threads, suggestions and the next 14 days on the right" />
 </p>
 
 ## What it adds
