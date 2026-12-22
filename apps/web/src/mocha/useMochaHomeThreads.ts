@@ -1,11 +1,14 @@
 import { useAtomValue } from "@effect/atom-react";
 import { scopedProjectKey, scopedThreadKey } from "@t3tools/client-runtime/environment";
+import { enabledEnvironmentIds } from "@t3tools/client-runtime/state/connections";
 import { resolveThreadListRowStatus } from "@t3tools/client-runtime/state/thread-status";
 import type { ScopedThreadRef } from "@t3tools/contracts";
 import { useNavigate } from "@tanstack/react-router";
+import { Atom } from "effect/reactivity";
 
-import { useAllEnvironmentShellsBootstrapped, useProjects } from "../state/entities";
-import { liveShellEnvironmentIdsAtom } from "../state/shell";
+import { environmentCatalog } from "../connection/catalog";
+import { useProjects } from "../state/entities";
+import { allEnvironmentShellsBootstrappedAtom, environmentShell } from "../state/shell";
 import { environmentThreadShells } from "../state/threads";
 import { revealThreadPopout } from "../threadPopoutStore";
 import {
@@ -52,10 +55,16 @@ export function useMochaHomeThreads(): ReadonlyArray<MochaHomeThread> {
   });
 }
 
-/** False while Home has no answer from a server yet, so an empty list proves nothing. */
+// A snapshot outlives a reconnect, so this does not flip back on a dropped socket.
+const homeConnectedAtom = Atom.make((get) => {
+  if (!get(allEnvironmentShellsBootstrappedAtom)) return false;
+  const ids = [...enabledEnvironmentIds(get(environmentCatalog.catalogValueAtom))];
+  return ids.length === 0 || ids.some((id) => get(environmentShell.hasSnapshotAtom(id)));
+}).pipe(Atom.withLabel("web-mocha-home-connected"));
+
+/** False while no server has sent its threads yet, so an empty list proves nothing. */
 export function useMochaConnected(): boolean {
-  const bootstrapped = useAllEnvironmentShellsBootstrapped();
-  return useAtomValue(liveShellEnvironmentIdsAtom).size > 0 && bootstrapped;
+  return useAtomValue(homeConnectedAtom);
 }
 
 /** Raises a popped-out window when the thread has one, otherwise opens it in the main view. */
