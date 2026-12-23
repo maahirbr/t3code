@@ -36,6 +36,7 @@ import { MochaActivity } from "./MochaActivity";
 import { MochaAppDeck } from "./MochaAppDeck";
 import { MochaBatchConfirm, useBatchGroups } from "./MochaBatchApprove";
 import { MochaBroadcastPill } from "./MochaBroadcastUi";
+import { MochaClashes } from "./MochaClashes";
 import { latestUndoable } from "./mochaDecided.logic";
 import { MochaDecidedLog, useDecidedUndo } from "./MochaDecidedLog";
 import { recordDecision, useDecidedLog } from "./mochaDecided";
@@ -729,6 +730,8 @@ export function MochaHome(props: {
                       </div>
                     </section>
                   ) : null}
+
+                  {focus ? null : <MochaClashes threads={threads} now={now} />}
 
                   {isBeside ? null : doneSection}
 
