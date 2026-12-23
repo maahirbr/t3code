@@ -577,6 +577,11 @@ export function formatLineRange(range: LineRange): string {
   return first === last ? `${first}` : `${first}–${last}`;
 }
 
+export function isSingleLine(ranges: ReadonlyArray<LineRange>): boolean {
+  const [range] = ranges;
+  return ranges.length === 1 && range !== undefined && range.end - range.start <= 1;
+}
+
 const MESSAGE_FILE_LIMIT = 8;
 
 /** The message both threads get. English, like every prompt to an agent. */
@@ -598,7 +603,8 @@ export function clashWarningPrompt(
   const shown = clash.files.slice(0, MESSAGE_FILE_LIMIT).map(({ path, detail }) => {
     if (detail.type === "both-new") return `- ${path} (both add this file)`;
     if (detail.type !== "lines") return `- ${path}`;
-    return `- ${path} (around lines ${detail.ranges.map(formatLineRange).join(", ")})`;
+    const noun = isSingleLine(detail.ranges) ? "line" : "lines";
+    return `- ${path} (around ${noun} ${detail.ranges.map(formatLineRange).join(", ")})`;
   });
   const more = clash.files.length - shown.length;
   return [

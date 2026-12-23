@@ -33,6 +33,7 @@ import {
   type FolderChanges,
   formatLineRange,
   isClashDismissed,
+  isSingleLine,
   readFolderChanges,
   restoreClash,
   scanClashes,
@@ -217,7 +218,9 @@ function SharedFileRow({ file }: { readonly file: SharedFile }) {
         {detail.type === "lines"
           ? more > 0
             ? gt`lines ${{ lines }} + ${{ count: more }} more`
-            : gt`lines ${{ lines }}`
+            : isSingleLine(ranges)
+              ? gt`line ${{ lines }}`
+              : gt`lines ${{ lines }}`
           : detail.type === "both-new"
             ? gt`both add this file`
             : detail.type === "other-lines"

@@ -14567,6 +14567,7 @@
   "9866fe39429ead09": ["Goes in ", ["root"], " on ", ["environment"]],
   "986bc7a99a483235": "Clean up worktrees",
   "ca187f3cc20d1eaf": ["lines ", ["lines"], " + ", ["count"], " more"],
+  "e3980c71c0c4b5da": ["line ", ["lines"]],
   "7e1d57ee02e290f1": ["lines ", ["lines"]],
   "4a7fc3b52066e6b0": "both add this file",
   "3115dd8f5e3f7879": "different lines",

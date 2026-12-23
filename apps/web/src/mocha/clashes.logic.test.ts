@@ -434,6 +434,7 @@ describe("dismissing", () => {
     ]);
     expect(text).toContain('- "One" (branch t3/one)\n- "Two"');
     expect(text).toContain("- a.ts (around lines 2, 9)");
+    expect(clashWarningPrompt(clash([{ start: 1, end: 2 }]), [])).toContain("(around line 2)");
   });
 
   it("writes lines from 1", () => {
