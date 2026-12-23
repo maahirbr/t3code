@@ -10,7 +10,7 @@ import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
 // mocha-layer: version. Without props this is T3 Code's own version.
 export function AboutVersionTitle({
-  label = <T>Version</T>,
+  label,
   version = APP_VERSION,
 }: {
   readonly label?: ReactNode;
@@ -37,7 +37,7 @@ export function AboutVersionTitle({
 
   return (
     <span className="inline-flex items-baseline gap-2">
-      <span>{label}</span>
+      <span>{label ?? <T>Version</T>}</span>
       <code className="text-2xs font-medium">
         <SharedTooltipTrigger
           render={

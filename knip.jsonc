@@ -38,6 +38,8 @@
         "knip-schemas.ts",
         "linux-after-pack.ts",
         "macos-after-pack.ts",
+        // Mocha's build and local feed scripts are run by hand or by launchd (MOCHA.md).
+        "mocha-*.{cjs,mjs}",
         "mobile-behavior/fake-fx.ts",
         "mobile-behavior/run.ts",
         "mobile-native-client.ts",
@@ -111,7 +113,13 @@
     "apps/web": {
       // Worktree setup (scripts/setup-worktree.ts) runs this directly, and evidence
       // fixtures run under node.
-      "entry": ["src/epubPreviewMain.tsx!", "scripts/warm-dep-cache.ts", "test/fixtures/**/*.mjs"],
+      // scripts/mocha-fleet-build.cjs reads Mocha's Fleet stylesheet by path.
+      "entry": [
+        "src/epubPreviewMain.tsx!",
+        "src/mocha/mochaFleetLook.css",
+        "scripts/warm-dep-cache.ts",
+        "test/fixtures/**/*.mjs",
+      ],
       // UI component modules are copied and adapted as cohesive sets. Keep their
       // named subcomponents even before they have callers; the file audit still
       // reports an entire component module when nothing imports it.

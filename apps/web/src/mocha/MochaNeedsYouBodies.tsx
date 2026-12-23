@@ -44,22 +44,26 @@ type Question = ThreadPendingUserInput["questions"][number];
 const EMPTY_DRAFTS: Record<string, PendingUserInputDraftAnswer> = {};
 
 /** What the agent asks, and which one of its questions this is. */
-export function QuestionLine(props: {
+export function QuestionLine({
+  questions,
+  index,
+  textRef,
+}: {
   readonly questions: ReadonlyArray<Question>;
   readonly index: number;
   readonly textRef?: Ref<HTMLParagraphElement>;
 }) {
   const gt = useGT();
-  const question = props.questions[props.index];
+  const question = questions[index];
   if (question === undefined) return null;
   return (
     <ContextRow label={gt`Agent asks`}>
-      {props.questions.length > 1 ? (
+      {questions.length > 1 ? (
         <p className={MOCHA_LABEL}>
-          {props.index + 1}/{props.questions.length}
+          {index + 1}/{questions.length}
         </p>
       ) : null}
-      <p ref={props.textRef} tabIndex={-1} className="wrap-anywhere outline-none">
+      <p ref={textRef} tabIndex={-1} className="wrap-anywhere outline-none">
         <MochaBroadcastText text={question.question} />
       </p>
     </ContextRow>
