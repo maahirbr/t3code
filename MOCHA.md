@@ -39,6 +39,9 @@ The [Features page](https://mocha.kagaz.page/features.html) has the shortcut and
 - **Start box.** Pick a project and a model, write the prompt and press Start. It sits under the threads that need you and the ones that run. Chat is pinned, and a Chat prompt goes to the open thread it matches instead of starting a new one. Jev can pick the chat when the match is not sure. It is off by default and needs your own TypeSafe key. You turn it on in Settings, Appearance.
 - **Quota warning and run at reset.** The start box tells you when a model is nearly out, and a prompt can wait for the limit to reset.
 
+- **Side by side.** Drag a thread from the sidebar onto the right half of a chat to open it next to that chat. **Open side by side** in the thread's right-click menu does the same.
+- **Cancelled messages.** When you remove a queued message, its text goes back to the message box. If you have already typed something there, your draft stays and a notice offers to restore the text. In an empty box, `Up` also brings back cancelled messages.
+
 **Keep the noise down**
 
 - **Focus.** Leaves the waiting cards, a due reminder and the running threads, and mutes the rest until they need you.
@@ -53,7 +56,8 @@ The [Features page](https://mocha.kagaz.page/features.html) has the shortcut and
 **Check the work**
 
 - **Done.** Finished threads that ask nothing and that you have not opened yet. They are at the top of the right column, or under Needs you in a narrow window, and the Home row in the sidebar counts them. Each one shows the first line of its answer. One that ends on a question moves up to Needs you. In the sidebar and in alerts, it says **Question**.
-- **Guided review.** A long diff, split into sections you read in order.
+- **Guided review.** A long diff, split into sections you read in order. You can mark each file as read, and the marks are still there when you open the review again. **Checks** lists the tests and checks that the agent ran in that turn, with their results.
+- **Clashes.** Home warns you when two threads change the same lines or the same file in separate worktrees, or work in one folder at the same time. You can open both threads side by side, send both a warning that you can edit first, or dismiss it. It is hidden while nothing clashes.
 - **Held comments and settle notes.** A count of the comments that go out with your next message, and a note on what is left when you settle a thread.
 
 **Watch limits and projects**
