@@ -205,7 +205,7 @@ export default function MochaGuidedReviewBody(props: {
                   <button
                     type="button"
                     className={MOCHA_LINK}
-                    aria-label={gt`Mark every file as unread`}
+                    aria-label={gt`Clear read marks`}
                     onClick={() => clearReadFiles(runKey)}
                   >
                     <T>Clear</T>

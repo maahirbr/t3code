@@ -1,5 +1,6 @@
 import type { OrchestrationV2ProjectedTurnItem } from "@t3tools/contracts";
-import { RunId } from "@t3tools/contracts";
+import { ProviderDriverKind, RunId } from "@t3tools/contracts";
+import * as DateTime from "effect/DateTime";
 import { describe, expect, it } from "vite-plus/test";
 
 import {
@@ -18,6 +19,15 @@ const command = (id: string, input: string, extra: Partial<ReviewCheck["item"]> 
     sourceItemId: id,
     item: { id, type: "command_execution", runId, status: "completed", input, ...extra },
   }) as OrchestrationV2ProjectedTurnItem;
+
+const claude = {
+  startedAt: DateTime.makeUnsafe("2026-12-23T00:00:00Z"),
+  nativeItemRef: {
+    driver: ProviderDriverKind.make("claudeAgent"),
+    nativeId: "x",
+    strength: "strong",
+  },
+} as const;
 
 const itemOf = (extra: Partial<ReviewCheck["item"]>) =>
   command("item", "vp test", extra).item as ReviewCheck["item"];
@@ -59,12 +69,21 @@ describe("readCheckCommand", () => {
 });
 
 it.each([
-  ["S=/tmp/x; cd web && vp test 2>&1 | grep -v css | tail -5; echo done", true],
-  ["vp run check > a.log 2>&1; tail a.log", true],
-  ["vp test | tail; git log", false],
-  ["cat notes.md; vp test | tail", false],
-])("tells whether only the check prints in %j", (input, ownsOutput) => {
-  expect(readCheckCommand(input)?.ownsOutput).toBe(ownsOutput);
+  ["cd web && vp test && echo ok", true],
+  ["npm run typecheck && npm test", true],
+  ["git status; cd web && vp test", true],
+  ["vp test && git commit -m x", false],
+  ["npm install && npm test", false],
+])("tells whether a failure is the check's in %j", (input, ownsFailure) => {
+  expect(readCheckCommand(input)).toMatchObject({ ownsExit: true, ownsFailure });
+});
+
+it.each([
+  ['npx tsc --noEmit > a.log; echo "tsc exit $?"', true],
+  ["vp test | tail; echo exit $?", false],
+  ["vp test; git push; echo exit $?", false],
+])("tells whether the script prints the check's exit status in %j", (input, echoesExit) => {
+  expect(readCheckCommand(input)?.echoesExit).toBe(echoesExit);
 });
 
 describe("reviewChecks", () => {
@@ -93,44 +112,51 @@ describe("reviewChecks", () => {
   });
 });
 
+const verdictOf = (input: string, extra: Partial<ReviewCheck["item"]>) =>
+  checkVerdict(itemOf({ ...claude, ...extra }), readCheckCommand(input)!);
+
 describe("checkVerdict", () => {
   it.each([
-    ["exit code 0", { exitCode: 0, outputOmitted: true }, true, "passed"],
-    ["exit code 1", { exitCode: 1 }, true, "failed"],
-    ["a failed command", { status: "failed" }, true, "failed"],
-    ["no exit code, output read", { output: "3 passed" }, true, "passed"],
-    ["no exit code, output not loaded", { outputOmitted: true }, true, "unclear"],
-    [
-      "a background start",
-      { output: "Command running in background with ID: b1." },
-      true,
-      "unclear",
-    ],
-    ["an exit status from a pipe", { exitCode: 0, output: "1 failed" }, false, "failed"],
-    ["grep finding no failures", { status: "failed" }, false, "unclear"],
-    ["a running command", { status: "running" }, true, "running"],
-    ["an interrupted command", { status: "interrupted" }, true, "stopped"],
-  ] as const)("reads %s", (_name, extra, ownsExit, verdict) => {
-    expect(checkVerdict(itemOf(extra), { ownsExit, ownsOutput: true, single: true })).toBe(verdict);
+    ["vp test", { exitCode: 0, outputOmitted: true, nativeItemRef: null }, "passed"],
+    ["vp test", { exitCode: 1 }, "failed"],
+    ["vp test", { status: "failed" }, "failed"],
+    ["vp test", { status: "running" }, "running"],
+    ["vp test", { status: "interrupted" }, "stopped"],
+    ["vp test", { outputOmitted: true }, "unclear"],
+    ["vp test", { output: "Command running in background with ID: b1." }, "unclear"],
+    // Without an exit code, only Claude's completed status proves a pass.
+    ["vp test", { output: "done" }, "passed"],
+    ["vp test", { output: "done", nativeItemRef: null }, "unclear"],
+    ["vp test", { output: "Tests  3 passed (3)", nativeItemRef: null }, "passed"],
+    // A neighbour in the chain failed, not the check.
+    ["vp test && git commit -m x", { status: "failed", output: "hook failed" }, "unclear"],
+    ["vp test && git commit -m x", { exitCode: 1, output: "Tests  3 passed (3)" }, "passed"],
+    ["npm install && npm test", { status: "failed", output: "npm error" }, "unclear"],
+    ["vp test | grep FAIL", { status: "failed", output: "Exit code 1" }, "unclear"],
+    ["vp test | tail; echo exit $?", { output: "exit 0" }, "unclear"],
+    ["npx tsc; echo tsc exit $?", { output: "tsc exit 0" }, "passed"],
+    ["npx tsc; echo tsc exit $?", { output: "tsc exit 2" }, "failed"],
+  ] as const)("reads %j with %j as %s", (input, extra, verdict) => {
+    expect(verdictOf(input, extra as Partial<ReviewCheck["item"]>)).toBe(verdict);
   });
 
   it.each([
-    ["      Tests  2 failed | 1807 passed (1809)", "failed"],
+    [" Test Files  1 failed | 4 passed (5)\n      Tests  2 failed | 1807 passed (1809)", "failed"],
     ["      Tests  45 passed (45)", "passed"],
+    ["Tests:       1 skipped, 2 failed, 3 passed, 6 total", "failed"],
+    ["=========== 3 failed, 12 passed in 1.20s ===========", "failed"],
     ["\u001b[1m12 passed\u001b[0m in 1.20s", "passed"],
-    ["1 of 85 FAILED", "failed"],
     ["src/a.ts(3,1): error TS2322: Type mismatch", "failed"],
+    ["Found 11 errors and 0 warnings in 168 files", "failed"],
+    ["pass: Found no warnings, lint errors, or type errors in 7 files", "passed"],
     ["All checks passed!", "passed"],
-    ["Found 0 errors", "passed"],
-    ["wrote report\nexit 1", "failed"],
-    ["tsc exit 0", "passed"],
+    [" ✓ reports 3 errors when input is bad\n ✓ 2 failed logins lock the account", "unclear"],
+    [" ✓ reports 3 errors when input is bad\n      Tests  1 passed (1)", "passed"],
     ["wrote 85 files", "unclear"],
-    ["Exit code 1\nwrote 85 files", "unclear"],
-  ])("reads the summary %j when a pipe hides the exit status", (output, verdict) => {
-    const item = itemOf({ output });
-    expect(checkVerdict(item, { ownsExit: false, ownsOutput: true, single: true })).toBe(verdict);
-    // One summary does not prove that every chained check passed.
-    expect(checkVerdict(item, { ownsExit: false, ownsOutput: true, single: false })).toBe(
+  ])("reads the summary in %j beside other commands", (output, verdict) => {
+    expect(verdictOf("git status; vp test | tail; git log", { output })).toBe(verdict);
+    // One summary does not prove that every check passed.
+    expect(verdictOf("vp lint | tail; vp test | tail", { output })).toBe(
       verdict === "passed" ? "unclear" : verdict,
     );
   });

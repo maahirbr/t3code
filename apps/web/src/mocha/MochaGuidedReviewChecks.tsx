@@ -4,7 +4,7 @@ import {
   turnItemNeedsDetailFetch,
 } from "@t3tools/client-runtime/work-log/item-detail";
 import { ChevronDownIcon } from "lucide-react";
-import { T, useGT } from "gt-react";
+import { part, plural, T, useGT } from "gt-react";
 import { useEffect, useEffectEvent, useState } from "react";
 
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "../components/ui/collapsible";
@@ -48,6 +48,7 @@ function VerdictText({ verdict }: { readonly verdict: CheckVerdict }) {
 
 /** Mounted only while the row is open, so a closed row never loads command output. */
 function CheckRow(props: { readonly threadRef: ScopedThreadRef; readonly check: ReviewCheck }) {
+  const gt = useGT();
   const { row, item: wireItem, label } = props.check;
   const detail = useTurnItemDetail(
     turnItemNeedsDetailFetch(wireItem)
@@ -64,7 +65,7 @@ function CheckRow(props: { readonly threadRef: ScopedThreadRef; readonly check: 
   const loading = item === wireItem && detail.isPending;
   const snippet = checkOutputSnippet(item);
   return (
-    <li className="grid gap-(--mocha-space-mark)">
+    <li className="grid grid-cols-1 gap-(--mocha-space-mark)">
       <div className="flex items-baseline justify-between gap-(--mocha-space-row)">
         <span className="line-clamp-2 min-w-0 font-mono text-xs wrap-anywhere text-foreground">
           <MochaBroadcastText text={label} />
@@ -75,13 +76,23 @@ function CheckRow(props: { readonly threadRef: ScopedThreadRef; readonly check: 
       </div>
       {snippet === "" ? (
         item === wireItem && detail.error !== null ? (
-          <p className="text-xs text-muted-foreground">
-            <T>Couldn't load the output.</T>
-          </p>
+          <div className="flex items-center justify-between gap-(--mocha-space-row)">
+            <span className={MOCHA_LABEL}>
+              <T>Couldn't load the output.</T>
+            </span>
+            <button type="button" className={MOCHA_LINK} onClick={detail.refresh}>
+              <T>Retry</T>
+            </button>
+          </div>
         ) : null
       ) : (
         <div data-mocha-broadcast-cover="">
-          <pre className="max-h-24 overflow-y-auto font-mono text-2xs whitespace-pre-wrap wrap-anywhere text-muted-foreground">
+          <pre
+            tabIndex={0}
+            role="region"
+            aria-label={gt`Output`}
+            className="rounded-sm outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring max-h-24 overflow-y-auto font-mono text-2xs whitespace-pre-wrap wrap-anywhere text-muted-foreground"
+          >
             <MochaBroadcastText text={snippet} />
           </pre>
         </div>
@@ -89,6 +100,9 @@ function CheckRow(props: { readonly threadRef: ScopedThreadRef; readonly check: 
     </li>
   );
 }
+
+/** Each open row loads its command's output, so a turn with many checks starts with the latest. */
+const FIRST_CHECKS = 20;
 
 /** The turn's test, check and build commands. Shows nothing when the turn ran none. */
 export function MochaGuidedReviewChecks(props: {
@@ -114,6 +128,7 @@ export function MochaGuidedReviewChecks(props: {
       setFailedKey(failed ? deferredKey : null);
     });
   };
+  // Loads when the dialog opens: until these commands arrive, nothing tells whether checks ran.
   const loadDeferred = useEffectEvent(load);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Loads the commands the server left out of a long turn, one page per cursor.
   useEffect(() => {
@@ -121,7 +136,9 @@ export function MochaGuidedReviewChecks(props: {
   }, [deferredKey]);
 
   const checks = reviewChecks(props.rows, props.runId);
-  const failures = checks.filter((check) => checkVerdict(check.item, check) === "failed").length;
+  const [showAll, setShowAll] = useState(false);
+  const shown = showAll ? checks : checks.slice(-FIRST_CHECKS);
+  const earlier = checks.length - shown.length;
   const loadFailed = deferredKey !== "" && failedKey === deferredKey;
 
   return (
@@ -143,11 +160,6 @@ export function MochaGuidedReviewChecks(props: {
               <T>Checks</T>
             </span>
             <span className={MOCHA_LABEL}>{checks.length}</span>
-            {failures === 0 ? null : (
-              <span className={cn(MOCHA_LABEL, "text-destructive")}>
-                {gt`${{ count: failures }} failed`}
-              </span>
-            )}
             <ChevronDownIcon
               aria-hidden
               className="ml-auto size-3.5 shrink-0 -rotate-90 text-muted-foreground transition-transform duration-200 group-data-panel-open/checks:rotate-0 motion-reduce:transition-none"
@@ -156,9 +168,22 @@ export function MochaGuidedReviewChecks(props: {
           <CollapsiblePanel>
             <ul
               aria-label={gt`Checks`}
-              className="grid max-h-[28vh] gap-(--mocha-space-body) overflow-y-auto px-2 py-(--mocha-space-row)"
+              className="grid max-h-[28vh] grid-cols-1 gap-(--mocha-space-body) overflow-y-auto px-2 py-(--mocha-space-row)"
             >
-              {checks.map((check) => (
+              {earlier === 0 ? null : (
+                <li>
+                  <button type="button" className={MOCHA_LINK} onClick={() => setShowAll(true)}>
+                    {gt`${plural(
+                      { count: earlier },
+                      {
+                        one: part`Show ${{ count: earlier }} earlier check`,
+                        other: part`Show ${{ count: earlier }} earlier checks`,
+                      },
+                    )}`}
+                  </button>
+                </li>
+              )}
+              {shown.map((check) => (
                 <CheckRow key={check.row.sourceItemId} threadRef={props.threadRef} check={check} />
               ))}
             </ul>

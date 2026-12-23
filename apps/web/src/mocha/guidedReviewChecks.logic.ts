@@ -17,8 +17,10 @@ export interface ReviewCheck {
   readonly label: string;
   /** False when a pipe or a later command decides the exit status, as in `vp test | tail`. */
   readonly ownsExit: boolean;
-  /** True when only the check and plain filters print, so a summary in the output is the check's. */
-  readonly ownsOutput: boolean;
+  /** False when a command chained with `&&`, such as `npm install` or `git commit`, may have failed instead. */
+  readonly ownsFailure: boolean;
+  /** True when the script prints `$?` right after the check, as in `tsc; echo "exit $?"`. */
+  readonly echoesExit: boolean;
   /** False when the command chains several checks, so one summary line can't speak for all. */
   readonly single: boolean;
 }
@@ -144,12 +146,11 @@ const VALUE_FLAGS = new Set(
 const LEADING_WORDS = new Set("time then do else if { nohup exec command env sudo".split(" "));
 const NOT_A_RUN = new Set(["--help", "-h", "--version", "--show-bin-path"]);
 
-/** Print nothing of their own, or only pass on what a check printed. */
-const QUIET_PROGRAMS = new Set(
-  "cd export set source . mkdir rm sleep echo printf exit true tail head grep rg sed awk cut tr tee".split(
-    " ",
-  ),
-);
+/** Hardly ever fail, so a failed chain around a check is the check's own failure. */
+const SETUP_PROGRAMS = new Set("cd export set source . mkdir rm sleep echo printf true".split(" "));
+
+const isSetup = ({ words }: Segment) =>
+  words.every((word) => /^\w+=/u.test(word)) || SETUP_PROGRAMS.has(words[0]!);
 
 const isCheckName = (name: string) =>
   name.split(":").some((part) => CHECK_WORDS.has(part) || /[-_](?:check|tests?|lint)$/u.test(part));
@@ -203,9 +204,7 @@ function isCheckCommand(input: ReadonlyArray<string>): boolean {
 }
 
 /** The checks a command runs, or null. A command can chain several: they share one exit status. */
-export function readCheckCommand(
-  command: string,
-): Pick<ReviewCheck, "label" | "ownsExit" | "ownsOutput" | "single"> | null {
+export function readCheckCommand(command: string): Omit<ReviewCheck, "row" | "item"> | null {
   const segments = shellSegments(commandDisplayText(command));
   const first = segments.findIndex((segment) => isCheckCommand(segment.words));
   if (first === -1) return null;
@@ -214,21 +213,29 @@ export function readCheckCommand(
   const operators = segments.slice(first, last).map((segment) => segment.after);
   // A pipe or `&` can follow the closing bracket of a group, with no command of its own.
   const background = segments[last]?.after === "&";
+  const ownsExit =
+    !background &&
+    segments[first]!.before !== "||" &&
+    operators.every((operator) => operator === "&&" || operator === ")");
+  const chainStart =
+    segments.slice(0, first).findLastIndex(({ after }) => after !== "&&" && after !== "(") + 1;
+  const exitEchoes = segments.filter(
+    ({ words }) => /^(?:echo|printf)$/u.test(words[0] ?? "") && words.join(" ").includes("$?"),
+  );
+  const next = segments[first + 1];
   return {
     label: checks
       .map((segment) => segment.text.replace(/^\{\s*/u, "").replace(/\s+/gu, " "))
       .join(", "),
     single: checks.length === 1,
-    ownsOutput: segments.every(
-      ({ words }) =>
-        words.every((word) => /^\w+=/u.test(word)) ||
-        QUIET_PROGRAMS.has(words[0]!) ||
-        isCheckCommand(words),
-    ),
-    ownsExit:
-      !background &&
-      segments[first]!.before !== "||" &&
-      operators.every((operator) => operator === "&&" || operator === ")"),
+    ownsExit,
+    ownsFailure:
+      ownsExit &&
+      segments
+        .slice(chainStart)
+        .every((segment) => isSetup(segment) || isCheckCommand(segment.words)),
+    echoesExit:
+      exitEchoes.length === 1 && exitEchoes[0] === next && /^[;\n]$/u.test(next?.before ?? ""),
   };
 }
 
@@ -264,30 +271,61 @@ export function deferredRunWork(
   );
 }
 
-const TAIL_CHARS = 4_000;
-
 /** The end of the output, without colour codes. */
-function outputTail(item: CommandItem): string {
-  const tail = (commandItemOutput(item) ?? "").trimEnd().slice(-TAIL_CHARS);
+function outputTail(item: CommandItem, chars: number): string {
+  const tail = (commandItemOutput(item) ?? "").trimEnd().slice(-chars);
   return terminalOutputSpans(tail, [])
     .map((span) => span.text)
     .join("");
 }
 
-// Summary lines of the common runners, and the `exit 1` agents echo after a piped check.
-const REPORTS_FAILURE =
-  /\b[1-9]\d* (?:of \d+ )?(?:(?:tests?|checks?|suites?) )?(?:failed|failures?|errors?)\b|\berror TS\d+|\bBUILD FAILED\b|\bexit(?:ed)?(?: with)?(?: code)?[ =:]+[1-9]\d*\b/iu;
-const REPORTS_PASS =
-  /\b[1-9]\d* (?:(?:tests?|checks?) )?pass(?:ed|ing)?\b|\ball checks passed\b|\bfound no (?:warnings|errors)|\b0 errors\b|\bbuild (?:complete|succeeded|successful)\b|\bexit(?:ed)?(?: with)?(?: code)?[ =:]+0\b/iu;
+const anyLine = (patterns: ReadonlyArray<RegExp>) =>
+  new RegExp(patterns.map((pattern) => `^(?:${pattern.source})`).join("|"), "mu");
+
+// Whole summary lines, never words inside one: a test may be named "reports 3 errors".
+const FAILED_SUMMARY = anyLine([
+  // Vitest and Jest
+  /[ \t]*(?:Test Files|Test Suites|Tests):?[ \t]+(?:\d+ \w+(?:, | \| ))*[1-9]\d* failed\b/u,
+  /[ \t]*Errors[ \t]+[1-9]\d* errors?$/u,
+  // pytest
+  /(?:=+ )?(?:\d+ \w+, )*[1-9]\d* (?:failed|errors?)\b.* in \d[\d.]*s\b/u,
+  // tsc
+  /(?:\S.*(?:\(\d+,\d+\):|:\d+:\d+ -) )?error TS\d+:/u,
+  // tsc, Ruff, Vite+ and Biome
+  /Found (?:[1-9]\d* errors?|formatting issues)\b/u,
+  /error: (?:Lint or type issues found|Build failed)/u,
+  // ESLint
+  /[ \t]*✖ \d+ problems? \([1-9]\d* errors?\b/u,
+  // Cargo, Go, node --test, Swift, Xcode and Gradle
+  /test result: FAILED\b/u,
+  /(?:--- )?FAIL(?::|\t|$)/u,
+  /[#ℹ] fail [1-9]/u,
+  /\W*Test run with \d+ tests?\b.* failed after\b/u,
+  /(?:\*\* )?(?:BUILD|TEST) FAILED\b/u,
+]);
+const PASSED_SUMMARY = anyLine([
+  /[ \t]*(?:Test Files|Test Suites|Tests):?[ \t]+(?:\d+ \w+(?:, | \| ))*[1-9]\d* passed\b/u,
+  /(?:=+ )?[1-9]\d* passed\b.* in \d[\d.]*s\b/u,
+  /All checks passed!?$/u,
+  /(?:pass: )?Found no warnings, lint errors, or type errors\b/u,
+  /Found 0 errors\b/u,
+  /test result: ok\b/u,
+  /[#ℹ] fail 0$/u,
+  /\W*Test run with [1-9]\d* tests?\b.* passed after\b/u,
+  /Build complete!/u,
+  /(?:\*\* )?(?:BUILD|TEST) (?:SUCCEEDED|SUCCESSFUL)\b/u,
+]);
+const ECHOED_EXIT = /^(?:[\w-]+ )?exit(?: code)?[ =:]+(\d+)$/imu;
+
+const VERDICT_CHARS = 32_768;
 
 /**
- * The exit status decides when it belongs to the check; otherwise the tool's own summary does.
- * With neither, the result stays unclear, never passed. Claude reports no exit code, and a command
- * it moves to the background completes at once, which only the output tells.
+ * The exit status decides when it belongs to the check; otherwise the tool's own summary line does.
+ * With neither, the result stays unclear, never passed.
  */
 export function checkVerdict(
   item: CommandItem,
-  check: Pick<ReviewCheck, "ownsExit" | "ownsOutput" | "single">,
+  check: Omit<ReviewCheck, "row" | "item" | "label">,
 ): CheckVerdict {
   switch (item.status) {
     case "idle":
@@ -302,25 +340,32 @@ export function checkVerdict(
     case "failed":
       break;
   }
-  if (check.ownsExit) {
-    if (item.status === "failed") return "failed";
-    if (item.exitCode !== undefined) return item.exitCode === 0 ? "passed" : "failed";
+  const failed = item.status === "failed" || (item.exitCode ?? 0) !== 0;
+  if (failed && check.ownsFailure) return "failed";
+  if (!failed && check.ownsExit && item.exitCode === 0) return "passed";
+  // Claude completes a command at once when it moves it to the background; only the output tells.
+  if (item.outputOmitted === true || /^Command running in background\b/u.test(item.output ?? "")) {
+    return "unclear";
   }
-  if (item.outputOmitted === true) return "unclear";
-  // Claude opens a failed command's output with the whole command's exit code, not the check's.
-  const output = outputTail(item).replace(/^Exit code \d+\n/u, "");
-  if (/^Command running in background\b/u.test(item.output ?? "")) return "unclear";
-  if (check.ownsExit && !commandIndicatesFailure(item)) return "passed";
-  if (!check.ownsOutput) return "unclear";
-  if (REPORTS_FAILURE.test(output)) return "failed";
-  return check.single && REPORTS_PASS.test(output) ? "passed" : "unclear";
+  const output = outputTail(item, VERDICT_CHARS);
+  if (FAILED_SUMMARY.test(output)) return "failed";
+  const echoed = check.echoesExit ? ECHOED_EXIT.exec(output)?.[1] : undefined;
+  if (echoed !== undefined && Number(echoed) !== 0) return "failed";
+  // Claude reports no exit code but fails the item on a non-zero one. Other providers promise neither.
+  const completedMeansPassed =
+    item.nativeItemRef?.driver === "claudeAgent" && !commandIndicatesFailure(item);
+  if (!failed && check.ownsExit && completedMeansPassed) return "passed";
+  return check.single && (echoed !== undefined || PASSED_SUMMARY.test(output))
+    ? "passed"
+    : "unclear";
 }
 
 const SNIPPET_LINES = 6;
+const SNIPPET_CHARS = 4_000;
 
 /** The last lines of the output, where tests and builds print their summary. */
 export function checkOutputSnippet(item: CommandItem): string {
-  return outputTail(item)
+  return outputTail(item, SNIPPET_CHARS)
     .split("\n")
     .filter((line) => line.trim() !== "")
     .slice(-SNIPPET_LINES)
