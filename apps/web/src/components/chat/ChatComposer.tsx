@@ -360,6 +360,7 @@ import {
   useEnvironmentScope,
   usePreparedConnection,
 } from "../../state/session";
+import { withCancelledPrompts } from "../../mocha/composerHistoryStore";
 import type { ReviewCommentContext } from "../../reviewCommentContext";
 import { useComposerRestingTransition } from "./useComposerRestingTransition";
 import {
@@ -3211,7 +3212,8 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       isSoftwareKeyboardOpen,
       hasSoftwareKeyboard,
       isLiteralPendingAnswer,
-      readPromptHistory,
+      // Mocha: recall also offers the messages cancelled from this thread's queue.
+      readPromptHistory: () => withCancelledPrompts(routeThreadRef, readPromptHistory()),
       canRecallPromptHistory,
       pendingPromptHistoryRef,
       promptHistoryPositionRef,

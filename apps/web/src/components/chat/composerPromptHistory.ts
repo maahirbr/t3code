@@ -25,6 +25,7 @@ const isEnvironmentContextRecord = Schema.is(EnvironmentContextRecord);
 
 type ComposerPromptHistoryMessage = Parameters<typeof resolveUserMessagePresentation>[0] & {
   readonly id: string;
+  readonly createdAt?: string | undefined;
   readonly context?: OrchestrationMessageContext | undefined;
 };
 
@@ -38,6 +39,7 @@ const NO_MENTIONS: ComposerPromptHistoryMentions = { threadContexts: [], environ
 
 interface ComposerPromptHistoryEntry {
   readonly id: string;
+  readonly createdAt?: string | undefined;
   readonly prompt: string;
   readonly mentions: ComposerPromptHistoryMentions;
 }
@@ -222,7 +224,7 @@ export function buildComposerPromptHistoryEntries(
     if (resolveUserMessagePresentation(message).attribution !== null) continue;
     const { prompt, mentions } = recallComposerMessage(message);
     if (prompt.length === 0) continue;
-    const entry = { id: message.id, prompt, mentions };
+    const entry = { id: message.id, createdAt: message.createdAt, prompt, mentions };
     const previous = entries[entries.length - 1];
     if (previous && previous.prompt === prompt) {
       entries[entries.length - 1] = entry;
