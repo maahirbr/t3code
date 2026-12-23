@@ -10439,6 +10439,10 @@
   "ae51240f58f43cb1": "Se ejecuta por su cuenta",
   "6e213186f9f6f071": "Abrir el principal",
   "660cc8dae49b790d": "No se pudo enviar el mensaje en cola",
+  "60998c27b7572245": "Mensaje en cola eliminado",
+  "cea1abe5772031e3": "El texto restaurado aparecerá cuando el editor vuelva a mostrar tu borrador.",
+  "f92c2509f831405f": "Tu borrador no ha cambiado.",
+  "fa140c4d0cb7d3a3": "Restaurar texto",
   "c2d2854c41d42826": [
     [
       "count",

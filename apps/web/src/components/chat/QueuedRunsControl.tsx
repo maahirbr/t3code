@@ -50,6 +50,11 @@ import { useQuietThreadProjection, useQuietThreadShellSelector } from "../../sta
 import { useEnvironment } from "../../state/environments";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { isImageAttachment, type ChatImageAttachment, type ChatMessage } from "../../types";
+import {
+  isThreadDraftEmpty,
+  rememberCancelledPrompt,
+  restoreCancelledPrompt,
+} from "../../mocha/composerHistoryStore";
 import { cn } from "~/lib/utils";
 import { markdownProseDirection } from "~/textDirection";
 import { trimMessageText } from "@t3tools/shared/model";
@@ -276,12 +281,45 @@ export function QueuedRunsControl({
   if (items.length === 0) return null;
 
   const remove = async (runId: RunId) => {
+    const message = queued.find((entry) => entry.run.id === runId)?.message;
     setBusyRunId(runId);
-    await cancel({
+    const result = await cancel({
       environmentId: props.environmentId,
       input: { threadId: props.threadId, runId },
     });
     setBusyRunId(null);
+    if (result._tag === "Success" && message) keepCancelledText(message);
+  };
+
+  // Mocha: a cancelled message goes back to an empty composer, or waits behind a toast and recall.
+  const keepCancelledText = (message: NonNullable<(typeof queued)[number]["message"]>) => {
+    const threadRef = scopeThreadRef(props.environmentId, props.threadId);
+    const cancelled = rememberCancelledPrompt(threadRef, message, new Date().toISOString());
+    if (cancelled === null) return;
+    // An open edit or question covers the thread's draft, so text put there would not show.
+    const draftHidden = props.editingRunId !== null || props.editBlockedReason !== null;
+    if (!draftHidden && isThreadDraftEmpty(threadRef)) {
+      restoreCancelledPrompt(threadRef, cancelled);
+      return;
+    }
+    let restored = false;
+    const toastId = toastManager.add({
+      type: "info",
+      title: messages(msg("Queued message removed")),
+      description: draftHidden
+        ? messages(msg("Restored text shows when the composer returns to your draft."))
+        : messages(msg("Your draft is unchanged.")),
+      data: { threadRef },
+      actionProps: {
+        children: messages(msg("Restore text")),
+        onClick: () => {
+          if (restored) return;
+          restored = true;
+          restoreCancelledPrompt(threadRef, cancelled);
+          toastManager.close(toastId);
+        },
+      },
+    });
   };
 
   const collapsible = items.length > QUEUE_VISIBLE_ROWS;

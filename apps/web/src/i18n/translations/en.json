@@ -10282,6 +10282,10 @@
   "ae51240f58f43cb1": "Runs on its own",
   "6e213186f9f6f071": "Open parent",
   "660cc8dae49b790d": "Could not send queued message",
+  "60998c27b7572245": "Queued message removed",
+  "cea1abe5772031e3": "Restored text shows when the composer returns to your draft.",
+  "f92c2509f831405f": "Your draft is unchanged.",
+  "fa140c4d0cb7d3a3": "Restore text",
   "c2d2854c41d42826": [
     [
       "count",
