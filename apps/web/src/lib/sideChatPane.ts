@@ -62,7 +62,7 @@ export function resolveThreadOpenRoute(
  * that is not the one the panel belongs to. A thread pop-out shows one conversation, so its panel
  * takes none.
  */
-function canOpenThreadInPanel(
+export function canOpenThreadInPanel(
   threadRef: ScopedThreadRef,
   panelRef: ScopedThreadRef | null,
 ): panelRef is ScopedThreadRef {

@@ -1,3 +1,4 @@
+import { scopedThreadKey } from "@t3tools/client-runtime/environment";
 import type { EnvironmentId } from "@t3tools/contracts";
 import { type RefObject, useEffect, useEffectEvent, useSyncExternalStore } from "react";
 
@@ -40,6 +41,8 @@ export interface ThreadContextDragGhost {
   readonly y: number;
   readonly title: string;
   readonly count: number;
+  /** What a drop would carry. Absent while the drag can only move a thread between folders. */
+  readonly threads?: ReadonlyArray<ThreadContextDropRef>;
 }
 
 let ghost: ThreadContextDragGhost | null = null;
@@ -51,13 +54,27 @@ function setGhost(next: ThreadContextDragGhost | null) {
   for (const listener of listeners) listener();
 }
 
+function subscribeGhost(listener: () => void) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
 export function useThreadContextDragGhost(): ThreadContextDragGhost | null {
   return useSyncExternalStore(
-    (listener) => {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    },
+    subscribeGhost,
     () => ghost,
+    () => null,
+  );
+}
+
+/** The dragged thread's key, or null for none or several. Stays equal while the pointer moves. */
+export function useDraggedThreadKey(): string | null {
+  return useSyncExternalStore(
+    subscribeGhost,
+    () => {
+      const thread = ghost?.threads?.length === 1 ? ghost.threads[0] : undefined;
+      return thread ? scopedThreadKey(thread) : null;
+    },
     () => null,
   );
 }
@@ -74,7 +91,7 @@ function findDropTarget(point: { x: number; y: number }): HTMLElement | null {
 
 export function moveThreadContextDrag(
   point: { x: number; y: number },
-  label: { title: string; count: number },
+  label: Omit<ThreadContextDragGhost, "x" | "y">,
 ) {
   const target = findDropTarget(point);
   if (target !== overTarget) {

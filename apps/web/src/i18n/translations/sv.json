@@ -14099,6 +14099,7 @@
   "fbe79f3af7c7b256": ["Påminnelse inställd: ", ["time"]],
   "0a6f176ef8d6f7b2": "Sparas endast i den här webbläsaren",
   "6d3bb000484f7319": "Välj datum och tid…",
+  "b506d8aab32bde26": "Öppna sida vid sida",
   "e07cf6d33f81fa01": "Påminn mig om den här tråden…",
   "0d543212e9a8141a": "Ny påminnelse och kommande påminnelser",
   "c317fa79a76d4963": "Källkod",
@@ -16214,6 +16215,7 @@
   "d4e0ca99808307e0": "Rensa avslutsanteckning",
   "d1c9819d08145ed0": "Avslutsanteckning",
   "4f113bb0bc732b3d": "Rensa",
+  "32ce901632bdf002": "Släpp för att öppna sida vid sida",
   "2605cee24589cc34": [
     [
       "count",

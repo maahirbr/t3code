@@ -14161,6 +14161,7 @@
   "fbe79f3af7c7b256": ["Recordatorio creado: ", ["time"]],
   "0a6f176ef8d6f7b2": "Guardado solo en este navegador",
   "6d3bb000484f7319": "Elegir fecha y hora…",
+  "b506d8aab32bde26": "Abrir en paralelo",
   "e07cf6d33f81fa01": "Recordarme este hilo…",
   "0d543212e9a8141a": "Nuevo recordatorio y próximos recordatorios",
   "c317fa79a76d4963": "Código fuente",
@@ -16291,6 +16292,7 @@
   "d4e0ca99808307e0": "Borrar nota de cierre",
   "d1c9819d08145ed0": "Nota de cierre",
   "4f113bb0bc732b3d": "Borrar",
+  "32ce901632bdf002": "Suelta para abrir en paralelo",
   "2605cee24589cc34": [
     [
       "count",

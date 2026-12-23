@@ -166,9 +166,14 @@ describe("thread mute menu", () => {
   it("hands the wrapped items, position and source to the real show", async () => {
     using _mutes = cleanMutes();
     const show = vi.fn(async () => "mute:sound" as never);
-    const picked = await showWithMochaThreadMenu(show, local)(items, { x: 1, y: 2 }, "keyboard", {
-      minWidth: 176,
-    });
+    const picked = await showWithMochaThreadMenu(show, local, null)(
+      items,
+      { x: 1, y: 2 },
+      "keyboard",
+      {
+        minWidth: 176,
+      },
+    );
     expect(picked).toBe("mute:sound");
     expect(show).toHaveBeenCalledWith(
       expect.arrayContaining([expect.objectContaining({ id: "mute" })]),

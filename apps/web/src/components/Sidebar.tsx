@@ -2182,7 +2182,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       groupDragThreads(dragKey)[0]?.group?.name ||
       (threadRef && readThreadShell(threadRef)?.title.trim()) ||
       gt`Thread`;
-    moveThreadContextDragGhost(point, { title, count: threads.length });
+    moveThreadContextDragGhost(point, { title, count: threads.length, threads });
     return true;
   };
   const dropThreadContextDrag = (point: { x: number; y: number }) => {
@@ -3378,7 +3378,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         const wasPoppedOut = isThreadPoppedOut(threadRef);
         const clicked = await settlePromise(() =>
           // mocha-layer: thread menu
-          mocha.showWithMochaThreadMenu(api.contextMenu.show, threadRef)(
+          mocha.showWithMochaThreadMenu(api.contextMenu.show, threadRef, routeThreadRef)(
             buildSidebarThreadMenuItems(
               {
                 canOperate: readEnvironmentScope(
@@ -3430,7 +3430,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         );
         if (clicked._tag === "Failure" || clicked.value === null) return;
         if (mocha.isMochaThreadMenuId(clicked.value))
-          return mocha.applyMochaThreadMenuAction(threadRef, clicked.value); // mocha-layer: thread menu
+          return mocha.applyMochaThreadMenuAction(threadRef, clicked.value, routeThreadRef); // mocha-layer: thread menu
         if (
           threadActionRequiresOperate(clicked.value) &&
           !checkThreadOperations([thread], isThreadTriageAction(clicked.value), messages)

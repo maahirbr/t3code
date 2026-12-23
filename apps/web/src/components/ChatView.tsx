@@ -388,6 +388,7 @@ import { useRemoteOpenState } from "~/remoteOpen";
 import { ChatHeaderTrace } from "~/mocha/ChatActivity"; // mocha-layer: look-lines
 import { ChatGround } from "~/mocha/ChatGround"; // mocha-layer: chat-ground
 import { DraftFloorPlan } from "~/mocha/DraftFloorPlan"; // mocha-layer: draft-plan
+import { MochaSideChatDropZone } from "~/mocha/MochaSideChatDropZone"; // mocha-layer: side-chat
 import { useNoteContextReading } from "~/mocha/contextReadings"; // mocha-layer: suggested
 import { shouldShowOpenInPicker } from "./chat/OpenInPicker.logic";
 import { useOpenFavoriteEditorShortcut } from "./chat/OpenInPickerShortcut";
@@ -4263,6 +4264,10 @@ export default function ChatView(props: ChatViewProps) {
               className="relative flex min-h-0 flex-1 flex-col bg-background"
             >
               <ChatGround isDraft={isDraftHeroState} /> {/* mocha-layer: chat-ground */}
+              <MochaSideChatDropZone /* mocha-layer: side-chat */
+                panelRef={isServerThread && !embedded ? activeThreadRef : null}
+                bottom={composerReservedHeight}
+              />
               <WorkspaceMutationIdContext value={workspaceMutationId}>
                 <ThreadTimeline
                   turnNavigationRef={turnNavigationRef}
