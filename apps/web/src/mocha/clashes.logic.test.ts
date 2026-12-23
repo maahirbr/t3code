@@ -9,6 +9,7 @@ import {
   deriveClashFolders,
   detectSharedFolderOverlaps,
   dismissClash,
+  DISMISSED_CLASHES_KEPT,
   findSharedFiles,
   type FolderChanges,
   formatLineRange,
@@ -184,10 +185,12 @@ describe("rangesOverlap", () => {
 });
 
 describe("rebaseChanges", () => {
-  it("moves an edit by the lines another commit added above it", () => {
+  it("keeps a side's own edits and drops what only the other commit differs in", () => {
     const own = parseDiffHunkRanges("@@ -10 +10 @@\n-a\n+b");
-    const fromOther = parseDiffHunkRanges("@@ -1,2 +1,0 @@\n-x\n-y\n@@ -12 +10 @@\n-a\n+b");
-    expect(rebaseChanges(own, fromOther)[0]?.old).toEqual({ start: 11, end: 12 });
+    const fromOther = parseDiffHunkRanges("@@ -1,2 +0,0 @@\n-x\n-y\n@@ -12 +10 @@\n-a\n+b");
+    expect(rebaseChanges(own, fromOther).map((change) => change.old)).toEqual([
+      { start: 11, end: 12 },
+    ]);
   });
 });
 
@@ -255,7 +258,7 @@ describe("scanClashes", () => {
 
   it("counts lines from one commit when the worktrees started from two", async () => {
     // Between the bases, two lines were added at the top: line 10 for `a` is line 12 for `b`.
-    const added = ["@@ -1,2 +1,0 @@", "-x", "-y"].join("\n");
+    const added = ["@@ -1,2 +0,0 @@", "-x", "-y"].join("\n");
     const run = (lineOfB: number) =>
       scan({
         a: changes([file("a.ts")]),
@@ -264,12 +267,50 @@ describe("scanClashes", () => {
           "a@a": "@@ -10 +10 @@\n-old\n+one",
           "a@b": `${added}\n@@ -12 +10 @@\n-old\n+one`,
           "b@b": `@@ -${lineOfB} +${lineOfB} @@\n-old\n+two`,
+          "b@a": `@@ -0,0 +1,2 @@\n+x\n+y\n@@ -${lineOfB - 2} +${lineOfB} @@\n-old\n+two`,
         },
       });
     expect((await run(12)).found).toMatchObject([
       { kind: "lines", files: [{ detail: { ranges: [{ start: 11, end: 12 }] } }] },
     ]);
     expect((await run(10)).found).toMatchObject([{ kind: "file" }]);
+  });
+
+  it("finds a pure deletion that meets an edit made from another commit", async () => {
+    const { found } = await scan({
+      a: changes([file("a.ts")]),
+      b: changes([file("a.ts")], { mergeBase: NEWER_BASE }),
+      patches: {
+        "a@a": "@@ -10,3 +9,0 @@\n-l\n-m\n-n",
+        "a@b": "@@ -1,2 +0,0 @@\n-x\n-y\n@@ -12,3 +9,0 @@\n-l\n-m\n-n",
+        "b@b": "@@ -13 +13 @@\n-m\n+M",
+        "b@a": "@@ -0,0 +1,2 @@\n+x\n+y\n@@ -11 +13 @@\n-m\n+M",
+      },
+    });
+    expect(found).toMatchObject([
+      { kind: "lines", files: [{ detail: { ranges: [{ start: 12, end: 13 }] } }] },
+    ]);
+  });
+
+  it("does not take unpushed commits that both sides hold for a clash", async () => {
+    // One folder counts from the remote branch and holds a local commit, `old` to `local`. The
+    // other started from that commit and edited the same line. Either can sort first.
+    const ahead = "@@ -10 +10 @@\n-old\n+local";
+    const ownEdit = "@@ -10 +10 @@\n-local\n+own";
+    const fromRemote = "@@ -10 +10 @@\n-old\n+own";
+    const remote = changes([file("a.ts")]);
+    const local = changes([file("a.ts")], { mergeBase: NEWER_BASE });
+    const aheadFirst = await scan({
+      a: remote,
+      b: local,
+      patches: { "a@a": ahead, "a@b": "", "b@b": ownEdit, "b@a": fromRemote },
+    });
+    const aheadLast = await scan({
+      a: local,
+      b: remote,
+      patches: { "a@b": ownEdit, "a@a": fromRemote, "b@a": ahead, "b@b": "" },
+    });
+    expect([aheadFirst.found, aheadLast.found]).toEqual([[], []]);
   });
 
   it("does not claim to know lines it could not compare", async () => {
@@ -296,11 +337,11 @@ describe("scanClashes", () => {
     expect(found).toMatchObject([{ kind: "lines", files: [{ path: "old.ts" }] }]);
   });
 
-  it("reads four patches at once and stops at the limit, but lists every file", async () => {
+  it("reads two patches at once and stops at the limit, but lists every file", async () => {
     const many = changes(Array.from({ length: 50 }, (_, index) => file(`${index}.ts`)));
     const { found, reads, mostOpen } = await scan({ a: many, b: many });
     expect(reads).toHaveLength(PATCH_READS_PER_SCAN);
-    expect(mostOpen).toBe(4);
+    expect(mostOpen).toBe(2);
     expect(found[0]?.files).toHaveLength(50);
   });
 
@@ -364,12 +405,26 @@ describe("dismissing", () => {
   ]);
 
   it("holds while the overlap is the same or smaller, and ends with a new one", () => {
-    const dismissed = dismissClash({ gone: ["x"] }, first, [first]);
-    expect(Object.keys(dismissed)).toEqual(["a|b"]);
+    const dismissed = dismissClash({}, first);
     expect(isClashDismissed(first, dismissed)).toBe(true);
     expect(isClashDismissed(clash([{ start: 1, end: 2 }]), dismissed)).toBe(true);
     expect(isClashDismissed(clash([{ start: 20, end: 21 }]), dismissed)).toBe(false);
     expect(isClashDismissed(clash([{ start: 1, end: 2 }], "b.ts"), dismissed)).toBe(false);
+  });
+
+  it("holds while a dismissed range shrinks, not when it grows", () => {
+    const dismissed = dismissClash({}, clash([{ start: 11, end: 18 }]));
+    expect(isClashDismissed(clash([{ start: 11, end: 15 }]), dismissed)).toBe(true);
+    expect(isClashDismissed(clash([{ start: 11, end: 19 }]), dismissed)).toBe(false);
+    expect(isClashDismissed(clash([{ start: 11, end: 15 }], "b.ts"), dismissed)).toBe(false);
+  });
+
+  it("keeps other dismissals up to a limit, oldest out first", () => {
+    const full = Object.fromEntries(
+      Array.from({ length: DISMISSED_CLASHES_KEPT }, (_, index) => [`id-${index}`, ["x"]]),
+    );
+    const next = Object.keys(dismissClash(full, first));
+    expect([next.length, next[0], next.at(-1)]).toEqual([DISMISSED_CLASHES_KEPT, "id-1", "a|b"]);
   });
 
   it("names threads, files and lines in the warning", () => {

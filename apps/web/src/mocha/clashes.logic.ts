@@ -11,7 +11,8 @@ import { isParked, isRunning, type MochaHomeThread } from "./mochaHome.logic";
 import { mapWithLimit } from "./worktreeJanitor.logic";
 
 const FOLDER_READS_AT_ONCE = 3;
-const PATCH_READS_AT_ONCE = 4;
+/** Half of the four permits that the Review panel reads its patches with too. */
+const PATCH_READS_AT_ONCE = 2;
 /** Shared files past this are still listed, without a line comparison. */
 export const PATCH_READS_PER_SCAN = 60;
 
@@ -251,29 +252,17 @@ export function rangesOverlap(a: LineRange, b: LineRange): boolean {
   return a.start <= b.end && b.start <= a.end;
 }
 
-/** Where a range of a diff's new side stands on its old side. */
-function toOldSide(range: LineRange, changes: ReadonlyArray<DiffChange>): LineRange {
-  const place = (line: number, edge: "start" | "end") => {
-    let shift = 0;
-    for (const change of changes) {
-      if (line < change.new.start) break;
-      if (line <= change.new.end && change.new.end > change.new.start) return change.old[edge];
-      shift = change.old.end - change.new.end;
-    }
-    return line + shift;
-  };
-  return { start: place(range.start, "start"), end: place(range.end, "end") };
-}
-
 /**
- * Moves a file's changes onto another commit's line numbers, given the diff from that commit to
- * the same file. Worktrees started at different times count from different commits.
+ * A side's own changes, on the line numbers of another commit. `fromOtherBase` is the diff from
+ * that commit to the same file, so it also holds edits that are not this side's own.
  */
 export function rebaseChanges(
   changes: ReadonlyArray<DiffChange>,
   fromOtherBase: ReadonlyArray<DiffChange>,
 ): ReadonlyArray<DiffChange> {
-  return changes.map((change) => ({ ...change, old: toOldSide(change.new, fromOtherBase) }));
+  return fromOtherBase.filter((other) =>
+    changes.some((change) => rangesOverlap(change.new, other.new)),
+  );
 }
 
 const isSameEdit = (a: DiffChange, b: DiffChange) =>
@@ -322,9 +311,10 @@ interface SharedFilePair {
   readonly bothNew: boolean;
   readonly readA: PatchRead;
   readonly readB: PatchRead;
-  /** From the other side's base to this side's file; null when both count from one commit. */
-  readonly rebase: { readonly side: "a" | "b"; readonly read: PatchRead } | null;
-  readonly comparable: boolean;
+  readonly sameBase: boolean;
+  /** `a`'s file against `b`'s base, and the reverse; null when that base is not a known commit. */
+  readonly readAFromB: PatchRead | null;
+  readonly readBFromA: PatchRead | null;
 }
 
 function patchReadKey(read: PatchRead): string {
@@ -366,13 +356,16 @@ export function findSharedFiles(
           bothNew: fileA.changeType === "new" && fileB.changeType === "new",
           readA,
           readB,
+          sameBase,
           // `HEAD` names a different commit in each worktree, so only a real commit can be shared.
-          rebase: sameBase
-            ? null
-            : changesB.mergeBase !== "HEAD"
-              ? { side: "a", read: { ...readA, mergeBase: changesB.mergeBase } }
-              : { side: "b", read: { ...readB, mergeBase: changesA.mergeBase } },
-          comparable: changesA.mergeBase !== "HEAD" || changesB.mergeBase !== "HEAD",
+          readAFromB:
+            sameBase || changesB.mergeBase === "HEAD"
+              ? null
+              : { ...readA, mergeBase: changesB.mergeBase },
+          readBFromA:
+            sameBase || changesA.mergeBase === "HEAD"
+              ? null
+              : { ...readB, mergeBase: changesA.mergeBase },
         });
       }
     }
@@ -380,27 +373,49 @@ export function findSharedFiles(
   return pairs;
 }
 
+/** Every read a pair needs, or none when no commit is known to count lines from. */
+function pairReads(pair: SharedFilePair): ReadonlyArray<PatchRead> {
+  const rebased = [pair.readAFromB, pair.readBFromA].filter((read) => read !== null);
+  return pair.sameBase || rebased.length > 0 ? [pair.readA, pair.readB, ...rebased] : [];
+}
+
 function compareSharedFile(
   pair: SharedFilePair,
   patches: ReadonlyMap<string, FilePatch>,
 ): SharedFileDetail | null {
-  const patchA = patches.get(patchReadKey(pair.readA));
-  const patchB = patches.get(patchReadKey(pair.readB));
-  const rebase = pair.rebase === null ? null : patches.get(patchReadKey(pair.rebase.read));
-  if (!pair.comparable || !patchA || !patchB || rebase === undefined)
-    return { type: "not-compared" };
+  const reads = pairReads(pair);
+  const read = reads.flatMap((entry) => patches.get(patchReadKey(entry)) ?? []);
+  if (reads.length === 0 || read.length < reads.length) return { type: "not-compared" };
+  const [patchA, patchB] = read as [FilePatch, FilePatch];
   if (patchA.changes.length === 0 || patchB.changes.length === 0) return { type: "not-compared" };
-  if (rebase?.truncated) return { type: "not-compared" };
-  const changesA =
-    rebase !== null && pair.rebase?.side === "a"
-      ? rebaseChanges(patchA.changes, rebase.changes)
-      : patchA.changes;
-  const changesB =
-    rebase !== null && pair.rebase?.side === "b"
-      ? rebaseChanges(patchB.changes, rebase.changes)
-      : patchB.changes;
-  const ranges = overlappingLines(changesA, changesB);
-  if (ranges !== null && ranges.length > 0)
+  if (read.slice(2).some((patch) => patch.truncated)) return { type: "not-compared" };
+  const changesFrom = (entry: PatchRead) => patches.get(patchReadKey(entry))!.changes;
+  const views = pair.sameBase
+    ? [overlappingLines(patchA.changes, patchB.changes)]
+    : [
+        ...(pair.readAFromB === null
+          ? []
+          : [
+              overlappingLines(
+                rebaseChanges(patchA.changes, changesFrom(pair.readAFromB)),
+                patchB.changes,
+              ),
+            ]),
+        ...(pair.readBFromA === null
+          ? []
+          : [
+              overlappingLines(
+                patchA.changes,
+                rebaseChanges(patchB.changes, changesFrom(pair.readBFromA)),
+              ),
+            ]),
+      ];
+  // Counted from the older base, commits the other side already has look like edits against it.
+  // Which base is older is not known, so a clash must show from both.
+  const ranges = views.includes(null)
+    ? null
+    : (views.find((view) => view?.length === 0) ?? views[0]);
+  if (ranges && ranges.length > 0)
     return pair.bothNew ? { type: "both-new" } : { type: "lines", ranges };
   if (patchA.truncated || patchB.truncated) return { type: "not-compared" };
   return ranges === null ? null : { type: "other-lines" };
@@ -481,9 +496,7 @@ export async function scanClashes(
   const pairs = projects.flatMap((project) => findSharedFiles(project, changes));
   const reads = new Map<string, PatchRead>();
   for (const pair of pairs) {
-    if (!pair.comparable) continue;
-    const needed = [pair.readA, pair.readB, ...(pair.rebase === null ? [] : [pair.rebase.read])];
-    const missing = needed.filter((entry) => !reads.has(patchReadKey(entry)));
+    const missing = pairReads(pair).filter((entry) => !reads.has(patchReadKey(entry)));
     // A pair is read whole or not at all: half of it says nothing about lines.
     if (reads.size + missing.length > PATCH_READS_PER_SCAN) continue;
     for (const entry of missing) reads.set(patchReadKey(entry), entry);
@@ -519,22 +532,38 @@ function clashFingerprint(clash: Clash): ReadonlyArray<string> {
   ]);
 }
 
-export function isClashDismissed(clash: Clash, dismissed: DismissedClashes): boolean {
-  const seen = dismissed[clash.id];
-  return seen !== undefined && clashFingerprint(clash).every((entry) => seen.includes(entry));
+const RANGE_ENTRY = /^(.*):(\d+)-(\d+)$/s;
+
+function isEntrySeen(entry: string, seen: ReadonlyArray<string>): boolean {
+  if (seen.includes(entry)) return true;
+  const range = RANGE_ENTRY.exec(entry);
+  if (range === null) return false;
+  return seen.some((other) => {
+    const outer = RANGE_ENTRY.exec(other);
+    return (
+      outer !== null &&
+      outer[1] === range[1] &&
+      Number(outer[2]) <= Number(range[2]) &&
+      Number(range[3]) <= Number(outer[3])
+    );
+  });
 }
 
-/** Records `clash` and forgets the clashes that are gone. */
-export function dismissClash(
-  dismissed: DismissedClashes,
-  clash: Clash,
-  current: ReadonlyArray<Clash>,
-): DismissedClashes {
-  const live = new Set(current.map((entry) => entry.id));
-  return {
-    ...Object.fromEntries(Object.entries(dismissed).filter(([id]) => live.has(id))),
-    [clash.id]: clashFingerprint(clash),
-  };
+export function isClashDismissed(clash: Clash, dismissed: DismissedClashes): boolean {
+  const seen = dismissed[clash.id];
+  return seen !== undefined && clashFingerprint(clash).every((entry) => isEntrySeen(entry, seen));
+}
+
+export const DISMISSED_CLASHES_KEPT = 100;
+
+/** Keeps the newest dismissals. A clash that is missing now can be on a host that is offline. */
+export function dismissClash(dismissed: DismissedClashes, clash: Clash): DismissedClashes {
+  return Object.fromEntries(
+    [
+      ...Object.entries(restoreClash(dismissed, clash.id)),
+      [clash.id, clashFingerprint(clash)] as const,
+    ].slice(-DISMISSED_CLASHES_KEPT),
+  );
 }
 
 export function restoreClash(dismissed: DismissedClashes, id: string): DismissedClashes {

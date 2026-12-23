@@ -5,7 +5,7 @@ import {
   type ScopedThreadRef,
 } from "@t3tools/contracts";
 import { Atom } from "effect/reactivity";
-import { T, useGT } from "gt-react";
+import { part, plural, T, useGT } from "gt-react";
 import { Fragment, useEffect, useEffectEvent, useRef, useState } from "react";
 
 import { Button } from "../components/ui/button";
@@ -79,10 +79,15 @@ const refOf = (thread: MochaHomeThread): ScopedThreadRef => ({
   threadId: thread.threadId,
 });
 
-/** Scans a moment after Home opens and after a run starts or ends, at most twice a minute. */
+/**
+ * Scans a moment after Home opens and after a run starts or ends, at most twice a minute. While
+ * two threads work in one folder it goes on scanning, since its files change during the runs.
+ */
 function useClashScan(projects: ReadonlyArray<ReadonlyArray<ClashFolder>>) {
   const { clashes } = useAtomValue(lastScanAtom);
   const [scanning, setScanning] = useState(false);
+  /** What the last scan since Home opened covered. */
+  const [scannedKey, setScannedKey] = useState<string | null>(null);
   const scanRef = useRef<AbortController | null>(null);
   const readPreview = useAtomQueryRunner(reviewEnvironment.diffPreview, {
     reportFailure: false,
@@ -90,13 +95,18 @@ function useClashScan(projects: ReadonlyArray<ReadonlyArray<ClashFolder>>) {
   });
   const readPatch = useAtomQueryRunner(reviewEnvironment.diffFilePatch, { reportFailure: false });
 
+  const scanKey = projects
+    .flat()
+    .map((folder) => `${folder.key}\n${folder.stamp}`)
+    .join("\n\n");
+  const isFolderShared = projects.flat().some((folder) => folder.activeKeys.length > 1);
+
   const scan = async (everything: boolean) => {
     scanRef.current?.abort();
     const controller = new AbortController();
     scanRef.current = controller;
     const { signal } = controller;
     const startedAt = Date.now();
-    appAtomRegistry.update(lastScanAtom, (last) => ({ ...last, startedAt }));
     setScanning(true);
     const canRead = (folder: ClashFolder) =>
       !signal.aborted && !readEnvironmentScopeDenied(folder.environmentId, AuthFilesystemReadScope);
@@ -137,6 +147,8 @@ function useClashScan(projects: ReadonlyArray<ReadonlyArray<ClashFolder>>) {
                 file: {
                   path: file.path,
                   previousPath: file.previousPath,
+                  // Lets the server skip its search for untracked files.
+                  ...(file.changeType === undefined ? {} : { changeType: file.changeType }),
                   sourceKind: "branch-range",
                 },
               },
@@ -146,26 +158,27 @@ function useClashScan(projects: ReadonlyArray<ReadonlyArray<ClashFolder>>) {
         );
         return result._tag === "Success" ? result.value : null;
       },
+    }).finally(() => {
+      // A newer scan took over and is still at work.
+      if (scanRef.current !== controller) return;
+      setScannedKey(scanKey);
+      setScanning(false);
     });
     if (signal.aborted) return;
     const listed = new Set(projects.flat().map((folder) => folder.key));
     for (const key of folderReads.keys()) if (!listed.has(key)) folderReads.delete(key);
     appAtomRegistry.set(lastScanAtom, { startedAt, clashes: found });
-    setScanning(false);
   };
 
-  const scanKey = projects
-    .flat()
-    .map((folder) => `${folder.key}\n${folder.stamp}`)
-    .join("\n\n");
   const onScanDue = useEffectEvent(() => void scan(false));
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Reads the servers' worktrees after a run starts or ends; the wait lets a burst of changes settle into one scan.
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Reads the servers' worktrees on a timer; the wait lets a burst of changes settle into one scan.
   useEffect(() => {
-    if (scanKey === "") return;
+    if (scanKey === "" || scanning) return;
+    if (scannedKey === scanKey && !isFolderShared) return;
     const nextAt = appAtomRegistry.get(lastScanAtom).startedAt + SCAN_EVERY_MS;
     const timer = setTimeout(onScanDue, Math.max(SCAN_SETTLE_MS, nextAt - Date.now()));
     return () => clearTimeout(timer);
-  }, [scanKey]);
+  }, [scanKey, scannedKey, scanning, isFolderShared]);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Leaving Home stops the reads still in flight.
   useEffect(() => () => scanRef.current?.abort(), []);
 
@@ -358,11 +371,13 @@ function ClashRow(props: {
       </div>
       {clash.kind === "folder" ? (
         <p className="text-xs text-muted-foreground">
-          {clash.fileCount === 1 ? (
-            <T>1 uncommitted file. These threads can overwrite each other.</T>
-          ) : (
-            gt`${{ count: clash.fileCount }} uncommitted files. These threads can overwrite each other.`
-          )}
+          {gt`${plural(
+            { count: clash.fileCount },
+            {
+              one: part`${{ count: clash.fileCount }} uncommitted file. These threads can overwrite each other.`,
+              other: part`${{ count: clash.fileCount }} uncommitted files. These threads can overwrite each other.`,
+            },
+          )}`}
         </p>
       ) : (
         <ul className="grid min-w-0 grid-cols-[fit-content(100%)_auto] gap-x-(--mocha-space-plate) gap-y-(--mocha-space-mark) justify-start text-xs">
@@ -432,18 +447,17 @@ export function MochaClashes(props: {
   const open = rows.filter((row) => !row.isDismissed);
   const hiddenCount = rows.length - open.length;
   const shown = showsDismissed ? rows : open;
-  if (shown.length === 0) return null;
+  if (rows.length === 0) return null;
 
   const setRowDismissed = (clash: Clash, next: boolean) => {
     if (next) {
-      setDismissed((current) => dismissClash(current, clash, clashes));
+      setDismissed((current) => dismissClash(current, clash));
       return;
     }
     setDismissed((current) => restoreClash(current, clash.id));
   };
   const dismiss = (clash: Clash) => {
     setRowDismissed(clash, true);
-    // The section can leave with its last clash, so the way back is on the toast.
     const toast = toastManager.add({
       type: "info",
       title: gt`Clash dismissed`,
@@ -468,7 +482,6 @@ export function MochaClashes(props: {
           {hiddenCount > 0 ? (
             <button
               type="button"
-              aria-pressed={showsDismissed}
               onClick={() => setShowsDismissed(!showsDismissed)}
               className={MOCHA_LINK}
             >
@@ -484,17 +497,19 @@ export function MochaClashes(props: {
           </button>
         </div>
       </div>
-      <ul className="grid min-w-0 grid-cols-1 rounded-(--radius) bg-card py-(--mocha-space-mark)">
-        {shown.map(({ clash, threads, isDismissed }) => (
-          <ClashRow
-            key={clash.id}
-            clash={clash}
-            threads={threads}
-            dismissed={isDismissed}
-            onDismissedChange={(next) => (next ? dismiss(clash) : setRowDismissed(clash, false))}
-          />
-        ))}
-      </ul>
+      {shown.length === 0 ? null : (
+        <ul className="grid min-w-0 grid-cols-1 rounded-(--radius) bg-card py-(--mocha-space-mark)">
+          {shown.map(({ clash, threads, isDismissed }) => (
+            <ClashRow
+              key={clash.id}
+              clash={clash}
+              threads={threads}
+              dismissed={isDismissed}
+              onDismissedChange={(next) => (next ? dismiss(clash) : setRowDismissed(clash, false))}
+            />
+          ))}
+        </ul>
+      )}
     </section>
   );
 }
