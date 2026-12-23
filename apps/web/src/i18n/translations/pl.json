@@ -11328,6 +11328,9 @@
   "d567966a45ff32be": "Praca subagenta",
   "4740c38b2edd194d": "Tylko do odczytu. Te subagenty nie mogą przyjmować wiadomości.",
   "5a0125dd9241cdec": "Wczytywanie…",
+  "539ddc706a3af1c4": "Nie udało się wczytać danych wyjściowych.",
+  "3c5c1bc2342f027c": "Nie udało się wczytać testów z tej tury",
+  "63793e941ce016f1": "Testy",
   "292cccd1075abd6e": "Dostawca nie ma zapisu, które subagenty uruchomiło to wywołanie.",
   "893bb44a7b9c9094": "Odśwież",
   "9c1ae7fa9c9b2d0d": "Wcześniejsze kroki nie są widoczne.",
@@ -15117,6 +15120,9 @@
   "4d04bf9a6c45879e": "Gość",
   "a9342025638bf955": "Limit",
   "1168d0b54232a485": "Niepowodzenie",
+  "582e4d97c7f41132": "Nadal działa",
+  "7cda14a9e8aaefb0": "Zatrzymano",
+  "3892e0237d1f95ad": "Wynik niejasny",
   "3c63626c1a5b8564": "Wyciszono",
   "3323a3e447256c54": "znika ze strony głównej, można cofnąć w sekcji Zdecydowane",
   "6c8397d987f7219d": "Wyłącz wyciszenie",
@@ -17678,6 +17684,8 @@
   "d4e0ca99808307e0": "Wyczyść notatkę z zakończenia",
   "d1c9819d08145ed0": "Notatka z zakończenia",
   "4f113bb0bc732b3d": "Wyczyść",
+  "400332c710cab6ac": "Testy",
+  "f5ed5aa5624019b8": "Zaliczono",
   "2605cee24589cc34": [
     [
       "count",
@@ -17963,7 +17971,25 @@
   "fe804d2cbf2ae266": "Wycisza ten wątek: bez dźwięku, bez powiadomienia, i znika z Potrzebuje Ciebie. Cofnij w menu Wycisz wątku.",
   "c7bc1074b2eee0c9": "Przejrzyj tę turę",
   "1d835dad00dc67fd": "Przejrzyj tę turę",
+  "477b528a0221e343": [
+    "Przeczytano ",
+    ["read"],
+    " z ",
+    [
+      "count",
+      "plural",
+      {
+        "few": [["count"], " plików"],
+        "many": [["count"], " plików"],
+        "one": [["count"], " pliku"],
+        "other": [["count"], " plików"]
+      }
+    ]
+  ],
+  "0c054e8e3da48175": "Oznacz wszystkie pliki jako nieprzeczytane",
   "510f8cde86953a9f": "Sekcje",
+  "2fc4962c4cdc70ec": "Wszystkie pliki przeczytane",
+  "d4efd2c0819d6dfc": "Przeczytane pliki",
   "c50ae6a9833e461d": "Pliki najwyższego poziomu",
   "6d4c951e53c6a5d9": "Inne pliki",
   "2af634abd06edc5d": "Wczytywanie zmian z tury…",

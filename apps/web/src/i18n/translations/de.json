@@ -10397,6 +10397,9 @@
   "d567966a45ff32be": "Arbeit der Subagenten",
   "4740c38b2edd194d": "Nur lesen. Diese Subagenten können keine Nachrichten annehmen.",
   "5a0125dd9241cdec": "Wird geladen…",
+  "539ddc706a3af1c4": "Die Ausgabe konnte nicht geladen werden.",
+  "3c5c1bc2342f027c": "Die Prüfungen dieser Runde konnten nicht geladen werden",
+  "63793e941ce016f1": "Prüfungen",
   "292cccd1075abd6e": "Der Anbieter hat keine Aufzeichnung darüber, welche Subagenten dieser Aufruf gestartet hat.",
   "893bb44a7b9c9094": "Aktualisieren",
   "9c1ae7fa9c9b2d0d": "Frühere Schritte werden nicht angezeigt.",
@@ -14085,6 +14088,9 @@
   "4d04bf9a6c45879e": "Gast",
   "a9342025638bf955": "Limit",
   "1168d0b54232a485": "Fehlgeschlagen",
+  "582e4d97c7f41132": "Läuft noch",
+  "7cda14a9e8aaefb0": "Gestoppt",
+  "3892e0237d1f95ad": "Ergebnis unklar",
   "3c63626c1a5b8564": "Stummgeschaltet",
   "3323a3e447256c54": "verschwindet aus Home, rückgängig unter „Entschieden“",
   "6c8397d987f7219d": "Stummschaltung aufheben",
@@ -16350,6 +16356,8 @@
   "d4e0ca99808307e0": "Abschlussnotiz löschen",
   "d1c9819d08145ed0": "Abschlussnotiz",
   "4f113bb0bc732b3d": "Löschen",
+  "400332c710cab6ac": "Prüfungen",
+  "f5ed5aa5624019b8": "Bestanden",
   "2605cee24589cc34": [
     [
       "count",
@@ -16628,7 +16636,23 @@
   "fe804d2cbf2ae266": "Schaltet diesen Thread stumm: kein Ton, keine Meldung, und er verlässt „Braucht dich“. Rückgängig im Stummschalten-Menü des Threads.",
   "c7bc1074b2eee0c9": "Diese Runde prüfen",
   "1d835dad00dc67fd": "Diese Runde prüfen",
+  "477b528a0221e343": [
+    ["read"],
+    " von ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Datei"],
+        "other": [["count"], " Dateien"]
+      }
+    ],
+    " gelesen"
+  ],
+  "0c054e8e3da48175": "Alle Dateien als ungelesen markieren",
   "510f8cde86953a9f": "Abschnitte",
+  "2fc4962c4cdc70ec": "Alle Dateien gelesen",
+  "d4efd2c0819d6dfc": "Gelesene Dateien",
   "c50ae6a9833e461d": "Dateien auf oberster Ebene",
   "6d4c951e53c6a5d9": "Weitere Dateien",
   "2af634abd06edc5d": "Änderungen der Runde werden geladen…",

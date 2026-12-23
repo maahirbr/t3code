@@ -3,10 +3,13 @@ import type { ThreadCheckpointSummary } from "@t3tools/client-runtime/state/thre
 import type { ScopedThreadRef } from "@t3tools/contracts";
 import * as Option from "effect/Option";
 import { part, plural, T, useGT, useMessages } from "gt-react";
+import { CheckIcon } from "lucide-react";
 import { useState } from "react";
 
 import { StyledDiffCodeView } from "../components/diffs/StyledDiffCodeView";
+import { Checkbox } from "../components/ui/checkbox";
 import { DialogDescription, DialogHeader, DialogPanel, DialogTitle } from "../components/ui/dialog";
+import { MiddleTruncate } from "../components/ui/middle-truncate";
 import { useRenderedAppearance } from "../hooks/useTheme";
 import { useDiffThemeName } from "../lib/diffRendering";
 import { PREFERRED_HIGHLIGHTER } from "../lib/syntaxHighlighting";
@@ -16,9 +19,16 @@ import { useEnvironment } from "../state/environments";
 import { useCheckpointDiff } from "../state/queries";
 import { threadErrorText } from "@t3tools/client-runtime/state/threads";
 import { environmentThreadDetails } from "../state/threads";
-import { buildGuidedReview, type GuidedReviewSection } from "./guidedReview.logic";
+import {
+  buildGuidedReview,
+  type GuidedReviewFile,
+  type GuidedReviewSection,
+} from "./guidedReview.logic";
+import { clearReadFiles, reviewRunKey, setFileRead, useReadFiles } from "./guidedReviewReadStore";
+import { useMochaBroadcastText } from "./mochaBroadcast";
 import { MochaBroadcastText } from "./MochaBroadcastUi";
-import { MOCHA_LABEL } from "./MochaSectionLabel";
+import { MochaGuidedReviewChecks } from "./MochaGuidedReviewChecks";
+import { MOCHA_LABEL, MOCHA_LINK } from "./MochaSectionLabel";
 
 function SectionTitle({ section }: { readonly section: GuidedReviewSection }) {
   switch (section.kind) {
@@ -31,6 +41,24 @@ function SectionTitle({ section }: { readonly section: GuidedReviewSection }) {
     case "agent":
       return <MochaBroadcastText text={section.title} />;
   }
+}
+
+function FileReadRow(props: {
+  readonly file: GuidedReviewFile;
+  readonly read: boolean;
+  readonly onReadChange: (read: boolean) => void;
+}) {
+  const path = useMochaBroadcastText(props.file.path);
+  return (
+    <label className="flex min-h-7 cursor-pointer items-center gap-(--mocha-space-row) rounded-sm px-2 text-xs transition-colors duration-200 hover:bg-accent">
+      <Checkbox checked={props.read} onCheckedChange={(checked) => props.onReadChange(checked)} />
+      <span
+        className={cn("flex min-w-0", props.read ? "text-muted-foreground" : "text-foreground")}
+      >
+        <MiddleTruncate value={path} />
+      </span>
+    </label>
+  );
 }
 
 function SectionDiff({ section }: { readonly section: GuidedReviewSection }) {
@@ -104,6 +132,11 @@ export default function MochaGuidedReviewBody(props: {
   const [openKey, setOpenKey] = useState<string | null>(null);
   const open = sections.find((section) => section.key === openKey) ?? sections[0] ?? null;
 
+  const runKey = latest === null ? null : reviewRunKey(threadRef, latest.runId);
+  const readFiles = new Set(useReadFiles(runKey));
+  const files = sections.flatMap((section) => section.files);
+  const readCount = files.filter((file) => readFiles.has(file.id)).length;
+
   const status =
     threadError !== null ? (
       <span className="text-destructive">
@@ -157,47 +190,98 @@ export default function MochaGuidedReviewBody(props: {
           </div>
         ) : (
           <div className="grid h-[65vh] grid-cols-[minmax(12rem,18rem)_minmax(0,1fr)] gap-(--mocha-space-plate)">
-            <ol
-              aria-label={gt`Sections`}
-              className="grid min-h-0 content-start gap-(--mocha-space-mark) overflow-y-auto"
-            >
-              {sections.map((section, index) => (
-                <li key={section.key}>
+            <div className="flex min-h-0 min-w-0 flex-col gap-(--mocha-space-row)">
+              <div className="flex min-h-6 items-center justify-between gap-(--mocha-space-row) px-2">
+                <span className={MOCHA_LABEL}>
+                  {gt`Read ${{ read: readCount }} of ${plural(
+                    { count: files.length },
+                    {
+                      one: part`${{ count: files.length }} file`,
+                      other: part`${{ count: files.length }} files`,
+                    },
+                  )}`}
+                </span>
+                {readCount === 0 || runKey === null ? null : (
                   <button
                     type="button"
-                    aria-current={section === open ? "true" : undefined}
-                    onClick={() => setOpenKey(section.key)}
-                    className={cn(
-                      "grid w-full cursor-pointer gap-0.5 rounded-sm px-2 py-1.5 text-left outline-none transition-colors duration-200 hover:bg-accent focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring",
-                      section === open && "bg-accent",
-                    )}
+                    className={MOCHA_LINK}
+                    aria-label={gt`Mark every file as unread`}
+                    onClick={() => clearReadFiles(runKey)}
                   >
-                    <span className="truncate text-sm text-foreground">
-                      <span className="mr-1.5 font-mono text-xs text-muted-foreground">
-                        {index + 1}
-                      </span>
-                      <SectionTitle section={section} />
-                    </span>
-                    {section.summary === "" ? null : (
-                      <span className="line-clamp-2 text-xs text-muted-foreground">
-                        <MochaBroadcastText text={section.summary} />
-                      </span>
-                    )}
-                    <span className={MOCHA_LABEL}>
-                      {gt`${plural(
-                        { count: section.files.length },
-                        {
-                          one: part`${{ count: section.files.length }} file`,
-                          other: part`${{ count: section.files.length }} files`,
-                        },
-                      )}`}{" "}
-                      <span className="text-success-foreground">+{section.additions}</span>{" "}
-                      <span className="text-destructive">−{section.deletions}</span>
-                    </span>
+                    <T>Clear</T>
                   </button>
-                </li>
-              ))}
-            </ol>
+                )}
+              </div>
+              <ol
+                aria-label={gt`Sections`}
+                className="grid min-h-0 flex-1 grid-cols-1 content-start gap-(--mocha-space-mark) overflow-y-auto"
+              >
+                {sections.map((section, index) => (
+                  <li key={section.key}>
+                    <button
+                      type="button"
+                      aria-current={section === open ? "true" : undefined}
+                      onClick={() => setOpenKey(section.key)}
+                      className={cn(
+                        "grid w-full cursor-pointer gap-0.5 rounded-sm px-2 py-1.5 text-left outline-none transition-colors duration-200 hover:bg-accent focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring",
+                        section === open && "bg-accent",
+                      )}
+                    >
+                      <span className="truncate text-sm text-foreground">
+                        <span className="mr-1.5 font-mono text-xs text-muted-foreground">
+                          {index + 1}
+                        </span>
+                        <SectionTitle section={section} />
+                        {section.files.every((file) => readFiles.has(file.id)) ? (
+                          <CheckIcon
+                            role="img"
+                            aria-label={gt`All files read`}
+                            className="ml-1.5 inline size-3.5 text-muted-foreground"
+                          />
+                        ) : null}
+                      </span>
+                      {section.summary === "" ? null : (
+                        <span className="line-clamp-2 text-xs text-muted-foreground">
+                          <MochaBroadcastText text={section.summary} />
+                        </span>
+                      )}
+                      <span className={MOCHA_LABEL}>
+                        {gt`${plural(
+                          { count: section.files.length },
+                          {
+                            one: part`${{ count: section.files.length }} file`,
+                            other: part`${{ count: section.files.length }} files`,
+                          },
+                        )}`}{" "}
+                        <span className="text-success-foreground">+{section.additions}</span>{" "}
+                        <span className="text-destructive">−{section.deletions}</span>
+                      </span>
+                    </button>
+                    {section !== open || runKey === null ? null : (
+                      <ul aria-label={gt`Files read`} className="py-(--mocha-space-mark)">
+                        {section.files.map((file) => (
+                          <li key={file.id}>
+                            <FileReadRow
+                              file={file}
+                              read={readFiles.has(file.id)}
+                              onReadChange={(read) => setFileRead(runKey, file.id, read)}
+                            />
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </li>
+                ))}
+              </ol>
+              {thread == null || latest === null ? null : (
+                <MochaGuidedReviewChecks
+                  key={runKey}
+                  threadRef={threadRef}
+                  runId={latest.runId}
+                  rows={thread.projection.visibleTurnItems}
+                />
+              )}
+            </div>
             {open === null ? null : <SectionDiff section={open} />}
           </div>
         )}

@@ -10345,6 +10345,9 @@
   "d567966a45ff32be": "Trabalho de subagentes",
   "4740c38b2edd194d": "Somente leitura. Estes subagentes não aceitam mensagens.",
   "5a0125dd9241cdec": "Carregando…",
+  "539ddc706a3af1c4": "Não foi possível carregar a saída.",
+  "3c5c1bc2342f027c": "Não foi possível carregar as verificações deste turno",
+  "63793e941ce016f1": "Verificações",
   "292cccd1075abd6e": "O provedor não tem registro de quais subagentes esta chamada iniciou.",
   "893bb44a7b9c9094": "Atualizar",
   "9c1ae7fa9c9b2d0d": "As etapas anteriores não são mostradas.",
@@ -13991,6 +13994,9 @@
   "4d04bf9a6c45879e": "Convidado",
   "a9342025638bf955": "Limite",
   "1168d0b54232a485": "Falhou",
+  "582e4d97c7f41132": "Ainda em execução",
+  "7cda14a9e8aaefb0": "Interrompido",
+  "3892e0237d1f95ad": "Resultado incerto",
   "3c63626c1a5b8564": "Silenciado",
   "3323a3e447256c54": "sai do Home, desfaça em Decidido",
   "6c8397d987f7219d": "Reativar",
@@ -16331,6 +16337,8 @@
   "d4e0ca99808307e0": "Limpar nota de conclusão",
   "d1c9819d08145ed0": "Nota de conclusão",
   "4f113bb0bc732b3d": "Limpar",
+  "400332c710cab6ac": "Verificações",
+  "f5ed5aa5624019b8": "Aprovado",
   "2605cee24589cc34": [
     [
       "count",
@@ -16590,7 +16598,23 @@
   "fe804d2cbf2ae266": "Silencia esta conversa: sem som, sem aviso, e ela sai de Precisam de você. Desfaça pelo menu Silenciar da conversa.",
   "c7bc1074b2eee0c9": "Revisar este turno",
   "1d835dad00dc67fd": "Revisar este turno",
+  "477b528a0221e343": [
+    "Lidos ",
+    ["read"],
+    " de ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " arquivo"],
+        "other": [["count"], " arquivos"]
+      }
+    ]
+  ],
+  "0c054e8e3da48175": "Marcar todos os arquivos como não lidos",
   "510f8cde86953a9f": "Seções",
+  "2fc4962c4cdc70ec": "Todos os arquivos lidos",
+  "d4efd2c0819d6dfc": "Arquivos lidos",
   "c50ae6a9833e461d": "Arquivos no nível superior",
   "6d4c951e53c6a5d9": "Outros arquivos",
   "2af634abd06edc5d": "Carregando as alterações do turno…",

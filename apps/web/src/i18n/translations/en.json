@@ -10151,6 +10151,9 @@
   "d567966a45ff32be": "Subagent work",
   "4740c38b2edd194d": "Read only. These subagents cannot take messages.",
   "5a0125dd9241cdec": "Loading…",
+  "539ddc706a3af1c4": "Couldn't load the output.",
+  "3c5c1bc2342f027c": "Couldn't load this turn's checks",
+  "63793e941ce016f1": "Checks",
   "292cccd1075abd6e": "The provider has no record of which subagents this call started.",
   "893bb44a7b9c9094": "Refresh",
   "9c1ae7fa9c9b2d0d": "Earlier steps are not shown.",
@@ -13749,6 +13752,9 @@
   "4d04bf9a6c45879e": "Guest",
   "a9342025638bf955": "Limit",
   "1168d0b54232a485": "Failed",
+  "582e4d97c7f41132": "Still running",
+  "7cda14a9e8aaefb0": "Stopped",
+  "3892e0237d1f95ad": "Result unclear",
   "3c63626c1a5b8564": "Muted",
   "3323a3e447256c54": "leaves Home, undo in Decided",
   "6c8397d987f7219d": "Unmute",
@@ -16097,6 +16103,8 @@
   "d4e0ca99808307e0": "Clear settle note",
   "d1c9819d08145ed0": "Settle note",
   "4f113bb0bc732b3d": "Clear",
+  "400332c710cab6ac": "Checks",
+  "f5ed5aa5624019b8": "Passed",
   "2605cee24589cc34": [
     [
       "count",
@@ -16369,7 +16377,23 @@
   "fe804d2cbf2ae266": "Mutes this thread: no sound, no toast, and it leaves Needs you. Undo from the thread's Mute menu.",
   "c7bc1074b2eee0c9": "Review this turn",
   "1d835dad00dc67fd": "Review this turn",
+  "477b528a0221e343": [
+    "Read ",
+    ["read"],
+    " of ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " file"],
+        "other": [["count"], " files"]
+      }
+    ]
+  ],
+  "0c054e8e3da48175": "Mark every file as unread",
   "510f8cde86953a9f": "Sections",
+  "2fc4962c4cdc70ec": "All files read",
+  "d4efd2c0819d6dfc": "Files read",
   "c50ae6a9833e461d": "Top-level files",
   "6d4c951e53c6a5d9": "Other files",
   "2af634abd06edc5d": "Loading the turn's changes…",

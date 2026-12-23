@@ -10304,6 +10304,9 @@
   "d567966a45ff32be": "Trabajo del subagente",
   "4740c38b2edd194d": "Solo lectura. Estos subagentes no pueden recibir mensajes.",
   "5a0125dd9241cdec": "Cargando…",
+  "539ddc706a3af1c4": "No se pudo cargar la salida.",
+  "3c5c1bc2342f027c": "No se pudieron cargar las comprobaciones de este turno",
+  "63793e941ce016f1": "Comprobaciones",
   "292cccd1075abd6e": "El proveedor no tiene registro de qué subagentes inició esta llamada.",
   "893bb44a7b9c9094": "Actualizar",
   "9c1ae7fa9c9b2d0d": "No se muestran los pasos anteriores.",
@@ -13953,6 +13956,9 @@
   "4d04bf9a6c45879e": "Invitado",
   "a9342025638bf955": "Límite",
   "1168d0b54232a485": "Fallido",
+  "582e4d97c7f41132": "Aún en ejecución",
+  "7cda14a9e8aaefb0": "Detenido",
+  "3892e0237d1f95ad": "Resultado incierto",
   "3c63626c1a5b8564": "Silenciado",
   "3323a3e447256c54": "sale de Home, se deshace en Decidido",
   "6c8397d987f7219d": "Reactivar",
@@ -16291,6 +16297,8 @@
   "d4e0ca99808307e0": "Borrar nota de cierre",
   "d1c9819d08145ed0": "Nota de cierre",
   "4f113bb0bc732b3d": "Borrar",
+  "400332c710cab6ac": "Comprobaciones",
+  "f5ed5aa5624019b8": "Superado",
   "2605cee24589cc34": [
     [
       "count",
@@ -16550,7 +16558,23 @@
   "fe804d2cbf2ae266": "Silencia este hilo: sin sonido, sin aviso, y sale de Te necesitan. Deshazlo desde el menú Silenciar del hilo.",
   "c7bc1074b2eee0c9": "Revisar este turno",
   "1d835dad00dc67fd": "Revisar este turno",
+  "477b528a0221e343": [
+    "Leídos ",
+    ["read"],
+    " de ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " archivo"],
+        "other": [["count"], " archivos"]
+      }
+    ]
+  ],
+  "0c054e8e3da48175": "Marcar todos los archivos como no leídos",
   "510f8cde86953a9f": "Secciones",
+  "2fc4962c4cdc70ec": "Todos los archivos leídos",
+  "d4efd2c0819d6dfc": "Archivos leídos",
   "c50ae6a9833e461d": "Archivos de nivel superior",
   "6d4c951e53c6a5d9": "Otros archivos",
   "2af634abd06edc5d": "Cargando los cambios del turno…",
