@@ -388,6 +388,7 @@ import { useRemoteOpenState } from "~/remoteOpen";
 import { ChatHeaderTrace } from "~/mocha/ChatActivity"; // mocha-layer: look-lines
 import { ChatGround } from "~/mocha/ChatGround"; // mocha-layer: chat-ground
 import { DraftFloorPlan } from "~/mocha/DraftFloorPlan"; // mocha-layer: draft-plan
+import { MochaSideChatDropZone } from "~/mocha/MochaSideChatDropZone"; // mocha-layer: side-chat
 import { useNoteContextReading } from "~/mocha/contextReadings"; // mocha-layer: suggested
 import { shouldShowOpenInPicker } from "./chat/OpenInPicker.logic";
 import { useOpenFavoriteEditorShortcut } from "./chat/OpenInPickerShortcut";
@@ -607,6 +608,8 @@ function createPromptHistoryReader(input: {
 const selectShellTitle = (shell: EnvironmentThreadShell | null) => shell?.title ?? null;
 const selectShellWorktreePath = (shell: EnvironmentThreadShell | null) =>
   shell?.worktreePath ?? null;
+// mocha-layer: side-chat
+const selectShellProjectId = (shell: EnvironmentThreadShell | null) => shell?.projectId ?? null;
 
 export default function ChatView(props: ChatViewProps) {
   const gt = useGT();
@@ -628,6 +631,11 @@ export default function ChatView(props: ChatViewProps) {
   const panelHostWorktreePath = useQuietThreadShellSelector(
     parentPanel?.hostRef ?? null,
     selectShellWorktreePath,
+  );
+  // mocha-layer: side-chat
+  const panelHostProjectId = useQuietThreadShellSelector(
+    parentPanel?.hostRef ?? null,
+    selectShellProjectId,
   );
   const canOperateThread = useEnvironmentScope(environmentId, AuthOrchestrationOperateScope);
   const canOperateTerminal = useEnvironmentScope(environmentId, AuthTerminalOperateScope);
@@ -3495,7 +3503,10 @@ export default function ChatView(props: ChatViewProps) {
   });
   // An embedded thread's commands run in its host's terminal, which is the host's checkout.
   const runsOutsideHostCheckout =
-    embedded && (activeThread?.worktreePath ?? null) !== panelHostWorktreePath;
+    embedded &&
+    ((activeThread?.worktreePath ?? null) !== panelHostWorktreePath ||
+      // mocha-layer: side-chat. Without worktrees, threads of two projects differ only by project.
+      activeThread?.projectId !== panelHostProjectId);
   // A maximized panel covers the terminal drawer the command runs in.
   const runSideChatShellCommandStable = useStableCallback((command: string) => {
     if (activeThreadRef) useRightPanelStore.getState().setMaximized(activeThreadRef, false);
@@ -4263,6 +4274,10 @@ export default function ChatView(props: ChatViewProps) {
               className="relative flex min-h-0 flex-1 flex-col bg-background"
             >
               <ChatGround isDraft={isDraftHeroState} /> {/* mocha-layer: chat-ground */}
+              <MochaSideChatDropZone /* mocha-layer: side-chat */
+                panelRef={isServerThread && !embedded ? activeThreadRef : null}
+                bottom={composerReservedHeight}
+              />
               <WorkspaceMutationIdContext value={workspaceMutationId}>
                 <ThreadTimeline
                   turnNavigationRef={turnNavigationRef}

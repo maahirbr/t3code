@@ -6,6 +6,7 @@ import {
 } from "@t3tools/client-runtime/environment";
 import {
   ORCHESTRATION_V2_WS_METHODS,
+  ProjectId,
   ThreadId,
   WS_METHODS,
   type OrchestrationV2ThreadLaunchInput,
@@ -24,6 +25,8 @@ import { AppRoot } from "~/AppRoot";
 import "~/components/ChatView";
 import { DraftId, readComposerDraftPrompt, useComposerDraftStore } from "~/composerDraftStore";
 import { __setClientSettingsForTests } from "~/hooks/useSettings";
+import { startWorkspaceFocus } from "~/lib/workspaceFocus";
+import { openSideBySide } from "~/mocha/sideChatSplit";
 import { useRightPanelStore } from "~/rightPanelStore";
 import { getRouter } from "~/router";
 import { buildAskAboutPullRequestHandoff } from "~/components/pullRequest/pullRequestDetail.logic";
@@ -1275,4 +1278,68 @@ it("F2 right after clicking the open thread's sidebar row still starts its renam
   );
   // The focused surface (a terminal, when one has focus) must not also receive the F2.
   expect(focusedKeys).toEqual([]);
+});
+
+// mocha-layer: side-chat
+it("a thread opened beside the chat runs commands only when both are in one project", async () => {
+  await page.viewport(1400, 900);
+  const withCommand = (name: string, projectId = PROJECT_ID) => {
+    const thread = threadWithHistory(name, 1);
+    return {
+      ...thread,
+      projectId,
+      items: thread.items.map((item) =>
+        item.type === "assistant_message" ? { ...item, text: "```sh\nrm -rf dist\n```" } : item,
+      ),
+    };
+  };
+  const otherProject = ProjectId.make("project-other");
+  const main = threadWithHistory("split-main", 1);
+  const sibling = withCommand("split-sibling");
+  const stranger = withCommand("split-stranger", otherProject);
+  using _environment = installFakeEnvironment([main, sibling, stranger], {
+    extraProjects: [{ id: otherProject, title: "other" }],
+  });
+  __setClientSettingsForTests({
+    ...DEFAULT_CLIENT_SETTINGS,
+    onboardingCompletedAt: "2026-01-01T00:00:00.000Z",
+  });
+  const router = getRouter(
+    createMemoryHistory({ initialEntries: [`/${ENVIRONMENT_ID}/${main.id}`] }),
+  );
+  await router.load();
+  await using cleanup = new AsyncDisposableStack();
+  cleanup.defer(startWorkspaceFocus(router));
+  await using _app = await render(<AppRoot router={router} />, {
+    // AppRoot brings its own router.
+    router: false,
+  });
+
+  await expect.element(page.getByTestId("composer-editor")).toBeVisible();
+
+  const openBeside = async (thread: typeof main) => {
+    await act(() =>
+      openSideBySide(
+        scopeThreadRef(ENVIRONMENT_ID, thread.id),
+        scopeThreadRef(ENVIRONMENT_ID, main.id),
+      ),
+    );
+    const pane = await vi.waitFor(() => {
+      const found = document.querySelector(`[data-side-chat-pane="${thread.id}"]`);
+      expect(found).not.toBeNull();
+      return found!;
+    });
+    return page.elementLocator(pane);
+  };
+
+  const siblingPane = await openBeside(sibling);
+  await expect.element(siblingPane.getByRole("button", { name: "Run in terminal" })).toBeVisible();
+  await expect.element(siblingPane.getByTestId("composer-editor")).toHaveFocus();
+  expect(router.state.location.pathname).toContain(main.id);
+
+  const strangerPane = await openBeside(stranger);
+  await expect.element(strangerPane.getByText("rm -rf dist")).toBeVisible();
+  await expect
+    .element(strangerPane.getByRole("button", { name: "Run in terminal" }))
+    .not.toBeInTheDocument();
 });

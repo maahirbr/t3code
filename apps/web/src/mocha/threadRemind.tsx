@@ -21,6 +21,7 @@ import { readThreadShell } from "../state/entities";
 import { formatWhen } from "./localTime.logic";
 import { readMochaLook } from "./mochaLook";
 import { addReminder, openReminders, reminderPresets } from "./mochaReminders";
+import { canOpenSideBySide, openSideBySide } from "./sideChatSplit";
 import {
   applyThreadMuteMenuAction,
   isThreadMuteMenuId,
@@ -50,7 +51,7 @@ async function remindAt(thread: ScopedThreadRef, dueAt: string): Promise<void> {
 }
 
 type RemindMenuId = "remind" | "remind:custom" | `remind:${string}`;
-export type MochaThreadMenuId = ThreadMuteMenuId | RemindMenuId;
+export type MochaThreadMenuId = ThreadMuteMenuId | RemindMenuId | "side-by-side";
 
 function remindMenu(m: MessageResolver): ContextMenuItem<RemindMenuId> {
   return {
@@ -89,6 +90,7 @@ const THREAD_MENU_ICONS: Readonly<Record<string, string>> = {
   ungroup: "ungroup",
   "move-workspace": "folder",
   "turn-into-project": "folder-plus",
+  "side-by-side": "columns-2",
   popout: "app-window",
   "hand-off": "monitor-up",
   "continue-elsewhere": "monitor-up",
@@ -109,10 +111,14 @@ function withThreadMenuIcons<T extends string>(
   });
 }
 
-/** Wraps a thread menu's `show` so it gains Mocha's Mute and Remind me submenus. */
+/**
+ * Wraps a thread menu's `show` so it gains Mocha's Mute and Remind me submenus, and Open side by
+ * side when `openRef`, the thread on screen, can show this one next to it.
+ */
 export function showWithMochaThreadMenu(
   show: LocalApi["contextMenu"]["show"],
   ref: ScopedThreadRef,
+  openRef: ScopedThreadRef | null,
 ): <T extends string>(
   items: ReadonlyArray<ContextMenuItem<T>>,
   position?: { x: number; y: number },
@@ -132,8 +138,16 @@ export function showWithMochaThreadMenu(
       m,
     );
     const at = withMute.findIndex((item) => item.id === "mute");
+    const sideBySide: Array<ContextMenuItem<MochaThreadMenuId>> = canOpenSideBySide(ref, openRef)
+      ? [{ id: "side-by-side", label: m(msg("Open side by side")) }]
+      : [];
     return show(
-      withThreadMenuIcons([...withMute.slice(0, at), remindMenu(m), ...withMute.slice(at)]),
+      withThreadMenuIcons([
+        ...sideBySide,
+        ...withMute.slice(0, at),
+        remindMenu(m),
+        ...withMute.slice(at),
+      ]),
       position,
       source,
       options,
@@ -142,11 +156,18 @@ export function showWithMochaThreadMenu(
 }
 
 export function isMochaThreadMenuId(id: string): id is MochaThreadMenuId {
-  return isThreadMuteMenuId(id) || id === "remind" || id.startsWith("remind:");
+  return (
+    isThreadMuteMenuId(id) || id === "side-by-side" || id === "remind" || id.startsWith("remind:")
+  );
 }
 
-export function applyMochaThreadMenuAction(ref: ScopedThreadRef, id: MochaThreadMenuId): void {
+export function applyMochaThreadMenuAction(
+  ref: ScopedThreadRef,
+  id: MochaThreadMenuId,
+  openRef: ScopedThreadRef | null,
+): void {
   if (isThreadMuteMenuId(id)) applyThreadMuteMenuAction(ref, id);
+  else if (id === "side-by-side") openSideBySide(ref, openRef);
   else if (id === "remind:custom") remindAboutThread(ref);
   else if (id !== "remind") void remindAt(ref, id.slice("remind:".length));
 }
