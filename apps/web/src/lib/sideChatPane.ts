@@ -63,6 +63,7 @@ export function resolveThreadOpenRoute(
  * takes none.
  */
 export function canOpenThreadInPanel(
+  // mocha-layer: side-chat
   threadRef: ScopedThreadRef,
   panelRef: ScopedThreadRef | null,
 ): panelRef is ScopedThreadRef {

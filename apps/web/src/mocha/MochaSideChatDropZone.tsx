@@ -12,7 +12,8 @@ import {
 import { canOpenSideBySide, openSideBySide } from "./sideChatSplit";
 
 /**
- * The right half of the chat while a thread that can open beside it is dragged. `bottom` keeps it
+ * The right half of the chat while a thread that can open beside it is dragged: an outline until
+ * the pointer is over it, so a drag to the composer leaves the chat readable. `bottom` keeps it
  * clear of the composer, where the same drag attaches the thread to the message.
  */
 export function MochaSideChatDropZone(props: {
@@ -32,6 +33,7 @@ function DropZone({ panelRef, bottom }: { panelRef: ScopedThreadRef; bottom: num
   useThreadContextDrop(targetRef, panelRef.environmentId, scopedThreadKey(panelRef), ([thread]) => {
     if (thread) openSideBySide(thread, panelRef);
   });
+  // `accent` is see-through in some themes, so it is painted over the opaque background.
   return (
     <div
       ref={targetRef}
@@ -41,7 +43,7 @@ function DropZone({ panelRef, bottom }: { panelRef: ScopedThreadRef; bottom: num
       className="absolute top-0 right-0 z-40 w-1/2 p-2 motion-safe:transition-opacity motion-safe:duration-150 starting:opacity-0"
       style={{ bottom }}
     >
-      <div className="flex size-full flex-col items-center justify-center gap-2 rounded-lg border border-border bg-background px-4 text-center text-sm text-secondary-label motion-safe:transition-colors motion-safe:duration-150 in-data-[thread-context-over]:border-foreground/30 in-data-[thread-context-over]:bg-accent in-data-[thread-context-over]:text-foreground">
+      <div className="flex size-full flex-col items-center justify-center gap-2 rounded-lg border border-border px-4 text-center text-sm text-transparent motion-safe:transition-colors motion-safe:duration-150 in-data-[thread-context-over]:border-foreground/30 in-data-[thread-context-over]:bg-background in-data-[thread-context-over]:bg-linear-to-b in-data-[thread-context-over]:from-accent in-data-[thread-context-over]:to-accent in-data-[thread-context-over]:text-foreground">
         <Columns2Icon className="size-5" />
         <T>Drop to open side by side</T>
       </div>
