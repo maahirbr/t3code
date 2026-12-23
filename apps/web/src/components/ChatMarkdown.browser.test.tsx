@@ -752,7 +752,7 @@ describe("ChatMarkdown streaming", () => {
   it("leaves out the review block that Review this turn reads", async () => {
     const valid = "```review\nContract\nAdds the field.\nserver/a.ts\n```";
     const message = (text: string, isStreaming = false) => (
-      <ChatMarkdown cwd="/tmp/project" text={text} isStreaming={isStreaming} />
+      <ChatMarkdown cwd="/tmp/project" text={text} isStreaming={isStreaming} hideReviewBlock />
     );
     const { container, rerender } = await render(message(`Done.\n\n${valid}`));
     expect(container.textContent).toContain("Done.");
@@ -763,6 +763,15 @@ describe("ChatMarkdown streaming", () => {
 
     await rerender(message("Done.\n\n```review\nOnly a title\n```"));
     await vi.waitFor(() => expect(container.textContent).toContain("Only a title"));
+
+    await rerender(message(`Example:\n\n${valid}\n\nMore text.`));
+    await vi.waitFor(() => expect(container.textContent).toContain("Adds the field."));
+
+    // A plan or a PR does not opt in, so it shows every block.
+    await rerender(message("Done."));
+    expect(container.textContent).not.toContain("Adds the field.");
+    await rerender(<ChatMarkdown cwd="/tmp/project" text={`Plan.\n\n${valid}`} />);
+    await vi.waitFor(() => expect(container.textContent).toContain("Adds the field."));
 
     await rerender(message("Done.\n\n```ts\nconst server = 1;\n```"));
     await vi.waitFor(() => expect(container.textContent).toContain("const server = 1;"));

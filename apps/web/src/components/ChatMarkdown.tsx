@@ -265,6 +265,8 @@ const isAssetNotFoundError = Schema.is(AssetWorkspaceAssetNotFoundError);
 interface ChatMarkdownProps {
   renderInsights?: boolean;
   previewMarkdownFences?: boolean;
+  /** mocha-layer: guided review. Only for agent messages: a plan or PR must show all its text. */
+  hideReviewBlock?: boolean;
   /** Compact markdown transforms remove blocks before rendering inside a label. */
   inline?: boolean;
   text: string;
@@ -761,6 +763,7 @@ function useChatMarkdownState(
     onTaskListChange,
     isStreaming = false,
     previewMarkdownFences = false,
+    hideReviewBlock = false,
     skills = EMPTY_MARKDOWN_SKILLS,
     onUseArtifactTemplate,
     onRunShellCommand,
@@ -1393,6 +1396,7 @@ function useChatMarkdownState(
     mathEnabled,
     isStreaming,
     previewMarkdownFences,
+    hideReviewBlock,
     linkTargetPreference,
     markdownFileLinkMetaByHref,
     onTaskListChange,
@@ -2233,6 +2237,7 @@ const CHAT_MARKDOWN_COMPONENTS = {
       isStreaming,
       onRunShellCommand,
       previewMarkdownFences,
+      hideReviewBlock,
     } = use(ChatMarkdownRendererContext);
     const text = use(ChatMarkdownTextContext);
     const codeBlock = extractCodeBlock(children);
@@ -2241,7 +2246,14 @@ const CHAT_MARKDOWN_COMPONENTS = {
     }
 
     const language = extractFenceLanguage(codeBlock.className);
-    if (isHiddenReviewFence(language, codeBlock.code, isStreaming)) return null; // mocha-layer: guided review
+    // mocha-layer: guided review. The block that ends the message, so a quoted example still shows.
+    if (
+      hideReviewBlock &&
+      text.slice(node?.position?.end.offset ?? 0).trim() === "" &&
+      isHiddenReviewFence(language, codeBlock.code, isStreaming)
+    ) {
+      return null;
+    }
     const fenceTitle = extractFenceTitle(extractPreCodeMeta(node));
     const highlightedCode = (
       <RenderErrorBoundary

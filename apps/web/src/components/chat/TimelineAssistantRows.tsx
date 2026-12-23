@@ -76,6 +76,7 @@ export function AssistantTimelineRow({ row }: { row: Extract<TimelineRow, { kind
               text={messageText}
               renderInsights
               previewMarkdownFences
+              hideReviewBlock // mocha-layer: guided review
               cwd={ctx.markdownCwd}
               agentDirectories={() => {
                 const { threadRef, markdownCwd } = ctx;
