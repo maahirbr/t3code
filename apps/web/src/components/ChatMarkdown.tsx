@@ -1,4 +1,5 @@
 import { withMochaBroadcastText } from "../mocha/MochaBroadcastUi"; // mocha-layer: broadcast
+import { isHiddenReviewFence } from "../mocha/reviewBlock.logic"; // mocha-layer: guided review
 import type { ProviderMentionSkill } from "@t3tools/client-runtime/providerSkills";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { msg, T, useGT, useMessages } from "gt-react";
@@ -2240,6 +2241,7 @@ const CHAT_MARKDOWN_COMPONENTS = {
     }
 
     const language = extractFenceLanguage(codeBlock.className);
+    if (isHiddenReviewFence(language, codeBlock.code, isStreaming)) return null; // mocha-layer: guided review
     const fenceTitle = extractFenceTitle(extractPreCodeMeta(node));
     const highlightedCode = (
       <RenderErrorBoundary

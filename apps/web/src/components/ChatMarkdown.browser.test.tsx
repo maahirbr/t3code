@@ -748,6 +748,26 @@ describe("ChatMarkdown streaming", () => {
     }
   });
 
+  // mocha-layer: guided review
+  it("leaves out the review block that Review this turn reads", async () => {
+    const valid = "```review\nContract\nAdds the field.\nserver/a.ts\n```";
+    const message = (text: string, isStreaming = false) => (
+      <ChatMarkdown cwd="/tmp/project" text={text} isStreaming={isStreaming} />
+    );
+    const { container, rerender } = await render(message(`Done.\n\n${valid}`));
+    expect(container.textContent).toContain("Done.");
+    expect(container.textContent).not.toContain("Adds the field.");
+
+    await rerender(message("Done.\n\n```review\nContract\nAdds the", true));
+    expect(container.textContent).not.toContain("Contract");
+
+    await rerender(message("Done.\n\n```review\nOnly a title\n```"));
+    await vi.waitFor(() => expect(container.textContent).toContain("Only a title"));
+
+    await rerender(message("Done.\n\n```ts\nconst server = 1;\n```"));
+    await vi.waitFor(() => expect(container.textContent).toContain("const server = 1;"));
+  });
+
   it("edits the current task text and marker after reusing a renderer", async () => {
     setup();
     let editedText: string | undefined;

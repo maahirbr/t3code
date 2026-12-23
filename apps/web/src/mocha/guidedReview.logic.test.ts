@@ -1,7 +1,8 @@
 import { CHECKPOINT_DIFF_TRUNCATED_MARKER } from "@t3tools/contracts";
 import { describe, expect, it } from "vite-plus/test";
 
-import { buildGuidedReview, parseReviewBlock } from "./guidedReview.logic";
+import { buildGuidedReview } from "./guidedReview.logic";
+import { parseReviewBlock } from "./reviewBlock.logic";
 
 const filePatch = (path: string, added: number) =>
   [
