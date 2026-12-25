@@ -92,14 +92,18 @@ export function useMochaConnected(): boolean {
   return useAtomValue(homeConnectedAtom);
 }
 
-/** Raises a popped-out window when the thread has one, otherwise opens it in the main view. */
+/**
+ * Raises a popped-out window when the thread has one, otherwise opens it in the main view. Returns
+ * whether the main view took it.
+ */
 export function useOpenMochaThread() {
   const navigate = useNavigate();
-  return (ref: ScopedThreadRef) => {
-    if (revealThreadPopout(ref)) return;
+  return (ref: ScopedThreadRef): boolean => {
+    if (revealThreadPopout(ref)) return false;
     void navigate({
       to: "/$environmentId/$threadId",
       params: { environmentId: ref.environmentId, threadId: ref.threadId },
     });
+    return true;
   };
 }

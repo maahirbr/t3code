@@ -668,6 +668,50 @@ export function moveSelection(index: number, delta: 1 | -1, length: number): num
   return (((index + delta) % length) + length) % length;
 }
 
+/** One step through Needs you and then Done. `at` is null while nothing is selected. */
+export function stepQueue(at: number | null, delta: 1 | -1, length: number): number {
+  return at === null
+    ? delta === 1
+      ? 0
+      : Math.max(0, length - 1)
+    : moveSelection(at, delta, length);
+}
+
+/** The thread a person opened from Home's list, as it stood then. */
+export interface HomeVisit {
+  readonly key: string;
+  /** The run whose closing question was open. Opening the thread clears the question itself. */
+  readonly askedRun: string | null;
+}
+
+export function toHomeVisit(thread: MochaHomeThread): HomeVisit {
+  return { key: thread.key, askedRun: thread.ask === null ? null : thread.runCompletedAt };
+}
+
+/** Whether a thread is in Needs you or Done, so opening it starts a visit. */
+export function isQueued(thread: MochaHomeThread, now: number): boolean {
+  return isNeedsYou(thread, now) || (isUnseenFinish(thread) && !isParked(thread, now));
+}
+
+/**
+ * True once the visited thread wants nothing more: answered, settled, muted or snoozed. A finished
+ * thread wants nothing from the start, because reading it was the whole job.
+ */
+export function isVisitOver(
+  visit: HomeVisit,
+  thread: MochaHomeThread | undefined,
+  now: number,
+): boolean {
+  if (thread === undefined || thread.muteLevel === "all" || isParked(thread, now)) return true;
+  if (isNeedsYou(thread, now)) return false;
+  return (
+    visit.askedRun === null ||
+    // Not "anything but ready": a dropped connection answers nothing.
+    isRunning(thread) ||
+    thread.runCompletedAt !== visit.askedRun
+  );
+}
+
 /** Keys typed into a field belong to the field. */
 export function isTypingTarget(target: EventTarget | null): boolean {
   if (typeof Element === "undefined" || !(target instanceof Element)) return false;

@@ -388,6 +388,7 @@ import { useRemoteOpenState } from "~/remoteOpen";
 import { ChatHeaderTrace } from "~/mocha/ChatActivity"; // mocha-layer: look-lines
 import { ChatGround } from "~/mocha/ChatGround"; // mocha-layer: chat-ground
 import { DraftFloorPlan } from "~/mocha/DraftFloorPlan"; // mocha-layer: draft-plan
+import { MochaNextBar } from "~/mocha/MochaNextBar"; // mocha-layer: next-bar
 import { MochaSideChatDropZone } from "~/mocha/MochaSideChatDropZone"; // mocha-layer: side-chat
 import { useNoteContextReading } from "~/mocha/contextReadings"; // mocha-layer: suggested
 import { shouldShowOpenInPicker } from "./chat/OpenInPicker.logic";
@@ -4459,6 +4460,9 @@ export default function ChatView(props: ChatViewProps) {
                         : undefined
                     }
                   >
+                    <MochaNextBar /* mocha-layer: next-bar */
+                      threadRef={isServerThread && !embedded && !poppedOut ? activeThreadRef : null}
+                    />
                     <ChildThreadApprovals threadRef={activeThreadRef} />
                     <div className="relative">
                       <ComposerSurface.Shell contextRow={showComposerContextStrip}>

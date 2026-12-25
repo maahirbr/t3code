@@ -9,6 +9,7 @@ export type MochaKeybindScope = "global" | "home";
 
 export const MOCHA_KEYBIND_DEFAULTS = {
   openHome: "mod+alt+h",
+  nextThread: "mod+alt+j",
   quickCapture: "mod+alt+c",
   toggleLook: "mod+alt+l",
   toggleBroadcast: "mod+alt+shift+b",
@@ -36,6 +37,7 @@ export type MochaKeybinds = Readonly<Record<MochaKeybindId, string>>;
 
 export const MOCHA_GLOBAL_KEYBINDS = [
   "openHome",
+  "nextThread",
   "quickCapture",
   "toggleLook",
   "toggleBroadcast",

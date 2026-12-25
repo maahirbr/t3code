@@ -23,6 +23,8 @@ export function ModelName({ thread }: { readonly thread: MochaHomeThread }) {
   );
 }
 
+const scrollToRow = (row: HTMLElement | null) => row?.scrollIntoView({ block: "nearest" });
+
 /** One thread in a Home list: its title opens it, and the line under it says where it stands. */
 export function MochaThreadRow(props: {
   readonly thread: MochaHomeThread;
@@ -34,11 +36,17 @@ export function MochaThreadRow(props: {
   readonly below?: ReactNode;
   /** The buttons go under the text, for a narrow column. */
   readonly stacked?: boolean;
+  /** The row `s` and Enter act on, in a list the keys reach. */
+  readonly selected?: boolean;
 }) {
   const { thread } = props;
   return (
     <li
+      ref={props.selected ? scrollToRow : undefined}
+      data-mocha-row=""
+      aria-current={props.selected ? "true" : undefined}
       className={cn(
+        props.selected && "rounded-(--radius) outline -outline-offset-1 outline-foreground/50",
         "flex min-w-0 gap-(--mocha-space-body) px-(--mocha-space-plate) py-(--mocha-space-row) max-sm:flex-col max-sm:items-stretch max-sm:pointer-fine:gap-(--mocha-space-row)",
         props.stacked
           ? "flex-col items-stretch gap-(--mocha-space-row)"
@@ -89,10 +97,14 @@ export function MochaThreadRow(props: {
 /** The rows on one panel, cut at `cap` until the person asks for the rest. */
 export function MochaThreadRows(props: {
   readonly cap: number;
+  /** Only for a list whose keys must know which rows show. */
+  readonly expanded?: boolean;
+  readonly onExpandedChange?: (expanded: boolean) => void;
   readonly children: ReadonlyArray<ReactNode>;
 }) {
   const gt = useGT();
-  const [expanded, setExpanded] = useState(false);
+  const [ownExpanded, setOwnExpanded] = useState(false);
+  const expanded = props.expanded ?? ownExpanded;
   const shown = expanded ? props.children : props.children.slice(0, props.cap);
   const hidden = props.children.length - shown.length;
   return (
@@ -104,7 +116,7 @@ export function MochaThreadRows(props: {
         <button
           type="button"
           aria-expanded={expanded}
-          onClick={() => setExpanded(!expanded)}
+          onClick={() => (props.onExpandedChange ?? setOwnExpanded)(!expanded)}
           className={cn(MOCHA_LINK, "justify-self-start")}
         >
           {expanded ? <T>Show less</T> : gt`Show ${{ count: hidden }} more`}

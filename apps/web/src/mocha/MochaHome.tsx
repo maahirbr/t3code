@@ -3,8 +3,6 @@ import "./mochaHome.css";
 import { useAtomValue } from "@effect/atom-react";
 import { isAtomCommandInterrupted } from "@t3tools/client-runtime/state/runtime";
 import { useNavigate } from "@tanstack/react-router";
-import { Atom } from "effect/reactivity";
-import * as Schema from "effect/Schema";
 import { T, useGT } from "gt-react";
 import { Fragment, useEffect, useEffectEvent, useRef, useState } from "react";
 
@@ -22,7 +20,6 @@ import { SidebarInset } from "../components/ui/sidebar";
 import { toastManager } from "../components/ui/toast";
 import { WorkspacePageHeader } from "../components/WorkspacePageHeader";
 import { isElectron } from "../env";
-import { useLocalStorage } from "../hooks/useLocalStorage";
 import { useMediaQuery } from "../hooks/useMediaQuery";
 import { useNowMinute } from "../hooks/useNowMinute";
 import { useThreadActions } from "../hooks/useThreadActions";
@@ -51,19 +48,16 @@ import {
   deriveRunning,
   formatWaiting,
   isTypingTarget,
-  moveSelection,
-  NEEDS_YOU_SORT_STORAGE_KEY,
   type NeedsYouSelection,
   NEEDS_YOU_SORTS,
   type MochaHomeThread,
   type NeedsYouItem,
   type NeedsYouSort,
-  quotaStatesKey,
   resolveSelection,
-  resolveSort,
-  RETIRED_SORTS,
+  stepQueue,
 } from "./mochaHome.logic";
 import {
+  formatKeySpec,
   isMochaKeybindsOpen,
   matchesKeySpec,
   openMochaKeybinds,
@@ -72,6 +66,7 @@ import {
 import { type HomeSection, MochaMoreSections, useHomeSections } from "./MochaHomeSections";
 import { MochaLinks } from "./MochaLinks";
 import { MochaMailPeek } from "./MochaMailPeek";
+import { startHomeVisit } from "./homeVisit";
 import { NeedsYouCard } from "./MochaNeedsYouCard";
 import { MochaGuidedReviewHost, MochaReviewTurnButton } from "./MochaGuidedReview";
 import { MochaPlannerStrip } from "./MochaPlannerStrip";
@@ -103,6 +98,7 @@ import { MochaThreadRow, MochaThreadRows } from "./MochaThreadRow";
 import { suggestedThreadKeys } from "./suggestions.logic";
 import { remindAboutThread } from "./threadRemind";
 import { useMochaConnected, useMochaHomeThreads, useOpenMochaThread } from "./useMochaHomeThreads";
+import { useNeedsYouOrder } from "./useNeedsYouOrder";
 import { useSuggestions } from "./useSuggestions";
 import { findVaultProject } from "./vaultInbox.logic";
 import { VaultInboxPanel } from "./VaultInboxPanel";
@@ -154,21 +150,10 @@ function planAround(desk: number, w: number, h: number): FloorPlanSpec {
 const deskPlan = (w: number, h: number) => planAround(DESK_WIDTH, w, h);
 const columnPlan = (w: number, h: number) => planAround(COLUMN_WIDTH, w, h);
 
-// The cost order needs only whether each quota lane is out, so Home skips every other provider push.
-const quotaKeyAtom = Atom.family((now: number) =>
-  Atom.make((get) =>
-    quotaStatesKey(
-      deriveResetReadouts(
-        deriveQuotaMeterSnapshot(get(environmentPresentations.presentationsWithProvidersAtom), now)
-          .lanes,
-      ),
-    ),
-  ).pipe(Atom.setIdleTTL(0)),
-);
-
-const NeedsYouSortSchema = Schema.Literals([...NEEDS_YOU_SORTS, ...RETIRED_SORTS]);
 const READY_TO_REVIEW_CAP = 5;
 const RUNNING_CAP = 3;
+/** How long an empty Home speaks of what the person just cleared. */
+const CLEARED_MS = 60 * 60_000;
 
 function SortMenu(props: {
   readonly sort: NeedsYouSort;
@@ -255,7 +240,7 @@ function MochaFocusPill() {
 }
 
 /**
- * Answering a card removes the control that had focus. T3 would then focus the nearest button, such
+ * Answering a card or settling a row removes the control that had focus. T3 would then focus the nearest button, such
  * as Settle on the next card, so Enter would act there. Home itself takes the focus instead.
  */
 const keepCardFocus = (home: HTMLElement | null) => {
@@ -263,7 +248,7 @@ const keepCardFocus = (home: HTMLElement | null) => {
   const onFocusOut = (event: FocusEvent) => {
     const lost = event.target;
     if (event.relatedTarget !== null || !(lost instanceof HTMLElement)) return;
-    if (lost.closest("[data-mocha-card]") === null) return;
+    if (lost.closest("[data-mocha-card], [data-mocha-row]") === null) return;
     // Queued before T3's own recovery, which listens on the document.
     requestAnimationFrame(() => {
       if (document.activeElement !== document.body || !document.hasFocus()) return;
@@ -310,18 +295,12 @@ export function MochaHome(props: {
   const now = Date.parse(`${nowMinute}:00Z`);
   const threads = useMochaHomeThreads();
   const connected = useMochaConnected();
-  const [storedSort, setSort] = useLocalStorage(
-    NEEDS_YOU_SORT_STORAGE_KEY,
-    "priority",
-    NeedsYouSortSchema,
-  );
-  const sort = resolveSort(storedSort);
+  const { sort, setSort, quotaKey } = useNeedsYouOrder(now);
   const sections = useHomeSections();
   const focus = useMochaFocus();
   // Focus mode mounts Needs you and Running alone, whatever Sections says.
   const shows = (section: HomeSection) =>
     focus ? section === "needs-you" : sections.shows(section);
-  const quotaKey = useAtomValue(quotaKeyAtom(now));
   const needsYou = shows("needs-you") ? deriveNeedsYou(threads, now, sort, quotaKey) : [];
   const readyToReview = deriveReadyToReview(threads, now);
   const { settleThread } = useThreadActions();
@@ -359,8 +338,52 @@ export function MochaHome(props: {
     setSelection(selection);
   }
   const selected = selection.index;
-  const select = (index: number) =>
+  const [doneExpanded, setDoneExpanded] = useState(false);
+  // The Done rows on screen: `j` and `k` carry on into them after the last card.
+  const doneRows = focus
+    ? []
+    : doneExpanded
+      ? readyToReview
+      : readyToReview.slice(0, READY_TO_REVIEW_CAP);
+  // Null while a card has the selection. Only a key press or a click moves it between the lists: a
+  // stray `s` after the last card, or after the last Done row, must not settle one nobody picked.
+  const [rawDoneSelection, setDoneSelection] = useState<NeedsYouSelection | null>(null);
+  const isInDone =
+    rawDoneSelection !== null && !cardLanded && !focus && needsYou.length + doneRows.length > 0;
+  const doneSelection = isInDone
+    ? resolveSelection(
+        doneRows.map((item) => item.thread.key),
+        rawDoneSelection,
+      )
+    : null;
+  if (
+    doneSelection?.key !== rawDoneSelection?.key ||
+    doneSelection?.index !== rawDoneSelection?.index
+  ) {
+    setDoneSelection(doneSelection);
+  }
+  const selectedCard = isInDone ? undefined : needsYou[selected];
+  /** By place in the one queue: every card, then every Done row. */
+  const select = (index: number) => {
+    const done = index - needsYou.length;
+    if (done >= 0) {
+      setDoneSelection({ key: doneRows[done]?.thread.key ?? null, index: done });
+      return;
+    }
+    setDoneSelection(null);
     setSelection({ key: needsYou[index]?.thread.key ?? null, index });
+  };
+  const step = (delta: 1 | -1) => {
+    const at =
+      doneSelection === null
+        ? needsYou.length > 0
+          ? selected
+          : null
+        : doneRows.length > 0
+          ? needsYou.length + doneSelection.index
+          : null;
+    select(stepQueue(at, delta, needsYou.length + doneRows.length));
+  };
   const result = useDecisionResult({
     selected,
     listed: (key) => needsYou.some((item) => item.thread.key === key),
@@ -372,7 +395,7 @@ export function MochaHome(props: {
   const decided = useDecidedLog();
   const undoDecision = useDecidedUndo();
   const openBatch = () => {
-    const key = needsYou[selected]?.thread.key;
+    const key = selectedCard?.thread.key;
     const group =
       batchGroups.find((candidate) => candidate.members.some((m) => m.thread.key === key)) ??
       batchGroups[0];
@@ -408,8 +431,9 @@ export function MochaHome(props: {
     setMochaFocus(false);
     requestAnimationFrame(() => quickLaunch.current?.draftForChat(text));
   };
-  const openItem = (item: { thread: NeedsYouItem["thread"] }) =>
-    openThread({ environmentId: item.thread.environmentId, threadId: item.thread.threadId });
+  const openItem = ({ thread }: { thread: NeedsYouItem["thread"] }) => {
+    if (openThread(threadRefOf(thread))) startHomeVisit(thread, now);
+  };
   const settleItem = (item: { thread: NeedsYouItem["thread"] }) => {
     void (async () => {
       const ref = { environmentId: item.thread.environmentId, threadId: item.thread.threadId };
@@ -491,23 +515,23 @@ export function MochaHome(props: {
       openBatch();
       return;
     }
-    const count = needsYou.length;
-    if (count === 0) return;
-    const item = needsYou[selected];
+    if (needsYou.length + doneRows.length === 0) return;
+    const item =
+      selectedCard ?? (doneSelection === null ? undefined : doneRows[doneSelection.index]);
     if (is(keybinds.next) || is("arrowdown")) {
       event.preventDefault();
-      select(moveSelection(selected, 1, count));
+      step(1);
     } else if (is(keybinds.prev) || is("arrowup")) {
       event.preventDefault();
-      select(moveSelection(selected, -1, count));
+      step(-1);
     } else if (is(keybinds.open) && item && !event.repeat) {
       // A focused button handles its own Enter.
       if (event.target instanceof HTMLElement && event.target.closest("button, a")) return;
       event.preventDefault();
       openItem(item);
-    } else if (is(keybinds.mute) && item && !event.repeat) {
+    } else if (is(keybinds.mute) && selectedCard && !event.repeat) {
       event.preventDefault();
-      toggleMute(item);
+      toggleMute(selectedCard);
     } else if (is(keybinds.settle) && item && !event.repeat) {
       event.preventDefault();
       settleItem(item);
@@ -545,6 +569,14 @@ export function MochaHome(props: {
       />
     );
 
+  // The finish line: Quick Launch comes straight after "Nothing needs you".
+  const isAllClear =
+    connected && !focus && needsYou.length === 0 && readyToReview.length === 0 && result === null;
+
+  const lastDecidedAt = decided[0]?.at;
+  const isFreshlyCleared =
+    lastDecidedAt !== undefined && now - Date.parse(lastDecidedAt) < CLEARED_MS;
+
   const runningSection =
     running.length > 0 ? (
       <section aria-labelledby="mocha-running" className={MOCHA_SECTION}>
@@ -575,12 +607,17 @@ export function MochaHome(props: {
             context: "heading of the list of threads whose agent has finished",
           })`Done · ${{ count: readyToReview.length }}`}
         </MochaSectionLabel>
-        <MochaThreadRows cap={READY_TO_REVIEW_CAP}>
+        <MochaThreadRows
+          cap={READY_TO_REVIEW_CAP}
+          expanded={doneExpanded}
+          onExpandedChange={setDoneExpanded}
+        >
           {readyToReview.map((item, index) => (
             <MochaThreadRow
               key={item.thread.key}
               thread={item.thread}
               stacked={isBeside}
+              selected={doneSelection?.index === index}
               below={
                 // Each brief streams its thread, so "Show more" must not add any.
                 index < READY_TO_REVIEW_CAP ? (
@@ -706,10 +743,10 @@ export function MochaHome(props: {
                               item={item}
                               scrollTo={item.thread.key === props.card}
                               now={now}
-                              selected={index === selected}
+                              selected={doneSelection === null && index === selected}
                               place={index}
                               onSelect={() => {
-                                if (index !== selected) select(index);
+                                if (doneSelection !== null || index !== selected) select(index);
                               }}
                               onOpen={() => openItem(item)}
                               onSettle={() => settleItem(item)}
@@ -721,10 +758,14 @@ export function MochaHome(props: {
                         {result !== null && result.index >= needsYou.length ? resultRow : null}
                         {needsYou.length === 0 && result === null && connected ? (
                           <p className="text-sm text-muted-foreground">
-                            <T>
-                              When an agent asks for approval, asks a question or fails, it shows
-                              here.
-                            </T>
+                            {isAllClear && isFreshlyCleared ? (
+                              gt`Everything is answered and read. Press ${{ key: formatKeySpec(keybinds.launch) }} to start something new.`
+                            ) : (
+                              <T>
+                                When an agent asks for approval, asks a question or fails, it shows
+                                here.
+                              </T>
+                            )}
                           </p>
                         ) : null}
                       </div>
@@ -735,7 +776,7 @@ export function MochaHome(props: {
 
                   {isBeside ? null : doneSection}
 
-                  {isBeside ? null : runningSection}
+                  {isBeside || isAllClear ? null : runningSection}
 
                   {focus ? null : (
                     <MochaQuickLaunch
@@ -745,6 +786,8 @@ export function MochaHome(props: {
                       connected={connected}
                     />
                   )}
+
+                  {!isBeside && isAllClear ? runningSection : null}
 
                   {isBeside ? null : suggestedSection}
 

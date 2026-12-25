@@ -17,7 +17,9 @@ import {
   digitOf,
   formatWaiting,
   isPlanReady,
+  isQueued,
   isStaleScratchTitle,
+  isVisitOver,
   moveSelection,
   resolveSelection,
   questionOptionValue,
@@ -27,7 +29,9 @@ import {
   rankProjectsByActivity,
   resolveNeedsYouAction,
   runningLane,
+  stepQueue,
   tallyChild,
+  toHomeVisit,
   type ChildTally,
   type MochaHomeThread,
 } from "./mochaHome.logic";
@@ -308,7 +312,52 @@ describe("deriveResetReadouts", () => {
   });
 });
 
+describe("a visit from Home", () => {
+  const over = (opened: MochaHomeThread, later: MochaHomeThread | undefined) =>
+    isVisitOver(toHomeVisit(opened), later, NOW);
+
+  it("starts only from a thread that waits or has finished unread", () => {
+    expect(isQueued(thread("a", { status: "approval" }), NOW)).toBe(true);
+    expect(isQueued(thread("a", { readyForReview: true }), NOW)).toBe(true);
+    expect(isQueued(thread("a", { status: "working" }), NOW)).toBe(false);
+    expect(isQueued(thread("a"), NOW)).toBe(false);
+  });
+
+  it("ends an approval when it is answered, and waits for the next one", () => {
+    const opened = thread("a", { status: "approval" });
+    expect(over(opened, opened)).toBe(false);
+    expect(over(opened, thread("a", { status: "working" }))).toBe(true);
+    expect(over(opened, thread("a", { status: "input" }))).toBe(false);
+  });
+
+  it("is over at once for a finished thread", () => {
+    expect(over(thread("a", { readyForReview: true }), thread("a"))).toBe(true);
+  });
+
+  it("holds a closing question until a new turn, though opening it marks it read", () => {
+    const runCompletedAt = minutesAgo(5);
+    const opened = thread("a", {
+      readyForReview: true,
+      runCompletedAt,
+      ask: { question: "Push?" } as unknown as MochaHomeThread["ask"],
+    });
+    expect(over(opened, thread("a", { runCompletedAt }))).toBe(false);
+    expect(over(opened, thread("a", { runCompletedAt, status: "working" }))).toBe(true);
+    expect(over(opened, thread("a", { runCompletedAt, status: "offline" }))).toBe(false);
+    expect(over(opened, thread("a", { runCompletedAt: minutesAgo(1) }))).toBe(true);
+    expect(over(opened, thread("a", { runCompletedAt, settledAt: minutesAgo(1) }))).toBe(true);
+    expect(over(opened, undefined)).toBe(true);
+  });
+});
+
 describe("helpers", () => {
+  it("steps from no selection to either end of the queue", () => {
+    expect(stepQueue(null, 1, 4)).toBe(0);
+    expect(stepQueue(null, -1, 4)).toBe(3);
+    expect(stepQueue(3, 1, 4)).toBe(0);
+    expect(stepQueue(null, -1, 0)).toBe(0);
+  });
+
   it("wraps the triage selection", () => {
     expect(moveSelection(0, -1, 3)).toBe(2);
     expect(moveSelection(2, 1, 3)).toBe(0);

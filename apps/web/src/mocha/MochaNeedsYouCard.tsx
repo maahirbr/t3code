@@ -22,30 +22,8 @@ import { NeedsYouLines } from "./MochaNeedsYouContext";
 import { MOCHA_LABEL, MOCHA_TITLE } from "./MochaSectionLabel";
 import { ModelName } from "./MochaThreadRow";
 import { mochaWaitStyle } from "./mochaWait";
+import { KindLabel } from "./NeedsYouKindLabel";
 import { useArmedPress } from "./needsYouShared";
-
-function KindLabel({ kind }: { readonly kind: NeedsYouKind }) {
-  const gt = useGT();
-  switch (kind) {
-    case "approval":
-      return <T>Approval</T>;
-    case "input":
-    case "ask":
-      return <T>Question</T>;
-    case "action":
-      return gt({
-        context: "thread status: the agent waits until the user does something outside the thread",
-      })`Needs you`;
-    case "request":
-      return <T>Guest</T>;
-    case "plan":
-      return <T>Plan</T>;
-    case "limited":
-      return <T>Limit</T>;
-    case "failed":
-      return <T>Failed</T>;
-  }
-}
 
 function useSince() {
   const gt = useGT();
