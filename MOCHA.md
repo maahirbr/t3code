@@ -85,7 +85,7 @@ The [Features page](https://mocha.kagaz.page/features.html) has the shortcut and
 
 ## Install
 
-Mocha runs inside the T3 Code desktop app as a custom frontend. You need T3 Code 0.1.17 or later. It changes only the window of the desktop app. The T3 Code phone apps, and a browser that connects to your computer, keep T3 Code's own frontend.
+Mocha runs inside the T3 Code desktop app as a custom frontend. You need T3 Code 0.1.18 or later. It changes only the window of the desktop app. The T3 Code phone apps, and a browser that connects to your computer, keep T3 Code's own frontend.
 
 ### Pre-built download (30 seconds)
 
