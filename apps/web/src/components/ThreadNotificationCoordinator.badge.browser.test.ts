@@ -1099,6 +1099,9 @@ it.each(["macOS notification", "toast"])(
     useRightPanelStore.getState().openThread(parentRef, ThreadId.make("side-chat"));
     await using cleanup = new AsyncDisposableStack();
     cleanup.defer(() => useRightPanelStore.getState().removeThread(parentRef));
+    // The Mocha look raises no toast for a finished run.
+    setMochaLook("t3");
+    cleanup.defer(() => setMochaLook("mocha"));
     state.inApp = true;
     focused = surface === "toast";
     state.toast.mockReturnValue("side-chat-toast");

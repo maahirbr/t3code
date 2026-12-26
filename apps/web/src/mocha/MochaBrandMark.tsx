@@ -5,6 +5,7 @@ import { useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { Popover, PopoverPopup } from "../components/ui/popover";
+import { isHomeDraftOpen } from "../homeDraft";
 import { cn } from "../lib/utils";
 import {
   DEFAULT_MOCHA_BRAND,
@@ -301,7 +302,8 @@ export function MochaBrandMark({ onBackdrop }: { onBackdrop: boolean }) {
       setPickerOpen(true);
       return;
     }
-    void router.navigate({ to: "/" });
+    // Home would replace itself with this same draft, leaving a duplicate Back stop.
+    if (!isHomeDraftOpen(router)) void router.navigate({ to: "/" });
   };
   const onContextMenu = (event: MouseEvent) => {
     event.preventDefault();

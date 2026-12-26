@@ -47,6 +47,7 @@ import "~/components/ChatView";
 import { deriveTimelineWorking } from "~/components/ChatView.logic";
 import { environmentCatalog } from "~/connection/catalog";
 import { __setClientSettingsForTests } from "~/hooks/useSettings";
+import { startWorkspaceFocus } from "~/lib/workspaceFocus";
 import { openSideBySide } from "~/mocha/sideChatSplit";
 import { appAtomRegistry } from "~/rpc/atomRegistry";
 import { environmentThreadDetails } from "~/state/threads";
@@ -1472,6 +1473,8 @@ it("a thread opened beside the chat runs commands only when both are in one proj
     onboardingCompletedAt: "2026-01-01T00:00:00.000Z",
   });
   await using app = await openApp(`/${ENVIRONMENT_ID}/${main.id}`);
+  await using cleanup = new AsyncDisposableStack();
+  cleanup.defer(startWorkspaceFocus(app.router));
 
   await expect.element(page.getByTestId("composer-editor")).toBeVisible();
 
