@@ -507,6 +507,7 @@ it("closes a completion notification once the thread is read on another client",
 it("a finished run that ends on a question alerts with the question", async () => {
   await using app = setup();
   finished.ask = { question: "Can I push it to main?", count: 1 };
+  state.onlyWhenNeeded = true;
   app.start();
   state.shells.set(
     "one",

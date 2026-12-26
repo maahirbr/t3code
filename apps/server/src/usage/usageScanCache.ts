@@ -432,6 +432,7 @@ export function decodeScanCache(
     const records: UsageRecord[] = [];
     const projectRuns = isRecordArray(runs) ? runs : [];
     let nextRun = 0;
+    let skipped = 0;
     let projectPath: string | undefined;
     const isClaude = provider === "claude";
     const isPi = provider === "pi";
@@ -441,7 +442,7 @@ export function decodeScanCache(
       // A row can stand for many shared records, so runs count records, not rows.
       while (
         nextRun + 1 < projectRuns.length &&
-        (projectRuns[nextRun] as number) <= records.length
+        (projectRuns[nextRun] as number) <= records.length + skipped
       ) {
         const project = projects[projectRuns[nextRun + 1] as number];
         projectPath = typeof project === "string" && project.length > 0 ? project : undefined;
@@ -514,8 +515,13 @@ export function decodeScanCache(
 
       // Unchanged and deleted transcripts may only exist in the cache, so the
       // parser cannot remove their previously saved synthetic rows.
-      if (isClaude && model === CLAUDE_SYNTHETIC_MODEL) continue;
-      if (isPi && model.startsWith(`${PI_FAUX_PROVIDER}/`)) continue;
+      if (
+        (isClaude && model === CLAUDE_SYNTHETIC_MODEL) ||
+        (isPi && model.startsWith(`${PI_FAUX_PROVIDER}/`))
+      ) {
+        skipped += 1;
+        continue;
+      }
 
       const calls = Math.trunc(modelCalls);
       const record: {

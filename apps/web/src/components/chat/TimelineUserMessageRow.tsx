@@ -42,6 +42,7 @@ import {
   isVideoAttachment,
 } from "../../types";
 import ChatMarkdown from "../ChatMarkdown";
+import { useMochaBroadcastText } from "../../mocha/mochaBroadcast"; // mocha-layer: broadcast
 import { MochaBroadcastText } from "../../mocha/MochaBroadcastUi"; // mocha-layer: broadcast
 import {
   ArrowRightIcon,
@@ -596,6 +597,7 @@ export function FoldedMessageHeader(props: {
   onOpenLabel?: (() => void) | undefined;
 }) {
   const gt = useGT();
+  const openTitle = useMochaBroadcastText(props.label); // mocha-layer: broadcast
   const Icon = props.icon;
   const icon = <Icon className="size-4 shrink-0 stroke-2 text-muted-foreground" />;
   const labelClassName = cn(
@@ -654,7 +656,7 @@ export function FoldedMessageHeader(props: {
             dir={labelDirection}
           />
         }
-        label={gt`Open thread ${{ title: props.label }}`}
+        label={gt`Open thread ${{ title: openTitle }}`}
       >
         <MochaBroadcastText text={props.label} /> {/* mocha-layer: broadcast */}
       </SharedTooltipTrigger>

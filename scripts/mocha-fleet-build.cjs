@@ -146,6 +146,50 @@ function mochaPaint(colour) {
 `;
 }
 
+// 0.1.18 moved the device registry out of main into a chunk it shares with the device stream. Fleet
+// reads the registry, the access renewal and the scratch action from one module, so this writes a
+// module under the name Fleet looks for that re-exports all three. The comments are the call shapes
+// Fleet's bridge matches.
+function bindSharedDevices(assets, mainChunk, devicePath) {
+  const registry =
+    /let [\w$]+=([\w$]+)\.state\(\{environmentId:[\w$]+,input:\{\}\}\);return [\w$]+\.getNodes\(\)\.has/;
+  const names = fs.readdirSync(assets).filter((name) => name.endsWith(".js"));
+  if (names.some((name) => name.startsWith("ServerUpdateAction-"))) return;
+  const read = (name) => fs.readFileSync(path.join(assets, name), "utf8");
+  const main = read(mainChunk);
+  if (registry.test(main)) return;
+  const shared = names.find((name) => registry.test(read(name)));
+  if (!shared) throw Error("T3 device registry not found");
+  const exportOf = (code, local) => {
+    const block = code.slice(code.lastIndexOf("export{"));
+    return block.match(new RegExp(`[,{]${local.replaceAll("$", "\\$")} as ([\\w$]+)[,}]`))?.[1];
+  };
+  const sharedCode = read(shared);
+  const devices = exportOf(sharedCode, sharedCode.match(registry)[1]);
+  const device = fs.readFileSync(devicePath, "utf8");
+  const renew = device.match(/return\(\)=>([\w$]+)\([\w$]+\.environmentId,[\w$]+\.hostId\)/)?.[1];
+  const access =
+    renew &&
+    device
+      .match(new RegExp(`import\\{([^}]*)\\}from"\\./${shared.replaceAll(".", "\\.")}"`))?.[1]
+      .split(",")
+      .map((pair) => pair.split(" as "))
+      .find(([exported, local = exported]) => local === renew)?.[0];
+  if (!devices || !access) throw Error("T3 device bindings changed");
+  const scratch = /[,{][\w$]+ as mochaScratch[,}]/.test(main);
+  fs.writeFileSync(
+    path.join(assets, "ServerUpdateAction-mocha.js"),
+    `/*let a=mochaDevices.state({environmentId:e,input:{}});return r.getNodes().has*/
+${scratch ? "/*function mochaScratch(registry startScratchThread:async*/\n" : ""}import{${devices} as mochaDevices,${access} as mochaAccess}from"./${shared}";
+${scratch ? `import{mochaScratch}from"./${mainChunk}";\n` : ""}export{mochaDevices as mochaDevices,mochaAccess as mochaAccess${scratch ? ",mochaScratch as mochaScratch" : ""}};
+`,
+  );
+  fs.writeFileSync(
+    devicePath,
+    `/*{mochaAccess as mochaAccess} renewAccess:()=>mochaAccess(e.environmentId,e.hostId)*/\n${device}`,
+  );
+}
+
 const root = path.dirname(target);
 fs.mkdirSync(root, { recursive: true, mode: 0o700 });
 const stage = fs.mkdtempSync(path.join(root, ".mocha-fleet-"));
@@ -181,6 +225,17 @@ try {
         fs.writeFileSync(path.join(assets, name), code.replaceAll(threadChunk, chatChunk));
     }
   }
+  // 0.1.18 put a `div` between T3's embedded side chat and its contexts. The comment is the call
+  // shape Fleet's bridge looks for, with this build's names in it.
+  const chatPath = path.join(
+    assets,
+    fs.readdirSync(assets).find((name) => /^ChatView-[\w-]+\.js$/.test(name)),
+  );
+  const chatCode = fs.readFileSync(chatPath, "utf8");
+  const wrapped = chatCode.match(
+    /(\([\w$]+,\{value:!0,children:\(0,[\w$]+\.jsx\)\([\w$]+,\{value:null,children:)\(0,[\w$]+\.jsx\)\(`div`,\{ref:[\w$]+,className:`contents`,children:(\(0,[\w$]+\.jsx\)\([\w$]+,\{environmentId:[\w$]+\.environmentId,threadId:[\w$]+,routeKind:`server`,embedded:)/,
+  );
+  if (wrapped) fs.writeFileSync(chatPath, `/*${wrapped[1]}${wrapped[2]}*/\n${chatCode}`);
   // Fleet finds the terminal renderer by `theme` being its first option. 0.1.17 put `host` first.
   const authName = chunks.find((name) => /^ProviderAuthTerminal-[\w-]+\.js$/.test(name));
   if (authName) {
@@ -211,6 +266,7 @@ const mochaStream = (key) => ${streamAtom}({ resolve: mochaText, ...key });
 ${deviceCode}`,
     );
   }
+  bindSharedDevices(assets, mainChunk, devicePath);
   // No version is passed on purpose: it turns on Fleet's GitHub update check and its button, which
   // installs stock Fleet instead of this build.
   const { chatFiles, importMap, entry, revisedEntry, revisedMain } = require(

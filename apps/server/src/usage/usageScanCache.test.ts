@@ -261,7 +261,8 @@ describe("scan cache round trip", () => {
     });
     cached.set("/a.jsonl", {
       ...claude,
-      records: [...claude.records, record({ model: "<synthetic>" })],
+      // Between the two folders: a skipped row must not shift the folder of the next one.
+      records: [claude.records[0]!, record({ model: "<synthetic>" }), claude.records[1]!],
       tailRecords: [
         ...claude.tailRecords,
         record({ model: "<synthetic>", dedupeKey: "msg_tail:" }),
