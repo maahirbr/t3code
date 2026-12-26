@@ -1,5 +1,5 @@
 import { scopedThreadKey } from "@t3tools/client-runtime/environment";
-import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { useLocation, useNavigate, useParams } from "@tanstack/react-router";
 import { useGT } from "gt-react";
 import { XIcon } from "lucide-react";

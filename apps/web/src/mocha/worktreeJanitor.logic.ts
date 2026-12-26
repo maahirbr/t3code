@@ -2,12 +2,8 @@ import {
   threadFollowsConnection,
   type EnvironmentThreadShell,
 } from "@t3tools/client-runtime/state/models";
-import type {
-  EnvironmentId,
-  VcsListedWorktree,
-  VcsRef,
-  VcsRefreshStatusResponse,
-} from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { VcsListedWorktree, VcsRef, VcsRefreshStatusResponse } from "@t3tools/contracts/git";
 
 /** A worktree untouched this long is offered for cleanup. */
 export const WORKTREE_STALE_AFTER_DAYS = 7;

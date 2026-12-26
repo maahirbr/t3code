@@ -1,9 +1,9 @@
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type {
-  EnvironmentId,
   ReviewDiffFileStat,
   ReviewDiffPreviewResult,
   ReviewDiffPreviewSource,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/review";
 import * as Schema from "effect/Schema";
 
 import { parseIsoMs } from "./localTime.logic";

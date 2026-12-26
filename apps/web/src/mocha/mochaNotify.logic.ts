@@ -3,7 +3,7 @@ import {
   type ThreadPendingApproval,
 } from "@t3tools/client-runtime/state/thread-requests";
 import type { ThreadListStatus } from "@t3tools/client-runtime/state/thread-status";
-import type { ScopedThreadRef } from "@t3tools/contracts";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 
 import type { ThreadNotificationKind } from "../components/ThreadNotificationCoordinator.logic";
 import { isParked, type MochaHomeThread } from "./mochaHome.logic";

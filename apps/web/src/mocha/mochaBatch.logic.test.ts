@@ -1,5 +1,5 @@
 import type { ThreadPendingApproval } from "@t3tools/client-runtime/state/thread-requests";
-import type { RuntimeRequestId } from "@t3tools/contracts";
+import type { RuntimeRequestId } from "@t3tools/contracts/baseSchemas";
 import { describe, expect, it } from "vite-plus/test";
 
 import { deriveBatchGroups, isBatchable, runBatch } from "./mochaBatch.logic";

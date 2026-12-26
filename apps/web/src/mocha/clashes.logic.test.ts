@@ -1,4 +1,5 @@
-import type { EnvironmentId, ReviewDiffFileStat } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ReviewDiffFileStat } from "@t3tools/contracts/review";
 import { describe, expect, it } from "vite-plus/test";
 
 import {

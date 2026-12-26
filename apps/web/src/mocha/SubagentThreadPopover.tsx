@@ -8,10 +8,10 @@ import {
   resolveThreadListStatus,
   type ThreadListStatus,
 } from "@t3tools/client-runtime/state/thread-status";
-import type { ScopedThreadRef } from "@t3tools/contracts";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { useParams } from "@tanstack/react-router";
 import * as DateTime from "effect/DateTime";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 import { useGT } from "gt-react";
 import { ChevronRightIcon, GitForkIcon } from "lucide-react";
 import { useId, useState, type CSSProperties, type SyntheticEvent } from "react";

@@ -1,8 +1,8 @@
 import { useAtomValue } from "@effect/atom-react";
 import { parseScopedThreadKey } from "@t3tools/client-runtime/environment";
 import type { ThreadPendingApproval } from "@t3tools/client-runtime/state/thread-requests";
-import { AuthOrchestrationOperateScope } from "@t3tools/contracts";
-import { Atom } from "effect/reactivity";
+import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
+import * as Atom from "effect/reactivity/Atom";
 import { T, useGT } from "gt-react";
 import { useEffect, useRef, useState } from "react";
 

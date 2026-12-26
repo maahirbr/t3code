@@ -1,4 +1,4 @@
-import type { CheckpointScopeId } from "@t3tools/contracts";
+import type { CheckpointScopeId } from "@t3tools/contracts/baseSchemas";
 import { describe, expect, it } from "vite-plus/test";
 
 import { latestTurnDiff } from "./turnDiff.logic";

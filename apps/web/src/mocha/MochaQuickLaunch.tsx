@@ -2,11 +2,9 @@ import { useAtomValue } from "@effect/atom-react";
 import { scopedProjectKey, scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { deriveThreadTitleSeed } from "@t3tools/client-runtime/operations";
 import { isScratchProject } from "@t3tools/client-runtime/state/projects";
-import {
-  AuthOrchestrationOperateScope,
-  DEFAULT_SERVER_SETTINGS,
-  type EnvironmentId,
-} from "@t3tools/contracts";
+import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { DEFAULT_SERVER_SETTINGS } from "@t3tools/contracts/settings";
 import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
 import { useNavigate } from "@tanstack/react-router";
 import * as Schema from "effect/Schema";

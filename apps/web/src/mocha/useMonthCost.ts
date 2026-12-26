@@ -1,17 +1,15 @@
 import { useAtomValue } from "@effect/atom-react";
 import { usageSummaryInput } from "@t3tools/client-runtime/state/usage";
-import {
-  AuthDiagnosticsReadScope,
-  USAGE_CONTRACT_VERSION,
-  type UsageSummaryInput,
-} from "@t3tools/contracts";
+import { AuthDiagnosticsReadScope } from "@t3tools/contracts/auth";
+import { USAGE_CONTRACT_VERSION, type UsageSummaryInput } from "@t3tools/contracts/usage";
 import { makeWindow } from "@t3tools/shared/usageFormat";
 import {
   mergeUsage,
   type EnvironmentUsage,
   type ProjectFolderCost,
 } from "@t3tools/shared/usageMerge";
-import { AsyncResult, Atom } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
 
 import { environmentPresentations } from "../state/presentation";
 import { serverEnvironment } from "../state/server";

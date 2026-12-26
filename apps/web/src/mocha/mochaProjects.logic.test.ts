@@ -1,4 +1,4 @@
-import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import type { GithubFeed, GlanceCi } from "./ambientGlance.logic";

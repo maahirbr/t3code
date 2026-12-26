@@ -1,4 +1,5 @@
-import { ScheduledTaskId, type ScheduledTask } from "@t3tools/contracts";
+import { ScheduledTaskId } from "@t3tools/contracts/baseSchemas";
+import type { ScheduledTask } from "@t3tools/contracts/scheduledTask";
 
 import { randomUUID } from "../lib/utils";
 

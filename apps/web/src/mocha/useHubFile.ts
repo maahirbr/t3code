@@ -1,4 +1,4 @@
-import type { ProjectReadFileResult } from "@t3tools/contracts";
+import type { ProjectReadFileResult } from "@t3tools/contracts/project";
 import { useEffect, useEffectEvent } from "react";
 
 import { useFilesystemReadAccess } from "../state/filesystem";

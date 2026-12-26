@@ -6,14 +6,11 @@ import {
   type EnvironmentThreadShell,
 } from "@t3tools/client-runtime/state/models";
 import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
-import {
-  AuthSourceControlWriteScope,
-  FILESYSTEM_METADATA_BATCH_LIMIT,
-  WS_METHODS,
-  type EnvironmentId,
-  type ThreadId,
-  type VcsRef,
-} from "@t3tools/contracts";
+import { AuthSourceControlWriteScope } from "@t3tools/contracts/auth";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { FILESYSTEM_METADATA_BATCH_LIMIT } from "@t3tools/contracts/filesystem";
+import type { VcsRef } from "@t3tools/contracts/git";
+import { WS_METHODS } from "@t3tools/contracts/rpc";
 import { msg, part, plural, T, useGT, useMessages } from "gt-react";
 import { useEffect, useEffectEvent, useState } from "react";
 

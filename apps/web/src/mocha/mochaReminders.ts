@@ -3,8 +3,9 @@ import {
   resolveSnoozePresets,
   type SnoozePreset,
 } from "@t3tools/client-runtime/state/thread-settled";
-import { AuthFilesystemWriteScope, type ScopedThreadRef } from "@t3tools/contracts";
-import { Atom } from "effect/reactivity";
+import { AuthFilesystemWriteScope } from "@t3tools/contracts/auth";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import * as Atom from "effect/reactivity/Atom";
 import { useSyncExternalStore } from "react";
 
 import type { MessageResolver } from "../i18n/messages";

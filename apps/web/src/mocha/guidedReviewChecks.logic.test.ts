@@ -1,5 +1,6 @@
-import type { OrchestrationV2ProjectedTurnItem } from "@t3tools/contracts";
-import { ProviderDriverKind, RunId } from "@t3tools/contracts";
+import type { OrchestrationV2ProjectedTurnItem } from "@t3tools/contracts/orchestrationV2";
+import { RunId } from "@t3tools/contracts/baseSchemas";
+import { ProviderDriverKind } from "@t3tools/contracts/providerInstance";
 import * as DateTime from "effect/DateTime";
 import { describe, expect, it } from "vite-plus/test";
 

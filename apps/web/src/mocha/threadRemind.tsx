@@ -1,9 +1,5 @@
-import type {
-  ContextMenuItem,
-  ContextMenuSource,
-  LocalApi,
-  ScopedThreadRef,
-} from "@t3tools/contracts";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { ContextMenuItem, ContextMenuSource, LocalApi } from "@t3tools/contracts/ipc";
 import { AlarmClockIcon } from "lucide-react";
 import { getMessages, msg, useMessages } from "gt-react";
 

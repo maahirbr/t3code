@@ -1,6 +1,6 @@
 import { useAtomValue } from "@effect/atom-react";
 import type { ThreadCheckpointSummary } from "@t3tools/client-runtime/state/thread-checkpoints";
-import type { ScopedThreadRef } from "@t3tools/contracts";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import * as Option from "effect/Option";
 import { part, plural, T, useGT, useMessages } from "gt-react";
 import { CheckIcon } from "lucide-react";

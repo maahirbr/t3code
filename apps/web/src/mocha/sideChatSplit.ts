@@ -1,5 +1,5 @@
 import { sideThreadComposer, sideThreadKindOf } from "@t3tools/client-runtime/side-thread";
-import type { ScopedThreadRef } from "@t3tools/contracts";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 
 import { canOpenThreadInPanel } from "../lib/sideChatPane";
 import { requestWorkspaceFocus } from "../lib/workspaceFocus";

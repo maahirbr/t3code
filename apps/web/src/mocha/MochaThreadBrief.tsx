@@ -1,5 +1,5 @@
 import { useAtomValue } from "@effect/atom-react";
-import { AuthOrchestrationOperateScope } from "@t3tools/contracts";
+import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
 import { T, useGT } from "gt-react";
 import { GitBranchIcon } from "lucide-react";
 import { useId, useRef, useState, type MouseEvent, type ReactNode } from "react";

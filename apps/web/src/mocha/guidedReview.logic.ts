@@ -3,7 +3,7 @@ import { reviewTurnDiffText } from "@t3tools/client-runtime/state/thread-reposit
 import {
   CHECKPOINT_DIFF_TRUNCATED_MARKER,
   type OrchestrationGetTurnDiffResult,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/checkpointDiff";
 
 import {
   buildFileDiffIdentityKey,

@@ -1,4 +1,5 @@
-import type { EnvironmentId, VcsListedWorktree } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { VcsListedWorktree } from "@t3tools/contracts/git";
 import { describe, expect, it } from "vite-plus/test";
 
 import {

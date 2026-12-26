@@ -1,5 +1,5 @@
 import type { EnvironmentThread } from "@t3tools/client-runtime/state/models";
-import type { VcsStatusResult } from "@t3tools/contracts";
+import type { VcsStatusResult } from "@t3tools/contracts/git";
 
 import type { GithubFeed, GlanceCi } from "./ambientGlance.logic";
 import {

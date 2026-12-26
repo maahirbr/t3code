@@ -1,10 +1,9 @@
 import type { ThreadListStatus } from "@t3tools/client-runtime/state/thread-status";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type {
-  EnvironmentId,
   OrchestrationV2AppThreadLineage,
   OrchestrationV2Subagent,
-  ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/orchestrationV2";
 import * as DateTime from "effect/DateTime";
 
 import { resolveModelFamily, resolveModelHue, type ModelFamily } from "./threadStatusMark.logic";

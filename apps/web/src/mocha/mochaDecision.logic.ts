@@ -1,6 +1,7 @@
 import type { ThreadStructure } from "@t3tools/client-runtime/state/models";
 import { resolveUserMessagePresentation } from "@t3tools/client-runtime/user-message";
-import type { OrchestrationV2TurnItem, PlanId } from "@t3tools/contracts";
+import type { PlanId } from "@t3tools/contracts/baseSchemas";
+import type { OrchestrationV2TurnItem } from "@t3tools/contracts/orchestrationV2";
 import { replaceComposerContextReferences } from "@t3tools/shared/composerContextReferences";
 import { sentMessageFromToolItem } from "@t3tools/shared/toolOutput";
 

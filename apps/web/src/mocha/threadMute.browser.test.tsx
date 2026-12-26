@@ -1,5 +1,5 @@
-import type { ContextMenuItem } from "@t3tools/contracts";
-import { EnvironmentId, ThreadId } from "@t3tools/contracts";
+import type { ContextMenuItem } from "@t3tools/contracts/ipc";
+import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { getMessages } from "gt-react";
 import { describe, expect, it, vi } from "vite-plus/test";
 

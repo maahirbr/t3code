@@ -1,4 +1,6 @@
-import type { OrchestrationV2ProjectedTurnItem, RunId, ScopedThreadRef } from "@t3tools/contracts";
+import type { RunId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { OrchestrationV2ProjectedTurnItem } from "@t3tools/contracts/orchestrationV2";
 import {
   turnItemDetailRevision,
   turnItemNeedsDetailFetch,

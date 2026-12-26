@@ -1,9 +1,9 @@
 import { commandDisplayText } from "@t3tools/client-runtime/work-log/command-label";
+import type { RunId } from "@t3tools/contracts/baseSchemas";
 import type {
   OrchestrationV2ProjectedTurnItem,
   OrchestrationV2TurnItem,
-  RunId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/orchestrationV2";
 import { commandItemOutput } from "@t3tools/shared/commandOutput";
 import { terminalOutputSpans } from "@t3tools/shared/terminalOutput";
 import { commandIndicatesFailure } from "@t3tools/shared/toolOutput";

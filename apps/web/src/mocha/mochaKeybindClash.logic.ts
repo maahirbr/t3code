@@ -3,7 +3,7 @@ import type {
   KeybindingShortcut,
   KeybindingWhenNode,
   ResolvedKeybindingsConfig,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/keybindings";
 import { US_SHIFTED_TO_UNSHIFTED_KEYS } from "@t3tools/shared/keybindings";
 
 import type { MochaKeybindScope } from "./mochaKeybinds";

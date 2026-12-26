@@ -1,7 +1,8 @@
 import { useAtomValue } from "@effect/atom-react";
 import { scopeProjectRef } from "@t3tools/client-runtime/environment";
-import type { ProjectReadFileResult } from "@t3tools/contracts";
-import { AsyncResult, Atom } from "effect/reactivity";
+import type { ProjectReadFileResult } from "@t3tools/contracts/project";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
 import { msg, part, plural, T, useGT, useMessages, Var } from "gt-react";
 import { ChevronRightIcon, SquarePenIcon } from "lucide-react";
 

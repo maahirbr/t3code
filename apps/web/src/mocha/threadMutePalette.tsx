@@ -1,4 +1,4 @@
-import type { ScopedThreadRef } from "@t3tools/contracts";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { BellIcon, BellOffIcon } from "lucide-react";
 import { msg, useMessages } from "gt-react";
 
