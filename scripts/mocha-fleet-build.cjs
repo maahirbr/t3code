@@ -236,17 +236,6 @@ try {
     /(\([\w$]+,\{value:!0,children:\(0,[\w$]+\.jsx\)\([\w$]+,\{value:null,children:)\(0,[\w$]+\.jsx\)\(`div`,\{ref:[\w$]+,className:`contents`,children:(\(0,[\w$]+\.jsx\)\([\w$]+,\{environmentId:[\w$]+\.environmentId,threadId:[\w$]+,routeKind:`server`,embedded:)/,
   );
   if (wrapped) fs.writeFileSync(chatPath, `/*${wrapped[1]}${wrapped[2]}*/\n${chatCode}`);
-  // Fleet finds the terminal renderer by `theme` being its first option. 0.1.17 put `host` first.
-  const authName = chunks.find((name) => /^ProviderAuthTerminal-[\w-]+\.js$/.test(name));
-  if (authName) {
-    const authPath = path.join(assets, authName);
-    fs.writeFileSync(
-      authPath,
-      fs
-        .readFileSync(authPath, "utf8")
-        .replace(/(\.create\([\w$]+,\{)(host:[\w$]+),(theme:[\w$]+\([\w$]+\))/, "$1$3,$2"),
-    );
-  }
   // Since 0.1.17 a device stream needs a `resolve` for its messages, which Fleet does not pass.
   // The comment is the call shape Fleet's bridge looks for, so it binds this wrapper instead.
   const devicePath = path.join(
@@ -325,6 +314,9 @@ ${deviceCode}`,
   const modules = [
     "inlineChat",
     "drawing",
+    "ink",
+    "inkstore",
+    "freehand",
     "rough",
     "graph",
     "canvas",
@@ -355,6 +347,12 @@ ${deviceCode}`,
     const content = file === "lod.js" && hasLookTheme ? mochaCanvas(source) : source;
     fs.writeFileSync(path.join(stage, name), content.replace(local, '"./$1-' + revision + '.js"'));
   }
+  // The handwritten font for labels in drawings.
+  fs.mkdirSync(path.join(stage, "fonts"), { recursive: true });
+  fs.copyFileSync(
+    path.join(fleet, "fonts/shantell-sans.woff2"),
+    path.join(stage, "fonts/shantell-sans.woff2"),
+  );
   // Loaded after Fleet's CSS so the Mocha look wins on equal cascade terms. The scope is Fleet's own:
   // it keeps board rules out of the T3 chat that a card can hold. Inside it only `:scope` can
   // match the root, so the `html` in each rule is rewritten.
@@ -402,7 +400,6 @@ ${deviceCode}`,
     "assets/" + revisedMain,
     ...chatFiles.map((name) => "assets/" + name),
     "assets/" + path.basename(devicePath),
-    ...(authName ? ["assets/" + authName] : []),
     "board-" + revision + ".js",
     ...modules.map((id) => id + "-" + revision + ".js"),
   ]) {

@@ -882,54 +882,49 @@ html[data-mocha-look="mocha"] #t3-fleet .radar :is(b, i:nth-of-type(n + 2)) {
   display: none;
 }
 
-/* Fleet 1.5: drawing tools */
-html[data-mocha-look="mocha"] #t3-fleet :is(.ink-row, header .rings) {
+/* Fleet 1.6: drawing tools. Selection marks on the canvas keep Fleet's blue, so they never read as ink. */
+html[data-mocha-look="mocha"] #t3-fleet :is(.ink-panel, header .rings) {
   border: 1px solid var(--edge-line);
   border-radius: 4px;
   background: var(--ground);
   box-shadow: none;
 }
-html[data-mocha-look="mocha"] #t3-fleet .ink-row i {
+html[data-mocha-look="mocha"] #t3-fleet .ink-bar i {
   border-left-color: var(--line);
 }
-html[data-mocha-look="mocha"] #t3-fleet .ink-row :is(button, select) {
+html[data-mocha-look="mocha"] #t3-fleet .ink-styles hr {
+  background: var(--line);
+}
+html[data-mocha-look="mocha"] #t3-fleet .ink-styles button {
   border-radius: 4px;
-  color: var(--fg);
 }
-html[data-mocha-look="mocha"] #t3-fleet .ink-row select,
-html[data-mocha-look="mocha"] #t3-fleet .ink-style button:not([data-color-ink]) {
-  border-color: var(--edge-line);
-  background-color: var(--panel);
-}
-html[data-mocha-look="mocha"]
-  #t3-fleet
-  .ink-row
-  button:hover:not(:disabled, [data-color-ink], [data-cmd="done"]) {
+html[data-mocha-look="mocha"] #t3-fleet .ink-panel button:hover:not(:disabled) {
   background-color: var(--raise);
 }
-html[data-mocha-look="mocha"] #t3-fleet .ink-row button[aria-pressed="true"]:not([data-color-ink]),
 html[data-mocha-look="mocha"] #t3-fleet [data-action="ink"][aria-pressed="true"],
-html[data-mocha-look="mocha"] #t3-fleet .ink-main [aria-expanded="true"] {
+html[data-mocha-look="mocha"]
+  #t3-fleet
+  .ink-styles
+  button:is([aria-pressed="true"], [aria-expanded="true"]) {
   background: var(--raise);
   color: var(--fg);
   box-shadow: inset 0 0 0 1px var(--edge-line);
 }
-html[data-mocha-look="mocha"] #t3-fleet .ink-row button[data-cmd="done"],
-html[data-mocha-look="mocha"] #t3-fleet .ink-row button[data-cmd="done"]:hover:not(:disabled) {
-  background: var(--fg);
-  color: var(--bg);
+html[data-mocha-look="mocha"] #t3-fleet .ink-swatch {
+  box-shadow: inset 0 0 0 1px var(--edge-line);
 }
-html[data-mocha-look="mocha"] #t3-fleet .ink-row button[data-color-ink],
-html[data-mocha-look="mocha"] #t3-fleet .ink-row button[data-color-ink]:hover:not(:disabled) {
-  border-radius: 50%;
-  border-color: var(--edge-line);
-  background: var(--swatch);
-}
-html[data-mocha-look="mocha"] #t3-fleet .ink-choice span {
-  color: var(--muted);
-}
-html[data-mocha-look="mocha"] #t3-fleet .ink-style .ink-selection button[data-cmd="delete"] {
+html[data-mocha-look="mocha"] #t3-fleet .ink-bar [data-cmd="retry"] {
   color: var(--mocha-danger);
+}
+html[data-mocha-look="mocha"] #t3-fleet .ink-mixer input[type="range"] {
+  background: linear-gradient(90deg, var(--fg) calc(var(--at, 1) * 100%), var(--edge-line) 0);
+}
+html[data-mocha-look="mocha"] #t3-fleet .ink-mixer input[type="range"]::-webkit-slider-thumb {
+  background: var(--ground);
+}
+html[data-mocha-look="mocha"] #t3-fleet .ink-mixer input:focus-visible {
+  outline: 1px solid var(--fg);
+  outline-offset: 2px;
 }
 
 /* Fleet 1.5: worktree, project explorer, machine and cleaner panels */
@@ -1380,6 +1375,16 @@ html[data-mocha-look="mocha"][data-mocha-skin="ink"] #t3-fleet :is(.status i, .c
   border-radius: 0;
 }
 
+/* Fleet 1.6: the whole window takes ink, so no skin's header covers it while drawing. */
+html[data-mocha-look="mocha"] #t3-fleet.drawing header {
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+}
+html[data-mocha-look="mocha"] #t3-fleet.drawing header::after {
+  content: none;
+}
+
 /* Sidebar footer trigger, next to the QuotaMeter */
 html[data-mocha-look="mocha"] .t3-fleet-item button {
   border-radius: 4px;
@@ -1406,8 +1411,8 @@ html[data-mocha-broadcast] #t3-fleet .acct-head :is(span, small),
 html[data-mocha-broadcast] #t3-fleet .machine-title,
 html[data-mocha-broadcast] #t3-fleet .cleaner-head strong,
 html[data-mocha-broadcast] #t3-fleet .ex-place .ex-head small,
-/* Card text on the canvas is pixels, so T3 Code's own mask cannot reach it. */
-html[data-mocha-broadcast] #t3-fleet .sketch,
+/* Card and drawing text on a canvas is pixels, so T3 Code's own mask cannot reach it. */
+html[data-mocha-broadcast] #t3-fleet :is(.sketch, .ink-art),
 html[data-mocha-broadcast] #t3-fleet .week-row strong {
   filter: blur(6px);
   user-select: none;
