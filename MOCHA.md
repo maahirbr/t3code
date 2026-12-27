@@ -47,6 +47,7 @@ The [Features page](https://mocha.kagaz.page/features.html) has the shortcut and
 
 - **Focus.** Leaves the waiting cards, a due reminder and the running threads, and mutes the rest until they need you.
 - **Per-thread mute.** Silence one noisy thread: just its sound, until it needs you, until it finishes, or fully.
+- **What a thread waits for.** While a thread needs you, its sidebar row shows the command, the file or the question under the title. Broadcast hides it.
 - **Subagent branch.** A thread's subagents open inline from its sidebar row.
 - **Idle threads.** Open threads that nobody has touched for two days.
 

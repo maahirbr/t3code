@@ -156,6 +156,7 @@ import { MutedThreadGlyph } from "../../mocha/MutedThreadGlyph"; // mocha-layer:
 import { useMochaLook } from "../../mocha/mochaLook"; // mocha-layer: mocha-look
 import { useMochaFocus } from "../../mocha/mochaFocus"; // mocha-layer: focus
 import { useAsksQuestion } from "../../mocha/finishedAsk"; // mocha-layer: ask
+import { useWaitingFor } from "../../mocha/waitingFor"; // mocha-layer: waiting-for
 import { ThreadStatusMark } from "../../mocha/ThreadStatusMark"; // mocha-layer: mocha-look
 import { playSettleTick } from "../../mocha/settleTick"; // mocha-layer: settle-tick
 import { useSubagentRowDropdown } from "../../mocha/SubagentThreadPopover"; // mocha-layer: subagents
@@ -872,6 +873,10 @@ export function useQuestionStatus(
   };
 }
 
+// mocha-layer: waiting-for
+const isTextToken = ({ id }: SidebarRowToken) =>
+  id === "spacer" || id === "projectName" || id === "branch" || id === "environment";
+
 export function ThreadTopStatusLabel(props: {
   topStatus: NonNullable<TopStatus>;
   status: ThreadListStatus;
@@ -1154,6 +1159,19 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
     topStatus: ownStatus,
   } = resolveSidebarThreadStatus(thread, lastVisitedAt, props.wokeAt, gt);
   const topStatus = useQuestionStatus(props.preview ? [] : [thread], ownStatus); // mocha-layer: ask
+  // mocha-layer: waiting-for
+  const statusKind = topStatus?.icon;
+  const waitingFor = useWaitingFor(
+    thread,
+    statusKind !== "approval" && statusKind !== "input"
+      ? null
+      : ownStatus?.icon === "done"
+        ? "finished-question"
+        : statusKind,
+    // One-line rows have no room for it.
+    leaseLiveStatus && variant !== "slim" && variant !== "folder",
+    gitCwd,
+  );
   const shouldRecede = shouldRecedeThreadListRow({
     status,
     isUnread,
@@ -1412,7 +1430,10 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
 
   const accessibility = resolveSidebarRowAccessibility({
     title: thread.title,
-    statusLabel: pendingSync ? gt`Pending` : (topStatus?.label ?? null),
+    // mocha-layer: waiting-for
+    statusLabel: pendingSync
+      ? gt`Pending`
+      : [topStatus?.label, waitingFor?.text].filter(Boolean).join(": ") || null,
     projectDisplayName: props.projectDisplayName,
     isActive: props.isActive,
   });
@@ -1877,7 +1898,10 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
         },
   );
   const middleFolds = resolvedLines.middle === null;
-  const bottomFolds = resolvedLines.bottom === null;
+  // mocha-layer: waiting-for
+  // The text takes the place of the names on the line under the title. The icons and status stay.
+  const waitingLine = titleLine === "bottom" && !inFolderVariant ? null : waitingFor;
+  const bottomFolds = resolvedLines.bottom === null && waitingLine === null;
   const tokensFor = (line: "top" | "middle" | "bottom") => resolvedLines[line] ?? [];
   // A time that ends the top line sits in the status slot, where hover swaps it for row controls.
   // Read from the layout: agents folded in from another line join after it.
@@ -1900,7 +1924,26 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
           (titleWraps ? (titleGrows ? "min-h-5 items-start" : "h-10 items-start") : "h-5"),
       )}
     >
-      {renderLine("bottom", tokensFor("bottom"))}
+      {/* mocha-layer: waiting-for */}
+      {waitingLine === null ? (
+        renderLine("bottom", tokensFor("bottom"))
+      ) : (
+        <>
+          <span
+            data-testid="sidebar-row-waiting-for"
+            className={cn(
+              "min-w-0 flex-1 truncate text-sidebar-foreground/85",
+              waitingLine.isCommand && "font-mono",
+            )}
+          >
+            <bdi>{waitingLine.text}</bdi>
+          </span>
+          {renderLine(
+            "bottom",
+            tokensFor("bottom").filter((token) => !isTextToken(token)),
+          )}
+        </>
+      )}
     </div>
   );
   const titleLineItems = renderLine("middle", tokensFor("middle"));
