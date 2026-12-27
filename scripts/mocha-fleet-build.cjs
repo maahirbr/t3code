@@ -36,6 +36,8 @@ if (target === home("~/.t3/frontends/t3-fleet"))
   throw Error("Refusing to write Fleet's own folder");
 if (target.startsWith(fleet + path.sep) || target === fleet)
   throw Error("Refusing to write inside Fleet's source");
+if (!fs.existsSync(path.join(fleet, "ink.js")))
+  throw Error("Fleet 1.6 or newer is needed, found an older one in " + fleet);
 const html = fs.readFileSync(path.join(source, "index.html"), "utf8");
 if (!html.includes("</head>") || !html.includes('id="root"'))
   throw Error("Unexpected client layout in " + source);

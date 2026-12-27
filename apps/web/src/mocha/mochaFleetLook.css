@@ -898,10 +898,19 @@ html[data-mocha-look="mocha"] #t3-fleet .ink-styles hr {
 html[data-mocha-look="mocha"] #t3-fleet .ink-styles button {
   border-radius: 4px;
 }
-html[data-mocha-look="mocha"] #t3-fleet .ink-panel button:hover:not(:disabled) {
+html[data-mocha-look="mocha"]
+  #t3-fleet
+  :is(.ink-panel button, .ink-lock):hover:not(
+    :disabled,
+    [data-cmd="done"],
+    [aria-pressed="true"],
+    [aria-expanded="true"]
+  ) {
   background-color: var(--raise);
 }
-html[data-mocha-look="mocha"] #t3-fleet [data-action="ink"][aria-pressed="true"],
+html[data-mocha-look="mocha"] #t3-fleet .ink-lock[aria-pressed="true"] {
+  background: var(--fg);
+}
 html[data-mocha-look="mocha"]
   #t3-fleet
   .ink-styles
@@ -1411,11 +1420,16 @@ html[data-mocha-broadcast] #t3-fleet .acct-head :is(span, small),
 html[data-mocha-broadcast] #t3-fleet .machine-title,
 html[data-mocha-broadcast] #t3-fleet .cleaner-head strong,
 html[data-mocha-broadcast] #t3-fleet .ex-place .ex-head small,
-/* Card and drawing text on a canvas is pixels, so T3 Code's own mask cannot reach it. */
-html[data-mocha-broadcast] #t3-fleet :is(.sketch, .ink-art),
+/* Card text on the canvas is pixels, so T3 Code's own mask cannot reach it. */
+html[data-mocha-broadcast] #t3-fleet .sketch,
 html[data-mocha-broadcast] #t3-fleet .week-row strong {
   filter: blur(6px);
   user-select: none;
+}
+
+/* Drawings are pixels too, and their text can be poster-sized. */
+html[data-mocha-broadcast] #t3-fleet .ink-art {
+  filter: blur(20px);
 }
 
 /* Their hover text holds account names and folder paths. */
