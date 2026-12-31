@@ -1,8 +1,14 @@
 import { useAtomValue } from "@effect/atom-react";
+import * as Schema from "effect/Schema";
 import { T, useGT } from "gt-react";
-import { useState } from "react";
+import { ChevronDownIcon, ChevronRightIcon, GaugeIcon } from "lucide-react";
+import { Fragment, useRef, useState } from "react";
 
+import { Button } from "../components/ui/button";
 import { Popover, PopoverPopup, PopoverTrigger } from "../components/ui/popover";
+import { Tooltip, TooltipPopup, TooltipTrigger } from "../components/ui/tooltip";
+import { useLocalStorage } from "../hooks/useLocalStorage";
+import { cn } from "../lib/utils";
 import { environmentPresentations } from "../state/presentation";
 import { formatForecastGap, formatForecastTime, pickEarliestForecast } from "./quotaForecast.logic";
 import { MOCHA_LABEL, MOCHA_LINK } from "./MochaSectionLabel";
@@ -10,9 +16,12 @@ import {
   compactWindow,
   deriveQuotaMeterSnapshot,
   quotaName,
+  type QuotaLane,
   type QuotaNoteKind,
 } from "./quotaMeter.logic";
 import { resetPinnedQuotaKeys, togglePinnedQuotaKey, usePinnedQuotaKeys } from "./quotaMeterPrefs";
+
+const COLLAPSED_STORAGE_KEY = "mocha:quota-meter-collapsed:v1";
 
 // Themes may override --mocha-bar-height to restyle every bar without touching this file.
 const BAR_HEIGHT = "var(--mocha-bar-height, 4px)";
@@ -82,8 +91,44 @@ function ForecastSummary({
   );
 }
 
+/** The lanes as text, `Claude 5h 0% · 7d 99%`. A model is named once for its run of windows. */
+function CompactLanes({ lanes }: { readonly lanes: readonly QuotaLane[] }) {
+  const gt = useGT();
+  return lanes.map((lane, index) => {
+    const model = quotaName(lane.model, null);
+    const previous = lanes[index - 1];
+    const win = compactWindow(lane.sublabel);
+    const named =
+      win === null || previous === undefined || quotaName(previous.model, null) !== model;
+    return (
+      <Fragment key={lane.key}>
+        {index > 0 ? "\u00a0· " : null}
+        <span className="whitespace-nowrap">
+          {named ? (
+            <span
+              aria-hidden
+              className="mr-(--mocha-space-mark) inline-block size-1.5 align-middle"
+              style={{ backgroundColor: lane.color }}
+            />
+          ) : null}
+          {named ? quotaName(lane.model, lane.sublabel) : win}{" "}
+          <span data-mocha-sensitive="" className={lane.exhausted ? "text-destructive" : undefined}>
+            {lane.exhausted ? gt`out` : `${lane.usedPercent}%`}
+          </span>
+        </span>
+      </Fragment>
+    );
+  });
+}
+
 export function QuotaMeter() {
   const gt = useGT();
+  const [storedCollapsed, setCollapsed] = useLocalStorage(
+    COLLAPSED_STORAGE_KEY,
+    false,
+    Schema.Boolean,
+  );
+  const meterRef = useRef<HTMLDivElement>(null);
   const [now, setNow] = useState(() => Date.now());
   const presentations = useAtomValue(environmentPresentations.presentationsWithProvidersAtom);
   const pinnedKeys = usePinnedQuotaKeys();
@@ -93,55 +138,107 @@ export function QuotaMeter() {
 
   const shownKeys = snapshot.lanes.map((lane) => lane.key);
   const soonest = pickEarliestForecast(snapshot.details);
+  // With nothing pinned the meter is already one line, so there is nothing to collapse.
+  const canCollapse = snapshot.lanes.length > 0;
+  const collapsed = canCollapse && storedCollapsed;
+  const detailsLabel = gt`Model quota details`;
+  const Chevron = collapsed ? ChevronRightIcon : ChevronDownIcon;
 
   return (
     <div
+      ref={meterRef}
       data-mocha-quota=""
-      className="shrink-0 border-t border-border/60 px-(--mocha-space-row) py-(--mocha-space-row)"
+      className={cn(
+        "shrink-0 border-t border-border/60 px-(--mocha-space-row) py-(--mocha-space-row)",
+        collapsed && "flex items-center gap-(--mocha-space-mark)",
+      )}
     >
+      {canCollapse ? (
+        <Tooltip disabled={!collapsed}>
+          <TooltipTrigger
+            render={
+              <button
+                type="button"
+                aria-expanded={!collapsed}
+                onClick={() => setCollapsed(!collapsed)}
+                className={`flex min-h-6 w-full min-w-0 cursor-pointer items-center justify-between gap-(--mocha-space-row) rounded-sm px-(--mocha-space-mark) text-left transition-colors duration-200 ease-out hover:bg-accent/50 focus-visible:outline-1 focus-visible:outline-ring ${MOCHA_LABEL}`}
+              />
+            }
+          >
+            {collapsed ? (
+              <span className="line-clamp-2">
+                <span className="sr-only">
+                  <T>Quota</T>
+                </span>{" "}
+                <CompactLanes lanes={snapshot.lanes} />
+              </span>
+            ) : (
+              <span className="truncate">
+                <T>Quota</T>
+              </span>
+            )}
+            <Chevron className="size-3.5 shrink-0" aria-hidden />
+          </TooltipTrigger>
+          <TooltipPopup describesTrigger={false}>
+            <CompactLanes lanes={snapshot.lanes} />
+          </TooltipPopup>
+        </Tooltip>
+      ) : null}
       <Popover onOpenChange={() => setNow(Date.now())}>
-        <PopoverTrigger
-          aria-label={gt`Model quota details`}
-          render={
-            <button
-              type="button"
-              className="grid w-full cursor-pointer gap-(--mocha-space-row) rounded-sm px-(--mocha-space-mark) py-0.5 text-left transition-colors duration-200 ease-out hover:bg-accent/50 focus-visible:outline-1 focus-visible:outline-ring"
-            />
-          }
-        >
-          {snapshot.lanes.length === 0 ? (
-            <span className={MOCHA_LABEL}>
-              <T>Quota</T>
-            </span>
-          ) : null}
-          {snapshot.lanes.map((lane) => {
-            const name = quotaName(lane.model, lane.sublabel);
-            return (
-              <div key={lane.key} className="grid gap-(--mocha-space-mark)">
-                <div
-                  className={`grid grid-cols-[minmax(0,1fr)_2.5rem_6.25rem] items-baseline gap-x-(--mocha-space-row) whitespace-nowrap ${MOCHA_LABEL}`}
-                >
-                  <span className="truncate">{name}</span>
-                  <span
-                    data-mocha-sensitive=""
-                    className={lane.exhausted ? "text-right text-destructive" : "text-right"}
+        <Tooltip disabled={!collapsed}>
+          <TooltipTrigger
+            render={
+              <PopoverTrigger
+                aria-label={detailsLabel}
+                render={
+                  collapsed ? (
+                    <Button size="icon-xs" variant="ghost" />
+                  ) : (
+                    <button
+                      type="button"
+                      className="grid w-full cursor-pointer gap-(--mocha-space-row) rounded-sm px-(--mocha-space-mark) py-0.5 text-left transition-colors duration-200 ease-out hover:bg-accent/50 focus-visible:outline-1 focus-visible:outline-ring"
+                    />
+                  )
+                }
+              />
+            }
+          >
+            {collapsed ? <GaugeIcon aria-hidden /> : null}
+            {!canCollapse ? (
+              <span className={MOCHA_LABEL}>
+                <T>Quota</T>
+              </span>
+            ) : null}
+            {(collapsed ? [] : snapshot.lanes).map((lane) => {
+              const name = quotaName(lane.model, lane.sublabel);
+              return (
+                <div key={lane.key} className="grid gap-(--mocha-space-mark)">
+                  <div
+                    className={`grid grid-cols-[minmax(0,1fr)_2.5rem_6.25rem] items-baseline gap-x-(--mocha-space-row) whitespace-nowrap ${MOCHA_LABEL}`}
                   >
-                    {lane.exhausted ? gt`out` : `${lane.usedPercent}%`}
-                  </span>
-                  <span data-mocha-sensitive="" className="text-right">
-                    {lane.resetLabel ?? "-"}
-                  </span>
+                    <span className="truncate">{name}</span>
+                    <span
+                      data-mocha-sensitive=""
+                      className={lane.exhausted ? "text-right text-destructive" : "text-right"}
+                    >
+                      {lane.exhausted ? gt`out` : `${lane.usedPercent}%`}
+                    </span>
+                    <span data-mocha-sensitive="" className="text-right">
+                      {lane.resetLabel ?? "-"}
+                    </span>
+                  </div>
+                  <QuotaLaneBar
+                    color={lane.color}
+                    usedPercent={lane.usedPercent}
+                    exhausted={lane.exhausted}
+                  />
                 </div>
-                <QuotaLaneBar
-                  color={lane.color}
-                  usedPercent={lane.usedPercent}
-                  exhausted={lane.exhausted}
-                />
-              </div>
-            );
-          })}
-        </PopoverTrigger>
-        <PopoverPopup side="top" align="start" width="md" padding="compact">
+              );
+            })}
+          </TooltipTrigger>
+          <TooltipPopup describesTrigger={false}>{detailsLabel}</TooltipPopup>
+        </Tooltip>
+        <PopoverPopup anchor={meterRef} side="top" align="start" width="md" padding="compact">
           <div className="grid gap-(--mocha-space-body)">
             <div
               data-mocha-quota-header=""
