@@ -45,11 +45,13 @@ import { findT3KeybindClash } from "./mochaKeybindClash.logic";
 import { noteMochaFocusThread, toggleMochaFocus } from "./mochaFocus";
 import { toggleMochaLook } from "./mochaLook";
 import { MochaSectionLabel } from "./MochaSectionLabel";
+import { openFocusedThreadBeside } from "./openBeside";
 
 const ACTION_LABELS = {
   openHome: msg("Open Mocha Home"),
   nextThread: msg("Open the next thread, from its bar in a chat"),
   quickCapture: msg("Quick capture to Obsidian Inbox"),
+  openBeside: msg("Open the focused sidebar thread beside this one, or pick one"),
   toggleLook: msg("Switch Mocha / T3 look"),
   toggleBroadcast: msg("Toggle Broadcast mode"),
   toggleFocus: msg("Toggle Focus mode"),
@@ -307,6 +309,9 @@ export function MochaKeybindsHost() {
     } else if (matchesKeySpec(event, bindings.quickCapture)) {
       event.preventDefault();
       void navigate({ to: "/mocha", search: { capture: true } });
+    } else if (matchesKeySpec(event, bindings.openBeside)) {
+      event.preventDefault();
+      openFocusedThreadBeside(openThread);
     } else if (matchesKeySpec(event, bindings.toggleLook)) {
       event.preventDefault();
       toggleMochaLook();

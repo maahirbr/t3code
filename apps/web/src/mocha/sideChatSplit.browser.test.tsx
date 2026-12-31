@@ -79,7 +79,7 @@ describe("dragging a thread onto the chat", () => {
   });
 });
 
-describe("Open side by side in the thread menu", () => {
+describe("Open beside in the thread menu", () => {
   it("is offered next to another open thread and opens the tab", async () => {
     resetPanels();
     const show = vi.fn(async (_items: ReadonlyArray<{ id: string }>) => null);

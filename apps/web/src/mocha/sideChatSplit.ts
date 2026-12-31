@@ -3,9 +3,14 @@ import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 
 import { canOpenThreadInPanel } from "../lib/sideChatPane";
 import { requestWorkspaceFocus } from "../lib/workspaceFocus";
-import { useRightPanelStore } from "../rightPanelStore";
+import { rightPanelHostRef, useRightPanelStore } from "../rightPanelStore";
 import { readThreadShell } from "../state/entities";
 import { isThreadPoppedOut } from "../threadPopoutStore";
+
+/** Whether any thread can open next to `openRef`. One in its own window leaves only a placeholder. */
+export function canHostBeside(openRef: ScopedThreadRef | null): openRef is ScopedThreadRef {
+  return openRef !== null && !isThreadPoppedOut(rightPanelHostRef(openRef));
+}
 
 /** Whether `threadRef` can open next to `openRef`, the thread in the main view. */
 export function canOpenSideBySide(

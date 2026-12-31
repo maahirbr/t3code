@@ -1,12 +1,15 @@
+import { scopedThreadKey, scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { describe, expect, it, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
-import { render } from "../../test/render";
+import { act, render } from "../../test/render";
 import { openCommandPalette } from "../commandPaletteBus";
 import { useCommandPaletteStore } from "../commandPaletteStore";
 import { LAST_USED_PROJECT_STORAGE_KEY } from "../hooks/useHandleNewThread";
 import { removeLocalStorageItem } from "../hooks/useLocalStorage";
+import { openFocusedThreadBeside } from "../mocha/openBeside";
+import { useRightPanelStore } from "../rightPanelStore";
 import { makeThreadFixture } from "../test-fixtures";
 import type { Project, Thread } from "../types";
 import { CommandPalette } from "./CommandPalette";
@@ -247,6 +250,56 @@ describe("CommandPalette open intents", () => {
     const option = page.getByRole("option", { name: /Scratchpad investigation/ });
     await expect.element(option).toBeVisible();
     await expect.element(option.getByText("Remote")).toBeVisible();
+  });
+
+  it("opens the focused sidebar thread beside, else a picker of only the threads that can", async () => {
+    const thread = (id: string, environment = "local") =>
+      makeThreadFixture({
+        id: ThreadId.make(id),
+        environmentId: EnvironmentId.make(environment),
+        title: id,
+      });
+    const active = thread("alpha open");
+    setup({
+      threads: [active, thread("alpha near"), thread("alpha far", "remote")],
+      activeThread: active,
+    });
+    useRightPanelStore.setState(useRightPanelStore.getInitialState(), true);
+    const openRef = scopeThreadRef(active.environmentId, active.id);
+    const activeSurface = () =>
+      useRightPanelStore.getState().byThreadKey[scopedThreadKey(openRef)]?.activeSurfaceId;
+    const rowKey = scopedThreadKey({ ...openRef, threadId: ThreadId.make("focused") });
+    await using _screen = await render(
+      <CommandPalette>
+        <ul>
+          <li data-thread-item={rowKey}>
+            <button data-sidebar-row={rowKey}>Focused row</button>
+          </li>
+        </ul>
+      </CommandPalette>,
+    );
+
+    const row = page.getByRole("button", { name: "Focused row" });
+    await userEvent.keyboard("{Tab}");
+    await expect.element(row).toHaveFocus();
+    await act(() => openFocusedThreadBeside(openRef));
+    expect(activeSurface()).toBe("thread:focused");
+    expect(useCommandPaletteStore.getState().open).toBe(false);
+
+    // A clicked row takes focus without showing it.
+    (row.element() as HTMLElement).blur();
+    await row.click();
+    await expect.element(row).toHaveFocus();
+    await act(() => openFocusedThreadBeside(openRef));
+    await expect.element(page.getByRole("option", { name: /alpha near/ })).toBeVisible();
+    expect(page.getByRole("option").elements()).toHaveLength(1);
+
+    // The root search would list it, and picking it there leaves the open thread.
+    await userEvent.fill(page.getByRole("combobox"), "alpha far");
+    await expect.element(page.getByText("No threads to open beside this one.")).toBeVisible();
+    await userEvent.fill(page.getByRole("combobox"), "alpha near");
+    await page.getByRole("option", { name: /alpha near/ }).click();
+    expect(activeSurface()).toBe("thread:alpha near");
   });
 
   it("preloads the linked items panel when hover after typing highlights its row", async () => {

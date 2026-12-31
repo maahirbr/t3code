@@ -298,6 +298,13 @@ import { useThreadMutePaletteItems } from "../mocha/threadMutePalette"; // mocha
 import { useMochaLookPaletteItems } from "../mocha/mochaLookPalette"; // mocha-layer: mocha-look
 import { useMochaHomePaletteItems } from "../mocha/mochaHomePalette"; // mocha-layer: home
 import { useReminderPaletteItems } from "../mocha/threadRemind"; // mocha-layer: reminders
+// mocha-layer: side-chat
+import {
+  isOpenBesideView,
+  openBesideGroups,
+  openBesidePaletteItems,
+  openBesideView,
+} from "../mocha/openBeside";
 import { ProjectContentSearchDialog } from "./search/ProjectContentSearchDialog";
 import { primaryServerKeybindingsAtom } from "../state/server";
 import { resolveShortcutCommand, threadJumpIndexFromCommand } from "../keybindings";
@@ -344,6 +351,8 @@ function openIntentView(
         addonIcon: <PaletteIcon className={ADDON_ICON_CLASS} />,
         groups: [{ value: "themes", label: resolve(msg("Change theme")), items: [] }],
       };
+    case "open-beside": // mocha-layer: side-chat
+      return openBesideView(resolve);
     case "search":
     case "change-workspace-folder":
     case undefined:
@@ -1214,14 +1223,14 @@ function OpenCommandPaletteDialog(props: {
   const activeThreadValue = activeThread
     ? `thread:${activeThread.environmentId}:${activeThread.id}`
     : null;
-  const recentThreadItems = allThreadItems
+  const threadItemsByRecentUse = allThreadItems
     .filter((item) => item.value !== activeThreadValue)
     .toSorted(
       (left, right) =>
         (right.threadSearch ? threadRecentUse(right.threadSearch) : 0) -
         (left.threadSearch ? threadRecentUse(left.threadSearch) : 0),
-    )
-    .slice(0, RECENT_THREAD_LIMIT);
+    );
+  const recentThreadItems = threadItemsByRecentUse.slice(0, RECENT_THREAD_LIMIT);
 
   const pushPaletteView = useStableCallback((view: CommandPaletteView): void => {
     viewGeneration.current += 1;
@@ -2125,6 +2134,7 @@ function OpenCommandPaletteDialog(props: {
   actionItems.push(...useMochaLookPaletteItems()); // mocha-layer: mocha-look
   actionItems.push(...useMochaHomePaletteItems()); // mocha-layer: home
   actionItems.push(...useReminderPaletteItems(activeThreadRef)); // mocha-layer: reminders
+  actionItems.push(...openBesidePaletteItems(activeThreadRef, messages)); // mocha-layer: side-chat
 
   if (workflowsReachable) {
     actionItems.push({
@@ -2275,7 +2285,9 @@ function OpenCommandPaletteDialog(props: {
                 ? changeThemeItem.groups
                 : currentView?.groups[0]?.value === "appearance"
                   ? changeAppearanceItem.groups
-                  : (currentView?.groups ?? rootGroups);
+                  : isOpenBesideView(currentView) // mocha-layer: side-chat
+                    ? openBesideGroups(threadItemsByRecentUse, activeThreadRef, messages)
+                    : (currentView?.groups ?? rootGroups);
 
   const isLinkedThreadSearch =
     linkedThreadSearch?.linkedThreads !== undefined && deferredQuery === linkedThreadSearch.query;
@@ -2284,7 +2296,9 @@ function OpenCommandPaletteDialog(props: {
       activeGroups,
       query: deferredQuery,
       isInSubmenu: currentView !== null,
-      ...(deferredQuery.trim().length > 0
+      // mocha-layer: side-chat. The root fallback would list a thread that cannot open beside, and
+      // picking it navigates.
+      ...(deferredQuery.trim().length > 0 && !isOpenBesideView(currentView)
         ? {
             allOptions: {
               rootGroups,
@@ -3836,7 +3850,9 @@ function OpenCommandPaletteDialog(props: {
                     ? { emptyStateMessage: gt`Searching thread messages…` }
                     : isThreadSearchFailed
                       ? { emptyStateMessage: gt`Couldn't search thread messages.` }
-                      : {})}
+                      : isOpenBesideView(currentView) // mocha-layer: side-chat
+                        ? { emptyStateMessage: gt`No threads to open beside this one.` }
+                        : {})}
         />
       </CommandPaletteThreadQueryContext>
     </CommandPaletteContent>

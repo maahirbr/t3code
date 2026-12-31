@@ -40,7 +40,7 @@ The [Features page](https://mocha.kagaz.page/features.html) has the shortcut and
 - **Start box.** Pick a project and a model, write the prompt and press Start. It sits under the threads that need you and the ones that run. Chat is pinned, and a Chat prompt goes to the open thread it matches instead of starting a new one. Jev can pick the chat when the match is not sure. It is off by default and needs your own TypeSafe key. You turn it on in Settings, Appearance.
 - **Quota warning and run at reset.** The start box tells you when a model is nearly out, and a prompt can wait for the limit to reset.
 
-- **Side by side.** Drag a thread from the sidebar onto the right half of a chat to open it next to that chat. **Open side by side** in the thread's right-click menu does the same.
+- **Side by side.** Drag a thread from the sidebar onto the right half of a chat to open it next to that chat. **Open beside** in the thread's right-click menu does the same. So does `Cmd+Option+O`: it opens the thread whose sidebar row has keyboard focus, or a list to pick from.
 - **Cancelled messages.** When you remove a queued message, its text goes back to the message box. If you have already typed something there, your draft stays and a notice offers to restore the text. In an empty box, `Up` also brings back cancelled messages.
 
 **Keep the noise down**

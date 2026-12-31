@@ -108,8 +108,8 @@ function withThreadMenuIcons<T extends string>(
 }
 
 /**
- * Wraps a thread menu's `show` so it gains Mocha's Mute and Remind me submenus, and Open side by
- * side when `openRef`, the thread on screen, can show this one next to it.
+ * Wraps a thread menu's `show` so it gains Mocha's Mute and Remind me submenus, and Open
+ * beside when `openRef`, the thread on screen, can show this one next to it.
  */
 export function showWithMochaThreadMenu(
   show: LocalApi["contextMenu"]["show"],
@@ -135,7 +135,7 @@ export function showWithMochaThreadMenu(
     );
     const at = withMute.findIndex((item) => item.id === "mute");
     const sideBySide: Array<ContextMenuItem<MochaThreadMenuId>> = canOpenSideBySide(ref, openRef)
-      ? [{ id: "side-by-side", label: m(msg("Open side by side")) }]
+      ? [{ id: "side-by-side", label: m(msg("Open beside")) }]
       : [];
     return show(
       withThreadMenuIcons([
