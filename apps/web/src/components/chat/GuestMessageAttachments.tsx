@@ -47,7 +47,6 @@ export function GuestMessageAttachments(props: {
                     type="button"
                     className="block size-full cursor-zoom-in"
                     aria-label={gt`Preview ${{ name: image.name }}`}
-                    data-mocha-sensitive="image" // mocha-layer: broadcast
                     onClick={() => props.onOpenImage(image)}
                   >
                     {/* Isolate the thumbnail raster from nearby activity repaints in Chromium. */}
@@ -57,12 +56,14 @@ export function GuestMessageAttachments(props: {
                       src={src}
                       alt={image.name}
                       decoding="async"
+                      data-mocha-sensitive="image" // mocha-layer: broadcast
                       className="block size-full transform-gpu object-cover"
                     />
                   </button>
                 ) : (
                   <div className="flex size-full items-center justify-center px-2 text-center text-2xs text-muted-foreground/70">
-                    {image.name}
+                    {/* mocha-layer: broadcast */}
+                    <span data-mocha-sensitive="">{image.name}</span>
                   </div>
                 )}
               </div>
@@ -74,7 +75,11 @@ export function GuestMessageAttachments(props: {
         const identity = (
           <>
             <PierreEntryIcon pathValue={file.name} kind="file" theme={resolvedTheme} />
-            <span className="min-w-0 truncate" dir={textDirection(file.name)}>
+            <span
+              className="min-w-0 truncate"
+              dir={textDirection(file.name)}
+              data-mocha-sensitive="" // mocha-layer: broadcast
+            >
               {file.name}
             </span>
             <span className="shrink-0 text-xs text-muted-foreground">

@@ -350,7 +350,8 @@ export const ExpandedImageDialog = memo(function ExpandedImageDialog({
                 aria-live="polite"
                 aria-atomic="true"
               >
-                {item.name}
+                {/* mocha-layer: broadcast */}
+                <span data-mocha-sensitive="">{item.name}</span>
                 {imageCount > 1 ? ` (${index + 1}/${imageCount})` : ""}
               </span>
               {accessibilityDetails && item.source ? (

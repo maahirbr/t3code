@@ -54,7 +54,7 @@ The [Features page](https://mocha.kagaz.page/features.html) has the shortcut and
 
 **Share your screen**
 
-- **Broadcast.** The same switch as Broadcast mode in T3 Code, which masks common secrets and amounts of money. Mocha also masks home folder names, and blurs mail, machine names, quota and cost numbers, notes, links and thumbnails of attached images and videos. It hides the full-size view of an attachment, and drawings in Fleet. It is a privacy aid and not a security boundary.
+- **Broadcast.** The same switch as Broadcast mode in T3 Code, which masks common secrets and amounts of money. Mocha also masks home folder names, and blurs mail, machine names, quota and cost numbers, notes, links, attachment names and small image thumbnails. It hides larger images and videos in messages, agent replies, tool output, the full-size view and the file panel, and drawings in Fleet. Terminals, in Fleet too, and diffs stay covered until you hold them. The file panel still shows file names, and the content of text files and documents. It is a privacy aid and not a security boundary.
 
 **Check the work**
 

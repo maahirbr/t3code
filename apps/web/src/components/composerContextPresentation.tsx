@@ -62,6 +62,7 @@ import {
 } from "./contextPresentationRegistry";
 import type { ContextChipKind } from "./ContextChip";
 import {
+  AttachmentTooltipText,
   ContextChipPopover,
   ContextChipShell,
   FileChip,
@@ -273,7 +274,12 @@ function ImageContextChip(props: {
           onClick={() => actions.expandImage(props.record.id)}
         />
       }
-      label={attachmentTooltip(props.record, props.upload, messages, locale)}
+      label={
+        // mocha-layer: broadcast
+        <AttachmentTooltipText
+          text={attachmentTooltip(props.record, props.upload, messages, locale)}
+        />
+      }
       className="whitespace-pre-wrap"
     />
   );
@@ -547,7 +553,7 @@ function ComposerPreviewAnnotationDetails({
         <img
           src={screenshotUrl}
           alt={gt`Annotated preview crop`}
-          data-mocha-sensitive="image" // mocha-layer: broadcast
+          data-mocha-sensitive="image-large" // mocha-layer: broadcast
           className="max-h-64 w-full border-border/70 border-b bg-muted object-contain"
         />
       ) : (
@@ -577,11 +583,15 @@ function ComposerThreadContextChip(props: { record: ThreadContextRecord }) {
   );
 }
 
-function UnresolvedContextChip(props: { label: string }) {
+function UnresolvedContextChip(props: {
+  label: string;
+  sensitive?: boolean; // mocha-layer: broadcast
+}) {
   const gt = useGT();
   return (
     <UnresolvedChip
       label={props.label}
+      sensitive={props.sensitive ?? false}
       tooltip={gt`This context is no longer available. Remove it or attach it again.`}
     />
   );
@@ -706,7 +716,12 @@ const composerContextPresentationRegistry = createContextPresentationRegistry<
         ),
     },
   ],
-  fallback: (_kind, _entry, context) => <UnresolvedContextChip label={context.label} />,
+  fallback: (kind, _entry, context) => (
+    <UnresolvedContextChip
+      label={context.label}
+      sensitive={kind === "image" || kind === "file"} // mocha-layer: broadcast
+    />
+  ),
 });
 
 export function ComposerContextReferenceChip(props: {

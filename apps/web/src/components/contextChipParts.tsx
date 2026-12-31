@@ -27,11 +27,13 @@ export function ContextChipShell({
   icon,
   label,
   tooltip,
+  sensitive,
   ...props
 }: Omit<ComponentProps<typeof ContextChip>, "className" | "render"> & {
   icon: ReactNode;
   label: string;
   tooltip?: ReactNode;
+  sensitive?: boolean | undefined; // mocha-layer: broadcast
 }) {
   const chip = (
     <ContextChip
@@ -40,7 +42,7 @@ export function ContextChipShell({
       {...props}
     >
       {icon}
-      <ContextChipLabel>{label}</ContextChipLabel>
+      <ContextChipLabel data-mocha-sensitive={sensitive ? "" : undefined}>{label}</ContextChipLabel>
     </ContextChip>
   );
   if (!tooltip) return chip;
@@ -150,7 +152,8 @@ export function PullRequestChip(props: {
 function AttachmentReferenceLabel(props: { name: string; suffix?: string | null | undefined }) {
   return (
     <ContextChipLabel>
-      {middleTruncateAttachmentName(props.name)}
+      {/* mocha-layer: broadcast */}
+      <span data-mocha-sensitive="">{middleTruncateAttachmentName(props.name)}</span>
       {props.suffix ? <span className="ms-[0.33em] text-3xs">{props.suffix}</span> : null}
     </ContextChipLabel>
   );
@@ -183,6 +186,17 @@ export function ImageChipButton({
       <ImageIcon />
       <AttachmentReferenceLabel name={name} suffix={suffix} />
     </ContextChip>
+  );
+}
+
+/** mocha-layer: broadcast. The first line holds the name; the size and any upload error stay readable. */
+export function AttachmentTooltipText({ text }: { text: string }) {
+  const [name, ...details] = text.split("\n");
+  return (
+    <>
+      <span data-mocha-sensitive="">{name}</span>
+      {details.length > 0 ? `\n${details.join("\n")}` : null}
+    </>
   );
 }
 
@@ -241,18 +255,24 @@ export function FileChip(props: {
           </ContextChip>
         )
       }
-      label={props.tooltip}
+      label={<AttachmentTooltipText text={props.tooltip} />} // mocha-layer: broadcast
       className="whitespace-pre-wrap"
     />
   );
 }
 
-export function UnresolvedChip(props: { label: string; tooltip: string; copyMarkdown?: string }) {
+export function UnresolvedChip(props: {
+  label: string;
+  tooltip: string;
+  copyMarkdown?: string;
+  sensitive?: boolean; // mocha-layer: broadcast
+}) {
   const gt = useGT();
   return (
     <ContextChipShell
       icon={<CircleDashedIcon />}
       label={props.label}
+      sensitive={props.sensitive}
       state="unresolved"
       aria-label={gt`Unavailable context, ${{ label: props.label }}`}
       data-markdown-copy={props.copyMarkdown}

@@ -389,7 +389,7 @@ ${deviceCode}`,
     const git = (...args) =>
       execFileSync("git", ["-C", source, ...args], { encoding: "utf8" }).trim();
     commit = git("rev-parse", "--short", "HEAD");
-    if (git("status", "--porcelain")) commit += "-dirty";
+    if (git("status", "--porcelain", "--untracked-files=no")) commit += "-dirty";
   } catch {}
   fs.writeFileSync(path.join(stage, marker), `${commit} ${revision} fleet-${fleetVersion}\n`);
   if (!html.includes("<head>")) throw Error("T3 index.html has no <head> for the import map");

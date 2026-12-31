@@ -6,6 +6,7 @@ import { useState, type CSSProperties } from "react";
 
 import { observeIntersection } from "../../lib/observeIntersection";
 import { cn } from "../../lib/utils";
+import { useMochaBroadcast } from "../../mocha/mochaBroadcast"; // mocha-layer: broadcast
 import { prepareVideoFirstFrame } from "../../lib/videoFirstFrame";
 import { Button } from "../ui/button";
 import { OpenMediaLink } from "./OpenMediaLink";
@@ -28,7 +29,26 @@ interface MediaVideoPlayerProps {
   readonly copyMarkdown?: string | undefined;
   readonly onRetry?: (() => Promise<unknown>) | undefined;
   readonly actionsSource?: MediaActionSource | undefined;
-  readonly sensitive?: boolean | undefined; // mocha-layer: broadcast
+}
+
+/** mocha-layer: broadcast. "Video unavailable · name · detail", with the name apart to blur it. */
+export function MediaUnavailableText(props: {
+  readonly label: string;
+  readonly name: string | undefined;
+  readonly detail: string | undefined;
+}) {
+  return (
+    <span>
+      {props.label}
+      {props.name ? (
+        <>
+          {" · "}
+          <span data-mocha-sensitive="">{props.name}</span>
+        </>
+      ) : null}
+      {props.detail ? ` · ${props.detail}` : null}
+    </span>
+  );
 }
 
 export function MediaVideoPlayer({
@@ -48,9 +68,9 @@ export function MediaVideoPlayer({
   copyMarkdown,
   onRetry,
   actionsSource,
-  sensitive = false, // mocha-layer: broadcast
 }: MediaVideoPlayerProps) {
   const gt = useGT();
+  const broadcast = useMochaBroadcast(); // mocha-layer: broadcast
   const [playbackSource, setPlaybackSource] = useState<{
     src: string;
     revision: string | null;
@@ -139,6 +159,8 @@ export function MediaVideoPlayer({
       className={cn("relative inline-block align-middle", className)}
       style={style}
       data-markdown-copy={copyMarkdown}
+      // mocha-layer: broadcast. A blur would cover the controls of a player that has them.
+      data-mocha-broadcast-media={onOpen ? undefined : ""}
     >
       {failed && !onOpen ? (
         <span
@@ -150,7 +172,11 @@ export function MediaVideoPlayer({
         >
           <span data-thread-find-ignore className="inline-flex items-center gap-1.5">
             <TriangleAlertIcon aria-hidden className="size-3.5 shrink-0" />
-            {[gt`Video unavailable`, label, unavailableDetail].filter(Boolean).join(" · ")}
+            <MediaUnavailableText
+              label={gt`Video unavailable`}
+              name={label}
+              detail={unavailableDetail}
+            />
           </span>
           <span className="flex flex-wrap items-center justify-center gap-2">
             {latestSrc !== null || onRetry ? (
@@ -174,7 +200,8 @@ export function MediaVideoPlayer({
           src={src}
           aria-label={label || gt`Video preview`}
           aria-hidden={onOpen ? true : undefined}
-          data-mocha-sensitive={sensitive ? "image" : undefined} // mocha-layer: broadcast
+          data-mocha-sensitive={onOpen ? "image-large" : undefined} // mocha-layer: broadcast
+          disablePictureInPicture={broadcast} // mocha-layer: broadcast. That window has no mask.
           autoPlay={onOpen ? false : autoPlay}
           controls={!onOpen}
           muted={onOpen ? true : undefined}

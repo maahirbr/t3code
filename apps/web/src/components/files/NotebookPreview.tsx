@@ -70,6 +70,7 @@ function NotebookImage(props: {
       src={props.src}
       alt={props.alt}
       loading="lazy"
+      data-mocha-sensitive="image-large" // mocha-layer: broadcast
       className="max-h-96 max-w-full p-4 object-contain"
       onError={() => setFailedSrc(props.src)}
     />

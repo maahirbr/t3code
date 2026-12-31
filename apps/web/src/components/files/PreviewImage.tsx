@@ -12,8 +12,13 @@ export function PreviewImage(props: {
   readonly isLocalFile?: boolean;
 }) {
   return (
-    <Suspense fallback={<FileSurfaceLoading />}>
-      <PreviewImageContent {...props} />
-    </Suspense>
+    <div
+      data-mocha-broadcast-media="" // mocha-layer: broadcast
+      className="flex min-h-0 flex-1 flex-col"
+    >
+      <Suspense fallback={<FileSurfaceLoading />}>
+        <PreviewImageContent {...props} />
+      </Suspense>
+    </div>
   );
 }

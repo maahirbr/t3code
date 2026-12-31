@@ -49,6 +49,7 @@ export function SnapShotAccessibilityData({
         className,
       )}
       tabIndex={0}
+      data-mocha-sensitive="" // mocha-layer: broadcast
     >
       {content}
     </pre>
@@ -242,7 +243,11 @@ export function SnapShotAttachmentDetails({
             onCopySnapshot={onCopySnapshot}
           />
         </div>
-        <div dir="auto" className="truncate text-3xs leading-3.5 text-white/70">
+        <div
+          dir="auto"
+          data-mocha-sensitive={source.windowTitle ? "" : undefined} // mocha-layer: broadcast
+          className="truncate text-3xs leading-3.5 text-white/70"
+        >
           {source.windowTitle || gt`Captured window`}
         </div>
       </div>

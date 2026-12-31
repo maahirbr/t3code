@@ -8,6 +8,7 @@ import { ContextChip, ContextChipAction, ContextChipLabel } from "../ContextChip
 import { middleTruncateAttachmentName } from "../composerInlineChip";
 import { cn } from "~/lib/utils";
 import { waveformBars } from "./voiceWaveform";
+import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { Spinner } from "../ui/spinner";
 
 export const AudioPreviewUnmountContext = createContext<((audio: HTMLAudioElement) => void) | null>(
@@ -322,13 +323,12 @@ function AudioChip(props: AudioPreviewProps) {
         ? PauseIcon
         : PlayIcon;
 
-  return (
+  const chip = (
     <ContextChip
       kind="file"
       {...(props.failed ? { state: "invalid" as const } : {})}
       {...(props.variant === "bubble" ? { shape: "bubble" as const } : {})}
       className="relative isolate overflow-hidden"
-      title={props.failed ? gt`Audio unavailable. Open the file or retry playback.` : props.name}
     >
       <span
         aria-hidden
@@ -343,7 +343,10 @@ function AudioChip(props: AudioPreviewProps) {
       >
         {loading && props.src ? <Spinner aria-hidden /> : <Icon aria-hidden />}
       </ContextChipAction>
-      <ContextChipLabel className={props.variant === "bubble" ? "flex-1" : "max-w-72"}>
+      <ContextChipLabel
+        data-mocha-sensitive="" // mocha-layer: broadcast
+        className={props.variant === "bubble" ? "flex-1" : "max-w-72"}
+      >
         {open ? (
           <button
             type="button"
@@ -375,5 +378,18 @@ function AudioChip(props: AudioPreviewProps) {
       </span>
       {player}
     </ContextChip>
+  );
+  // mocha-layer: broadcast. A native title cannot be blurred.
+  return (
+    <SharedTooltipTrigger
+      render={chip}
+      label={
+        props.failed ? (
+          gt`Audio unavailable. Open the file or retry playback.`
+        ) : (
+          <span data-mocha-sensitive="">{props.name}</span>
+        )
+      }
+    />
   );
 }

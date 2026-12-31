@@ -111,6 +111,7 @@ function renderSegments(
           <ContextChipShell
             key={key}
             kind={entry.kind}
+            sensitive={entry.kind === "image" || entry.kind === "file"} // mocha-layer: broadcast
             icon={CONTEXT_REFERENCE_ICONS[entry.kind](segment.label, props.theme)}
             label={
               entry.kind === "file" && voiceMessageDuration(entry.record) !== null
@@ -121,6 +122,7 @@ function renderSegments(
         ) : (
           <ContextChipShell
             key={key}
+            sensitive={segment.kind === "image" || segment.kind === "file"} // mocha-layer: broadcast
             state="unresolved"
             icon={<CircleDashedIcon />}
             label={segment.label}

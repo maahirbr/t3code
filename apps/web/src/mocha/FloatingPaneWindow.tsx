@@ -13,6 +13,7 @@ import {
   previewFaviconOf,
   selectSideChatTabTitle,
   SurfaceIcon,
+  isAttachmentSurface,
   surfaceTitle,
 } from "../components/RightPanelTabs";
 import { dispatchPreviewAction } from "../components/preview/previewActionBus";
@@ -162,7 +163,11 @@ function FloatingTabChip({
             className="flex min-w-0 cursor-pointer items-center before:absolute before:inset-0 before:-z-10 before:rounded-md"
             onClick={() => focusFloatingTab(tab)}
           >
-            <span className="truncate" dir={textDirection(title)}>
+            <span
+              className="truncate"
+              dir={textDirection(title)}
+              data-mocha-sensitive={isAttachmentSurface(surface) ? "" : undefined}
+            >
               {title}
             </span>
           </button>
@@ -170,7 +175,12 @@ function FloatingTabChip({
         // Windows hold tabs of any thread, so the tab's own name does not say whose it is.
         label={
           <>
-            <bdi dir={textDirection(title)}>{title}</bdi>
+            <bdi
+              dir={textDirection(title)}
+              data-mocha-sensitive={isAttachmentSurface(surface) ? "" : undefined}
+            >
+              {title}
+            </bdi>
             {threadTitle === null || threadTitle === title ? null : (
               <>
                 {" · "}
@@ -284,7 +294,11 @@ function Pill({
         <span className="relative flex shrink-0">
           <TabIcon {...active} />
         </span>
-        <span className="truncate" dir={textDirection(title)}>
+        <span
+          className="truncate"
+          dir={textDirection(title)}
+          data-mocha-sensitive={isAttachmentSurface(active.surface) ? "" : undefined}
+        >
           {title}
         </span>
         {tabs.length > 1 ? (

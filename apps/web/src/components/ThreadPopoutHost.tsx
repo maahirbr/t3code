@@ -11,6 +11,7 @@ import { ComposerHandleContext } from "../composerHandleContext";
 import { useThreadGone } from "../hooks/useThreadGone";
 import { OwnerWindowContext } from "../lib/ownerWindow";
 import { moveWorkspaceFocus, startWorkspaceFocusIn } from "../lib/workspaceFocus";
+import { initMochaBroadcastPeek } from "../mocha/mochaBroadcastPeek"; // mocha-layer: broadcast
 import { usePanelAnimationSettings } from "../panelAnimations";
 import type { AppRouter } from "../router";
 import {
@@ -104,6 +105,7 @@ function startPopoutWindow(view: Window): () => void {
       { view, capture: true },
     ),
     registerOpenFavoriteEditorCommand(view),
+    initMochaBroadcastPeek(view), // mocha-layer: broadcast
   ];
   return () => {
     for (const stop of stops) stop();

@@ -319,7 +319,10 @@ export function MediaActions({
           void showMenu({ x: bounds.left, y: bounds.bottom }, "keyboard");
         }}
       />
-      <TooltipPopup variant={reference?.kind === "file" ? "path" : "code"}>{tooltip}</TooltipPopup>
+      <TooltipPopup variant={reference?.kind === "file" ? "path" : "code"}>
+        {/* mocha-layer: broadcast */}
+        <span data-mocha-sensitive={reference?.kind === "url" ? undefined : ""}>{tooltip}</span>
+      </TooltipPopup>
     </Tooltip>
   );
 }

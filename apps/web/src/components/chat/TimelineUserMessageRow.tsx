@@ -190,6 +190,7 @@ function UserFileCard({
   const extension =
     /\.([a-z0-9]{1,8})$/i.exec(file.name)?.[1]?.toUpperCase() ??
     gt({ context: "file type badge when the name has no extension" })`File`;
+  const blurredLabel = <span data-mocha-sensitive="">{label}</span>; // mocha-layer: broadcast
   const identity = (
     <>
       <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-background/60">
@@ -199,6 +200,7 @@ function UserFileCard({
         <span
           className="block truncate text-sm font-medium group-hover/file:underline"
           dir={textDirection(label)}
+          data-mocha-sensitive="" // mocha-layer: broadcast
         >
           {label}
         </span>
@@ -252,7 +254,7 @@ function UserFileCard({
             label={
               <>
                 <T>
-                  Download <Var>{label}</Var>
+                  Download <Var>{blurredLabel}</Var>
                 </T>
               </>
             }
@@ -349,7 +351,8 @@ function UserVideoAttachment({
             : "rounded-lg border border-border/80",
         )}
       >
-        {file.name}
+        {/* mocha-layer: broadcast */}
+        <span data-mocha-sensitive="">{file.name}</span>
       </div>
     );
   }
@@ -361,7 +364,6 @@ function UserVideoAttachment({
         file.previewUrl === undefined && resource !== null && assetUrl._tag === "Failure"
       }
       label={file.name}
-      sensitive // mocha-layer: broadcast
       preload="visible"
       onOpen={() => {
         const preview = buildAttachmentVideoPreview(ctx.activeThreadEnvironmentId, file);
@@ -1024,7 +1026,7 @@ function UserTimelineRow({
                 type="button"
                 className="block h-full w-full cursor-zoom-in"
                 aria-label={gt`Preview ${{ label: image.name }}`}
-                data-mocha-sensitive="image" // mocha-layer: broadcast
+                data-mocha-broadcast-media="" // mocha-layer: broadcast
                 onClick={() => {
                   const preview = buildExpandedImagePreview(regularImages, image.id, copySnapshot);
                   if (!preview) return;
@@ -1063,7 +1065,8 @@ function UserTimelineRow({
                   collage && "h-full",
                 )}
               >
-                {image.name}
+                {/* mocha-layer: broadcast */}
+                <span data-mocha-sensitive="">{image.name}</span>
               </div>
             )}
             {image.previewUrl && image.source?.kind === "snap-shot" ? (
@@ -1278,6 +1281,7 @@ function UserTimelineRow({
                   {(filesAboveText ? [] : unchippedFiles).map((file) => {
                     const pastedText = file.source?._tag === "pasted-text";
                     const label = userMessageFileLabel(file, m);
+                    const blurredLabel = <span data-mocha-sensitive="">{label}</span>; // mocha-layer: broadcast
                     const fileIdentity = (
                       <>
                         <PierreEntryIcon
@@ -1286,7 +1290,11 @@ function UserTimelineRow({
                           theme={ctx.resolvedTheme}
                         />
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate" dir={textDirection(label)}>
+                          <span
+                            className="block truncate"
+                            dir={textDirection(label)}
+                            data-mocha-sensitive="" // mocha-layer: broadcast
+                          >
                             {label}
                           </span>
                           {file.downloadable === false || pastedText ? (
@@ -1325,7 +1333,7 @@ function UserTimelineRow({
                             label={
                               <>
                                 <T>
-                                  Download <Var>{label}</Var>
+                                  Download <Var>{blurredLabel}</Var>
                                 </T>
                               </>
                             }
@@ -1355,6 +1363,7 @@ function UserTimelineRow({
                       <span
                         className="min-w-0 flex-1 truncate"
                         dir={textDirection(attachment.name)}
+                        data-mocha-sensitive="" // mocha-layer: broadcast
                       >
                         {attachment.name}
                       </span>

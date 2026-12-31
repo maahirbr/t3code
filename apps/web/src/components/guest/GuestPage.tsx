@@ -610,6 +610,7 @@ function StagedImage({ file }: { readonly file: File }) {
   return (
     <img
       alt={file.name}
+      data-mocha-sensitive="image" // mocha-layer: broadcast
       className="size-full object-cover"
       ref={(image) => {
         if (!image) return;
@@ -730,7 +731,11 @@ function GuestComposer({
               ) : (
                 <span className="flex min-w-0 items-center gap-2 ps-2 text-sm">
                   <PierreEntryIcon pathValue={staged.file.name} kind="file" theme={resolvedTheme} />
-                  <span className="max-w-40 truncate" dir={textDirection(staged.file.name)}>
+                  <span
+                    className="max-w-40 truncate"
+                    dir={textDirection(staged.file.name)}
+                    data-mocha-sensitive="" // mocha-layer: broadcast
+                  >
                     {staged.file.name}
                   </span>
                   <span className="shrink-0 text-xs text-muted-foreground">

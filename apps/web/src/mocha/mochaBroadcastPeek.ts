@@ -2,7 +2,8 @@ import { getMessages, msg, onLocaleChange } from "gt-react";
 
 import { readMochaBroadcast, subscribeMochaBroadcast } from "./mochaBroadcast";
 
-const COVER_SELECTOR = "[data-mocha-broadcast-cover]";
+/** Fleet draws its own terminal tiles, so mochaFleetLook.css covers their body by class. */
+const COVER_SELECTOR = "[data-mocha-broadcast-cover], #t3-fleet .tile.shell .body";
 const PEEK_LABEL = msg("Broadcast · hold to peek");
 const DRAWINGS_LABEL = msg("Broadcast · drawings hidden");
 const MEDIA_LABEL = msg("Broadcast · preview hidden");
@@ -49,31 +50,31 @@ async function writeLabels() {
   style.setProperty("--mocha-broadcast-media-label", JSON.stringify(m(MEDIA_LABEL)));
 }
 
-function attach(): () => void {
+function attach(view: Window): () => void {
   void writeLabels();
   const stopLabel = onLocaleChange(() => void writeLabels());
-  document.addEventListener("pointerdown", startPeek, true);
-  window.addEventListener("pointerup", endPeek, true);
-  window.addEventListener("pointercancel", endPeek, true);
-  window.addEventListener("blur", endPeek);
-  window.addEventListener("contextmenu", endPeek, true);
+  view.document.addEventListener("pointerdown", startPeek, true);
+  view.addEventListener("pointerup", endPeek, true);
+  view.addEventListener("pointercancel", endPeek, true);
+  view.addEventListener("blur", endPeek);
+  view.addEventListener("contextmenu", endPeek, true);
   return () => {
     stopLabel();
-    document.removeEventListener("pointerdown", startPeek, true);
-    window.removeEventListener("pointerup", endPeek, true);
-    window.removeEventListener("pointercancel", endPeek, true);
-    window.removeEventListener("blur", endPeek);
-    window.removeEventListener("contextmenu", endPeek, true);
+    view.document.removeEventListener("pointerdown", startPeek, true);
+    view.removeEventListener("pointerup", endPeek, true);
+    view.removeEventListener("pointercancel", endPeek, true);
+    view.removeEventListener("blur", endPeek);
+    view.removeEventListener("contextmenu", endPeek, true);
     endPeek();
   };
 }
 
 /** Press-and-hold on a `[data-mocha-broadcast-cover]` pane lifts its blur; no listeners while Broadcast is off. */
-export function initMochaBroadcastPeek(): () => void {
+export function initMochaBroadcastPeek(view: Window = window): () => void {
   let detach: (() => void) | null = null;
   const sync = () => {
     const on = readMochaBroadcast();
-    if (on && detach === null) detach = attach();
+    if (on && detach === null) detach = attach(view);
     else if (!on && detach !== null) {
       detach();
       detach = null;

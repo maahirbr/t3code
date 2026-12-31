@@ -72,6 +72,7 @@ export const ComposerImageThumbnail = memo(function ComposerImageThumbnail({
         }}
         src={src}
         alt={alt}
+        data-mocha-sensitive="image" // mocha-layer: broadcast
         onLoad={() => setLoadedSrc(src)}
         onError={() => setFailedSrc(src)}
         className={cn(className, loadedSrc !== src && "invisible absolute inset-0")}

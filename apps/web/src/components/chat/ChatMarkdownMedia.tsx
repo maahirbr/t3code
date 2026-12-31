@@ -37,7 +37,7 @@ import { rightPanelHostRef, useRightPanelStore } from "../../rightPanelStore";
 import { readProject, readThreadShell } from "../../state/entities";
 import { cancelDetachedImage } from "../media/cancelDetachedImage";
 import { MediaActions, type MediaActionSource } from "../media/MediaActions";
-import { MediaVideoPlayer } from "../media/MediaVideoPlayer";
+import { MediaUnavailableText, MediaVideoPlayer } from "../media/MediaVideoPlayer";
 import type { ExpandedImagePreview } from "./ExpandedImagePreview";
 import { markdownImageGallery, markdownImageItems } from "./markdownImageGallery";
 
@@ -194,7 +194,7 @@ function ChatMarkdownMediaUnavailableLabel(props: {
   return (
     <span data-thread-find-ignore className="inline-flex items-center gap-1.5">
       <TriangleAlertIcon aria-hidden className="size-3.5 shrink-0" />
-      {[label, props.alt, props.detail].filter(Boolean).join(" · ")}
+      <MediaUnavailableText label={label} name={props.alt} detail={props.detail} />
     </span>
   );
 }
@@ -292,6 +292,7 @@ export function ChatMarkdownImage(props: {
           src={src}
           alt={props.alt}
           data-markdown-copy={props.copyMarkdown}
+          data-mocha-sensitive="image-large" // mocha-layer: broadcast
           decoding="async"
           loading="lazy"
           className={cn(

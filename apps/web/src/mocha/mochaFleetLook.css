@@ -1415,12 +1415,54 @@ html[data-mocha-broadcast] #t3-fleet .week-row > span,
 html[data-mocha-broadcast] #t3-fleet .acct-head :is(span, small),
 html[data-mocha-broadcast] #t3-fleet .machine-title,
 html[data-mocha-broadcast] #t3-fleet .cleaner-head strong,
-html[data-mocha-broadcast] #t3-fleet .ex-place .ex-head small,
+html[data-mocha-broadcast] #t3-fleet :is(.ex-place, .wt) .ex-head small,
+/* Machine names: a terminal's bar, the quick view, waiting threads, shelf previews, devices. */
+html[data-mocha-broadcast] #t3-fleet .tile.shell .bar small,
+html[data-mocha-broadcast] #t3-fleet .peek-bar small,
+html[data-mocha-broadcast] #t3-fleet .requests small,
+html[data-mocha-broadcast] #t3-fleet .chip-preview > small,
+html[data-mocha-broadcast] #t3-fleet .screen-tools .screen-name,
+html[data-mocha-broadcast] #t3-fleet .preview .body > small,
+html[data-mocha-broadcast] #t3-fleet .note :is(textarea, .tasks input:not([type="checkbox"])):not(:focus, :placeholder-shown),
 /* Card text on the canvas is pixels, so T3 Code's own mask cannot reach it. */
 html[data-mocha-broadcast] #t3-fleet .sketch,
 html[data-mocha-broadcast] #t3-fleet .week-row strong {
   filter: blur(6px);
   user-select: none;
+}
+
+/* An open select lists machine names in a system menu, which no blur reaches. */
+html[data-mocha-broadcast] #t3-fleet .screen-tools select {
+  visibility: hidden;
+}
+
+/* Notes hold pasted screenshots. The clip keeps the blur off their remove button's row. */
+html[data-mocha-broadcast] #t3-fleet .note .pictures img {
+  filter: blur(40px);
+  clip-path: inset(0);
+}
+
+/* A terminal tile is covered like a docked terminal, and mochaBroadcastPeek.ts lifts it while held.
+   Its status line and Restart button stay readable. */
+html[data-mocha-broadcast] #t3-fleet .tile.shell .body:not([data-mocha-peek]) > .shell-view {
+  filter: blur(8px);
+  user-select: none;
+}
+html[data-mocha-broadcast] #t3-fleet .tile.shell .body:not([data-mocha-peek])::after {
+  content: var(--mocha-broadcast-peek-label, "Broadcast · hold to peek");
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--fg);
+  color: var(--bg);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+  pointer-events: none;
 }
 
 /* Drawings are pixels too. Their text has no size limit and zooms, so no blur is wide enough. */

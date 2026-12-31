@@ -49,6 +49,7 @@ import { namedClipboardTarget, useCopyToClipboard } from "~/hooks/useCopyToClipb
 import { useClientSettings } from "~/hooks/useSettings";
 import { useFileContextMenu } from "~/fileContextMenu";
 import { cn } from "~/lib/utils";
+import { useMochaBroadcast } from "~/mocha/mochaBroadcast"; // mocha-layer: broadcast
 
 import type { AttachPreviewFile } from "../media/mediaContent";
 import { localFileUrl } from "./archiveImageUrl";
@@ -173,6 +174,7 @@ export function AttachmentFilePreview(props: {
   const attachmentId =
     props.asset && "attachmentId" in props.asset ? props.asset.attachmentId : undefined;
   const gt = useGT();
+  const broadcast = useMochaBroadcast(); // mocha-layer: broadcast
   const locale = useFormattingLocale();
   const sizeFormat = new Intl.NumberFormat(locale);
   const messages = useMessages();
@@ -551,6 +553,7 @@ export function AttachmentFilePreview(props: {
         ref={cancelDetachedVideo}
         controls
         playsInline
+        disablePictureInPicture={broadcast} // mocha-layer: broadcast. That window has no mask.
         src={url}
         aria-label={props.name}
         className="max-h-full max-w-full"
@@ -558,19 +561,14 @@ export function AttachmentFilePreview(props: {
       />
     </div>
   ) : kind === "image" ? (
-    <div
-      data-mocha-broadcast-media="" // mocha-layer: broadcast
-      className="flex min-h-0 flex-1 flex-col"
-    >
-      <PreviewImage
-        key={url}
-        src={url}
-        name={props.name}
-        mimeType={props.mimeType}
-        isLocalFile={isLocalFile}
-        onError={setError}
-      />
-    </div>
+    <PreviewImage
+      key={url}
+      src={url}
+      name={props.name}
+      mimeType={props.mimeType}
+      isLocalFile={isLocalFile}
+      onError={setError}
+    />
   ) : (
     <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-1 px-6 text-center">
       <p className="text-sm font-medium">
@@ -606,6 +604,7 @@ export function AttachmentFilePreview(props: {
       <span
         aria-current="page"
         dir={textDirection(title)}
+        data-mocha-sensitive="" // mocha-layer: broadcast
         className="min-w-0 truncate px-0.5 font-medium text-foreground"
       >
         {title}

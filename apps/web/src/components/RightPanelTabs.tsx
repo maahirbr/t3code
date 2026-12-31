@@ -661,6 +661,11 @@ function RightPanelEmptyState(props: {
   );
 }
 
+/** mocha-layer: broadcast. An opened attachment's title is its file name, which Broadcast blurs. */
+export function isAttachmentSurface(surface: RightPanelSurface): boolean {
+  return surface.kind === "file" && surface.attachment !== undefined;
+}
+
 export function surfaceTitle(
   surface: RightPanelSurface,
   sessions: Readonly<Record<string, PreviewSessionSnapshot>>,
@@ -1248,6 +1253,7 @@ function RightPanelTab(
             >
               <span
                 className={cn("truncate", isPreviewFileSurface(surface) && "italic")}
+                data-mocha-sensitive={isAttachmentSurface(surface) ? "" : undefined} // mocha-layer: broadcast
                 dir={
                   sideChatTitle === null && surface.kind !== "device"
                     ? "auto"
@@ -1265,6 +1271,8 @@ function RightPanelTab(
                 environmentId={props.environmentId}
                 title={title}
               />
+            ) : isAttachmentSurface(surface) ? (
+              <span data-mocha-sensitive="">{title}</span> // mocha-layer: broadcast
             ) : sideChatTitle === null ? (
               title
             ) : (

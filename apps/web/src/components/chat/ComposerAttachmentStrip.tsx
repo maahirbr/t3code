@@ -292,7 +292,6 @@ export function ComposerAttachmentMediaRow({
                   className={cn("h-full w-full", ready && "cursor-zoom-in")}
                   aria-label={gt`Preview ${{ name: image.name }}`}
                   disabled={!ready}
-                  data-mocha-sensitive="image" // mocha-layer: broadcast
                   onClick={() => {
                     const preview = buildExpandedImagePreview(
                       images,
@@ -315,6 +314,7 @@ export function ComposerAttachmentMediaRow({
                           mimeType={ready.mimeType}
                           src={ready.previewUrl}
                           alt=""
+                          data-mocha-sensitive="image" // mocha-layer: broadcast
                           className="h-full w-full object-cover"
                         />
                       ) : (
@@ -558,6 +558,7 @@ export function ComposerAttachmentFileList({
               type="button"
               disabled={needsReattach}
               dir={textDirection(file.name)}
+              data-mocha-sensitive="" // mocha-layer: broadcast
               className="min-w-0 flex-1 truncate text-left hover:underline focus-visible:outline-2"
               onClick={() => onPreviewFile(file.id)}
             >
@@ -696,7 +697,6 @@ export function ComposerRestingImagePreviews({
           type="button"
           className="relative size-7 shrink-0 cursor-zoom-in overflow-hidden rounded-md border border-border/70 bg-muted/60"
           aria-label={gt`Preview ${{ name: image.name }}`}
-          data-mocha-sensitive="image" // mocha-layer: broadcast
           onPointerDown={(event) => event.preventDefault()}
           onClick={() => {
             const preview = buildExpandedImagePreview(
@@ -720,6 +720,7 @@ export function ComposerRestingImagePreviews({
                     mimeType={image.mimeType}
                     src={image.previewUrl}
                     alt=""
+                    data-mocha-sensitive="image" // mocha-layer: broadcast
                     className="size-full object-cover"
                   />
                 ) : (
@@ -818,7 +819,8 @@ export function ComposerQueuedAttachmentRow({
               />
             ) : (
               <div className="flex h-full w-full items-center justify-center px-1 text-center text-3xs text-secondary-label">
-                {attachment.name}
+                {/* mocha-layer: broadcast */}
+                <span data-mocha-sensitive="">{attachment.name}</span>
               </div>
             )}
             <Button

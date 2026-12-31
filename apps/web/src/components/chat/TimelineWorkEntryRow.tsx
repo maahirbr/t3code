@@ -68,6 +68,7 @@ import { useLinkedEnvironments } from "../../state/peerLinks";
 import { useTurnItemDetail } from "../../state/queries";
 import { workEntryDisplayLabel, workEntryReadOutput } from "./MessagesTimeline.logic";
 import { cn } from "~/lib/utils";
+import { useMochaBroadcast } from "~/mocha/mochaBroadcast"; // mocha-layer: broadcast
 import { textDirection } from "~/textDirection";
 import type { MessageResolver } from "~/i18n/messages";
 import { formatUpcomingTimestamp } from "../../timestampFormat";
@@ -1003,6 +1004,7 @@ function QuestionAnswerHistory({
     attachmentId: attachment.id,
   }));
   const urls = useAssetUrls(activeThreadEnvironmentId, resources);
+  const broadcast = useMochaBroadcast(); // mocha-layer: broadcast
   return (
     // Mounted while find is open so a collapsed card's matches exist; `beforematch` does not bubble.
     <div
@@ -1029,7 +1031,7 @@ function QuestionAnswerHistory({
                 return (
                   <a
                     key={attachment.id}
-                    href={url ?? undefined}
+                    href={broadcast ? undefined : (url ?? undefined)} // mocha-layer: broadcast
                     target="_blank"
                     rel="noreferrer"
                     className="text-sm underline"
@@ -1042,7 +1044,7 @@ function QuestionAnswerHistory({
                         className="h-20 max-w-32 rounded object-contain"
                       />
                     ) : (
-                      attachment.name
+                      <span data-mocha-sensitive="">{attachment.name}</span> // mocha-layer: broadcast
                     )}
                   </a>
                 );
