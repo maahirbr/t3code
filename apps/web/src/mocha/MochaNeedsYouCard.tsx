@@ -1,4 +1,4 @@
-import { part, plural, T, useGT } from "gt-react";
+import { part, plural, T, useGT, Var } from "gt-react";
 import { EllipsisIcon } from "lucide-react";
 import type { MouseEvent } from "react";
 
@@ -126,7 +126,9 @@ function CardMenu(props: {
         <MenuItem onClick={props.onSettle}>
           <T>Settle</T>
           <MenuItemDetail>
-            <T>leaves Home, undo in Decided</T>
+            <T>
+              leaves Home, undo with <Var>{formatKeySpec(keybinds.undo)}</Var>
+            </T>
           </MenuItemDetail>
           <MenuShortcut className="pointer-coarse:hidden">
             {formatKeySpec(keybinds.settle)}

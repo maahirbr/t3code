@@ -1,6 +1,5 @@
 import "./mochaHome.css";
 
-import { useAtomValue } from "@effect/atom-react";
 import { isAtomCommandInterrupted } from "@t3tools/client-runtime/state/runtime";
 import { useNavigate } from "@tanstack/react-router";
 import { T, useGT } from "gt-react";
@@ -27,15 +26,14 @@ import { planThreadUndo } from "@t3tools/client-runtime/state/thread-undo";
 import { readThreadShell, useProjects } from "../state/entities";
 import { cn } from "../lib/utils";
 import { workspaceAreaProps } from "../lib/workspaceFocus";
-import { environmentPresentations } from "../state/presentation";
 import { MacJobsPanel } from "./MacJobsPanel";
 import { MochaActivity } from "./MochaActivity";
 import { MochaAppDeck } from "./MochaAppDeck";
 import { MochaBatchConfirm, useBatchGroups } from "./MochaBatchApprove";
 import { MochaBroadcastPill } from "./MochaBroadcastUi";
 import { MochaClashes } from "./MochaClashes";
-import { latestUndoable } from "./mochaDecided.logic";
-import { MochaDecidedLog, useDecidedUndo } from "./MochaDecidedLog";
+import { DECIDED_RECENT_MS, latestUndoable } from "./mochaDecided.logic";
+import { useDecidedUndo } from "./MochaDecidedLog";
 import { recordDecision, useDecidedLog } from "./mochaDecided";
 import { MochaDecisionResult, useDecisionResult } from "./MochaDecisionResult";
 import { setMochaFocus, useMochaFocus } from "./mochaFocus";
@@ -44,7 +42,6 @@ import { MochaHomeControls } from "./MochaHomeControls";
 import {
   deriveNeedsYou,
   deriveReadyToReview,
-  deriveResetReadouts,
   deriveRunning,
   formatWaiting,
   isTypingTarget,
@@ -63,7 +60,7 @@ import {
   openMochaKeybinds,
   useMochaKeybinds,
 } from "./mochaKeybinds";
-import { type HomeSection, MochaMoreSections, useHomeSections } from "./MochaHomeSections";
+import { type HomeSection, useHomeSections } from "./MochaHomeSections";
 import { MochaLinks } from "./MochaLinks";
 import { MochaMailPeek } from "./MochaMailPeek";
 import { startHomeVisit } from "./homeVisit";
@@ -81,7 +78,6 @@ import { openReminders, useReminders } from "./mochaReminders";
 import { MochaScratch } from "./MochaScratch";
 import { MochaSuggested } from "./MochaSuggested";
 import {
-  MOCHA_LABEL,
   MOCHA_LINK,
   MOCHA_PILL,
   MOCHA_SECTION,
@@ -90,8 +86,6 @@ import {
 } from "./MochaSectionLabel";
 import { MochaToday } from "./MochaToday";
 import { MochaWeeklyReceipt } from "./MochaWeeklyReceipt";
-import { deriveQuotaMeterSnapshot } from "./quotaMeter.logic";
-import { FloorPlan, type FloorPlanSpec } from "./FloorPlan";
 import { clearThreadMute, setThreadMute } from "./threadMute";
 import { MochaThreadBrief } from "./MochaThreadBrief";
 import { MochaThreadRow, MochaThreadRows } from "./MochaThreadRow";
@@ -104,56 +98,10 @@ import { findVaultProject } from "./vaultInbox.logic";
 import { VaultInboxPanel } from "./VaultInboxPanel";
 import { mochaBroadcastText } from "./mochaBroadcast";
 import { isDialogOpen } from "./needsYouShared";
-import { formatClock } from "./localTime.logic";
-
-// Home's desk with its side padding: `max-w-6xl`, or one `max-w-3xl` column.
-const DESK_WIDTH = 1152;
-const COLUMN_WIDTH = 816;
-const DESK_PADDING = 24;
-const PLAN_OFFSET = 12;
-const WIDE_GUTTER = 88;
-
-/**
- * One room drawn just outside the desk, with corridors that leave through wide gutters. Every line
- * stays outside the text at any size; narrow windows keep the room alone.
- */
-function planAround(desk: number, w: number, h: number): FloorPlanSpec {
-  const isPhone = w < 640;
-  const gutter = Math.max(0, (w - desk) / 2) + DESK_PADDING;
-  // A phone's padding is 16px, so its line sits 8px out.
-  const left = isPhone ? 8 : gutter - PLAN_OFFSET;
-  const top = isPhone ? 8 : DESK_PADDING - PLAN_OFFSET;
-  const right = w - left;
-  const bottom = h - DESK_PADDING;
-  const x = (px: number) => px / w;
-  const y = (px: number) => px / h;
-  const rooms = [[x(left), y(top), x(right - left), y(bottom - top)]] as const;
-  if (gutter < WIDE_GUTTER) return { rooms, paths: [] };
-  // From the top, so a card that opens does not move them.
-  const down = (px: number) => Math.min(px / h, px / 900);
-  return {
-    rooms,
-    paths: [
-      [
-        [x(right - 16), down(270)],
-        [1.05, down(270)],
-      ],
-      [
-        [x(left + 16), down(560)],
-        [-0.05, down(560)],
-      ],
-    ],
-    dots: [x(right + 20), down(380), x(left - 40), down(360)],
-  };
-}
-
-const deskPlan = (w: number, h: number) => planAround(DESK_WIDTH, w, h);
-const columnPlan = (w: number, h: number) => planAround(COLUMN_WIDTH, w, h);
 
 const READY_TO_REVIEW_CAP = 5;
 const RUNNING_CAP = 3;
-/** How long an empty Home speaks of what the person just cleared. */
-const CLEARED_MS = 60 * 60_000;
+const GITHUB_SECTIONS = ["releases", "projects", "activity", "planner", "receipt"] as const;
 
 function SortMenu(props: {
   readonly sort: NeedsYouSort;
@@ -186,40 +134,6 @@ function SortMenu(props: {
         </MenuRadioGroup>
       </MenuPopup>
     </Menu>
-  );
-}
-
-function ResetReadouts({ now }: { readonly now: number }) {
-  const gt = useGT();
-  const presentations = useAtomValue(environmentPresentations.presentationsWithProvidersAtom);
-  const readouts = deriveResetReadouts(deriveQuotaMeterSnapshot(presentations, now).lanes);
-  return (
-    <>
-      {readouts.map((readout) => {
-        const className = cn(
-          "flex items-center gap-(--mocha-space-row)",
-          readout.exhausted && "text-destructive",
-        );
-        const body = (
-          <>
-            <i
-              aria-hidden
-              className="size-1.5 rounded-xs"
-              style={{ backgroundColor: readout.hue }}
-            />
-            {readout.exhausted
-              ? gt`${{ name: readout.name }} out · ${{ reset: readout.resetLabel ?? "" }}`
-              : gt`${{ name: readout.name }} ${{ percent: readout.usedPercent }}%`}
-          </>
-        );
-        // A lane with quota left shows one figure; the sidebar meter carries its reset time.
-        return (
-          <span key={readout.name} data-mocha-sensitive="" className={className}>
-            {body}
-          </span>
-        );
-      })}
-    </>
   );
 }
 
@@ -281,7 +195,7 @@ const threadRefOf = (thread: MochaHomeThread) => ({
   threadId: thread.threadId,
 });
 
-/** `/mocha`: what needs you first. A wide window puts what is done, runs or is suggested beside it. */
+/** `/mocha`: what needs you first, in one column. Side panels turned on in Sections add a second. */
 export function MochaHome(props: {
   readonly capture: boolean;
   /** The thread key of the Needs you card an alert opened Home for. */
@@ -305,11 +219,11 @@ export function MochaHome(props: {
   const readyToReview = deriveReadyToReview(threads, now);
   const { settleThread } = useThreadActions();
   const running = deriveRunning(threads, now);
-  const github = useGithubFeed();
+  const github = useGithubFeed(GITHUB_SECTIONS.some(shows));
   const cards = useProjectCards({ shown: shows("projects"), threads, github, now });
   const { reminders } = useReminders();
   const suggestions = useSuggestions({
-    mode: !sections.shows("suggested") ? "off" : focus ? "reminders" : "all",
+    mode: shows("suggested") ? "all" : "reminders",
     now,
     threads,
     reminders,
@@ -504,9 +418,12 @@ export function MochaHome(props: {
     }
     if (is(keybinds.undo)) {
       if (event.repeat) return;
-      const entry = latestUndoable(decided);
-      if (entry === null) return;
       event.preventDefault();
+      const entry = latestUndoable(decided, Date.now());
+      if (entry === null) {
+        toastManager.add({ type: "info", title: gt`Nothing recent to undo` });
+        return;
+      }
       void undoDecision(entry);
       return;
     }
@@ -569,13 +486,12 @@ export function MochaHome(props: {
       />
     );
 
-  // The finish line: Quick Launch comes straight after "Nothing needs you".
   const isAllClear =
     connected && !focus && needsYou.length === 0 && readyToReview.length === 0 && result === null;
 
   const lastDecidedAt = decided[0]?.at;
   const isFreshlyCleared =
-    lastDecidedAt !== undefined && now - Date.parse(lastDecidedAt) < CLEARED_MS;
+    lastDecidedAt !== undefined && now - Date.parse(lastDecidedAt) < DECIDED_RECENT_MS;
 
   const runningSection =
     running.length > 0 ? (
@@ -649,18 +565,20 @@ export function MochaHome(props: {
         </MochaThreadRows>
       </section>
     ) : null;
-  const suggestedSection = sections.shows("suggested") ? (
-    <MochaSuggested
-      suggestions={suggestions}
-      reminders={reminders}
-      now={now}
-      actions={{
-        openThread: (thread) => openItem({ thread }),
-        draftForChat,
-        focusLaunch,
-      }}
-    />
-  ) : null;
+  // Hidden, it still brings up due reminders, except in Focus. Without rows it draws nothing.
+  const suggestedSection =
+    sections.shows("suggested") || !focus ? (
+      <MochaSuggested
+        suggestions={suggestions}
+        reminders={reminders}
+        now={now}
+        actions={{
+          openThread: (thread) => openItem({ thread }),
+          draftForChat,
+          focusLaunch,
+        }}
+      />
+    ) : null;
 
   return (
     <MochaGuidedReviewHost>
@@ -679,16 +597,6 @@ export function MochaHome(props: {
             </h1>
             <MochaBroadcastPill />
             {focus ? <MochaFocusPill /> : null}
-            <div
-              data-mocha-meta=""
-              className={cn(
-                MOCHA_LABEL,
-                "hidden min-w-0 items-center gap-(--mocha-space-plate) overflow-hidden whitespace-nowrap md:flex",
-              )}
-            >
-              <span className="text-foreground">{formatClock(now)}</span>
-              <ResetReadouts now={now} />
-            </div>
             <div className="min-w-0 flex-1" />
             <MochaHomeControls
               sections={sections}
@@ -699,7 +607,6 @@ export function MochaHome(props: {
 
           <div className="scrollbar-gutter-both min-h-0 flex-1 overflow-y-auto">
             <div className="relative isolate min-h-full">
-              <FloorPlan plan={hasPanels ? deskPlan : columnPlan} />
               <div
                 className={cn(
                   "mx-auto grid max-w-6xl grid-cols-1 gap-x-8 gap-y-(--mocha-space-section) px-6 pt-6 pb-12 max-sm:px-4 max-sm:pt-4",
@@ -713,7 +620,7 @@ export function MochaHome(props: {
                   data-mocha-column=""
                   className="grid min-w-0 grid-cols-1 content-start gap-(--mocha-space-section) self-start"
                 >
-                  {focus ? null : <MochaReleaseBanner github={github} now={now} />}
+                  {shows("releases") ? <MochaReleaseBanner github={github} now={now} /> : null}
                   {shows("needs-you") ? (
                     <section aria-labelledby="mocha-needs-you" className={MOCHA_SECTION}>
                       <div className={MOCHA_SECTION_HEADER}>
@@ -772,11 +679,7 @@ export function MochaHome(props: {
                     </section>
                   ) : null}
 
-                  {focus ? null : <MochaClashes threads={threads} now={now} />}
-
-                  {isBeside ? null : doneSection}
-
-                  {isBeside || isAllClear ? null : runningSection}
+                  {shows("clashes") ? <MochaClashes threads={threads} now={now} /> : null}
 
                   {focus ? null : (
                     <MochaQuickLaunch
@@ -787,17 +690,11 @@ export function MochaHome(props: {
                     />
                   )}
 
-                  {!isBeside && isAllClear ? runningSection : null}
+                  {isBeside ? null : doneSection}
+
+                  {isBeside ? null : runningSection}
 
                   {isBeside ? null : suggestedSection}
-
-                  {shows("needs-you") ? (
-                    <MochaDecidedLog
-                      threads={threads}
-                      now={now}
-                      onUndo={(entry) => void undoDecision(entry)}
-                    />
-                  ) : null}
 
                   {shows("projects") ? (
                     <MochaProjectCards
@@ -824,8 +721,6 @@ export function MochaHome(props: {
                       contributions={github?.contributions ?? null}
                     />
                   ) : null}
-
-                  {focus ? null : <MochaMoreSections sections={sections} now={now} />}
                 </div>
 
                 {focus ? null : (
@@ -847,7 +742,7 @@ export function MochaHome(props: {
                         />
                       ) : null}
                       {shows("mail") ? <MochaMailPeek /> : null}
-                      <MacJobsPanel now={now} />
+                      {shows("system") ? <MacJobsPanel now={now} /> : null}
                     </div>
                   </aside>
                 )}

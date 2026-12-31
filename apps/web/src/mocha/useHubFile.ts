@@ -8,13 +8,13 @@ import { useMochaProject } from "./useMochaProject";
 
 /**
  * A file in the Mocha hub, read again when the window regains focus: a scheduled job or another
- * device may have written it. Null while it loads and without a readable hub.
+ * device may have written it. Null while it loads, without a readable hub and without a path.
  */
-export function useHubFile(relativePath: string): ProjectReadFileResult | null {
+export function useHubFile(relativePath: string | null): ProjectReadFileResult | null {
   const hub = useMochaProject();
   const access = useFilesystemReadAccess(hub?.environmentId ?? null);
   const atom =
-    hub && access.canReadFiles
+    relativePath !== null && hub && access.canReadFiles
       ? projectEnvironment.readFile({
           environmentId: hub.environmentId,
           input: { cwd: hub.workspaceRoot, relativePath, allowMissing: true },

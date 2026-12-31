@@ -77,11 +77,11 @@ function MoreMenu(props: {
       </MenuTrigger>
       <MenuPopup align="end">
         {props.onCapture === null ? null : (
-          <MenuItem className="sm:hidden" onClick={props.onCapture}>
+          <MenuItem onClick={props.onCapture}>
             <T>Add to inbox</T>
           </MenuItem>
         )}
-        <MenuItem className="sm:hidden" onClick={() => openReminders()}>
+        <MenuItem onClick={() => openReminders()}>
           {gt`Remind me`}
           <MenuShortcut className="pointer-coarse:hidden">
             {formatKeySpec(keybinds.remind)}
@@ -205,11 +205,11 @@ function PickItem(props: { readonly value: string; readonly children: ReactNode 
   );
 }
 
-/** Home's header actions. Everything that is not used every day sits in More. */
+/** Home's header actions, all in More. */
 export function MochaHomeControls(props: {
   readonly sections: HomeSections;
   readonly now: number;
-  /** Null without a vault to capture into, which hides the button. */
+  /** Null without a vault to capture into, which hides the menu item. */
   readonly onCapture: (() => void) | null;
 }) {
   const gt = useGT();
@@ -220,14 +220,6 @@ export function MochaHomeControls(props: {
       data-workspace-titlebar-controls
       className="flex items-center gap-(--mocha-space-row) [-webkit-app-region:no-drag]"
     >
-      {props.onCapture === null ? null : (
-        <Button size="xs" variant="outline" className="max-sm:hidden" onClick={props.onCapture}>
-          <T>Add to inbox</T>
-        </Button>
-      )}
-      <Button size="xs" variant="outline" className="max-sm:hidden" onClick={() => openReminders()}>
-        {gt`Remind me`}
-      </Button>
       <MoreMenu {...props} />
     </div>
   );

@@ -18,7 +18,7 @@ import {
 } from "../components/ui/menu";
 import { useLocalStorage } from "../hooks/useLocalStorage";
 import { useFormattingLocale } from "../i18n/I18nProvider";
-import { HOME_HIDDEN_STORAGE_KEY, isStarterSet } from "./homeSections.logic";
+import { HOME_HIDDEN_STORAGE_KEY, isStarterSet, STARTER_HIDDEN } from "./homeSections.logic";
 import { MOCHA_LABEL, MOCHA_LINK } from "./MochaSectionLabel";
 import { demotedKinds, restoreKind, type SuggestionKind } from "./suggestions.logic";
 import { useSuggestionPrefs } from "./useSuggestions";
@@ -33,12 +33,15 @@ const READY_SECTIONS = [
   { id: "apps", label: msg("Apps") },
   { id: "links", label: msg("Links") },
   { id: "scratch", label: msg("Scratch") },
+  { id: "clashes", label: msg("Clashes") },
+  { id: "system", label: msg({ context: "home section, the health of this computer" })`System` },
 ] as const;
 const DATA_SECTIONS = [
   { id: "planner", label: msg("Next 14 days"), needs: msg("calendar feed") },
   { id: "today", label: msg("Today"), needs: msg("calendar feed or usage") },
   { id: "vault", label: msg("Vault"), needs: msg("Obsidian vault project") },
   { id: "mail", label: msg("Mail"), needs: msg("mail feed") },
+  { id: "releases", label: msg("Failed releases"), needs: msg("GitHub feed") },
 ] as const;
 export type HomeSection =
   | (typeof READY_SECTIONS)[number]["id"]
@@ -53,7 +56,11 @@ const NONE_HIDDEN: ReadonlyArray<string> = [];
 
 /** Home mounts only what `shows`, so a hidden section also reads nothing. */
 export function useHomeSections() {
-  const [hidden, setHidden] = useLocalStorage(HOME_HIDDEN_STORAGE_KEY, NONE_HIDDEN, HiddenSchema);
+  const [hidden, setHidden] = useLocalStorage(
+    HOME_HIDDEN_STORAGE_KEY,
+    STARTER_HIDDEN,
+    HiddenSchema,
+  );
   return {
     shows: (section: HomeSection) => !hidden.includes(section),
     setShown: (section: HomeSection, shown: boolean) =>
@@ -63,6 +70,7 @@ export function useHomeSections() {
       }),
     showAll: () => setHidden(NONE_HIDDEN),
     allShown: hidden.length === 0,
+    showCoreOnly: () => setHidden(STARTER_HIDDEN),
     /** True until the person changes the sections a first visit opens with. */
     isStarter: isStarterSet(hidden),
   };
@@ -151,6 +159,9 @@ function SectionsMenuContent(props: { readonly sections: HomeSections; readonly 
       <MenuItem disabled={sections.allShown} onClick={sections.showAll}>
         <T>Show everything</T>
       </MenuItem>
+      <MenuItem disabled={sections.isStarter} onClick={sections.showCoreOnly}>
+        <T>Core only</T>
+      </MenuItem>
       <MenuItem render={<a href={FEEDS_GUIDE_URL} target="_blank" rel="noreferrer" />}>
         <T>How to add your data</T>
       </MenuItem>
@@ -176,7 +187,10 @@ export function MochaSectionsSubmenu(props: {
   );
 }
 
-/** The end of a first Home: what else it can show, and the menu that turns it on. */
+/**
+ * The end of a first Home: what else it can show, and the menu that turns it on.
+ * @public Nothing renders it; the tag keeps Knip from flagging it.
+ */
 export function MochaMoreSections(props: {
   readonly sections: HomeSections;
   readonly now: number;

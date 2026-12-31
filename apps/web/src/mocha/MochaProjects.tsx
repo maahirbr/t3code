@@ -49,11 +49,11 @@ const QUIET =
   "rounded-sm outline-none transition-colors duration-200 hover:text-foreground focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring";
 
 /** The hub's GitHub feed. Ambient Glance reads the same file and keeps it fresh for both. */
-export function useGithubFeed(): GithubFeed | null {
+export function useGithubFeed(enabled = true): GithubFeed | null {
   const mocha = useMochaProject();
   const access = useFilesystemReadAccess(mocha?.environmentId ?? null);
   const file = useEnvironmentQuery(
-    mocha && access.canReadFiles
+    enabled && mocha && access.canReadFiles
       ? projectEnvironment.readFile({
           environmentId: mocha.environmentId,
           input: { cwd: mocha.workspaceRoot, relativePath: GITHUB_FEED_PATH, allowMissing: true },

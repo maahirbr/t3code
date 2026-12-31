@@ -11,6 +11,7 @@ import { cn } from "../lib/utils";
 import { readThreadShell } from "../state/entities";
 import { threadEnvironment } from "../state/threads";
 import { useOrchestrationCommand } from "../state/use-orchestration-command";
+import { mochaBroadcastText } from "./mochaBroadcast";
 import { MochaBroadcastText } from "./MochaBroadcastUi";
 import { markDecisionUndone, useDecidedLog } from "./mochaDecided";
 import {
@@ -18,6 +19,7 @@ import {
   undoReadiness,
   type DecidedEntry,
   type DecidedOutcome,
+  type DecidedUndo,
 } from "./mochaDecided.logic";
 import { resultLine } from "./mochaDecision.logic";
 import { formatWaiting, type MochaHomeThread } from "./mochaHome.logic";
@@ -86,8 +88,22 @@ export function useDecidedUndo() {
         break;
       }
     }
-    if (ok) markDecisionUndone(entry);
-    else toastManager.add({ type: "error", title: gt`Could not undo` });
+    if (!ok) {
+      toastManager.add({ type: "error", title: gt`Could not undo` });
+      return;
+    }
+    markDecisionUndone(entry);
+    const titles: Record<DecidedUndo["type"], string> = {
+      thread: gt`Settle undone`,
+      unmute: gt`Mute undone`,
+      mute: gt`Unmute undone`,
+      limit: gt`Auto-resume change undone`,
+    };
+    toastManager.add({
+      type: "success",
+      title: titles[undo.type],
+      description: shell === null ? undefined : mochaBroadcastText(shell.title),
+    });
   };
 }
 
@@ -158,7 +174,10 @@ function Outcome(props: {
   );
 }
 
-/** The last ten Home decisions. Sent ones are final; settle, mute and auto-resume can go back. */
+/**
+ * The last ten Home decisions. Sent ones are final; settle, mute and auto-resume can go back.
+ * @public Nothing renders it; the tag keeps Knip from flagging it.
+ */
 export function MochaDecidedLog(props: {
   readonly threads: ReadonlyArray<MochaHomeThread>;
   readonly now: number;

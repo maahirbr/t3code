@@ -6,6 +6,8 @@ import type { ThreadMuteLevel } from "./threadMute";
 
 export const DECIDED_STORAGE_KEY = "mocha:decided:v1";
 export const DECIDED_MAX = 10;
+/** How long Home treats a decision as recent: for its all-clear line and the undo key. */
+export const DECIDED_RECENT_MS = 60 * 60_000;
 
 /** What a Home decision did. Only settle, mute and the limit toggle can be taken back. */
 export type DecidedKind =
@@ -162,9 +164,13 @@ export function undoReadiness(
   }
 }
 
-/** The newest entry that can still be taken back, for the undo key. */
-export function latestUndoable(log: ReadonlyArray<DecidedEntry>): DecidedEntry | null {
-  return log.find((entry) => entry.undoPlan !== undefined) ?? null;
+/** The newest recent entry that can still be taken back, for the undo key. */
+export function latestUndoable(log: ReadonlyArray<DecidedEntry>, now: number): DecidedEntry | null {
+  return (
+    log.find(
+      (entry) => entry.undoPlan !== undefined && now - Date.parse(entry.at) < DECIDED_RECENT_MS,
+    ) ?? null
+  );
 }
 
 const SENT_KINDS: ReadonlySet<DecidedKind> = new Set<DecidedKind>([

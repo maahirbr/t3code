@@ -133,7 +133,7 @@ export function MochaRemindersDialog({ draft }: { readonly draft: ReminderDraft 
                   It opens this thread when due. The thread itself is not snoozed, settled or muted.
                 </T>
               ) : (
-                <T>It shows under Suggested on Mocha Home when due.</T>
+                <T>It shows on Mocha Home when due.</T>
               )}
             </DialogDescription>
           </DialogHeader>

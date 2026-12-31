@@ -61,6 +61,8 @@ const usageAtom = Atom.family((now: number) =>
   }).pipe(Atom.setIdleTTL(0)),
 );
 
+const noUsageAtom = Atom.make('{"lanes":[],"early":[]}');
+
 interface UsageFacts {
   readonly lanes: ReadonlyArray<LaneFact>;
   readonly early: ReadonlyArray<EarlyLaunch>;
@@ -92,9 +94,9 @@ export function useSuggestionPrefs() {
   return useLocalStorage(SUGGESTION_PREFS_STORAGE_KEY, NO_SUGGESTION_PREFS, SuggestionPrefsSchema);
 }
 
-/** The rows Suggested shows. `reminders` mode, for Focus, has only the ones that are due. */
+/** The rows Suggested shows. `reminders` mode has only the due ones and reads no feed. */
 export function useSuggestions(input: {
-  readonly mode: "all" | "reminders" | "off";
+  readonly mode: "all" | "reminders";
   readonly now: number;
   readonly threads: ReadonlyArray<MochaHomeThread>;
   readonly reminders: ReadonlyArray<PlacedReminder>;
@@ -103,8 +105,8 @@ export function useSuggestions(input: {
 }): ReadonlyArray<Suggestion> {
   const { mode, now, threads, reminders, cards, quotaKey } = input;
   const all = mode === "all";
-  const feed = useWorkspaceFeed();
-  const briefFile = useHubFile(MORNING_BRIEF_PATH);
+  const feed = useWorkspaceFeed(all);
+  const briefFile = useHubFile(all ? MORNING_BRIEF_PATH : null);
   const readings = useContextReadings();
   const [quietSnoozes] = useLocalStorage(
     GONE_QUIET_SNOOZE_STORAGE_KEY,
@@ -113,9 +115,9 @@ export function useSuggestions(input: {
   );
   const [prefs] = useSuggestionPrefs();
   // Held here, so the minute's new usage atom does not open the task list again.
-  useAtomMount(scheduledTasksAtom);
-  const usage = JSON.parse(useAtomValue(usageAtom(now))) as UsageFacts;
-  const events = all ? (feed?.events ?? []) : [];
+  useAtomMount<unknown>(all ? scheduledTasksAtom : noUsageAtom);
+  const usage = JSON.parse(useAtomValue(all ? usageAtom(now) : noUsageAtom)) as UsageFacts;
+  const events = feed?.events ?? [];
   const folders =
     nextTravel(events, now) === null
       ? []
@@ -124,7 +126,6 @@ export function useSuggestions(input: {
     ReturnType<typeof openWork>
   >;
 
-  if (mode === "off") return [];
   const suggestions = deriveSuggestions({
     now,
     threads,
@@ -132,7 +133,7 @@ export function useSuggestions(input: {
     quotaKey,
     prefs,
     events,
-    mail: all ? (feed?.mail ?? []) : [],
+    mail: feed?.mail ?? [],
     unsentWork: counts.flatMap((count, index) => {
       const card = cards[index];
       return card === undefined
@@ -147,12 +148,12 @@ export function useSuggestions(input: {
             },
           ];
     }),
-    lanes: all ? usage.lanes : [],
-    earlyLaunches: all ? usage.early : [],
+    lanes: usage.lanes,
+    earlyLaunches: usage.early,
     readings: all ? readings : {},
     quietSnoozes,
     brief:
-      all && briefFile !== null && briefFile.exists !== false
+      briefFile !== null && briefFile.exists !== false
         ? parseMorningBrief(briefFile.contents)
         : null,
   });

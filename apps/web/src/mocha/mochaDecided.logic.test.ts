@@ -2,6 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 
 import {
   DECIDED_MAX,
+  DECIDED_RECENT_MS,
   decidedOutcomes,
   latestUndoable,
   markUndone,
@@ -56,37 +57,40 @@ describe("decided log", () => {
       decision: "settled",
       undone: true,
     });
-    expect(latestUndoable(log)).toBe(null);
+    expect(latestUndoable(log, Date.parse(settled.at))).toBe(null);
   });
 
-  it("finds the newest entry that can still be taken back", () => {
-    const mute = entry("2", {
+  it("finds the newest entry that can still be taken back, for an hour", () => {
+    const at = Date.parse("2026-12-18T10:00:00.000Z");
+    const mute = entry("2026-12-18T10:00:00.000Z", {
       kind: "mute",
       decision: "muted",
       undoPlan: { type: "unmute", level: "until-needs-me" },
     });
-    expect(latestUndoable([entry("3"), mute, entry("1")])).toBe(mute);
-    expect(latestUndoable([entry("1")])).toBe(null);
+    const sent = entry("2026-12-18T10:01:00.000Z");
+    expect(latestUndoable([sent, mute], at + DECIDED_RECENT_MS - 1)).toBe(mute);
+    expect(latestUndoable([sent, mute], at + DECIDED_RECENT_MS)).toBe(null);
+    expect(latestUndoable([sent], at)).toBe(null);
   });
 
   it("drops the plan of an entry that changed since, so the undo key reaches older ones", () => {
-    const newer = entry("2", {
+    const newer = entry("2026-12-18T10:01:00.000Z", {
       kind: "mute",
       undoPlan: { type: "unmute", level: "until-needs-me" },
     });
-    const older = entry("1", {
+    const older = entry("2026-12-18T10:00:00.000Z", {
       kind: "settle",
       undoPlan: { type: "thread", plan: [{ action: "unsettle" }] },
     });
     const log = markUndone([newer, older], newer, "changed");
     expect(log[0]).toEqual({
-      at: "2",
+      at: "2026-12-18T10:01:00.000Z",
       threadKey: "env:t",
       kind: "mute",
       decision: "accept",
       changed: true,
     });
-    expect(latestUndoable(log)).toBe(older);
+    expect(latestUndoable(log, Date.parse(newer.at))).toBe(older);
   });
 });
 

@@ -5,11 +5,11 @@ import { parseWorkspaceFeed, WORKSPACE_FEED_PATH, type WorkspaceFeed } from "./a
 import { useMochaProject } from "./useMochaProject";
 
 /** The hub's mail and calendar feed. Every reader shares one read, which Glance keeps fresh. */
-export function useWorkspaceFeed(): WorkspaceFeed | null {
+export function useWorkspaceFeed(enabled = true): WorkspaceFeed | null {
   const mocha = useMochaProject();
   const access = useFilesystemReadAccess(mocha?.environmentId ?? null);
   const file = useEnvironmentQuery(
-    mocha && access.canReadFiles
+    enabled && mocha && access.canReadFiles
       ? projectEnvironment.readFile({
           environmentId: mocha.environmentId,
           input: {
