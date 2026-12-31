@@ -47,7 +47,6 @@ import "~/components/ChatView";
 import { deriveTimelineWorking } from "~/components/ChatView.logic";
 import { environmentCatalog } from "~/connection/catalog";
 import { __setClientSettingsForTests } from "~/hooks/useSettings";
-import { floatPanelTab } from "~/mocha/floatingPaneActions";
 
 import { startWorkspaceFocus } from "~/lib/workspaceFocus";
 import { openSideBySide } from "~/mocha/sideChatSplit";
@@ -1914,9 +1913,128 @@ it("a floated thread stays on screen across threads, and docks in its own thread
   await expect.element(answer).toBeVisible();
   expect(panel()?.activeSurfaceId).toBe(`thread:${beside.id}`);
 
-  await act(() => floatPanelTab(hostRef, `thread:${beside.id}`));
+  await act(() => useRightPanelStore.getState().floatSurface(hostRef, `thread:${beside.id}`));
+  await userEvent.click(page.getByRole("textbox", { name: "Message Thread beside" }));
   await expect.poll(() => pane()?.contains(document.activeElement)).toBe(true);
   await userEvent.keyboard("{ControlOrMeta>}w{/ControlOrMeta}");
   await expect.poll(pane).toBeNull();
   expect(panel()?.surfaces ?? []).toEqual([]);
+});
+
+it("a tab dragged out of the panel floats where it is dropped, and docks only in its own thread's panel", async () => {
+  // Drops are found by layout.
+  await import("~/index.css");
+  await page.viewport(1500, 900);
+  const [host, beside, other] = [
+    threadWithHistory("host", 1),
+    threadWithHistory("beside", 1),
+    threadWithHistory("other", 1),
+  ];
+  const hostRef = scopeThreadRef(ENVIRONMENT_ID, host.id);
+  const otherRef = scopeThreadRef(ENVIRONMENT_ID, other.id);
+  using _environment = installFakeEnvironment([host, beside, other]);
+  await using app = await openApp(`/${ENVIRONMENT_ID}/${host.id}`);
+  using cleanup = new DisposableStack();
+  cleanup.defer(startWorkspaceFocus(app.router));
+  await expect.element(page.getByText("Answer 0 for host.")).toBeVisible();
+  await act(() => {
+    for (const ref of [hostRef, otherRef]) useRightPanelStore.getState().open(ref, "diff");
+    useRightPanelStore.getState().openThread(hostRef, beside.id);
+  });
+  await expect.element(page.getByText("Answer 0 for beside.")).toBeVisible();
+
+  const frame = window.frameElement?.getBoundingClientRect() ?? { left: 0, top: 0 };
+  const mouse = (type: "mousePressed" | "mouseMoved" | "mouseReleased", x: number, y: number) =>
+    act(() =>
+      cdp().send("Input.dispatchMouseEvent", {
+        type,
+        x: frame.left + x,
+        y: frame.top + y,
+        button: "left",
+        buttons: type === "mouseReleased" ? 0 : 1,
+        clickCount: 1,
+      }),
+    );
+  const drag = async (from: { x: number; y: number }, to: { x: number; y: number }) => {
+    await mouse("mousePressed", from.x, from.y);
+    await mouse("mouseMoved", from.x + 10, from.y);
+    await mouse("mouseMoved", from.x, from.y + 60);
+    await mouse("mouseMoved", to.x, to.y);
+  };
+  const pane = () => document.querySelector<HTMLElement>("[data-floating-pane]");
+  const panel = () => document.querySelector("[data-preview-panel-mode='inline']")!;
+  const outline = () =>
+    document.querySelector<HTMLElement>("[data-floating-drop-outline]:not([hidden])");
+  const tab = () => {
+    const box = page.elementLocator(panel()).getByRole("button", { name: "Thread beside" });
+    const { right, y, height } = box.first().element().getBoundingClientRect();
+    return { x: right - 4, y: y + height / 2 };
+  };
+  const titleBar = () => {
+    const { right, y } = pane()!.getBoundingClientRect();
+    return { x: right - 120, y: y + 18 };
+  };
+  const overPanel = () => {
+    const { x, bottom } = panel().getBoundingClientRect();
+    return { x: x + 200, y: bottom - 200 };
+  };
+  const hostPanel = () => useRightPanelStore.getState().byThreadKey[scopedThreadKey(hostRef)];
+  const drop = { x: 400, y: 300 };
+
+  // Still in the strip, Escape ends the reorder. The page's own Escape would stop a running turn.
+  const pageEscape = vi.fn();
+  document.addEventListener("keydown", pageEscape);
+  cleanup.defer(() => document.removeEventListener("keydown", pageEscape));
+  const before = hostPanel();
+  const { x, y } = tab();
+  await mouse("mousePressed", x, y);
+  await mouse("mouseMoved", x - 100, y);
+  await userEvent.keyboard("{Escape}");
+  await mouse("mouseReleased", x - 100, y);
+  expect(hostPanel()?.surfaces).toEqual(before?.surfaces);
+
+  await drag(tab(), drop);
+  await expect.poll(outline).not.toBeNull();
+  await userEvent.keyboard("{Escape}");
+  expect(outline()).toBeNull();
+  await mouse("mouseReleased", drop.x, drop.y);
+  expect(pane()).toBeNull();
+  expect(pageEscape).not.toHaveBeenCalled();
+
+  await drag(tab(), drop);
+  await mouse("mouseReleased", drop.x, drop.y);
+  await expect.poll(() => pane()?.contains(document.activeElement)).toBe(true);
+  expect(document.elementFromPoint(drop.x, drop.y)?.closest("[data-floating-pane]")).toBe(pane());
+
+  await act(() =>
+    app.router.navigate({
+      to: "/$environmentId/$threadId",
+      params: { environmentId: ENVIRONMENT_ID, threadId: other.id },
+    }),
+  );
+  await expect.element(page.getByText("Answer 0 for other.")).toBeVisible();
+  const floated = hostPanel();
+  const elsewhere = overPanel();
+  await drag(titleBar(), elsewhere);
+  // The frame that brings the window here also draws the outline.
+  await expect.poll(() => titleBar().x).toBeCloseTo(elsewhere.x, 0);
+  expect(outline()).toBeNull();
+  await mouse("mouseReleased", elsewhere.x, elsewhere.y);
+  expect(pane()).not.toBeNull();
+  expect(hostPanel()).toBe(floated);
+
+  await act(() =>
+    app.router.navigate({
+      to: "/$environmentId/$threadId",
+      params: { environmentId: ENVIRONMENT_ID, threadId: host.id },
+    }),
+  );
+  await expect.element(page.getByText("Answer 0 for host.")).toBeVisible();
+  // The window is over the panel now, where only the tab strip takes it.
+  const to = { x: overPanel().x, y: 20 };
+  await drag(titleBar(), to);
+  await expect.poll(outline).not.toBeNull();
+  await mouse("mouseReleased", to.x, to.y);
+  await expect.poll(pane).toBeNull();
+  expect(panel().contains(page.getByText("Answer 0 for beside.").element())).toBe(true);
 });

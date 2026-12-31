@@ -27,6 +27,7 @@ import { SharedTooltipTrigger } from "../components/ui/shared-tooltip";
 import { toastManager } from "../components/ui/toast";
 import { useDelayedStatus } from "../hooks/useDelayedStatus";
 import { useRightPanelSurfaceClose } from "../hooks/useRightPanelSurfaceClose";
+import { useStableCallback } from "../hooks/useStableCallback";
 import { useTheme } from "../hooks/useTheme";
 import { useViewportSize } from "../hooks/useViewportSize";
 import { cn } from "../lib/utils";
@@ -55,6 +56,7 @@ import {
   minimizePane,
 } from "./floatingPaneActions";
 import { announcePaneMoved, followPaneGesture } from "./floatingPaneGesture";
+import { startTabDrag, trackPaneDrop } from "./floatingTabDrag";
 import { usePaneCloseShortcut } from "./floatingPaneShortcuts";
 import { placeFloatingPane } from "./floatingPaneStore";
 import { FloatingSurfaceHost } from "./FloatingSurfaceHost";
@@ -144,6 +146,7 @@ function FloatingTabChip({
           ? "bg-accent text-foreground"
           : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
       )}
+      data-floating-tab={floatingTabKey(tab)}
       onAuxClick={(event) => {
         if (event.button === 1) closeSurface(surface);
       }}
@@ -251,26 +254,24 @@ function Pill({
   const title = useTabTitle(active);
   const viewport = useViewportSize();
   const elementRef = useRef<HTMLDivElement | null>(null);
-  const draggedRef = useRef(false);
   const place = clampFloatingPill(pane, viewport);
-  const startDrag = (event: ReactPointerEvent<HTMLElement>) => {
-    draggedRef.current = false;
+  const startDrag = (event: ReactPointerEvent<HTMLElement>) =>
     followPaneGesture(event, {
       frameAt: (delta) =>
         clampFloatingPill({ ...pane, x: place.x + delta.x, y: place.y + delta.y }, viewport),
       onFrame: (next) => drawMove(elementRef.current, place, next),
       onEnd: (next) => {
-        draggedRef.current = true;
         settle(elementRef.current, next);
         placeFloatingPane(pane.id, next);
       },
+      onCancel: () => settle(elementRef.current, place),
     });
-  };
   return (
     <div
       ref={elementRef}
       className="fixed touch-none [-webkit-app-region:no-drag]"
       style={{ left: place.x, top: place.y, zIndex }}
+      data-floating-pill={pane.id}
       onPointerDown={startDrag}
     >
       <Button
@@ -278,9 +279,7 @@ function Pill({
         size="xs"
         className="max-w-56"
         aria-label={gt`Restore ${{ title }}`}
-        onClick={() => {
-          if (!draggedRef.current) focusFloatingTab(active);
-        }}
+        onClick={() => focusFloatingTab(active)}
       >
         <span className="relative flex shrink-0">
           <TabIcon {...active} />
@@ -312,6 +311,7 @@ const settle = (element: HTMLElement | null, { x, y }: Pick<FloatingFrame, "x" |
   element.style.transform = "";
   element.style.left = `${x}px`;
   element.style.top = `${y}px`;
+  announcePaneMoved(element);
 };
 
 function OpenWindow({
@@ -323,6 +323,7 @@ function OpenWindow({
   shownElsewhere,
 }: FloatingPaneWindowProps & { readonly active: FloatingTabView }) {
   const gt = useGT();
+  const messages = useMessages();
   const navigate = useNavigate();
   const title = useTabTitle(active);
   const { hostRef, surface } = active;
@@ -341,16 +342,42 @@ function OpenWindow({
     // oxlint-disable-next-line react/exhaustive-effect-dependencies -- each of these moves the slot, which only a size change reports by itself
   }, [frame.x, frame.y, frame.width, frame.height, zIndex]);
 
-  const startDrag = (event: ReactPointerEvent<HTMLElement>) =>
+  const readShownRef = useStableCallback(() => shownRef);
+  const startDrag = (event: ReactPointerEvent<HTMLElement>) => {
+    if (event.button !== 0 || !(event.target instanceof Element)) return;
+    const chip = event.target.closest<HTMLElement>("[data-floating-tab]");
+    const held = tabs.find((tab) => floatingTabKey(tab) === chip?.dataset.floatingTab);
+    // A window's only tab moves the window.
+    if (chip && held && pane.tabs.length > 1) {
+      const { hostRef, surfaceId } = held;
+      startTabDrag(event.nativeEvent, {
+        tab: { hostRef, surfaceId },
+        source: chip,
+        from: { paneId: pane.id, readShownRef },
+        messages,
+      });
+      return;
+    }
+    const target = trackPaneDrop(event.nativeEvent, pane.id, readShownRef, held !== undefined);
     followPaneGesture(event, {
       frameAt: (delta) =>
         clampFloatingFrame({ ...frame, x: frame.x + delta.x, y: frame.y + delta.y }, viewport),
-      onFrame: (next) => drawMove(elementRef.current, frame, next),
-      onEnd: (next) => {
+      onFrame: (next, point) => {
+        drawMove(elementRef.current, frame, next);
+        target.show(point);
+      },
+      onEnd: (next, point) => {
+        if (point && target.drop(point, messages)) return;
+        target.close();
         settle(elementRef.current, next);
         placeFloatingPane(pane.id, next);
       },
+      onCancel: () => {
+        target.close();
+        settle(elementRef.current, frame);
+      },
     });
+  };
   const startResize = (
     event: ReactPointerEvent<HTMLElement>,
     direction: BrowserViewportResizeDirection,
@@ -358,10 +385,9 @@ function OpenWindow({
     const draw = (next: FloatingFrame) => {
       const element = elementRef.current;
       if (!element) return;
-      settle(element, next);
       element.style.width = `${next.width}px`;
       element.style.height = `${next.height}px`;
-      announcePaneMoved(element);
+      settle(element, next);
     };
     followPaneGesture(event, {
       frameAt: (delta) => resizeFloatingFrame(frame, direction, delta, viewport),
@@ -370,11 +396,12 @@ function OpenWindow({
         draw(next);
         placeFloatingPane(pane.id, next);
       },
+      onCancel: () => draw(frame),
     });
   };
 
   const dock = () => {
-    dockFloatingTab(active, shownRef);
+    dockFloatingTab(active, shownRef, messages);
     if (shownRef !== null && scopedThreadKey(shownRef) === hostKey) return;
     toastManager.add({
       type: "success",

@@ -28,6 +28,7 @@ import {
   showFloatingPaneTab,
   useFloatingPaneStore,
 } from "./mocha/floatingPaneStore"; // mocha-layer: floating-panes
+import type { FloatPlace } from "./mocha/floatingPane.logic"; // mocha-layer: floating-panes
 import type { ThreadPanelPresentation } from "./rightPanelLayout";
 import type { ChatFileAttachment } from "./types";
 
@@ -302,7 +303,7 @@ interface RightPanelStoreState {
   /** Agent-driven activation. Not a user action, so it does not move keyboard focus. */
   revealSurface: (ref: ScopedThreadRef, surfaceId: string) => void;
   /** Moves a tab into a floating window. */
-  floatSurface: (ref: ScopedThreadRef, surfaceId: string) => void;
+  floatSurface: (ref: ScopedThreadRef, surfaceId: string, place?: FloatPlace) => void;
   /** Puts a floating tab back in its thread's panel, open and selected. */
   dockSurface: (ref: ScopedThreadRef, surfaceId: string) => void;
   closeSurface: (ref: ScopedThreadRef, surfaceId: string) => void;
@@ -756,7 +757,7 @@ const openedInFloatingPane = (
   }
   const paneId = floatingPaneTakingTabs(hostRef);
   if (paneId === undefined || !canFloatSurface(surfaceId)) return null;
-  addFloatingTab({ hostRef, surfaceId }, paneId);
+  addFloatingTab({ hostRef, surfaceId }, { intoPaneId: paneId });
   return withKeptFile(next, surfaceId);
 };
 
@@ -1651,7 +1652,7 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
         set((state) =>
           automaticUpdate(state, scopedThreadKey(ref), (current) => activated(current, surfaceId)),
         ),
-      floatSurface: (ref, surfaceId) =>
+      floatSurface: (ref, surfaceId, place) =>
         set((state) =>
           updateThread(state, scopedThreadKey(ref), (current) => {
             if (
@@ -1661,7 +1662,7 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
             ) {
               return current;
             }
-            addFloatingTab({ hostRef: ref, surfaceId });
+            addFloatingTab({ hostRef: ref, surfaceId }, place);
             return withKeptFile(current, surfaceId);
           }),
         ),

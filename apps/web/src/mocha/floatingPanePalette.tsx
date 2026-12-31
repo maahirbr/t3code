@@ -21,7 +21,7 @@ export function floatTabPaletteItems(
       searchTerms: ["float", "window", "floating", "detach", "panel", "tab", "mocha"],
       title: resolve(msg("Float the active panel tab")),
       icon: <AppWindowIcon className={ITEM_ICON_CLASS} />,
-      run: async () => floatPanelTab(tab.hostRef, tab.surfaceId),
+      run: async () => floatPanelTab(tab.hostRef, tab.surfaceId, resolve),
     },
   ];
 }

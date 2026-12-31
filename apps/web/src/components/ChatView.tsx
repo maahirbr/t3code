@@ -234,6 +234,7 @@ import { subscribeSnapShotComposerFocus } from "../lib/desktopSnapShot";
 import { useMediaQuery } from "../hooks/useMediaQuery";
 import { FileMetadataThreadProvider } from "../hooks/FileMetadataThreadProvider";
 import { floatPanelTab } from "../mocha/floatingPaneActions"; // mocha-layer: floating-panes
+import { startTabDrag } from "../mocha/floatingTabDrag"; // mocha-layer: floating-panes
 // mocha-layer: floating-panes
 import {
   useFloatedSurfaceIds,
@@ -5019,7 +5020,20 @@ export default function ChatView(props: ChatViewProps) {
             // mocha-layer: floating-panes
             poppedOut || prefersPlanSidebarSheet
               ? undefined
-              : (surface) => floatPanelTab(activeThreadRef, surface.id)
+              : (surface) => floatPanelTab(activeThreadRef, surface.id, messages)
+          }
+          onDragTabOut={
+            // mocha-layer: floating-panes
+            poppedOut || prefersPlanSidebarSheet
+              ? undefined
+              : (surfaceId, press, source) =>
+                  startTabDrag(press, {
+                    tab: { hostRef: activeThreadRef, surfaceId },
+                    source,
+                    from: null,
+                    messages,
+                    threshold: 0,
+                  })
           }
           onRenameDevice={(surfaceId, title) => {
             if (activeThreadRef)

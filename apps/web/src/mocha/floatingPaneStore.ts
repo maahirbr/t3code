@@ -16,8 +16,10 @@ import {
   type FloatingPane,
   type FloatingTab,
   floatingTabKey,
+  type FloatPlace,
   floatTab,
   keepFloatingTabs,
+  moveFloatingTab,
   parseFloatingPanes,
   raisePane,
   saveFloatingPanes,
@@ -50,10 +52,19 @@ function setPanes(update: (panes: ReadonlyArray<FloatingPane>) => ReadonlyArray<
 
 const viewport = () => ({ width: window.innerWidth, height: window.innerHeight });
 
-export const addFloatingTab = (tab: FloatingTab, intoPaneId?: string): void =>
+export const addFloatingTab = (tab: FloatingTab, place?: FloatPlace): void =>
   setPanes((panes) =>
-    floatTab(panes, tab, { newId: randomUUID(), viewport: viewport(), intoPaneId }),
+    floatTab(panes, tab, { newId: randomUUID(), viewport: viewport(), ...place }),
   );
+
+/** Whether the tab still floated, and so moved. */
+export function moveFloatingPaneTab(tab: FloatingTab, place: FloatPlace): boolean {
+  const before = readPanes();
+  setPanes((panes) =>
+    moveFloatingTab(panes, tab, { newId: randomUUID(), viewport: viewport(), ...place }),
+  );
+  return readPanes() !== before;
+}
 
 export const showFloatingPaneTab = (tab: FloatingTab): void =>
   setPanes((panes) => showFloatingTab(panes, tab));

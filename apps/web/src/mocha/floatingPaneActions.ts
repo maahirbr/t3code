@@ -1,8 +1,11 @@
 import { sideThreadComposer, sideThreadKindOf } from "@t3tools/client-runtime/side-thread";
 import { scopedThreadKey, scopeThreadRef } from "@t3tools/client-runtime/environment";
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import { msg } from "gt-react";
 
 import { shouldRenderPreviewMiniPlayer } from "../components/ChatView.logic";
+import type { MessageResolver } from "../i18n/messages";
+import { announce } from "../lib/announce";
 import { focusTerminal } from "../lib/terminalFocus";
 import { requestWorkspaceContentFocus, requestWorkspaceFocus } from "../lib/workspaceFocus";
 import {
@@ -16,10 +19,11 @@ import {
   useRightPanelStore,
 } from "../rightPanelStore";
 import { readThreadShell } from "../state/entities";
-import { type FloatingTab, floatingTabKey } from "./floatingPane.logic";
+import { type FloatingTab, floatingTabKey, type FloatPlace } from "./floatingPane.logic";
 import {
   floatedSurfaceIds,
   minimizeFloatingPane,
+  moveFloatingPaneTab,
   removeFloatingTab,
   showFloatingPaneTab,
   useFloatingPaneStore,
@@ -59,9 +63,20 @@ export function focusFloatingTab(tab: FloatingTab): void {
   requestWorkspaceFocus({ area });
 }
 
+const announceTabMove = (message: string) => announce(message, "floating-tab");
+
+const announceFloated = (messages: MessageResolver) =>
+  announceTabMove(messages(msg("Tab moved to a floating window")));
+
 /** Moves a right panel tab into a floating window. */
-export function floatPanelTab(hostRef: ScopedThreadRef, surfaceId: string): void {
-  useRightPanelStore.getState().floatSurface(hostRef, surfaceId);
+export function floatPanelTab(
+  hostRef: ScopedThreadRef,
+  surfaceId: string,
+  messages: MessageResolver,
+  place?: FloatPlace,
+): void {
+  const alreadyFloats = floatedSurfaceIds(hostRef).includes(surfaceId);
+  useRightPanelStore.getState().floatSurface(hostRef, surfaceId, place);
   if (!floatedSurfaceIds(hostRef).includes(surfaceId)) return;
   const tab = { hostRef, surfaceId };
   const miniPlayers = usePreviewMiniPlayerStore.getState();
@@ -74,6 +89,19 @@ export function floatPanelTab(hostRef: ScopedThreadRef, surfaceId: string): void
     miniPlayers.close(hostRef);
   }
   focusFloatingTab(tab);
+  if (!alreadyFloats) announceFloated(messages);
+}
+
+/** Moves a floating tab to another window, or to one of its own. False once it stopped floating. */
+export function moveTabToPane(
+  tab: FloatingTab,
+  messages: MessageResolver,
+  place: FloatPlace,
+): boolean {
+  if (!moveFloatingPaneTab(tab, place)) return false;
+  focusFloatingTab(tab);
+  announceFloated(messages);
+  return true;
 }
 
 /** The tab "Float the active panel tab" moves, or null when `hostRef`'s panel shows none. */
@@ -89,16 +117,38 @@ export function floatablePanelTab(hostRef: ScopedThreadRef | null): FloatingTab 
 }
 
 /** Puts a floating tab back in its panel. `shownRef` is the thread in the main view. */
-export function dockFloatingTab(tab: FloatingTab, shownRef: ScopedThreadRef | null): void {
+export function dockFloatingTab(
+  tab: FloatingTab,
+  shownRef: ScopedThreadRef | null,
+  messages: MessageResolver,
+): void {
+  if (!floatedSurfaceIds(tab.hostRef).includes(tab.surfaceId)) return;
   const surface = readFloatingSurface(tab);
   useRightPanelStore.getState().dockSurface(tab.hostRef, tab.surfaceId);
   if (shownRef === null || scopedThreadKey(shownRef) !== scopedThreadKey(tab.hostRef)) {
+    // A notice says where the tab went.
     requestWorkspaceContentFocus();
-  } else if (surface?.kind === "terminal") {
-    focusTerminal(tab.hostRef, surface.activeTerminalId);
-  } else {
-    requestWorkspaceFocus({ area: "panel" });
+    return;
   }
+  if (surface?.kind === "terminal") focusTerminal(tab.hostRef, surface.activeTerminalId);
+  else requestWorkspaceFocus({ area: "panel" });
+  announceTabMove(messages(msg("Tab moved back to the panel")));
+}
+
+/** Puts all of a window's tabs back in their panel. False once the window closed. */
+export function dockFloatingPane(
+  paneId: string,
+  shownRef: ScopedThreadRef | null,
+  messages: MessageResolver,
+): boolean {
+  const pane = useFloatingPaneStore.getState().panes.find((entry) => entry.id === paneId);
+  const active = pane?.tabs.find((tab) => floatingTabKey(tab) === pane.activeTab);
+  if (!pane || !active) return false;
+  for (const tab of pane.tabs) {
+    if (tab !== active) useRightPanelStore.getState().dockSurface(tab.hostRef, tab.surfaceId);
+  }
+  dockFloatingTab(active, shownRef, messages);
+  return true;
 }
 
 export function minimizePane(paneId: string): void {

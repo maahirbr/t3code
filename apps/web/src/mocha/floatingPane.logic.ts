@@ -106,6 +106,16 @@ function newPaneFrame(
   );
 }
 
+/** A window dropped at a point, with its first tab under the pointer. */
+export const frameAtPoint = (
+  { x, y }: Pick<FloatingFrame, "x" | "y">,
+  viewport: FloatingViewport,
+): FloatingFrame => clampFloatingFrame({ ...DEFAULT_SIZE, x: x - 24, y: y - 18 }, viewport);
+
+/** The window a tab joins once every window is taken. */
+export const frontPane = (panes: ReadonlyArray<FloatingPane>): FloatingPane | undefined =>
+  panes.findLast((pane) => !pane.minimized) ?? panes.at(-1);
+
 /** Brings a window to the front, restored if it was a pill. */
 export function raisePane(
   panes: ReadonlyArray<FloatingPane>,
@@ -132,6 +142,17 @@ export function showFloatingTab(
   );
 }
 
+/** Where a tab floats: in a window that is open, or in a new one at a point. */
+export interface FloatPlace {
+  readonly intoPaneId?: string;
+  readonly at?: Pick<FloatingFrame, "x" | "y">;
+}
+
+interface FloatOptions extends FloatPlace {
+  readonly newId: string;
+  readonly viewport: FloatingViewport;
+}
+
 /**
  * Floats a tab: in `intoPaneId`, else in a window of its own, else with every window taken in the
  * front one.
@@ -139,11 +160,7 @@ export function showFloatingTab(
 export function floatTab(
   panes: ReadonlyArray<FloatingPane>,
   tab: FloatingTab,
-  options: {
-    readonly newId: string;
-    readonly viewport: FloatingViewport;
-    readonly intoPaneId?: string | undefined;
-  },
+  options: FloatOptions,
 ): ReadonlyArray<FloatingPane> {
   const key = floatingTabKey(tab);
   if (panes.some((pane) => pane.tabs.some((other) => floatingTabKey(other) === key))) {
@@ -151,9 +168,7 @@ export function floatTab(
   }
   const target =
     panes.find((pane) => pane.id === options.intoPaneId) ??
-    (panes.length < MAX_FLOATING_PANES
-      ? undefined
-      : (panes.findLast((pane) => !pane.minimized) ?? panes.at(-1)));
+    (panes.length < MAX_FLOATING_PANES ? undefined : frontPane(panes));
   if (!target) {
     return [
       ...panes,
@@ -162,7 +177,9 @@ export function floatTab(
         tabs: [tab],
         activeTab: key,
         minimized: false,
-        ...newPaneFrame(panes, options.viewport),
+        ...(options.at
+          ? frameAtPoint(options.at, options.viewport)
+          : newPaneFrame(panes, options.viewport)),
       },
     ];
   }
@@ -188,6 +205,17 @@ export function keepFloatingTabs(
     const before = pane.tabs.slice(0, Math.max(0, index)).filter(keep).length;
     return [{ ...pane, tabs, activeTab: keys[Math.min(before, keys.length - 1)]! }];
   });
+}
+
+/** Moves a floating tab to another window. Does nothing once the tab stopped floating. */
+export function moveFloatingTab(
+  panes: ReadonlyArray<FloatingPane>,
+  tab: FloatingTab,
+  options: FloatOptions,
+): ReadonlyArray<FloatingPane> {
+  const key = floatingTabKey(tab);
+  const others = keepFloatingTabs(panes, (entry) => floatingTabKey(entry) !== key);
+  return others === panes ? panes : floatTab(others, tab, options);
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>

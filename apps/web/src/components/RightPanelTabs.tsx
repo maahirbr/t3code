@@ -27,7 +27,7 @@ import {
   closestCenter,
   DndContext,
   type DragEndEvent,
-  PointerSensor,
+  // mocha-layer: floating-panes. TabDragSensor replaces PointerSensor.
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
@@ -75,6 +75,7 @@ import { isElectron } from "~/env";
 import type { DesktopPreviewOverlay } from "~/previewStateStore";
 import { linkedThreadTitle } from "~/linkedThreadSurface";
 import { workingFloatingPane } from "~/mocha/floatingPaneStore"; // mocha-layer: floating-panes
+import { type TabDragOut, TabDragSensor } from "~/mocha/tabDragSensor"; // mocha-layer: floating-panes
 import { canFloatSurface, isPreviewFileSurface, type RightPanelSurface } from "~/rightPanelStore";
 import { cn } from "~/lib/utils";
 import { issueStatePresentation } from "~/components/issue/issuePresentation";
@@ -160,6 +161,8 @@ export interface RightPanelTabsProps {
   onKeepFile?: (relativePath: string) => void;
   /** Moves a tab into a floating window; absent where tabs cannot float. */
   onFloatSurface?: ((surface: RightPanelSurface) => void) | undefined; // mocha-layer: floating-panes
+  /** Takes over a tab dragged out of the strip; absent where tabs cannot float. */
+  onDragTabOut?: TabDragOut | undefined; // mocha-layer: floating-panes
   onRenameDevice?: (surfaceId: string, title: string) => void;
   onCloseSurface: (surface: RightPanelSurface) => void;
   onCloseSelectedSurfaces: (surfaces: readonly RightPanelSurface[]) => void;
@@ -1003,9 +1006,22 @@ function SortableTabList(props: {
   selectedIds: readonly string[];
   onClearSelection: () => void;
   onMove: RightPanelTabsProps["onMoveSurfaces"];
+  onDragOut: RightPanelTabsProps["onDragTabOut"]; // mocha-layer: floating-panes
   children: ReactNode;
 }) {
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
+  // mocha-layer: floating-panes. The upstream PointerSensor, plus dragging one tab out.
+  const { onDragOut, onClearSelection } = props;
+  const sensors = useSensors(
+    useSensor(TabDragSensor, {
+      activationConstraint: { distance: 6 },
+      onDragOut:
+        onDragOut &&
+        ((...args) => {
+          onClearSelection();
+          onDragOut(...args);
+        }),
+    }),
+  );
   const mounted = useRef(false);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the document-level pointer sensor can finish after this list unmounts
   useLayoutEffect(() => {
@@ -1793,6 +1809,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
                 selectedIds={selectedIds}
                 onClearSelection={clearSelection}
                 onMove={props.onMoveSurfaces}
+                onDragOut={props.onDragTabOut} // mocha-layer: floating-panes
               >
                 {props.surfaces.map((surface) => {
                   const previewTabId = previewTabIdOf(surface, props.previewSessions);
