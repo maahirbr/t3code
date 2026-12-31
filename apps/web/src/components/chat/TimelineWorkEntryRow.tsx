@@ -1038,6 +1038,7 @@ function QuestionAnswerHistory({
                       <img
                         src={url}
                         alt={attachment.name}
+                        data-mocha-sensitive="image" // mocha-layer: broadcast
                         className="h-20 max-w-32 rounded object-contain"
                       />
                     ) : (

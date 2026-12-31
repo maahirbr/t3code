@@ -889,14 +889,9 @@ html[data-mocha-look="mocha"] #t3-fleet :is(.ink-panel, header .rings) {
   background: var(--ground);
   box-shadow: none;
 }
-html[data-mocha-look="mocha"] #t3-fleet .ink-bar i {
-  border-left-color: var(--line);
-}
-html[data-mocha-look="mocha"] #t3-fleet .ink-styles hr {
-  background: var(--line);
-}
-html[data-mocha-look="mocha"] #t3-fleet .ink-styles button {
-  border-radius: 4px;
+/* The look's button hover would light the disabled ones too. */
+html[data-mocha-look="mocha"] #t3-fleet .ink-panel button:disabled:hover {
+  background: none;
 }
 html[data-mocha-look="mocha"]
   #t3-fleet
@@ -1384,13 +1379,14 @@ html[data-mocha-look="mocha"][data-mocha-skin="ink"] #t3-fleet :is(.status i, .c
   border-radius: 0;
 }
 
-/* Fleet 1.6: the whole window takes ink, so no skin's header covers it while drawing. */
-html[data-mocha-look="mocha"] #t3-fleet.drawing header {
+/* Fleet 1.6: the whole window takes ink, so no skin's header covers it while drawing. The doubled id
+   outranks every skin's header rule, wherever it stands in this file. */
+html[data-mocha-look="mocha"] #t3-fleet#t3-fleet.drawing header {
   border-color: transparent;
   background: none;
   box-shadow: none;
 }
-html[data-mocha-look="mocha"] #t3-fleet.drawing header::after {
+html[data-mocha-look="mocha"] #t3-fleet#t3-fleet.drawing header::after {
   content: none;
 }
 
@@ -1427,9 +1423,31 @@ html[data-mocha-broadcast] #t3-fleet .week-row strong {
   user-select: none;
 }
 
-/* Drawings are pixels too, and their text can be poster-sized. */
+/* Drawings are pixels too. Their text has no size limit and zooms, so no blur is wide enough. */
 html[data-mocha-broadcast] #t3-fleet .ink-art {
-  filter: blur(20px);
+  visibility: hidden;
+}
+/* Text being edited leaves the canvas for a box with inline colours. It keeps its focus and caret. */
+html[data-mocha-broadcast] #t3-fleet .ink-label,
+html[data-mocha-broadcast] #t3-fleet .ink-label::selection {
+  color: transparent !important;
+}
+/* Fleet keeps the canvas 1px wide until there is a drawing. mochaBroadcastPeek.ts sets the label. */
+html[data-mocha-broadcast] #t3-fleet:has(.ink-art:not([width="1"]))::after {
+  content: var(--mocha-broadcast-drawings-label, "Broadcast · drawings hidden");
+  position: absolute;
+  z-index: 4;
+  top: 84px;
+  left: 50%;
+  translate: -50% 0;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--fg);
+  color: var(--bg);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+  pointer-events: none;
 }
 
 /* Their hover text holds account names and folder paths. */

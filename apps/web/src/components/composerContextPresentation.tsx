@@ -547,6 +547,7 @@ function ComposerPreviewAnnotationDetails({
         <img
           src={screenshotUrl}
           alt={gt`Annotated preview crop`}
+          data-mocha-sensitive="image" // mocha-layer: broadcast
           className="max-h-64 w-full border-border/70 border-b bg-muted object-contain"
         />
       ) : (

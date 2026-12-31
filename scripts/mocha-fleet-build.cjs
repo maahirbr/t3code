@@ -32,12 +32,31 @@ const fleet = home(flags.fleet ?? process.env.FLEET_SRC ?? "~/.t3/frontend-src/f
 const marker = ".mocha-fleet-build";
 const lookTheme = path.join(__dirname, "../apps/web/src/mocha/mochaFleetLook.css");
 
-if (target === home("~/.t3/frontends/t3-fleet"))
+// The target may not exist yet, so this follows links and letter case as far as the path does exist.
+function realPath(p) {
+  return fs.existsSync(p)
+    ? fs.realpathSync.native(p)
+    : path.join(realPath(path.dirname(p)), path.basename(p));
+}
+const realTarget = realPath(target);
+const realFleet = realPath(fleet);
+if (realTarget === realPath(home("~/.t3/frontends/t3-fleet")))
   throw Error("Refusing to write Fleet's own folder");
-if (target.startsWith(fleet + path.sep) || target === fleet)
+if (realTarget.startsWith(realFleet + path.sep) || realTarget === realFleet)
   throw Error("Refusing to write inside Fleet's source");
+if (!fs.existsSync(path.join(fleet, "fleet.js"))) throw Error("Fleet's source is not in " + fleet);
 if (!fs.existsSync(path.join(fleet, "ink.js")))
   throw Error("Fleet 1.6 or newer is needed, found an older one in " + fleet);
+// Fleet's own build.cjs reads its version from the same line.
+const installer = path.join(fleet, "install.sh");
+const fleetVersion =
+  (fs.existsSync(installer) &&
+    fs.readFileSync(installer, "utf8").match(/^version=\$\{FLEET_VERSION:-(v[\w.-]+)\}$/m)?.[1]) ||
+  "unknown";
+if (!fleetVersion.startsWith("v1.6."))
+  console.warn(
+    `Mocha's look is made for Fleet 1.6, this is ${fleetVersion}. Check how it renders.`,
+  );
 const html = fs.readFileSync(path.join(source, "index.html"), "utf8");
 if (!html.includes("</head>") || !html.includes('id="root"'))
   throw Error("Unexpected client layout in " + source);
@@ -48,8 +67,10 @@ function refuseStaleBuild(dist) {
   const repo = path.join(__dirname, "..");
   if (path.resolve(dist) !== path.join(repo, "apps/web/dist")) return;
   const { execFileSync } = require("node:child_process");
+  // This script reads the look from source, so the web build never holds it.
+  const sources = ["apps/web", "packages", ":(exclude)apps/web/src/mocha/mochaFleetLook.css"];
   const committed = Number(
-    execFileSync("git", ["-C", repo, "log", "-1", "--format=%ct", "--", "apps/web", "packages"], {
+    execFileSync("git", ["-C", repo, "log", "-1", "--format=%ct", "--", ...sources], {
       encoding: "utf8",
     }).trim(),
   );
@@ -365,11 +386,12 @@ ${deviceCode}`,
     );
   let commit = "unknown";
   try {
-    commit = execFileSync("git", ["-C", source, "rev-parse", "--short", "HEAD"], {
-      encoding: "utf8",
-    }).trim();
+    const git = (...args) =>
+      execFileSync("git", ["-C", source, ...args], { encoding: "utf8" }).trim();
+    commit = git("rev-parse", "--short", "HEAD");
+    if (git("status", "--porcelain")) commit += "-dirty";
   } catch {}
-  fs.writeFileSync(path.join(stage, marker), `${commit} ${revision}\n`);
+  fs.writeFileSync(path.join(stage, marker), `${commit} ${revision} fleet-${fleetVersion}\n`);
   if (!html.includes("<head>")) throw Error("T3 index.html has no <head> for the import map");
   fs.writeFileSync(
     path.join(stage, "index.html"),

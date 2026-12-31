@@ -1431,6 +1431,23 @@ html[data-mocha-broadcast] [data-mocha-sensitive] {
   filter: blur(6px);
   user-select: none;
 }
+/* A thumbnail can hold a few big letters, which stay readable through the text blur. The clip keeps
+   the blur off the text and controls around it. */
+html[data-mocha-broadcast] [data-mocha-sensitive="image"] {
+  filter: blur(40px);
+  clip-path: inset(0);
+}
+/* A full-size image zooms and no blur is wide enough, so its pixels move out of its box. The box
+   stays for zoom, and a video keeps its own controls. */
+html[data-mocha-broadcast] [data-mocha-broadcast-media] {
+  position: relative;
+}
+html[data-mocha-broadcast] [data-mocha-broadcast-media] :is(img, video) {
+  object-position: -1000vw 0;
+}
+html[data-mocha-broadcast] [data-mocha-broadcast-media] pre {
+  filter: blur(6px);
+}
 
 /* mocha-layer: broadcast
    Terminal and diff panes blur whole while Broadcast is on; pressing one (mochaBroadcastPeek.ts)
@@ -1445,8 +1462,17 @@ html[data-mocha-broadcast] [data-mocha-broadcast-cover]:not([data-mocha-peek]) >
 html[data-mocha-broadcast] [data-mocha-broadcast-cover="content"] > :first-child {
   filter: none;
 }
+html[data-mocha-broadcast] [data-mocha-broadcast-media]:has(img, video)::after {
+  content: var(--mocha-broadcast-media-label, "Broadcast · preview hidden");
+}
 html[data-mocha-broadcast] [data-mocha-broadcast-cover]:not([data-mocha-peek])::after {
   content: var(--mocha-broadcast-peek-label, "Broadcast · hold to peek");
+}
+html[data-mocha-broadcast]
+  :is(
+    [data-mocha-broadcast-media]:has(img, video),
+    [data-mocha-broadcast-cover]:not([data-mocha-peek])
+  )::after {
   position: absolute;
   top: 50%;
   left: 50%;

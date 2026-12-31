@@ -334,7 +334,10 @@ export const ExpandedImageDialog = memo(function ExpandedImageDialog({
           </Button>
         )}
         <MediaActions source={actionsSource} showTooltip={false}>
-          <div className="relative isolate z-10 flex max-h-full max-w-[var(--media-width)] flex-col items-center">
+          <div
+            data-mocha-broadcast-media="" // mocha-layer: broadcast
+            className="relative isolate z-10 flex max-h-full max-w-[var(--media-width)] flex-col items-center"
+          >
             <div
               className={cn(
                 "mb-2 flex w-full min-w-[min(14rem,var(--media-width))] items-center gap-2 contain-inline-size",

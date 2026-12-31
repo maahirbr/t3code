@@ -47,6 +47,7 @@ export function GuestMessageAttachments(props: {
                     type="button"
                     className="block size-full cursor-zoom-in"
                     aria-label={gt`Preview ${{ name: image.name }}`}
+                    data-mocha-sensitive="image" // mocha-layer: broadcast
                     onClick={() => props.onOpenImage(image)}
                   >
                     {/* Isolate the thumbnail raster from nearby activity repaints in Chromium. */}

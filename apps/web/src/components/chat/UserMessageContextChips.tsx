@@ -240,6 +240,7 @@ function UserMessagePreviewAnnotationDetails(props: {
           type="button"
           className="block max-h-64 w-full cursor-zoom-in overflow-hidden border-b border-border/70 bg-muted"
           aria-label={gt`Preview ${{ name: props.image.name }}`}
+          data-mocha-sensitive="image" // mocha-layer: broadcast
           onClick={() => {
             if (!props.image) return;
             const preview = buildExpandedImagePreview([props.image], props.image.id);

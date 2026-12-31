@@ -748,6 +748,7 @@ function QueuedMessage(props: {
                       <img
                         src={thumbnail.previewUrl}
                         alt={thumbnail.name}
+                        data-mocha-sensitive="image" // mocha-layer: broadcast
                         className="size-full object-cover"
                       />
                     ) : (

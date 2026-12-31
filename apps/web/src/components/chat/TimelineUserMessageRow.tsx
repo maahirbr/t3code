@@ -361,6 +361,7 @@ function UserVideoAttachment({
         file.previewUrl === undefined && resource !== null && assetUrl._tag === "Failure"
       }
       label={file.name}
+      sensitive // mocha-layer: broadcast
       preload="visible"
       onOpen={() => {
         const preview = buildAttachmentVideoPreview(ctx.activeThreadEnvironmentId, file);
@@ -1023,6 +1024,7 @@ function UserTimelineRow({
                 type="button"
                 className="block h-full w-full cursor-zoom-in"
                 aria-label={gt`Preview ${{ label: image.name }}`}
+                data-mocha-sensitive="image" // mocha-layer: broadcast
                 onClick={() => {
                   const preview = buildExpandedImagePreview(regularImages, image.id, copySnapshot);
                   if (!preview) return;

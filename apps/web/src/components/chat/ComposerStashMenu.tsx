@@ -393,6 +393,7 @@ export const ComposerStashMenu = memo(function ComposerStashMenu(props: {
                           <img
                             key={attachment.id}
                             src={attachment.dataUrl}
+                            data-mocha-sensitive="image" // mocha-layer: broadcast
                             alt=""
                             aria-hidden="true"
                             className="size-4 rounded border border-border/70 object-cover"

@@ -543,7 +543,10 @@ export function AttachmentFilePreview(props: {
   ) : kind === "audio" && browserCanPlayAudio(props) ? (
     <AudioPreview src={url} name={props.name} onError={() => setError(gt`Unable to load audio.`)} />
   ) : kind === "video" ? (
-    <div className="flex min-h-0 flex-1 items-center justify-center bg-black">
+    <div
+      data-mocha-broadcast-media="" // mocha-layer: broadcast
+      className="flex min-h-0 flex-1 items-center justify-center bg-black"
+    >
       <video
         ref={cancelDetachedVideo}
         controls
@@ -555,14 +558,19 @@ export function AttachmentFilePreview(props: {
       />
     </div>
   ) : kind === "image" ? (
-    <PreviewImage
-      key={url}
-      src={url}
-      name={props.name}
-      mimeType={props.mimeType}
-      isLocalFile={isLocalFile}
-      onError={setError}
-    />
+    <div
+      data-mocha-broadcast-media="" // mocha-layer: broadcast
+      className="flex min-h-0 flex-1 flex-col"
+    >
+      <PreviewImage
+        key={url}
+        src={url}
+        name={props.name}
+        mimeType={props.mimeType}
+        isLocalFile={isLocalFile}
+        onError={setError}
+      />
+    </div>
   ) : (
     <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-1 px-6 text-center">
       <p className="text-sm font-medium">

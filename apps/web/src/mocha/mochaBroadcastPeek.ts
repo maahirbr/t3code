@@ -4,6 +4,8 @@ import { readMochaBroadcast, subscribeMochaBroadcast } from "./mochaBroadcast";
 
 const COVER_SELECTOR = "[data-mocha-broadcast-cover]";
 const PEEK_LABEL = msg("Broadcast · hold to peek");
+const DRAWINGS_LABEL = msg("Broadcast · drawings hidden");
+const MEDIA_LABEL = msg("Broadcast · preview hidden");
 
 const HOLD_MS = 250;
 
@@ -37,18 +39,19 @@ function startPeek(event: PointerEvent) {
   }, HOLD_MS);
 }
 
-async function writeLabel() {
+async function writeLabels() {
   const m = await getMessages();
-  // CSS `content` reads this as a quoted string; JSON quoting is valid CSS for plain labels.
-  document.documentElement.style.setProperty(
-    "--mocha-broadcast-peek-label",
-    JSON.stringify(m(PEEK_LABEL)),
-  );
+  const { style } = document.documentElement;
+  // CSS `content` reads these as quoted strings; JSON quoting is valid CSS for plain labels.
+  style.setProperty("--mocha-broadcast-peek-label", JSON.stringify(m(PEEK_LABEL)));
+  // Fleet's board shows this one, from mochaFleetLook.css.
+  style.setProperty("--mocha-broadcast-drawings-label", JSON.stringify(m(DRAWINGS_LABEL)));
+  style.setProperty("--mocha-broadcast-media-label", JSON.stringify(m(MEDIA_LABEL)));
 }
 
 function attach(): () => void {
-  void writeLabel();
-  const stopLabel = onLocaleChange(() => void writeLabel());
+  void writeLabels();
+  const stopLabel = onLocaleChange(() => void writeLabels());
   document.addEventListener("pointerdown", startPeek, true);
   window.addEventListener("pointerup", endPeek, true);
   window.addEventListener("pointercancel", endPeek, true);

@@ -28,6 +28,7 @@ interface MediaVideoPlayerProps {
   readonly copyMarkdown?: string | undefined;
   readonly onRetry?: (() => Promise<unknown>) | undefined;
   readonly actionsSource?: MediaActionSource | undefined;
+  readonly sensitive?: boolean | undefined; // mocha-layer: broadcast
 }
 
 export function MediaVideoPlayer({
@@ -47,6 +48,7 @@ export function MediaVideoPlayer({
   copyMarkdown,
   onRetry,
   actionsSource,
+  sensitive = false, // mocha-layer: broadcast
 }: MediaVideoPlayerProps) {
   const gt = useGT();
   const [playbackSource, setPlaybackSource] = useState<{
@@ -172,6 +174,7 @@ export function MediaVideoPlayer({
           src={src}
           aria-label={label || gt`Video preview`}
           aria-hidden={onOpen ? true : undefined}
+          data-mocha-sensitive={sensitive ? "image" : undefined} // mocha-layer: broadcast
           autoPlay={onOpen ? false : autoPlay}
           controls={!onOpen}
           muted={onOpen ? true : undefined}
