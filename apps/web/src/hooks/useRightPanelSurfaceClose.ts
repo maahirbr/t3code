@@ -16,12 +16,14 @@ import { useOwnerWindow } from "~/lib/ownerWindow";
 import { confirmTerminalClose } from "../lib/terminalCloseConfirm";
 import { focusPanelTerminalAfterClose } from "../lib/terminalFocus";
 import { readLocalApi } from "../localApi";
+import { useFloatedSurfaceIds } from "../mocha/floatingPaneStore"; // mocha-layer: floating-panes
 import { readThreadPreviewState, setActivePreviewTab } from "../previewStateStore";
 import {
   selectActiveRightPanelSurface,
   selectThreadRightPanelState,
   useRightPanelStore,
   type RightPanelSurface,
+  withoutFloatingSurfaces,
 } from "../rightPanelStore";
 import { readThreadShell, waitForThreadShellRemoval } from "../state/entities";
 import { previewEnvironment } from "../state/preview";
@@ -50,9 +52,11 @@ export function useRightPanelSurfaceClose(input: {
   );
   const terminalActions = useThreadTerminalActions(threadRef);
   const storeCloseTerminal = useTerminalUiStateStore((state) => state.closeTerminal);
-  const surfaces = useRightPanelStore(
-    (state) => selectThreadRightPanelState(state.byThreadKey, threadRef).surfaces,
+  const panelState = useRightPanelStore((state) =>
+    selectThreadRightPanelState(state.byThreadKey, threadRef),
   );
+  // mocha-layer: floating-panes. "Close all" means the tabs the panel shows.
+  const { surfaces } = withoutFloatingSurfaces(panelState, useFloatedSurfaceIds(threadRef));
 
   const releaseSurfaceResources = (ref: ScopedThreadRef, surface: RightPanelSurface) => {
     // Without preview access, server state remains until an authorized close or restart.

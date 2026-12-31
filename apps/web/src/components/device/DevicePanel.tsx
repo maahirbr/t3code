@@ -6,6 +6,9 @@ import { useAtomMount } from "@effect/atom-react";
 import { T, useGT, useMessages, Var } from "gt-react";
 import { type ReactNode, useState } from "react";
 
+// mocha-layer: floating-panes
+import { yieldToMiniPlayer } from "~/mocha/floatingPaneActions";
+import { useMiniPlayerReachable } from "~/mocha/useShownThreadRef";
 import { usePreviewMiniPlayerStore } from "~/previewMiniPlayerStore";
 import {
   rightPanelHostRef,
@@ -197,6 +200,8 @@ export function DevicePanel(props: {
     if (failure?._tag === "Failure") setStopError(formatEnvironmentQueryError(failure.cause, m));
   };
 
+  // mocha-layer: floating-panes
+  const miniPlayerReachable = useMiniPlayerReachable(props.threadRef, props.surface.id);
   const floatActive = () => {
     if (!activeDevice) return;
     usePreviewMiniPlayerStore.getState().open(props.threadRef, {
@@ -206,7 +211,7 @@ export function DevicePanel(props: {
       platform: activeDevice.platform,
       name: activeDevice.name,
     });
-    useRightPanelStore.getState().close(props.threadRef);
+    yieldToMiniPlayer(props.threadRef, props.surface.id); // mocha-layer: floating-panes
   };
 
   const closeSurface = () => {
@@ -326,7 +331,7 @@ export function DevicePanel(props: {
                 diagnostics.find(({ hostId }) => hostId === activeDevice.hostId)?.detail
               }
               visible={props.visible}
-              onFloat={floatActive}
+              onFloat={miniPlayerReachable ? floatActive : undefined}
               onClose={() => closeActive(false)}
               onPowerOff={() => closeActive(true)}
             />

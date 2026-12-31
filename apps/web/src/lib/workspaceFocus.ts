@@ -333,6 +333,9 @@ export function createWorkspaceFocusController(doc: Document) {
     // A side chat reuses the main chat's area names and control labels, so focus stays in its chat.
     const pane = lost.closest("[data-side-chat-pane]");
     const inSameChat = (element: Element) => element.closest("[data-side-chat-pane]") === pane;
+    // mocha-layer: floating-panes. Every window has the same buttons, so focus lost with one window
+    // does not go to another's.
+    const floatingPane = lost.closest<HTMLElement>("[data-floating-pane]");
     const label = lost.getAttribute("aria-label");
     // Removal fires focusout while the row is still laid out, so its list and place are known.
     const list = scrollingAncestors(lost)[0];
@@ -359,6 +362,7 @@ export function createWorkspaceFocusController(doc: Document) {
       const remounted = Array.from(doc.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).find(
         (element) =>
           inSameChat(element) &&
+          element.closest("[data-floating-pane]") === floatingPane &&
           element.tagName === lost.tagName &&
           ((lost.id && element.id === lost.id) ||
             (label && element.getAttribute("aria-label") === label)) &&
@@ -389,6 +393,9 @@ export function createWorkspaceFocusController(doc: Document) {
         : undefined;
       if (remounted) remounted.focus({ preventScroll: true });
       else if (neighbour) neighbour.focus({ preventScroll: true });
+      // The window stays when only its selected tab went.
+      else if (floatingPane?.isConnected && !pane?.isConnected)
+        focusArea(floatingPane, true, true, true);
       else if (
         !recoveryArea ||
         !(paneArea

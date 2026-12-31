@@ -13,6 +13,7 @@ import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
 
 import type { TurnItemSource } from "../components/chat/timelineRowContext";
+import { isSurfaceFloating } from "../mocha/floatingPaneStore"; // mocha-layer: floating-panes
 import {
   selectActiveRightPanelSurface,
   selectThreadRightPanelState,
@@ -275,7 +276,8 @@ export function useConnectLinkedEnvironment(
       router.state.location.href === startedOn &&
       (panelRef === null ||
         selectActiveRightPanelSurface(useRightPanelStore.getState().byThreadKey, panelRef)?.id ===
-          surface.id);
+          surface.id ||
+        isSurfaceFloating(panelRef, surface.id)); // mocha-layer: floating-panes
     const outcome = await connectLinkedEnvironment({
       label: surface.label,
       requestPairing: async () => {

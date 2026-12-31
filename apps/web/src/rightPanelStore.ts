@@ -17,6 +17,17 @@ import {
   linkedThreadSurface,
   type LinkedThreadSurface,
 } from "./linkedThreadSurface";
+import {
+  addFloatingTab,
+  canFloatTabs,
+  floatedSurfaceIds,
+  floatingPaneTakingTabs,
+  isSurfaceFloating,
+  keepFloatingPaneTabs,
+  removeFloatingTab,
+  showFloatingPaneTab,
+  useFloatingPaneStore,
+} from "./mocha/floatingPaneStore"; // mocha-layer: floating-panes
 import type { ThreadPanelPresentation } from "./rightPanelLayout";
 import type { ChatFileAttachment } from "./types";
 
@@ -290,6 +301,10 @@ interface RightPanelStoreState {
   activateSurface: (ref: ScopedThreadRef, surfaceId: string) => void;
   /** Agent-driven activation. Not a user action, so it does not move keyboard focus. */
   revealSurface: (ref: ScopedThreadRef, surfaceId: string) => void;
+  /** Moves a tab into a floating window. */
+  floatSurface: (ref: ScopedThreadRef, surfaceId: string) => void;
+  /** Puts a floating tab back in its thread's panel, open and selected. */
+  dockSurface: (ref: ScopedThreadRef, surfaceId: string) => void;
   closeSurface: (ref: ScopedThreadRef, surfaceId: string) => void;
   closeSurfaces: (ref: ScopedThreadRef, surfaceIds: readonly string[]) => void;
   closeOtherSurfaces: (ref: ScopedThreadRef, surfaceId: string) => void;
@@ -567,6 +582,45 @@ const updateThreadPanelVisibilityMap = (
   return { ...byThreadKey, [threadKey]: next };
 };
 
+/**
+ * mocha-layer: floating-panes
+ * A tab in a floating window is never its panel's selected one. Opening it leaves the panel as it
+ * was, and a panel whose own selected tab is gone goes to the next tab it still shows.
+ */
+const withoutFloatingSelection = (
+  threadKey: string,
+  current: ThreadRightPanelState,
+  next: ThreadRightPanelState,
+): ThreadRightPanelState => {
+  const hostRef = parseScopedThreadKey(threadKey);
+  const floating = hostRef === null ? [] : floatedSurfaceIds(hostRef);
+  if (floating.length === 0) return next;
+  const isDocked = (surface: RightPanelSurface) => !floating.includes(surface.id);
+  const docked = next.surfaces.filter(isDocked);
+  let { activeSurfaceId, isOpen } = next;
+  const floatingIndex = next.surfaces.findIndex(
+    (surface) => surface.id === activeSurfaceId && !isDocked(surface),
+  );
+  if (floatingIndex >= 0) {
+    const previousId = current.activeSurfaceId;
+    if (
+      previousId !== activeSurfaceId &&
+      (previousId === null || docked.some((surface) => surface.id === previousId))
+    ) {
+      activeSurfaceId = previousId;
+      isOpen = current.isOpen;
+    } else {
+      const index = next.surfaces.slice(0, floatingIndex).filter(isDocked).length;
+      activeSurfaceId = docked[Math.min(index, docked.length - 1)]?.id ?? null;
+      isOpen &&= docked.length > 0;
+    }
+  }
+  if (docked.length === 0 && current.surfaces.some(isDocked)) isOpen = false;
+  return activeSurfaceId === next.activeSurfaceId && isOpen === next.isOpen
+    ? next
+    : { ...next, activeSurfaceId, isOpen };
+};
+
 type RightPanelStoreData = Pick<
   RightPanelStoreState,
   "byThreadKey" | "threadPanelVisibilityByThreadKey"
@@ -578,7 +632,9 @@ const updateThread = (
   updater: (current: ThreadRightPanelState) => ThreadRightPanelState,
 ): RightPanelStoreData => {
   const current = state.byThreadKey[threadKey] ?? EMPTY_THREAD_STATE;
-  const byThreadKey = updateThreadStateMap(state.byThreadKey, threadKey, updater);
+  const byThreadKey = updateThreadStateMap(state.byThreadKey, threadKey, (thread) =>
+    withoutFloatingSelection(threadKey, thread, updater(thread)),
+  );
   const next = byThreadKey[threadKey] ?? EMPTY_THREAD_STATE;
   let threadPanelVisibilityByThreadKey = state.threadPanelVisibilityByThreadKey;
 
@@ -670,15 +726,50 @@ export function startPanelOpen(): (open: () => void) => void {
   };
 }
 
+const withKeptFile = (
+  current: ThreadRightPanelState,
+  surfaceId: string,
+): ThreadRightPanelState => ({
+  ...current,
+  surfaces: current.surfaces.map((surface) => {
+    if (surface.id !== surfaceId || !isPreviewFileSurface(surface)) return surface;
+    const { tabMode: _tabMode, ...kept } = surface;
+    return kept;
+  }),
+});
+
+/**
+ * mocha-layer: floating-panes
+ * A tab the user opens shows where they are: in the window that has it, or in the one they
+ * opened it from, since its thread's panel may not be on screen. Null where the panel shows it.
+ */
+const openedInFloatingPane = (
+  threadKey: string,
+  next: ThreadRightPanelState,
+): ThreadRightPanelState | null => {
+  const surfaceId = next.activeSurfaceId;
+  const hostRef = parseScopedThreadKey(threadKey);
+  if (hostRef === null || surfaceId === null) return null;
+  if (isSurfaceFloating(hostRef, surfaceId)) {
+    showFloatingPaneTab({ hostRef, surfaceId });
+    return next;
+  }
+  const paneId = floatingPaneTakingTabs(hostRef);
+  if (paneId === undefined || !canFloatSurface(surfaceId)) return null;
+  addFloatingTab({ hostRef, surfaceId }, paneId);
+  return withKeptFile(next, surfaceId);
+};
+
 const userAction = (
   state: RightPanelStoreState,
   guestKey: string,
   updater: (current: ThreadRightPanelState) => ThreadRightPanelState,
   closesView = false,
+  opensTab = false,
 ): Partial<RightPanelStoreState> => {
   const host = panelHosts.get(guestKey);
   const threadKey = host === undefined ? guestKey : scopedThreadKey(host);
-  return userActionOnThread(state, threadKey, updater, closesView);
+  return userActionOnThread(state, threadKey, updater, closesView, opensTab);
 };
 
 const userActionOnThread = (
@@ -686,9 +777,15 @@ const userActionOnThread = (
   threadKey: string,
   updater: (current: ThreadRightPanelState) => ThreadRightPanelState,
   closesView: boolean,
+  opensTab: boolean,
 ): Partial<RightPanelStoreState> => {
+  const opened = { inFloatingPane: false };
   const updated = updateThread(state, threadKey, (current) => {
-    const next = updater(current);
+    const updatedThread = updater(current);
+    // mocha-layer: floating-panes. The tab can already be selected in a panel that is off screen.
+    const floated = opensTab ? openedInFloatingPane(threadKey, updatedThread) : null;
+    opened.inFloatingPane = floated !== null;
+    const next = floated ?? updatedThread;
     if (next === current) return current;
     const removedDevices = current.surfaces.filter(
       (surface) =>
@@ -705,6 +802,8 @@ const userActionOnThread = (
       ],
     };
   });
+  // mocha-layer: floating-panes. Nothing opened in the panel, so it takes neither page nor focus.
+  if (opened.inFloatingPane) return updated;
   const nextThread = updated.byThreadKey[threadKey] ?? EMPTY_THREAD_STATE;
   if (
     !openingInPlace &&
@@ -814,6 +913,13 @@ const closeAction = (
   threadKey: string,
   updater: (current: ThreadRightPanelState) => ThreadRightPanelState,
 ): Partial<RightPanelStoreState> => userAction(state, threadKey, updater, true);
+
+/** A user action that selects a tab, even one already selected. */
+const openAction = (
+  state: RightPanelStoreState,
+  threadKey: string,
+  updater: (current: ThreadRightPanelState) => ThreadRightPanelState,
+): Partial<RightPanelStoreState> => userAction(state, threadKey, updater, false, true);
 
 function normalizeRevealLine(line: number | undefined): number | null {
   if (line === undefined || !Number.isFinite(line)) return null;
@@ -1178,7 +1284,7 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
       },
       open: (ref, kind) =>
         set((state) =>
-          userAction(state, scopedThreadKey(ref), (current) => {
+          openAction(state, scopedThreadKey(ref), (current) => {
             if (kind === "preview") {
               const existing = current.surfaces.find((surface) => surface.kind === "preview");
               return upsertSurface(current, existing ?? browserSurface(null));
@@ -1188,7 +1294,7 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
         ),
       openDevice: (ref, target, automatic = false) =>
         set((state) =>
-          (automatic ? automaticUpdate : userAction)(state, scopedThreadKey(ref), (current) => {
+          (automatic ? automaticUpdate : openAction)(state, scopedThreadKey(ref), (current) => {
             const id = deviceSurfaceId(target);
             if (automatic && current.dismissedDeviceSurfaceIds?.includes(id)) return current;
             const surface: RightPanelSurface = { id, kind: "device", target };
@@ -1212,13 +1318,13 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
         set((state) =>
           rightPanelHostRef(ref).threadId === threadId
             ? state
-            : userAction(state, scopedThreadKey(ref), (current) =>
+            : openAction(state, scopedThreadKey(ref), (current) =>
                 upsertSurface(current, threadSurface(threadId)),
               ),
         ),
       openLinkedThread: (ref, target) =>
         set((state) =>
-          userAction(state, scopedThreadKey(ref), (current) => {
+          openAction(state, scopedThreadKey(ref), (current) => {
             const surface = linkedThreadSurface(target);
             const next = upsertSurface(current, surface);
             return {
@@ -1276,7 +1382,7 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
         ),
       openBrowser: (ref, tabId) =>
         set((state) =>
-          userAction(state, scopedThreadKey(ref), (current) => {
+          openAction(state, scopedThreadKey(ref), (current) => {
             const surface = browserSurface(tabId);
             const withoutPlaceholder = tabId
               ? current.surfaces.filter((entry) => entry.id !== "browser:new")
@@ -1286,7 +1392,7 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
         ),
       openPullRequest: (ref, target) =>
         set((state) =>
-          userAction(state, scopedThreadKey(ref), (current) => {
+          openAction(state, scopedThreadKey(ref), (current) => {
             const surface = pullRequestSurface(target);
             const next = upsertSurface(current, surface);
             const { url, revealUrl } = target;
@@ -1304,7 +1410,7 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
         ),
       openIssue: (ref, target) =>
         set((state) =>
-          userAction(state, scopedThreadKey(ref), (current) => {
+          openAction(state, scopedThreadKey(ref), (current) => {
             const surface = issueSurface(target);
             const next = upsertSurface(current, surface);
             return target.url
@@ -1375,13 +1481,13 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
         }),
       openFile: (ref, requestedPath, line, tabMode = "kept") =>
         set((state) =>
-          userAction(state, scopedThreadKey(ref), (current) => {
+          openAction(state, scopedThreadKey(ref), (current) => {
             if (requestedPath === ".") {
               return upsertSurface(current, singletonSurface("files"));
             }
             const relativePath = normalizeWorkspaceFilePath(requestedPath);
             const withoutStandaloneExplorer = current.surfaces.filter(
-              (surface) => surface.kind !== "files",
+              (surface) => surface.kind !== "files" || isSurfaceFloating(ref, surface.id),
             );
             const surfaceId = `file:${relativePath}` as const;
             const existing = withoutStandaloneExplorer.find(
@@ -1455,7 +1561,7 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
         }),
       navigateFolder: (ref, surfaceId, relativePath, folderTrail, keepSource = false) =>
         set((state) =>
-          userAction(state, scopedThreadKey(ref), (current) => {
+          openAction(state, scopedThreadKey(ref), (current) => {
             const index = current.surfaces.findIndex((surface) => surface.id === surfaceId);
             if (index < 0) return current;
             const trail = folderTrail === relativePath ? {} : { folderTrail };
@@ -1481,9 +1587,9 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
         ),
       openAttachment: (ref, attachment) =>
         set((state) =>
-          userAction(state, scopedThreadKey(ref), (current) => {
+          openAction(state, scopedThreadKey(ref), (current) => {
             const withoutStandaloneExplorer = current.surfaces.filter(
-              (surface) => surface.kind !== "files",
+              (surface) => surface.kind !== "files" || isSurfaceFloating(ref, surface.id),
             );
             return upsertSurface(
               { ...current, surfaces: withoutStandaloneExplorer },
@@ -1493,13 +1599,13 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
         ),
       openTerminal: (ref, terminalId) =>
         set((state) =>
-          userAction(state, scopedThreadKey(ref), (current) =>
+          openAction(state, scopedThreadKey(ref), (current) =>
             upsertSurface(current, terminalSurface(terminalId)),
           ),
         ),
       splitTerminal: (ref, surfaceId, terminalId, direction = "horizontal") =>
         set((state) =>
-          userAction(state, scopedThreadKey(ref), (current) => ({
+          openAction(state, scopedThreadKey(ref), (current) => ({
             ...current,
             isOpen: true,
             activeSurfaceId: surfaceId,
@@ -1519,7 +1625,7 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
         ),
       activateTerminal: (ref, surfaceId, terminalId) =>
         set((state) =>
-          userAction(state, scopedThreadKey(ref), (current) => ({
+          openAction(state, scopedThreadKey(ref), (current) => ({
             ...current,
             activeSurfaceId: surfaceId,
             surfaces: current.surfaces.map((surface) =>
@@ -1539,12 +1645,30 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
         ),
       activateSurface: (ref, surfaceId) =>
         set((state) =>
-          userAction(state, scopedThreadKey(ref), (current) => activated(current, surfaceId)),
+          openAction(state, scopedThreadKey(ref), (current) => activated(current, surfaceId)),
         ),
       revealSurface: (ref, surfaceId) =>
         set((state) =>
           automaticUpdate(state, scopedThreadKey(ref), (current) => activated(current, surfaceId)),
         ),
+      floatSurface: (ref, surfaceId) =>
+        set((state) =>
+          updateThread(state, scopedThreadKey(ref), (current) => {
+            if (
+              !canFloatTabs(ref) ||
+              !canFloatSurface(surfaceId) ||
+              !current.surfaces.some((surface) => surface.id === surfaceId)
+            ) {
+              return current;
+            }
+            addFloatingTab({ hostRef: ref, surfaceId });
+            return withKeptFile(current, surfaceId);
+          }),
+        ),
+      dockSurface: (ref, surfaceId) => {
+        removeFloatingTab({ hostRef: ref, surfaceId });
+        get().revealSurface(ref, surfaceId);
+      },
       closeSurface: (ref, surfaceId) => get().closeSurfaces(ref, [surfaceId]),
       closeSurfaces: (ref, surfaceIds) => {
         const closing = new Set(surfaceIds);
@@ -1894,6 +2018,33 @@ useRightPanelStore.subscribe((next, previous) => {
   }
 });
 
+// mocha-layer: floating-panes. A window drops a tab its thread closed, however it closed.
+useRightPanelStore.subscribe(({ byThreadKey }, previous) => {
+  if (byThreadKey === previous.byThreadKey) return;
+  keepFloatingPaneTabs(
+    ({ hostRef, surfaceId }) =>
+      byThreadKey[scopedThreadKey(hostRef)]?.surfaces.some(
+        (surface) => surface.id === surfaceId,
+      ) === true,
+  );
+});
+
+/**
+ * Panels show floating tabs while nothing can float, and may have one selected. Call once tabs
+ * float again.
+ */
+export function clearFloatingSelections(): void {
+  useRightPanelStore.setState((state) =>
+    useFloatingPaneStore
+      .getState()
+      .panes.flatMap((pane) => pane.tabs)
+      .reduce<RightPanelStoreData>(
+        (next, tab) => updateThread(next, scopedThreadKey(tab.hostRef), (current) => current),
+        state,
+      ),
+  );
+}
+
 // Navigates once the open is stored, so the page it leads to reads the new panel.
 useRightPanelStore.subscribe(() => {
   const show = openedPanelPage;
@@ -1921,6 +2072,19 @@ export function withoutConversationSurfaces(state: ThreadRightPanelState): Threa
   const fallback = surfaces[0];
   return fallback ? { ...state, surfaces, activeSurfaceId: fallback.id } : EMPTY_THREAD_STATE;
 }
+
+/** A panel without the tabs `floating` windows show: see `useFloatedSurfaceIds`. */
+export function withoutFloatingSurfaces(
+  state: ThreadRightPanelState,
+  floating: ReadonlyArray<string>,
+): ThreadRightPanelState {
+  if (floating.length === 0) return state;
+  const surfaces = state.surfaces.filter((surface) => !floating.includes(surface.id));
+  return surfaces.length === state.surfaces.length ? state : { ...state, surfaces };
+}
+
+/** Whether a tab can go in a floating window: any but a browser that has no page yet. */
+export const canFloatSurface = (surfaceId: string): boolean => surfaceId !== "browser:new";
 
 export function selectThreadRightPanelState(
   byThreadKey: Record<string, ThreadRightPanelState>,

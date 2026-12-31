@@ -47,6 +47,8 @@ import "~/components/ChatView";
 import { deriveTimelineWorking } from "~/components/ChatView.logic";
 import { environmentCatalog } from "~/connection/catalog";
 import { __setClientSettingsForTests } from "~/hooks/useSettings";
+import { floatPanelTab } from "~/mocha/floatingPaneActions";
+
 import { startWorkspaceFocus } from "~/lib/workspaceFocus";
 import { openSideBySide } from "~/mocha/sideChatSplit";
 import { appAtomRegistry } from "~/rpc/atomRegistry";
@@ -1853,4 +1855,68 @@ it("opening the sidebar sheet with its shortcut closes the composer model picker
     expect(document.querySelector('[data-mobile="true"][data-open]')).not.toBeNull(),
   );
   await expect.element(search).not.toBeInTheDocument();
+});
+
+it("a floated thread stays on screen across threads, and docks in its own thread's panel", async () => {
+  await page.viewport(1500, 900);
+  const [host, beside, other] = [
+    threadWithHistory("host", 1),
+    threadWithHistory("beside", 1),
+    threadWithHistory("other", 1),
+  ];
+  const hostRef = scopeThreadRef(ENVIRONMENT_ID, host.id);
+  const panel = () => useRightPanelStore.getState().byThreadKey[scopedThreadKey(hostRef)];
+  using _environment = installFakeEnvironment([host, beside, other]);
+  await using app = await openApp(`/${ENVIRONMENT_ID}/${host.id}`);
+  using cleanup = new DisposableStack();
+  cleanup.defer(startWorkspaceFocus(app.router));
+  const open = (threadId: ThreadId) =>
+    act(() =>
+      app.router.navigate({
+        to: "/$environmentId/$threadId",
+        params: { environmentId: ENVIRONMENT_ID, threadId },
+      }),
+    );
+  const pane = () => document.querySelector<HTMLElement>("[data-floating-pane]");
+  const answer = page.getByText("Answer 0 for beside.");
+  await expect.element(page.getByText("Answer 0 for host.")).toBeVisible();
+  await act(() => useRightPanelStore.getState().openThread(hostRef, beside.id));
+  await expect.element(answer).toBeVisible();
+
+  const panelElement = document.querySelector("[data-preview-panel-mode='inline']")!;
+  await userEvent.click(page.elementLocator(panelElement).getByText("Thread beside").first(), {
+    button: "right",
+  });
+  await page.getByText("Float in a window").click();
+  await expect.poll(() => pane()?.contains(answer.query())).toBe(true);
+  expect(panel()?.isOpen).toBe(false);
+  await expect
+    .poll(() => document.activeElement?.getAttribute("aria-label"))
+    .toBe("Message Thread beside");
+
+  await open(other.id);
+  await expect.element(page.getByText("Answer 0 for other.")).toBeVisible();
+  await expect.element(answer).toBeVisible();
+
+  await page.getByRole("button", { name: "Minimize" }).click();
+  await expect.element(answer).not.toBeInTheDocument();
+  await page.getByRole("button", { name: "Restore Thread beside" }).click();
+  await expect.element(answer).toBeVisible();
+
+  // One chat is never drawn twice.
+  await open(beside.id);
+  await expect.element(page.getByText("This thread is already on screen")).toBeVisible();
+  await open(other.id);
+
+  await page.getByRole("button", { name: "Move back to the panel" }).click();
+  await expect.poll(pane).toBeNull();
+  await open(host.id);
+  await expect.element(answer).toBeVisible();
+  expect(panel()?.activeSurfaceId).toBe(`thread:${beside.id}`);
+
+  await act(() => floatPanelTab(hostRef, `thread:${beside.id}`));
+  await expect.poll(() => pane()?.contains(document.activeElement)).toBe(true);
+  await userEvent.keyboard("{ControlOrMeta>}w{/ControlOrMeta}");
+  await expect.poll(pane).toBeNull();
+  expect(panel()?.surfaces ?? []).toEqual([]);
 });

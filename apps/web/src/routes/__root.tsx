@@ -30,6 +30,7 @@ import { SkillCandidatesDialogHost } from "../mocha/SkillCandidatesDialog"; // m
 import { MochaWorktreeJanitorDialog } from "../mocha/MochaWorktreeJanitor"; // mocha-layer: worktree janitor
 import { MochaInterruptToasts } from "../mocha/MochaInterruptToasts"; // mocha-layer: notify
 import { MochaNeedsYouHost } from "../mocha/MochaNeedsYouHost"; // mocha-layer: needs you
+import { MochaFloatingPanes } from "../mocha/MochaFloatingPanes"; // mocha-layer: floating-panes
 import { MochaRemindersHost } from "../mocha/MochaRemindersHost"; // mocha-layer: reminders
 import { ThreadWorkspaceDialogHost } from "../components/chat/ThreadWorkspaceDialog";
 import { ConfirmDialogHost } from "../components/ConfirmDialogHost";
@@ -247,6 +248,7 @@ function RootRouteBranch() {
       </AppSidebarLayout>
       {/* Beside the layout, so a pop-out does not read the main window's sidebar state. */}
       <ThreadPopoutHost />
+      {isWelcome ? null : <MochaFloatingPanes />} {/* mocha-layer: floating-panes */}
     </CommandPalette>
   );
 

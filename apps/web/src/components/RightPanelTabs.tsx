@@ -74,7 +74,8 @@ import {
 import { isElectron } from "~/env";
 import type { DesktopPreviewOverlay } from "~/previewStateStore";
 import { linkedThreadTitle } from "~/linkedThreadSurface";
-import { isPreviewFileSurface, type RightPanelSurface } from "~/rightPanelStore";
+import { workingFloatingPane } from "~/mocha/floatingPaneStore"; // mocha-layer: floating-panes
+import { canFloatSurface, isPreviewFileSurface, type RightPanelSurface } from "~/rightPanelStore";
 import { cn } from "~/lib/utils";
 import { issueStatePresentation } from "~/components/issue/issuePresentation";
 import { issueEnvironment } from "~/state/issues";
@@ -157,6 +158,8 @@ export interface RightPanelTabsProps {
   terminalLabelsById: ReadonlyMap<string, string>;
   onActivate: (surface: RightPanelSurface) => void;
   onKeepFile?: (relativePath: string) => void;
+  /** Moves a tab into a floating window; absent where tabs cannot float. */
+  onFloatSurface?: ((surface: RightPanelSurface) => void) | undefined; // mocha-layer: floating-panes
   onRenameDevice?: (surfaceId: string, title: string) => void;
   onCloseSurface: (surface: RightPanelSurface) => void;
   onCloseSelectedSurfaces: (surfaces: readonly RightPanelSurface[]) => void;
@@ -255,6 +258,7 @@ const SURFACE_UNAVAILABLE_HINTS = {
 
 type TabContextMenuAction =
   | "open-in-main-view"
+  | "float"
   | "keep-open"
   | "rename"
   | "copy-path"
@@ -654,7 +658,7 @@ function RightPanelEmptyState(props: {
   );
 }
 
-function surfaceTitle(
+export function surfaceTitle(
   surface: RightPanelSurface,
   sessions: Readonly<Record<string, PreviewSessionSnapshot>>,
   terminalLabelsById: ReadonlyMap<string, string>,
@@ -724,7 +728,7 @@ function sameOrigin(left: string, right: string): boolean {
   }
 }
 
-function previewFaviconOf(
+export function previewFaviconOf(
   surface: RightPanelSurface,
   sessions: Readonly<Record<string, PreviewSessionSnapshot>>,
   desktopByTabId: Readonly<Record<string, DesktopPreviewOverlay>>,
@@ -737,7 +741,7 @@ function previewFaviconOf(
   return { url, capturedUrl };
 }
 
-function SurfaceIcon({
+export function SurfaceIcon({
   surface,
   previewUrl,
   previewCapturedUrl,
@@ -834,10 +838,10 @@ function sideChatTabState(shell: EnvironmentThreadShell | null) {
   return threadRuntimeIsActive(shell.runtime) ? "running" : null;
 }
 
-const NO_THREAD_SHELL = Atom.make<EnvironmentThreadShell | null>(null);
+export const NO_THREAD_SHELL = Atom.make<EnvironmentThreadShell | null>(null);
 const selectIsSubagentTab = (shell: EnvironmentThreadShell | null) =>
   shell !== null && shell.lineage.sideChat !== true;
-const selectSideChatTabTitle = (shell: EnvironmentThreadShell | null) =>
+export const selectSideChatTabTitle = (shell: EnvironmentThreadShell | null) =>
   shell === null
     ? null
     : shell.lineage.sideChat === true
@@ -1464,7 +1468,10 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
   // The panel's own window: a thread pop-out's panel must not take the main window's keys.
   const view = useOwnerWindow();
   const addSurfaceMenuBlocked = () =>
-    !addSurfaceMenuOpen && view.document.querySelector(LAUNCHER_SHORTCUT_BLOCKING_LAYERS) !== null;
+    // mocha-layer: floating-panes. The key is pressed in a window, not in this panel.
+    (view === window && workingFloatingPane() !== null) ||
+    (!addSurfaceMenuOpen &&
+      view.document.querySelector(LAUNCHER_SHORTCUT_BLOCKING_LAYERS) !== null);
   const onNewSurfaceKeyDown = useEffectEvent((event: KeyboardEvent) => {
     if (event.defaultPrevented || event.isComposing) return;
     if (
@@ -1522,6 +1529,9 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
     const items: ContextMenuItem<TabContextMenuAction>[] = [];
     if ((surface.kind === "thread" || surface.kind === "linked-thread") && props.onOpenInMainView) {
       items.push({ id: "open-in-main-view", label: gt`Open in main view` });
+    }
+    if (props.onFloatSurface && canFloatSurface(surface.id)) {
+      items.push({ id: "float", label: gt`Float in a window` });
     }
     if (isPreviewFileSurface(surface) && props.onKeepFile) {
       items.push({ id: "keep-open", label: gt`Keep open` });
@@ -1582,6 +1592,9 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
         if (surface.kind === "thread" || surface.kind === "linked-thread") {
           props.onOpenInMainView?.(surface);
         }
+        break;
+      case "float":
+        props.onFloatSurface?.(surface);
         break;
       case "keep-open":
         if (isPreviewFileSurface(surface)) {

@@ -5,6 +5,7 @@ import { page } from "vite-plus/test/browser";
 
 import { render } from "../../test/render";
 import { RightPanelSheet } from "../components/RightPanelSheet";
+import { announcePaneMoved } from "../mocha/floatingPaneGesture";
 import { BrowserSurfaceSlot } from "./BrowserSurfaceSlot";
 import { browserSurfaceElementId, useBrowserSurfaceStore } from "./browserSurfaceStore";
 
@@ -39,4 +40,36 @@ it("presents a webview in the right panel sheet above the sheet, and its overlay
   await find.click();
   expect(onFind).toHaveBeenCalledOnce();
   expect(onClose).not.toHaveBeenCalled();
+});
+
+it("keeps a webview over its floating window while the window is dragged and restacked", async () => {
+  await using _screen = await render(
+    <section
+      data-floating-pane="pane"
+      className="fixed top-10 left-10 h-60 w-60 rounded-lg"
+      style={{ zIndex: 43 }}
+    >
+      <BrowserSurfaceSlot tabId="pane-tab" visible className="h-40 w-40">
+        <button type="button">Find in page</button>
+      </BrowserSurfaceSlot>
+    </section>,
+  );
+  const presented = () => useBrowserSurfaceStore.getState().byTabId["pane-tab"];
+  const pane = document.querySelector<HTMLElement>("[data-floating-pane]")!;
+  const { x, y } = presented()!.rect!;
+  expect(presented()?.zIndex).toBe(44);
+
+  pane.style.transform = "translate3d(30px, 20px, 0)";
+  pane.style.zIndex = "45";
+  announcePaneMoved(pane);
+  expect(presented()?.rect).toMatchObject({ x: x + 30, y: y + 20 });
+  expect(presented()?.zIndex).toBe(46);
+
+  // The overlay cannot stay in the window, which the webview covers.
+  const overlay = page
+    .getByRole("button", { name: "Find in page" })
+    .element()
+    .closest<HTMLElement>("[data-browser-surface-overlay]");
+  await expect.poll(() => overlay && getComputedStyle(overlay).zIndex).toBe("46");
+  expect(overlay?.getBoundingClientRect().x).toBe(x + 30);
 });

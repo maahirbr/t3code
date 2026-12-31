@@ -10,6 +10,7 @@ import { isOpenFavoriteEditorShortcut } from "../../keybindings";
 
 import { announce } from "../../lib/announce";
 import { useOwnerWindow } from "../../lib/ownerWindow";
+import { isInWorkingFloatingPane } from "../../mocha/floatingPaneStore"; // mocha-layer: floating-panes
 import { openRemoteEditorUrl, useRemoteCapableEditors, useRemoteOpenState } from "../../remoteOpen";
 import { registerCommands } from "../../shortcuts/dispatcher";
 import { shellEnvironment } from "../../state/shell";
@@ -32,7 +33,7 @@ export function registerOpenFavoriteEditorCommand(view: Window = window): () => 
           ...view.document.querySelectorAll<HTMLButtonElement>(
             `[${OPEN_FAVORITE_EDITOR_ATTRIBUTE}]`,
           ),
-        ].at(-1);
+        ].findLast(isInWorkingFloatingPane); // mocha-layer: floating-panes
         if (button === undefined || button.disabled) return false;
         event.preventDefault();
         button.click();

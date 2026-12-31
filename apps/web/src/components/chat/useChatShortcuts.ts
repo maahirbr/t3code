@@ -18,6 +18,7 @@ import {
 } from "../../lib/terminalCloseShortcut";
 import { getTerminalFocusOwner, type TerminalFocusOwner } from "../../lib/terminalFocus";
 import type { ComposerHandleRef } from "../../composerHandleContext";
+import { workingFloatingPane } from "../../mocha/floatingPaneStore"; // mocha-layer: floating-panes
 import { isRightPanelShortcutBlockedByContextMenu } from "../../shortcuts/rightPanelShortcuts";
 import type { BranchToolbarHandle } from "../BranchToolbar";
 import { setThreadFindSelection } from "./threadFindStore";
@@ -43,6 +44,19 @@ const SIDE_CHAT_PANE_COMMANDS: ReadonlySet<KeybindingCommand> = new Set([
   "rightPanel.toggle",
   "rightPanel.close",
   "rightPanel.toggleMaximized",
+]);
+/**
+ * mocha-layer: floating-panes
+ * Commands that act on the panel tab in use. In a floating window that is the window's own tab.
+ */
+const PANEL_TAB_COMMANDS: ReadonlySet<KeybindingCommand> = new Set([
+  "rightPanel.close",
+  "terminal.close",
+  "terminal.new",
+  "terminal.next",
+  "terminal.previous",
+  "terminal.split",
+  "terminal.splitVertical",
 ]);
 /** A side chat's own commands, run from anywhere in its pane. */
 const SIDE_CHAT_OWN_COMMANDS: ReadonlySet<KeybindingCommand> = new Set([
@@ -234,7 +248,8 @@ export function useChatShortcuts(input: ChatShortcutsInput) {
       return cachedShortcutContext;
     };
 
-    if (!inSideChatPane && shouldTypeToFocusComposer(event)) {
+    const inFloatingPane = view === window && workingFloatingPane() !== null;
+    if (!inSideChatPane && !inFloatingPane && shouldTypeToFocusComposer(event)) {
       const shortcutContext = getShortcutContext();
       const claimsCiteSelection =
         (event.view?.document ?? document).querySelector(
@@ -265,6 +280,7 @@ export function useChatShortcuts(input: ChatShortcutsInput) {
       readContext: getShortcutContext,
     });
     if (!command || (inSideChatPane && !SIDE_CHAT_PANE_COMMANDS.has(command))) return;
+    if (inFloatingPane && PANEL_TAB_COMMANDS.has(command)) return;
     if (isRightPanelShortcutBlockedByContextMenu(command)) return;
     const isBlockedByOpenLayer =
       command === "rightPanel.close" ||

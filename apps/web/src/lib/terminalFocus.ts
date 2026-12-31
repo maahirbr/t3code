@@ -169,7 +169,8 @@ export function restoreFocusOnThreadEnter(
   };
   const remember = () => {
     const element = content.root.ownerDocument.activeElement;
-    if (!element) return;
+    // mocha-layer: floating-panes. A window keeps its own place, whichever thread is open.
+    if (!element || element.closest("[data-floating-pane]")) return;
     const terminal = Array.from(focusTargets).find((target) => target.element?.contains(element));
     if (terminal) {
       if (scopedThreadKey(terminal.threadRef) === threadKey)

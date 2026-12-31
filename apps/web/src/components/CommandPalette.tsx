@@ -298,6 +298,7 @@ import { useThreadMutePaletteItems } from "../mocha/threadMutePalette"; // mocha
 import { useMochaLookPaletteItems } from "../mocha/mochaLookPalette"; // mocha-layer: mocha-look
 import { useMochaHomePaletteItems } from "../mocha/mochaHomePalette"; // mocha-layer: home
 import { useReminderPaletteItems } from "../mocha/threadRemind"; // mocha-layer: reminders
+import { floatTabPaletteItems } from "../mocha/floatingPanePalette"; // mocha-layer: floating-panes
 // mocha-layer: side-chat
 import {
   isOpenBesideView,
@@ -2135,6 +2136,7 @@ function OpenCommandPaletteDialog(props: {
   actionItems.push(...useMochaHomePaletteItems()); // mocha-layer: home
   actionItems.push(...useReminderPaletteItems(activeThreadRef)); // mocha-layer: reminders
   actionItems.push(...openBesidePaletteItems(activeThreadRef, messages)); // mocha-layer: side-chat
+  actionItems.push(...floatTabPaletteItems(activeThreadRef, messages)); // mocha-layer: floating-panes
 
   if (workflowsReachable) {
     actionItems.push({

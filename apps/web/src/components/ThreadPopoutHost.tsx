@@ -1,7 +1,5 @@
 import { APP_DISPLAY_NAME } from "~/branding";
 import { useBroadcastMode } from "~/hooks/useBroadcastMode";
-import { useAtomValue } from "@effect/atom-react";
-import { threadKey } from "@t3tools/client-runtime/state/entities";
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import type { KeybindingCommand } from "@t3tools/contracts/keybindings";
 import { type NavigateOptions, RouterContextProvider, useRouter } from "@tanstack/react-router";
@@ -10,6 +8,7 @@ import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { ComposerHandleContext } from "../composerHandleContext";
+import { useThreadGone } from "../hooks/useThreadGone";
 import { OwnerWindowContext } from "../lib/ownerWindow";
 import { moveWorkspaceFocus, startWorkspaceFocusIn } from "../lib/workspaceFocus";
 import { usePanelAnimationSettings } from "../panelAnimations";
@@ -20,13 +19,7 @@ import {
   runMainWindowCommand,
 } from "../shortcuts/dispatcher";
 import { useQuietThreadShell } from "../state/entities";
-import { useEnvironmentShellStatus } from "../state/shell";
-import { environmentThreadShells, useEnvironmentThread } from "../state/threads";
-import {
-  isThreadRoutePathname,
-  isThreadRouteSnapshotAuthoritative,
-  resolveThreadRouteRenderState,
-} from "../threadRoutes";
+import { isThreadRoutePathname } from "../threadRoutes";
 import {
   closeAllThreadPopouts,
   closeThreadPopout,
@@ -122,25 +115,7 @@ function ThreadPopoutWindow({ popout }: { readonly popout: ThreadPopout }) {
   const router = useRouter();
   const [popoutRouter] = useState(() => createPopoutRouter(router));
   const shell = useQuietThreadShell(threadRef);
-  const shellStatus = useEnvironmentShellStatus(threadRef.environmentId);
-  // An archived or deleted thread leaves the shell, so its own detail says which it was.
-  const unlistedDetail = useEnvironmentThread(
-    shell === null ? threadRef.environmentId : null,
-    shell === null ? threadRef.threadId : null,
-  );
-  const hidden = useAtomValue(environmentThreadShells.hiddenThreadKeysAtom).has(
-    threadKey(threadRef),
-  );
-  // The thread route leaves a thread for the same reasons.
-  const gone =
-    hidden ||
-    resolveThreadRouteRenderState({
-      bootstrapComplete: isThreadRouteSnapshotAuthoritative(shellStatus),
-      serverThreadExists: shell !== null,
-      serverThreadDeleted: shell?.deletedAt != null,
-      unlistedThreadDetail: unlistedDetail,
-      draftThreadExists: false,
-    }) === "missing";
+  const gone = useThreadGone(threadRef) !== null;
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- closes the native window once its thread is deleted, archived or hidden by a tag filter
   useEffect(() => {
     if (gone) closeThreadPopout(threadRef);

@@ -25,6 +25,7 @@ import {
 import { getClientSettings, subscribeClientSettings } from "../hooks/useSettings";
 import { resolveThreadOpenRoute } from "../lib/sideChatPane";
 import { isWindowsPlatform } from "../lib/utils";
+import { isThreadInFloatingPane } from "../mocha/floatingPaneStore"; // mocha-layer: floating-panes
 import { selectActiveRightPanelSurface, useRightPanelStore } from "../rightPanelStore";
 import { environmentSummaries } from "../state/presentation";
 import { environmentShell } from "../state/shell";
@@ -144,8 +145,13 @@ export function startThreadNotifications(
     const surface = selectActiveRightPanelSurface(byThreadKey, activeRef);
     return surface?.kind === "thread" ? surface.threadId : null;
   };
-  /** Whether the main window shows the thread: on its own route, or a side chat as the open panel tab. */
+  /**
+   * Whether the main window shows the thread: on its own route, a side chat as the open panel tab,
+   * or in a floating window.
+   */
   const isOnScreen = (environmentId: EnvironmentId, thread: EnvironmentThreadShell) => {
+    // mocha-layer: floating-panes
+    if (isThreadInFloatingPane({ environmentId, threadId: thread.id })) return true;
     const active = activeThread();
     if (active.environmentId !== environmentId || active.threadId === undefined) return false;
     if (active.threadId === thread.id) return true;

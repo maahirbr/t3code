@@ -13,6 +13,12 @@ import type * as Atom from "effect/reactivity/Atom";
 import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
 
 import { getClientSettings } from "../../hooks/useSettings";
+// mocha-layer: floating-panes
+import {
+  isFloatingTabShown,
+  isSurfaceFloating,
+  showFloatingPaneTab,
+} from "../../mocha/floatingPaneStore";
 import {
   browserMiniPlayerSource,
   type PreviewMiniPlayerSource,
@@ -66,7 +72,15 @@ export function revealServerTabs(
     const surface = panel?.surfaces.find(
       (surface) => surface.kind === "preview" && surface.resourceId === session.tabId,
     );
-    if (surface && force) {
+    // mocha-layer: floating-panes. A window that is minimized or on another tab does not show it.
+    if (surface && isSurfaceFloating(threadRef, surface.id)) {
+      if (force) showFloatingPaneTab({ hostRef: threadRef, surfaceId: surface.id });
+      else if (!isFloatingTabShown(threadRef, surface.id)) {
+        usePreviewMiniPlayerStore
+          .getState()
+          .open(threadRef, browserMiniPlayerSource(session.tabId));
+      }
+    } else if (surface && force) {
       useRightPanelStore.getState().revealSurface(threadRef, surface.id);
       setActivePreviewTab(threadRef, session.tabId);
       dockFloatingPreviewInPanel(threadRef);

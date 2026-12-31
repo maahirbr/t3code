@@ -64,6 +64,7 @@ import { useEnvironmentSettings } from "~/hooks/useSettings";
 import { useNewThreadHandler } from "~/hooks/useHandleNewThread";
 import { useCopyToClipboard } from "~/hooks/useCopyToClipboard";
 import { isCommandPaletteOpen } from "~/commandPaletteBus";
+import { isInWorkingFloatingPane } from "~/mocha/floatingPaneStore"; // mocha-layer: floating-panes
 import { resolveShortcutCommand, type ShortcutMatchContext } from "~/keybindings";
 import { primaryServerKeybindingsAtom } from "~/state/server";
 import {
@@ -730,12 +731,14 @@ export function PullRequestDetailPanel({
         description: thrownErrorMessage(error, resolve),
       }),
   });
+  const rootRef = useRef<HTMLDivElement | null>(null);
   const copyFromShortcut = useEffectEvent((event: KeyboardEvent) => {
     if (
       !shortcutsEnabled ||
       backgroundThread ||
       event.defaultPrevented ||
       isCommandPaletteOpen(view) ||
+      !isInWorkingFloatingPane(rootRef.current) || // mocha-layer: floating-panes
       (event.target instanceof Element && event.target.closest("[data-keybinding-capture]"))
     )
       return;
@@ -1793,7 +1796,7 @@ export function PullRequestDetailPanel({
   const settingsProvider = pullRequestAuthenticationSettingsProvider(detailFailure);
 
   return (
-    <div className="relative flex h-full min-h-0 w-full flex-col bg-background">
+    <div ref={rootRef} className="relative flex h-full min-h-0 w-full flex-col bg-background">
       {threadPickerOpen && detail ? (
         <PullRequestThreadLinks
           key={`${environmentId}:${detail.url}`}

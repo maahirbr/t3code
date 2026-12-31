@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { Button } from "../components/ui/button";
 import { Empty, EmptyContent, EmptyHeader, EmptyTitle } from "../components/ui/empty";
 import { useOwnerWindow } from "../lib/ownerWindow";
+import { FLOATING_PANE_MOVED } from "../mocha/floatingPaneStore"; // mocha-layer: floating-panes
 import { useReturnToMainWindow } from "../threadPopoutActions";
 
 import { connectBrowserSurfaceFocus } from "./browserSurfaceFocus";
@@ -71,9 +72,12 @@ function MainWindowBrowserSurfaceSlot(props: BrowserSurfaceSlotProps) {
   } = props;
   const presentationRef = useRef({ visible, cornerRadius, zIndex });
   const updateRef = useRef<(() => void) | null>(null);
-  const [lifted, setLifted] = useState<{ zIndex: number; container: Element } | null>(null);
+  const [lifted, setLifted] = useState<{ above: number; container: Element } | null>(null);
   const liftedRect = useBrowserSurfaceStore((state) =>
     lifted === null ? null : (state.byTabId[tabId]?.rect ?? null),
+  );
+  const presentedZIndex = useBrowserSurfaceStore((state) =>
+    lifted === null ? 0 : (state.byTabId[tabId]?.zIndex ?? 0),
   );
 
   // The lease lives as long as this element for one tab, so the ref callback owns it.
@@ -82,14 +86,21 @@ function MainWindowBrowserSurfaceSlot(props: BrowserSurfaceSlotProps) {
     // The webview lives in a fixed layer outside the slot, so a sheet's stacking context would cover
     // it. Lift it above the sheet, and its overlays with it, since they cannot leave the sheet's context.
     const sheet = element.closest('[data-slot="sheet-viewport"]');
-    const minZIndex = sheet ? Number(getComputedStyle(sheet).zIndex) + 1 || 0 : 0;
-    if (sheet?.parentElement && minZIndex > 0) {
-      setLifted({ zIndex: minZIndex, container: sheet.parentElement });
+    const sheetZIndex = sheet ? Number(getComputedStyle(sheet).zIndex) + 1 || 0 : 0;
+    if (sheet?.parentElement && sheetZIndex > 0) {
+      setLifted({ above: 1, container: sheet.parentElement });
     }
+    // mocha-layer: floating-panes. A window leaves its page one z-index, which the overlays share:
+    // the body holds them after the page.
+    const pane = element.closest<HTMLElement>("[data-floating-pane]");
+    if (pane) setLifted({ above: 0, container: document.body });
+    const paneRadius = pane && getComputedStyle(pane).borderBottomRightRadius;
     const update = () => {
       const rect = element.getBoundingClientRect();
       const presentation = presentationRef.current;
+      const minZIndex = pane ? Number(pane.style.zIndex) + 1 : sheetZIndex;
       const zIndex = Math.max(presentation.zIndex, minZIndex);
+      const cornerRadius = pane ? `0 0 ${paneRadius} ${paneRadius}` : presentation.cornerRadius;
       const presented = lease.present(
         {
           x: Math.round(rect.x),
@@ -98,7 +109,7 @@ function MainWindowBrowserSurfaceSlot(props: BrowserSurfaceSlotProps) {
           height: Math.max(1, Math.round(rect.height)),
         },
         presentation.visible && rect.width > 0 && rect.height > 0,
-        presentation.cornerRadius,
+        cornerRadius,
         zIndex,
       );
       if (presentation.visible && !presented) {
@@ -112,7 +123,7 @@ function MainWindowBrowserSurfaceSlot(props: BrowserSurfaceSlotProps) {
             height: Math.max(1, Math.round(rect.height)),
           },
           rect.width > 0 && rect.height > 0,
-          presentation.cornerRadius,
+          cornerRadius,
           zIndex,
         );
       }
@@ -130,11 +141,13 @@ function MainWindowBrowserSurfaceSlot(props: BrowserSurfaceSlotProps) {
     window.addEventListener("scroll", update, true);
     // A sheet slides in with a transform, which moves the slot without resizing anything.
     sheet?.addEventListener("transitionend", update);
+    pane?.addEventListener(FLOATING_PANE_MOVED, update);
     const disconnectFocus = connectBrowserSurfaceFocus(element, tabId);
     return () => {
       stopObserving();
       disconnectFocus();
       sheet?.removeEventListener("transitionend", update);
+      pane?.removeEventListener(FLOATING_PANE_MOVED, update);
       window.removeEventListener("resize", update);
       window.removeEventListener("scroll", update, true);
       if (updateRef.current === update) updateRef.current = null;
@@ -178,10 +191,10 @@ function MainWindowBrowserSurfaceSlot(props: BrowserSurfaceSlotProps) {
                   top: liftedRect.y,
                   width: liftedRect.width,
                   height: liftedRect.height,
-                  zIndex: Math.max(zIndex, lifted.zIndex) + 1,
+                  zIndex: presentedZIndex + lifted.above,
                 }}
                 data-browser-surface-overlay={tabId}
-                data-base-ui-portal=""
+                data-base-ui-portal={lifted.above > 0 ? "" : undefined}
               >
                 {children}
               </div>,

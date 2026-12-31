@@ -57,6 +57,7 @@ import { useFileDownload } from "./useFileDownload";
 import { useProjectPathSearch } from "~/state/queries";
 import type { FileTabMode } from "~/rightPanelStore";
 import { isMacPlatform } from "~/lib/utils";
+import { isInWorkingFloatingPane } from "~/mocha/floatingPaneStore"; // mocha-layer: floating-panes
 import { useOwnerWindow } from "~/lib/ownerWindow";
 import { type PreviewAction, subscribePreviewAction } from "../preview/previewActionBus";
 import { SharedTooltipTrigger } from "~/components/ui/shared-tooltip";
@@ -451,7 +452,13 @@ export default function FileBrowserPanel({
   };
   const onPanelAction = useEffectEvent((action: PreviewAction) => {
     // Hidden panel tabs stay mounted; only the visible Files tab answers.
-    if (action === "find" && searchInputRef.current?.getClientRects().length) focusSearch();
+    if (
+      action === "find" &&
+      searchInputRef.current?.getClientRects().length &&
+      isInWorkingFloatingPane(searchInputRef.current) // mocha-layer: floating-panes
+    ) {
+      focusSearch();
+    }
   });
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- subscribes to the panel find command, which fires while focus is anywhere in the right panel
   useEffect(() => {

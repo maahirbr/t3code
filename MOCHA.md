@@ -41,6 +41,7 @@ The [Features page](https://mocha.kagaz.page/features.html) has the shortcut and
 - **Quota warning and run at reset.** The start box tells you when a model is nearly out, and a prompt can wait for the limit to reset.
 
 - **Side by side.** Drag a thread from the sidebar onto the right half of a chat to open it next to that chat. **Open beside** in the thread's right-click menu does the same. So does `Cmd+Option+O`: it opens the thread whose sidebar row has keyboard focus, or a list to pick from.
+- **Floating windows.** Right-click a tab in the right panel and pick **Float in a window**, or run **Float the active panel tab** from the command palette. The tab leaves the panel and stays on screen while you move between threads and projects. Up to 3 windows can be open, and a fourth tab joins the front one. Drag a window by its title bar, resize it from any edge, shrink it to a pill, or send the tab back to its own thread's panel.
 - **Cancelled messages.** When you remove a queued message, its text goes back to the message box. If you have already typed something there, your draft stays and a notice offers to restore the text. In an empty box, `Up` also brings back cancelled messages.
 
 **Keep the noise down**

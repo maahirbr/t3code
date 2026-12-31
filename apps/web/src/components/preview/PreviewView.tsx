@@ -112,6 +112,10 @@ import { ServerBrowserSurface, type ServerBrowserHandle } from "~/browser/Server
 import { cn } from "~/lib/utils";
 import { useBrowserSurfaceStore } from "~/browser/browserSurfaceStore";
 import { usePreviewSession } from "./usePreviewSession";
+// mocha-layer: floating-panes
+import { yieldToMiniPlayer } from "~/mocha/floatingPaneActions";
+import { isInWorkingFloatingPane } from "~/mocha/floatingPaneStore";
+import { useMiniPlayerReachable } from "~/mocha/useShownThreadRef";
 import { ZoomIndicator } from "./ZoomIndicator";
 import { AgentBrowserCursor } from "./AgentBrowserCursor";
 import { PreviewFindBar } from "./PreviewFindBar";
@@ -336,10 +340,6 @@ export function PreviewView({
       )}
     </>
   );
-  const panelRect = useBrowserSurfaceStore((state) =>
-    runtimeTabId ? (state.byTabId[runtimeTabId]?.rect ?? null) : null,
-  );
-
   /** Resolves to the profile of the tab that loaded the URL, or null when nothing opened. */
   const navigateToResolvedUrl = async (resolvedUrl: string) => {
     if (isServerTab && serverSurfaceRef.current) {
@@ -508,7 +508,7 @@ export function PreviewView({
         // Only BrowserSurfaceSlot publishes a store rect; streamed tabs measure their own box.
         panelRect: isServerTab
           ? (serverSurfaceBoxRef.current?.getBoundingClientRect() ?? null)
-          : panelRect,
+          : (useBrowserSurfaceStore.getState().byTabId[runtimeTabId]?.rect ?? null),
         zoomFactor: isServerTab ? serverZoomFactor : layoutZoomFactor,
       }),
     ).catch(() => undefined);
@@ -576,10 +576,12 @@ export function PreviewView({
     await closePreviewSession({ closePreview, snapshot, tabId, threadRef });
   };
 
+  // mocha-layer: floating-panes
+  const miniPlayerReachable = useMiniPlayerReachable(threadRef, `browser:${tabId}`);
   const handlePictureInPicture = () => {
     if (!tabId) return;
     usePreviewMiniPlayerStore.getState().open(threadRef, browserMiniPlayerSource(tabId));
-    useRightPanelStore.getState().close(threadRef);
+    yieldToMiniPlayer(threadRef, `browser:${tabId}`); // mocha-layer: floating-panes
   };
 
   const desktopCall = (op: ((tabId: string) => Promise<void>) | undefined) => () => {
@@ -967,6 +969,8 @@ export function PreviewView({
   const view = useOwnerWindow();
   const onPreviewAction = useEffectEvent(
     (action: Parameters<Parameters<typeof subscribePreviewAction>[0]>[0]) => {
+      // mocha-layer: floating-panes. Several pages can show; the one in use answers.
+      if (!isInWorkingFloatingPane(urlInputRef.current)) return;
       switch (action) {
         case "refresh":
           handleRefresh();
@@ -1078,7 +1082,9 @@ export function PreviewView({
         captureDisabled={!desktopOverlay || isUnreachable}
         recording={recordingRuntimeTabId !== null}
         onPictureInPicture={
-          tabId && (isServerTab || previewBridge) ? handlePictureInPicture : undefined
+          tabId && miniPlayerReachable && (isServerTab || previewBridge)
+            ? handlePictureInPicture
+            : undefined
         }
         pictureInPictureDisabled={
           showEmptyState || isUnreachable || (!isServerTab && !desktopOverlay?.hasWebContents)

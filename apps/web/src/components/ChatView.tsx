@@ -233,12 +233,20 @@ import { copyActiveReference } from "../lib/copyThreadReference";
 import { subscribeSnapShotComposerFocus } from "../lib/desktopSnapShot";
 import { useMediaQuery } from "../hooks/useMediaQuery";
 import { FileMetadataThreadProvider } from "../hooks/FileMetadataThreadProvider";
+import { floatPanelTab } from "../mocha/floatingPaneActions"; // mocha-layer: floating-panes
+// mocha-layer: floating-panes
+import {
+  useFloatedSurfaceIds,
+  useShownFloatingSurfaceIds,
+  workingFloatingPane,
+} from "../mocha/floatingPaneStore";
 import { useRightPanelSheetLayout } from "../hooks/useRightPanelSheetLayout";
 import { PopoverCreateHandle } from "./ui/popover";
 import {
   selectThreadPanelOpen,
   selectThreadRightPanelState,
   withoutConversationSurfaces,
+  withoutFloatingSurfaces,
   useRightPanelStore,
 } from "../rightPanelStore";
 import { isPreviewSupportedInRuntime } from "../previewStateStore";
@@ -1335,9 +1343,11 @@ export default function ChatView(props: ChatViewProps) {
   const storedRightPanelState = useRightPanelStore((state) =>
     selectThreadRightPanelState(state.byThreadKey, activeThreadRef),
   );
-  const rightPanelState = poppedOut
-    ? withoutConversationSurfaces(storedRightPanelState)
-    : storedRightPanelState;
+  const floatedSurfaceIds = useFloatedSurfaceIds(activeThreadRef); // mocha-layer: floating-panes
+  const rightPanelState = withoutFloatingSurfaces(
+    poppedOut ? withoutConversationSurfaces(storedRightPanelState) : storedRightPanelState,
+    floatedSurfaceIds,
+  );
   const shouldUsePlanSidebarSheet = prefersPlanSidebarSheet && rightPanelState.maximized !== true;
   const activeRightPanelSurface = rightPanelState.isOpen
     ? (rightPanelState.surfaces.find((surface) => surface.id === rightPanelState.activeSurfaceId) ??
@@ -1348,7 +1358,7 @@ export default function ChatView(props: ChatViewProps) {
     selectThreadPreviewMiniPlayer(state.byThreadKey, activeThreadRef),
   );
   const panelTerminalIds = new Set(
-    rightPanelState.surfaces.flatMap((surface) =>
+    storedRightPanelState.surfaces.flatMap((surface) =>
       surface.kind === "terminal" ? surface.terminalIds : [],
     ),
   );
@@ -1372,17 +1382,26 @@ export default function ChatView(props: ChatViewProps) {
   const rightPanelControlsAtRoot = rightPanelPresent && !shouldUsePlanSidebarSheet;
   // What the panel draws, which outlives `rightPanelState` while the panel animates closed.
   const renderedRightPanelState =
-    rightPanelPresence.value !== null && poppedOut
-      ? withoutConversationSurfaces(rightPanelPresence.value)
-      : rightPanelPresence.value;
+    rightPanelPresence.value === null
+      ? null
+      : withoutFloatingSurfaces(
+          poppedOut
+            ? withoutConversationSurfaces(rightPanelPresence.value)
+            : rightPanelPresence.value,
+          floatedSurfaceIds,
+        );
   const renderedRightPanelSurfaces = renderedRightPanelState?.surfaces ?? [];
   const renderedRightPanelSurface =
     renderedRightPanelSurfaces.find(
       (surface) => surface.id === renderedRightPanelState?.activeSurfaceId,
     ) ?? null;
-  const previewMiniPlayerVisible = shouldRenderPreviewMiniPlayer(
-    activePreviewMiniPlayer?.source ?? null,
+  const shownFloatingIds = useShownFloatingSurfaceIds(activeThreadRef); // mocha-layer: floating-panes
+  const previewMiniPlayerVisible = [
     renderedRightPanelSurface,
+    // mocha-layer: floating-panes. A window shows its page or device in place of the mini player.
+    ...storedRightPanelState.surfaces.filter((surface) => shownFloatingIds.includes(surface.id)),
+  ].every((surface) =>
+    shouldRenderPreviewMiniPlayer(activePreviewMiniPlayer?.source ?? null, surface),
   );
   const canMaximizeRightPanel = rightPanelOpen;
   // An embedded side chat has no panel; a stale maximized flag would hide its own column.
@@ -3503,8 +3522,10 @@ export default function ChatView(props: ChatViewProps) {
     return window.desktopBridge?.onMenuAction((action) => {
       if (action === "rightPanel.toggle") toggleRightPanelStable();
       else if (action === "rightPanel.toggleMaximized") toggleRightPanelMaximizedStable();
-      else if (action === "rightPanel.close") closeActiveRightPanelSurfaceStable();
-      else if (action === "thread.copyReference" && !isCommandPaletteOpen()) {
+      else if (action === "rightPanel.close") {
+        // mocha-layer: floating-panes. The window the page is in closes its own tab.
+        if (workingFloatingPane() === null) closeActiveRightPanelSurfaceStable();
+      } else if (action === "thread.copyReference" && !isCommandPaletteOpen()) {
         copyActiveThreadReferenceStable();
       }
     });
@@ -4994,6 +5015,12 @@ export default function ChatView(props: ChatViewProps) {
           onCloseSurface={closeRightPanelSurfaceStable}
           onCloseSelectedSurfaces={closeSelectedRightPanelSurfaces}
           onOpenInMainView={openSurfaceInMainView}
+          onFloatSurface={
+            // mocha-layer: floating-panes
+            poppedOut || prefersPlanSidebarSheet
+              ? undefined
+              : (surface) => floatPanelTab(activeThreadRef, surface.id)
+          }
           onRenameDevice={(surfaceId, title) => {
             if (activeThreadRef)
               useRightPanelStore

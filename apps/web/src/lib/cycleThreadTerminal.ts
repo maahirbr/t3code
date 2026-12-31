@@ -1,6 +1,11 @@
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 
-import { selectThreadRightPanelState, useRightPanelStore } from "../rightPanelStore";
+import { floatedSurfaceIds } from "../mocha/floatingPaneStore"; // mocha-layer: floating-panes
+import {
+  selectThreadRightPanelState,
+  useRightPanelStore,
+  withoutFloatingSurfaces,
+} from "../rightPanelStore";
 import { selectThreadTerminalUiState, useTerminalUiStateStore } from "../terminalUiStateStore";
 import { focusTerminal, type TerminalFocusOwner } from "./terminalFocus";
 
@@ -12,7 +17,11 @@ export function cycleThreadTerminal(
   const drawer = useTerminalUiStateStore.getState();
   const panels = useRightPanelStore.getState();
   const drawerState = selectThreadTerminalUiState(drawer.terminalUiStateByThreadKey, threadRef);
-  const panelState = selectThreadRightPanelState(panels.byThreadKey, threadRef);
+  // mocha-layer: floating-panes. A window cycles its own terminals.
+  const panelState = withoutFloatingSurfaces(
+    selectThreadRightPanelState(panels.byThreadKey, threadRef),
+    floatedSurfaceIds(threadRef),
+  );
   const activeSurface = panelState.surfaces.find(
     (surface) => surface.id === panelState.activeSurfaceId,
   );

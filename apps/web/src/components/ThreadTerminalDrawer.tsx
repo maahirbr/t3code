@@ -2109,7 +2109,8 @@ export default function ThreadTerminalDrawer({
 
   const drawerClassName = cn(
     "relative flex min-w-0 flex-col overflow-hidden bg-background",
-    isPanel ? "h-full flex-1" : "z-45 shrink-0 border-t border-foreground/17",
+    // mocha-layer: floating-panes. Over the timeline's z-40 layers by order, under the windows.
+    isPanel ? "h-full flex-1" : "z-40 shrink-0 border-t border-foreground/17",
   );
 
   if (normalizedTerminalIds.length === 0) {
