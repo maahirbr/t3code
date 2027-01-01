@@ -77,7 +77,7 @@ The [Features page](https://mocha.kagaz.page/features.html) has the shortcut and
 **Make it yours**
 
 - **Keybinds.** See and change Mocha's shortcuts with `Cmd+Option+K` or `?`.
-- **Sections.** Home opens with what needs you, the start box, what is done and what runs. It also warns you about clashes and shows reminders that are due. You turn on the rest under More, Sections, and **Core only** there takes you back.
+- **Sections.** Home opens with what needs you, the start box, what is done, what runs and your projects. It also warns you about clashes and shows reminders that are due. You turn on the rest under More, Sections, and **Core only** there takes you back.
 - **Look.** More on Home has the skin, the light or dark mode and a switch to T3 Code's own look. Mocha has three skins. Default is flat and neutral. Chrome is polished metal, silver in light mode and titanium in dark mode. Ink is a folded paper sheet, and its slots count state, quota and minutes waited. An optional Fleet skin can be built from source.
 - **Version.** Settings, About shows Mocha's version and build.
 

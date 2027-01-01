@@ -1,11 +1,10 @@
-export const HOME_HIDDEN_STORAGE_KEY = "mocha:home-hidden:v2";
+export const HOME_HIDDEN_STORAGE_KEY = "mocha:home-hidden:v3";
 
-/** Home starts as its core: Needs you, Quick Launch, Done, Running and the Clashes warning. */
+/** Home starts as its core: Needs you, Quick Launch, Done, Running, Projects and the Clashes warning. */
 export const STARTER_HIDDEN: ReadonlyArray<string> = [
   "suggested",
   "releases",
   "system",
-  "projects",
   "gone-quiet",
   "activity",
   "planner",
