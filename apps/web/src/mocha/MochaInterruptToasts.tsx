@@ -168,18 +168,15 @@ function InterruptCard(props: { readonly item: MochaInterrupt; readonly thread: 
     return () => window.clearTimeout(timer);
   }, [requestId]);
 
-  const reply = () => {
+  const openThread = (focusComposer: boolean) => {
     leaveMochaInterrupt(item.key);
     if (revealThreadPopout(item.ref)) return;
     void navigate({
       to: "/$environmentId/$threadId",
       params: { environmentId: item.ref.environmentId, threadId: item.ref.threadId },
-    }).then(() => requestAnimationFrame(dispatchSnapShotComposerFocus));
-  };
-
-  const openHome = () => {
-    leaveMochaInterrupt(item.key);
-    void navigate({ to: "/mocha", search: { card: item.key } });
+    }).then(() => {
+      if (focusComposer) requestAnimationFrame(dispatchSnapShotComposerFocus);
+    });
   };
 
   const approve = async () => {
@@ -216,7 +213,7 @@ function InterruptCard(props: { readonly item: MochaInterrupt; readonly thread: 
       {/* Its hit area is the whole card; the other buttons sit above it. */}
       <button
         type="button"
-        onClick={openHome}
+        onClick={() => openThread(false)}
         className="block w-full cursor-pointer truncate text-start text-sm font-medium outline-none after:absolute after:inset-0 after:rounded-(--control-radius) focus-visible:after:ring-1 focus-visible:after:ring-ring focus-visible:after:ring-inset"
       >
         {title}
@@ -257,7 +254,7 @@ function InterruptCard(props: { readonly item: MochaInterrupt; readonly thread: 
             {gt`Mutes this thread: no sound, no toast, and it leaves Needs you. Undo from the thread's Mute menu.`}
           </TooltipPopup>
         </Tooltip>
-        <Button size="xs" variant="outline" onClick={reply}>
+        <Button size="xs" variant="outline" onClick={() => openThread(true)}>
           {gt`Reply`}
         </Button>
       </div>
